@@ -31,6 +31,8 @@ struct BuildPhotosView: View {
     @State private var pendingDeletion: [BuildPhoto] = []
     @State private var quickLookURL: URL?
     @State private var errorMessage: String?
+    /// Why some photos weren't moved to References.
+    @State private var moveNotice: String?
     @State private var scrollTarget: UUID?
     /// The last click in this window was in the gallery, so its selection
     /// shows in the accent colour and Delete applies to it.
@@ -106,6 +108,14 @@ struct BuildPhotosView: View {
             Text(pendingDeletion.count == 1
                  ? "This removes the photo, its notes and its saved copy from BenchBook. This can't be undone."
                  : "This removes the photos, their notes and their saved copies from BenchBook. This can't be undone.")
+        }
+        .alert(
+            "Some Photos Stayed in Build Photos",
+            isPresented: Binding(get: { moveNotice != nil }, set: { if !$0 { moveNotice = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(moveNotice ?? "")
         }
         .alert(
             "Something Went Wrong",
@@ -472,6 +482,7 @@ struct BuildPhotosView: View {
             }
             Divider()
             tagsMenu(for: targets)
+            Button("Move to References") { moveToReferences(targets) }
             Divider()
             Button("Export…") { export(targets) }
             Divider()
@@ -486,6 +497,7 @@ struct BuildPhotosView: View {
             Divider()
             stageButton(for: targets)
             tagsMenu(for: targets)
+            Button("Move \(targets.count) Photos to References") { moveToReferences(targets) }
             Divider()
             Button("Export \(targets.count) Photos…") { export(targets) }
             Divider()
@@ -603,6 +615,25 @@ struct BuildPhotosView: View {
             let accessing = folder.startAccessingSecurityScopedResource()
             defer { if accessing { folder.stopAccessingSecurityScopedResource() } }
             perform { try service.export(chosen, to: folder, removingLocation: removeLocation.state == .on) }
+        }
+    }
+
+    private func moveToReferences(_ chosen: [BuildPhoto]) {
+        let ids = chosen.map(\.id)
+        do {
+            let result = try service.moveToReferences(chosen)
+            let stayed = Set(result.duplicates.map(\.id))
+            let moved = ids.filter { !stayed.contains($0) }
+            // Viewer windows showing a moved photo close.
+            ImageViewerRequests.shared.willDelete(moved)
+            selection.subtract(moved)
+            if result.duplicates.count == 1, let photo = result.duplicates.first {
+                moveNotice = String(localized: "“\(photo.displayTitle)” is already in this project's references, so it wasn't moved.")
+            } else if result.duplicates.count > 1 {
+                moveNotice = String(localized: "\(result.duplicates.count) photos are already in this project's references, so they weren't moved.")
+            }
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

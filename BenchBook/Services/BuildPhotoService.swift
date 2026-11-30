@@ -196,6 +196,71 @@ struct BuildPhotoService {
         }
     }
 
+    // MARK: Moving to References
+
+    struct MoveResult: Equatable {
+        /// The new image references, in the order of the photos moved.
+        var references: [Reference] = []
+        /// Photos left where they were: the project's references already
+        /// have the same file.
+        var duplicates: [BuildPhoto] = []
+    }
+
+    /// Turns build photos into image references in the same project, keeping
+    /// the stored file, box notes, tags, notes and date taken. The stage is
+    /// dropped, as references have none. A photo whose file is already one
+    /// of the project's references stays a build photo. All the moves are
+    /// saved together, or none are.
+    @discardableResult
+    func moveToReferences(_ photos: [BuildPhoto]) throws -> MoveResult {
+        var result = MoveResult()
+        var hashes: [UUID: Set<String>] = [:]
+
+        for photo in photos {
+            guard let project = photo.project, let asset = photo.asset else { continue }
+            var projectHashes = hashes[project.id] ?? Set(project.references.compactMap(\.asset?.sha256))
+            guard projectHashes.insert(asset.sha256).inserted else {
+                result.duplicates.append(photo)
+                continue
+            }
+            hashes[project.id] = projectHashes
+
+            let text = Self.referenceText(fromNotes: photo.notes)
+            let reference = Reference(project: project, kind: .image, title: text.title, note: text.note,
+                                      capturedAt: photo.takenAt)
+            reference.createdAt = photo.createdAt
+            reference.updatedAt = .now
+            context.insert(reference)
+            reference.asset = asset
+
+            for link in photo.tagLinks {
+                if let tag = link.tag { context.insert(ReferenceTag(reference: reference, tag: tag)) }
+            }
+            // The same records move across: image notes use the same
+            // coordinates on references and build photos.
+            for markup in photo.markups {
+                markup.buildPhoto = nil
+                markup.reference = reference
+            }
+            if project.projectPhotoID == photo.id { project.projectPhotoID = nil }
+            context.delete(photo)
+            result.references.append(reference)
+        }
+        guard !result.references.isEmpty else { return result }
+        try save()
+        return result
+    }
+
+    /// A photo's caption (its first line) becomes the reference's title, and
+    /// the lines after it the note, so nothing appears twice.
+    nonisolated static func referenceText(fromNotes notes: String?) -> (title: String?, note: String?) {
+        guard let notes = notes?.trimmedOrNil else { return (nil, nil) }
+        var lines = notes.components(separatedBy: .newlines)
+        while let first = lines.first, first.trimmedOrNil == nil { lines.removeFirst() }
+        guard let title = lines.first?.trimmedOrNil else { return (nil, nil) }
+        return (title, lines.dropFirst().joined(separator: "\n").trimmedOrNil)
+    }
+
     // MARK: Exporting
 
     /// Saves copies of the photos' originals into `folder`, named by date and

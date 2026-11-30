@@ -320,7 +320,20 @@ apart from its references.
   and so on rather than overwriting. **Remove location data** is on by default:
   the copy leaves out GPS metadata without re-compressing the pixels. The
   originals in the library are never changed.
-- There's no moving or copying between References and Build Photos.
+- **Move to References**: turns build photos into image references in the
+  same project. Each keeps its stored file (the same asset, not a copy), its
+  box notes (the same records, now on the reference: both use image
+  coordinates), its tags, and its date taken as the reference's capture date;
+  `createdAt` is kept. The caption (first non-empty line of the notes) becomes
+  the title, and the lines after it the note, so nothing appears twice. The
+  stage is dropped, as references have none. A moved project photo stops
+  being the project photo. A photo whose SHA-256 matches one of the project's
+  references stays a build photo: "“caption” is already in this project's
+  references, so it wasn't moved." (or "3 photos are already in this
+  project's references, so they weren't moved."), under the title "Some
+  Photos Stayed in Build Photos". The others still move. All moves are saved
+  together, or none are. There's no moving from References to Build Photos,
+  and no copying either way.
 
 ## Moving and copying references
 

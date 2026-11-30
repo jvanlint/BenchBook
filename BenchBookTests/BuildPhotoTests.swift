@@ -383,6 +383,68 @@ struct BuildPhotoTests {
         #expect(index.search(SearchQuery(text: "missing")).buildPhotoCount == 0)
     }
 
+    // MARK: Moving to References
+
+    @Test func movingKeepsTheFileBoxNotesTagsNotesAndDate() async throws {
+        let project = Fixtures.makeProject("F-16", in: context)
+        let photo = try #require(try await add([try writePhoto("intake.jpg")], to: project).first)
+        try service.update(photo, notes: "Intake colour\nMatch the FOD cover", takenAt: photo.takenAt,
+                           stage: .completed, tagsText: "Intake, Weathering")
+        let note = try #require(try ImageNoteService(context: context).addNote(
+            to: .buildPhoto(photo), pixelRect: CGRect(x: 0, y: 0, width: 60, height: 40), imageSize: CGSize(width: 120, height: 90)))
+        try service.setProjectPhoto(photo, for: project)
+        let asset = try #require(photo.asset)
+        let photoID = photo.id, takenAt = photo.takenAt, createdAt = photo.createdAt
+        let tagCount = try context.fetchCount(FetchDescriptor<BenchBook.Tag>())
+
+        let result = try service.moveToReferences([photo])
+        let reference = try #require(result.references.first)
+        #expect(result.duplicates.isEmpty)
+        #expect(project.buildPhotos.isEmpty && project.references.map(\.id) == [reference.id])
+        #expect(reference.kind == .image && reference.asset?.id == asset.id)
+        #expect(reference.title == "Intake colour" && reference.note == "Match the FOD cover")
+        #expect(reference.capturedAt == takenAt && reference.createdAt == createdAt)
+        #expect(Set(reference.tags.map(\.name)) == ["Intake", "Weathering"])
+        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == tagCount)
+        // The same box note, now on the reference.
+        #expect(reference.markups.map(\.id) == [note.id])
+        #expect(note.reference?.id == reference.id && note.buildPhoto == nil)
+        #expect(project.projectPhotoID == nil)
+        #expect(try context.fetch(FetchDescriptor<BuildPhoto>()).allSatisfy { $0.id != photoID })
+        #expect(try context.fetchCount(FetchDescriptor<BuildPhotoTag>()) == 0)
+        // The stored file is kept, as the reference uses it.
+        #expect(originals().count == 1)
+        #expect(!context.hasChanges)
+    }
+
+    @Test func aPhotoAlreadyInReferencesStays() async throws {
+        let project = Fixtures.makeProject("F-16", in: context)
+        let shared = try writePhoto("shared.jpg")
+        _ = await ReferenceImporter(context: context, library: library)
+            .importItems([.file(url: shared, originalFilename: "shared.jpg", resourceURL: nil)], into: project)
+        let photos = try await add([shared, try writePhoto("other.jpg", red: 0.9)], to: project)
+        #expect(photos.count == 2)
+
+        let result = try service.moveToReferences(photos)
+        #expect(result.references.count == 1)
+        #expect(result.duplicates.map(\.id) == [photos[0].id])
+        #expect(project.buildPhotos.map(\.id) == [photos[0].id])
+        #expect(project.references.count == 2)
+    }
+
+    @Test func captionBecomesTheTitleAndTheRestTheNote() {
+        let cases: [(String?, String?, String?)] = [
+            (nil, nil, nil),
+            ("  \n ", nil, nil),
+            ("Wheel wells", "Wheel wells", nil),
+            ("\n  Wheel wells  \nZinc chromate\n\nThinned 50%", "Wheel wells", "Zinc chromate\n\nThinned 50%"),
+        ]
+        for (notes, title, note) in cases {
+            let text = BuildPhotoService.referenceText(fromNotes: notes)
+            #expect(text.title == title && text.note == note, "\(notes ?? "nil")")
+        }
+    }
+
     // MARK: Exporting
 
     @Test func exportRemovesLocationByDefaultAndNamesFilesByDateAndCaption() async throws {

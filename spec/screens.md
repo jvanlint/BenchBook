@@ -558,9 +558,11 @@ star in its corner.
   selected photos.
 - Right-click one photo: Open, Quick Look, Open in Default App, Edit
   Details…, Mark as Completed (or Mark as WIP), Set as Project Photo (or
-  Remove as Project Photo), Tags ▸, Export…, Delete….
-- Right-click several: Open Side by Side, Mark as Completed, Tags ▸, Export 3
-  Photos…, Delete 3 Photos….
+  Remove as Project Photo), Tags ▸, Move to References, Export…, Delete….
+- Right-click several: Open Side by Side, Mark as Completed, Tags ▸, Move 3
+  Photos to References, Export 3 Photos…, Delete 3 Photos….
+- Move to References takes the photos out of the grid at once; image viewer
+  windows showing them close.
 - Deleting asks "Delete This Photo?" or "Delete 3 Photos?", with
   "This removes the photo, its notes and its saved copy from BenchBook. This
   can't be undone."
