@@ -133,7 +133,7 @@ struct ProjectTransferTests {
         try paints.addColour(.fs("36270"), usedFor: "Upper surfaces", to: project)
 
         let item = AftermarketItem(project: project, productName: "Ejection seat", manufacturer: "Quinta",
-                                   typeRaw: "resin", statusRaw: "inStash")
+                                   typeRaw: "seats", materialRaw: "resin", statusRaw: "inStash")
         item.productURL = URL(string: "https://example.com/seat")
         context.insert(item)
 
@@ -337,6 +337,24 @@ struct ProjectTransferTests {
         try backupWriter.finish()
         #expect(throws: ProjectFileError.notAProjectFile) { try open(backup) }
         #expect(try context.fetch(FetchDescriptor<Project>()).count == 1)
+    }
+
+    /// A file from before schema 7 can name a material as the type.
+    @Test func readsOldMaterialTypes() async throws {
+        let project = try await makeProject()
+        var package = try ProjectExporter(library: library)
+            .package(project, includePersonalDetails: true, appVersion: "1.3.0", schemaVersion: "6.0.0")
+        package.records.aftermarketItems[0].type = "resin"
+        package.records.aftermarketItems[0].material = nil
+        let url = folder.file("old.benchbookproject")
+        try ProjectExporter.write(package, to: url)
+        let file = try open(url)
+        defer { file.discard() }
+
+        let (otherContainer, otherLibrary) = try otherLibrary()
+        _ = try ProjectImporter(context: otherContainer.mainContext, library: otherLibrary).importProject(file, mode: .add)
+        let item = try #require(try otherContainer.mainContext.fetch(FetchDescriptor<AftermarketItem>()).first)
+        #expect(item.typeRaw == "other" && item.materialRaw == "resin")
     }
 
     @Test func writesTheFormatsValueTypes() async throws {

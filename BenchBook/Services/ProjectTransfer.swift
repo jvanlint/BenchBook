@@ -175,7 +175,7 @@ struct ProjectExporter {
             records.aftermarketItems.append(AftermarketItemRecord(
                 id: item.id, createdAt: item.createdAt, updatedAt: item.updatedAt, projectId: project.id,
                 productName: item.productName, manufacturer: item.manufacturer, productNumber: nonEmpty(item.productNumber),
-                type: item.typeRaw, status: item.statusRaw, scaleCompatibility: nonEmpty(item.scaleCompatibility),
+                type: item.typeRaw, material: item.materialRaw, status: item.statusRaw, scaleCompatibility: nonEmpty(item.scaleCompatibility),
                 productUrl: item.productURL?.absoluteString, notes: nonEmpty(item.notes), imageAssetId: item.imageAsset?.id
             ))
         }
@@ -563,9 +563,12 @@ struct ProjectImporter {
             }
 
             for record in records.aftermarketItems {
+                // Files from before schema 7 can name a material as the type.
+                let kind = AftermarketType.normalised(type: record.type, material: record.material)
                 let item = AftermarketItem(id: newID(record.id), project: project, productName: record.productName,
-                                           manufacturer: record.manufacturer, typeRaw: record.type,
-                                           statusRaw: record.status, createdAt: record.createdAt)
+                                           manufacturer: record.manufacturer, typeRaw: kind.type,
+                                           materialRaw: kind.material, statusRaw: record.status,
+                                           createdAt: record.createdAt)
                 item.productNumber = record.productNumber
                 item.scaleCompatibility = record.scaleCompatibility
                 item.productURL = record.productUrl.flatMap(URL.init(string:))

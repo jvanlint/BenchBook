@@ -507,7 +507,7 @@ aren't included."
 ![A project's Aftermarket tab](screens/aftermarket.png)
 
 A table: Picture, Part (name, with manufacturer and number underneath), Type,
-Scale or Fits, Status (a menu in the row), and Link (opens the product page).
+Material (empty for none), Scale or Fits, Status (a menu in the row), and Link (opens the product page).
 The header line: "3 parts · 1 considering". Add Part… is on the right.
 
 Right-click: Edit…, Open Product Page, Delete Part…. Deleting: "Their details
@@ -521,7 +521,11 @@ parts you're using or considering for this build."
 `Views/Aftermarket/AftermarketEditorView.swift`
 
 "New Part" or "Edit Part": Name ("e.g. 50th Anniversary 2015"), Manufacturer
-("e.g. Galaxy Models"), Product Number ("Optional"), Type (a menu), Status (a
+("e.g. Galaxy Models"), Product Number ("Optional"), Type (a menu: Decals, Masks, Wheels, Tracks,
+Guns and barrels, Ordnance, Cockpit and interior, Seats, Engine, Exhaust,
+Undercarriage, Figures, Detail set, Conversion, Other), Material (a menu: None,
+then Resin, Photo-etch, 3D printed, Metal, Brass, Plastic, Rubber or vinyl,
+Other; new parts start with None), Status (a
 menu, each status with its icon), Scale or Fits ("e.g. 1:48, Tamiya F-16C",
 starting with the project's scale), Product Page ("https://…"), and Notes
 ("Optional").

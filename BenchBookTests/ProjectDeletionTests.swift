@@ -51,7 +51,8 @@ struct ProjectDeletionTests {
         let parts = AftermarketService(context: context, library: library)
         var draft = AftermarketDraft()
         draft.productName = "Seat"
-        draft.type = .resin
+        draft.type = .interior
+        draft.material = .resin
         draft.status = .inStash
         let item = try parts.create(in: project, from: draft)
         try await parts.setImage(from: Fixtures.writeJPEG(to: folder.file("\(name)-seat.jpg")), on: item)

@@ -66,6 +66,13 @@ struct AftermarketEditorView: View {
                         Text(type.displayName).tag(type)
                     }
                 }
+                Picker("Material", selection: $draft.material) {
+                    Text("None").tag(AftermarketMaterial?.none)
+                    Divider()
+                    ForEach(AftermarketMaterial.allCases) { material in
+                        Text(material.displayName).tag(Optional(material))
+                    }
+                }
                 Picker("Status", selection: $draft.status) {
                     ForEach(AftermarketStatus.allCases) { status in
                         Label(status.displayName, systemImage: status.systemImage).tag(status)

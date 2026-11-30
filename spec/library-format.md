@@ -318,7 +318,8 @@ A colour a project needs and the paint chosen for it. Either can be missing.
 | productName | text | Required, not empty. |
 | manufacturer | text | Required; empty allowed. |
 | productNumber | text? | |
-| type | text | `decals`, `resin`, `photoEtch`, `printed3D`, `masks`, `metal`, `wheels`, `figures` or `other`. |
+| type | text | What the part is: `decals`, `masks`, `wheels`, `tracks`, `guns`, `ordnance`, `interior`, `seats`, `engine`, `exhaust`, `undercarriage`, `figures`, `detailSet`, `conversion` or `other`. Before 7.0.0 it could also be `resin`, `photoEtch`, `printed3D` or `metal`; reading one of those with no `material` gives type `other` with that material. A value this version doesn't know shows as Other and is kept. |
+| material | text? | What it's made of: `resin`, `photoEtch`, `printed3D`, `metal`, `brass`, `plastic`, `rubber` or `other`. Left out for none, as for decals and masks. Schema 7. A value this version doesn't know shows as Other and is kept. |
 | status | text | `considering`, `ordered`, `inStash`, `using`, `used` or `notUsing`. |
 | scaleCompatibility | text? | e.g. "1:48, Tamiya F-16C". |
 | productUrl | url? | http or https only. |
@@ -567,6 +568,7 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 4.0.0 | Projects use kits (#44): `kits.projectId`; `projects.manufacturer`, `projects.scale` and `projects.kitNumber` are removed. Upgrading a 3.0.0 library (or reading an older backup) adds a line to the end of each project's notes with whichever of those three are filled in, `Kit: <manufacturer> · <kitNumber> · <scale>`, after a blank line, unless it's already the last line. Not localized. No kits are created. |
 | 5.0.0 | Paint standards, match and type (#42): `paints.standardSystem`, `paints.match`, `paints.type`, `projectPaints.standardSystem`. Upgrading a 4.0.0 library (or reading an older backup) splits each `paints.standardCode` and `projectPaints.standard` into a system and a code, following [Reading standard text](behaviour.md#reading-standard-text). Nothing is lost: text that isn't recognised is kept whole as Multiple or Custom. Match and type start empty. |
 | 6.0.0 | Custom mixes (#42): `paints.isMix`, `paintMixParts`. Additive: a 5.0.0 library reads as 6.0.0 with no mixes. |
+| 7.0.0 | Aftermarket materials (#50): `aftermarketItems.material`, and new `type` values. Upgrading a 6.0.0 library (or reading an older backup or project file) turns each item with type `resin`, `photoEtch`, `printed3D` or `metal` and no material into type `other` with that material. Other types are unchanged and have no material. |
 
 ## Mac app changes
 

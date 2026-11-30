@@ -30,6 +30,7 @@ struct AftermarketService {
             project: project,
             productName: "",
             typeRaw: draft.type.rawValue,
+            materialRaw: draft.material?.rawValue,
             statusRaw: draft.status.rawValue
         )
         context.insert(item)
@@ -131,6 +132,7 @@ struct AftermarketService {
         item.manufacturer = draft.manufacturer.trimmedOrNil ?? ""
         item.productNumber = draft.productNumber.trimmedOrNil
         item.typeRaw = draft.type.rawValue
+        item.materialRaw = draft.material?.rawValue
         item.statusRaw = draft.status.rawValue
         item.scaleCompatibility = draft.scaleCompatibility.trimmedOrNil
         item.productURL = draft.parsedURL

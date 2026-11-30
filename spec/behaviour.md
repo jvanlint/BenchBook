@@ -444,7 +444,7 @@ Fields searched:
 | Project | name, subject, its kits' brand, name, scale and number, markings, notes |
 | Kit | brand, name, number, notes. Each copy is listed. |
 | Paint | brand, range, code, name, standard, notes |
-| Aftermarket item | product name, manufacturer, product number, type name, scale, notes, product page host |
+| Aftermarket item | product name, manufacturer, product number, type name, material name, scale, notes, product page host |
 | Reference | title (or the fallback title), kind name, tags, file name, source link, text, note, channel, site name, description, image note text, PDF markup text, video moment title and note |
 | Build photo | caption, "Build Photo", stage name, tags, file name, the whole notes, box note text |
 

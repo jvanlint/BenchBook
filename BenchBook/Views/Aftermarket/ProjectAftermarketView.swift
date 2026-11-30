@@ -129,7 +129,11 @@ struct ProjectAftermarketView: View {
             TableColumn("Type", value: \.typeName, comparator: .localizedStandard) { item in
                 Text(item.typeName)
             }
-            .width(min: 70, ideal: 100)
+            .width(min: 70, ideal: 110)
+            TableColumn("Material", value: \.materialName, comparator: .localizedStandard) { item in
+                Text(item.materialName)
+            }
+            .width(min: 70, ideal: 90)
             TableColumn("Scale or Fits") { item in
                 Text(item.scaleCompatibility ?? "")
                     .foregroundStyle(.secondary)

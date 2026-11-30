@@ -243,7 +243,7 @@ final class SearchIndex {
         aftermarketEntries = items
             .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
             .map { item in
-                let texts = [item.productName, item.manufacturer, item.productNumber ?? "", item.typeName,
+                let texts = [item.productName, item.manufacturer, item.productNumber ?? "", item.typeName, item.materialName,
                              item.scaleCompatibility ?? "", item.notes ?? "", item.productURL?.host() ?? ""]
                 return (item, texts.filter { !$0.isEmpty }.map(SearchField.init))
             }

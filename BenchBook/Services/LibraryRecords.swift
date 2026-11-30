@@ -260,6 +260,7 @@ nonisolated struct AftermarketItemRecord: Codable, Equatable, Sendable {
     var manufacturer: String
     var productNumber: String?
     var type: String
+    var material: String?
     var status: String
     var scaleCompatibility: String?
     var productUrl: String?

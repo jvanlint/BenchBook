@@ -1,22 +1,70 @@
 import Foundation
 
-/// What kind of part an aftermarket item is. Stored as `AftermarketItem.typeRaw`.
+/// What an aftermarket part is. Stored as `AftermarketItem.typeRaw`; what
+/// it's made of is `AftermarketMaterial`.
 nonisolated enum AftermarketType: String, CaseIterable, Identifiable, Sendable {
-    case decals, resin, photoEtch, printed3D, masks, metal, wheels, figures, other
+    case decals, masks, wheels, tracks, guns, ordnance, interior, seats, engine, exhaust,
+         undercarriage, figures, detailSet, conversion, other
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
         case .decals: String(localized: "Decals")
+        case .masks: String(localized: "Masks")
+        case .wheels: String(localized: "Wheels")
+        case .tracks: String(localized: "Tracks")
+        case .guns: String(localized: "Guns and barrels")
+        case .ordnance: String(localized: "Ordnance")
+        case .interior: String(localized: "Cockpit and interior")
+        case .seats: String(localized: "Seats")
+        case .engine: String(localized: "Engine")
+        case .exhaust: String(localized: "Exhaust")
+        case .undercarriage: String(localized: "Undercarriage")
+        case .figures: String(localized: "Figures")
+        case .detailSet: String(localized: "Detail set")
+        case .conversion: String(localized: "Conversion")
+        case .other: String(localized: "Other")
+        }
+    }
+
+    /// Before schema 7 (#50), a type could name a material instead. Those
+    /// become part Other with that material; everything else is unchanged.
+    /// Used by the upgrade and when reading project files from older apps.
+    static func normalised(type: String, material: String?) -> (type: String, material: String?) {
+        guard material == nil, let old = AftermarketMaterial(oldType: type) else { return (type, material) }
+        return (Self.other.rawValue, old.rawValue)
+    }
+}
+
+/// What an aftermarket part is made of. Stored as
+/// `AftermarketItem.materialRaw`; nil for none, as for decals and masks.
+nonisolated enum AftermarketMaterial: String, CaseIterable, Identifiable, Sendable {
+    case resin, photoEtch, printed3D, metal, brass, plastic, rubber, other
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
         case .resin: String(localized: "Resin")
         case .photoEtch: String(localized: "Photo-etch")
         case .printed3D: String(localized: "3D printed")
-        case .masks: String(localized: "Masks")
-        case .metal: String(localized: "Metal parts")
-        case .wheels: String(localized: "Wheels")
-        case .figures: String(localized: "Figures")
+        case .metal: String(localized: "Metal")
+        case .brass: String(localized: "Brass")
+        case .plastic: String(localized: "Plastic")
+        case .rubber: String(localized: "Rubber or vinyl")
         case .other: String(localized: "Other")
+        }
+    }
+
+    /// The material an old (schema 6) type named, if it named one.
+    init?(oldType: String) {
+        switch oldType {
+        case "resin": self = .resin
+        case "photoEtch": self = .photoEtch
+        case "printed3D": self = .printed3D
+        case "metal": self = .metal
+        default: return nil
         }
     }
 }
@@ -57,9 +105,17 @@ nonisolated enum AftermarketStatus: String, CaseIterable, Identifiable, Sendable
 extension AftermarketItem {
     /// Nil if the store holds a type this version doesn't know about.
     var type: AftermarketType? { AftermarketType(rawValue: typeRaw) }
+    /// Nil for none, or a material this version doesn't know about.
+    var material: AftermarketMaterial? { materialRaw.flatMap(AftermarketMaterial.init(rawValue:)) }
     var status: AftermarketStatus? { AftermarketStatus(rawValue: statusRaw) }
 
-    var typeName: String { type?.displayName ?? typeRaw }
+    /// Unknown types, from a newer app, show as Other.
+    var typeName: String { (type ?? .other).displayName }
+    /// Empty for none. An unknown material shows as Other.
+    var materialName: String {
+        guard materialRaw != nil else { return "" }
+        return (material ?? .other).displayName
+    }
     var statusName: String { status?.displayName ?? statusRaw }
     /// Unknown statuses sort last.
     var statusRank: Int { status?.rank ?? AftermarketStatus.allCases.count }
@@ -93,6 +149,8 @@ struct AftermarketDraft: Equatable {
     var manufacturer = ""
     var productNumber = ""
     var type = AftermarketType.decals
+    /// Nil for none.
+    var material: AftermarketMaterial?
     var status = AftermarketStatus.considering
     var scaleCompatibility = ""
     var productURL = ""
@@ -110,6 +168,7 @@ struct AftermarketDraft: Equatable {
         manufacturer = item.manufacturer
         productNumber = item.productNumber ?? ""
         type = item.type ?? .other
+        material = item.materialRaw == nil ? nil : (item.material ?? .other)
         status = item.status ?? .considering
         scaleCompatibility = item.scaleCompatibility ?? ""
         productURL = item.productURL?.absoluteString ?? ""

@@ -10,11 +10,12 @@ import SwiftData
 /// add, so they're lightweight. Schema 4 links kits to projects and removes
 /// the project's own kit fields, after copying them into its notes.
 /// Schema 5 splits paint standards into a system and a code. Schema 6 adds
-/// mixes, which only adds, so it's lightweight.
+/// mixes, which only adds, so it's lightweight. Schema 7 adds an aftermarket
+/// item's material and moves material-style types into it.
 enum BenchBookMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
         [BenchBookSchemaV1.self, BenchBookSchemaV2.self, BenchBookSchemaV3.self, BenchBookSchemaV4.self,
-         BenchBookSchemaV5.self, BenchBookSchemaV6.self]
+         BenchBookSchemaV5.self, BenchBookSchemaV6.self, BenchBookSchemaV7.self]
     }
 
     static var stages: [MigrationStage] {
@@ -34,6 +35,12 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
                 didMigrate: splitPaintStandards
             ),
             .lightweight(fromVersion: BenchBookSchemaV5.self, toVersion: BenchBookSchemaV6.self),
+            .custom(
+                fromVersion: BenchBookSchemaV6.self,
+                toVersion: BenchBookSchemaV7.self,
+                willMigrate: nil,
+                didMigrate: splitAftermarketMaterials
+            ),
         ]
     }
 
@@ -79,6 +86,21 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
     }
 }
 
+extension BenchBookMigrationPlan {
+    /// Old types that named a material (resin, photo-etch, 3D printed,
+    /// metal) become part Other with that material. Only rows with no
+    /// material yet are changed, so running it again is safe.
+    fileprivate static func splitAftermarketMaterials(_ context: ModelContext) throws {
+        for item in try context.fetch(FetchDescriptor<BenchBookSchemaV7.AftermarketItem>())
+        where item.materialRaw == nil {
+            let split = AftermarketType.normalised(type: item.typeRaw, material: nil)
+            if split.type != item.typeRaw { item.typeRaw = split.type }
+            if split.material != nil { item.materialRaw = split.material }
+        }
+        try context.save()
+    }
+}
+
 /// The line the 4.0.0 upgrade adds to a project's notes, e.g.
 /// "Kit: Italeri · 1234 · 1:72".
 nonisolated enum KitDetailsNote {
@@ -103,7 +125,7 @@ nonisolated enum KitDetailsNote {
 }
 
 /// The current version of each model. Update these when a new schema ships.
-typealias CurrentSchema = BenchBookSchemaV6
+typealias CurrentSchema = BenchBookSchemaV7
 typealias Project = CurrentSchema.Project
 typealias Reference = CurrentSchema.Reference
 typealias ManagedAsset = CurrentSchema.ManagedAsset
