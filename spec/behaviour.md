@@ -990,6 +990,37 @@ or a 2 × 2 grid for four. The user can switch between row and grid. Build
 photos compare the same way, and can be dropped into a comparison next to
 reference images.
 
+## Getting started
+
+**Welcome.** The first time BenchBook opens, it decides once whether to
+welcome the user: if the library has no projects, kits or paints, the welcome
+sheet appears; otherwise it never appears by itself, even if the library is
+later emptied. Tags don't count, as they only exist on other things. Help ›
+Welcome to BenchBook shows it again at any time. Unit tests and the
+`Screenshots` debug store never show it.
+
+**Starting points.** While the library has no projects, kits or paints, the
+main window offers New Project, Add Kits (opens the Kits catalogue) and Add
+Paints (opens the Paints catalogue). After that the usual empty states take
+over. No sample records are ever added.
+
+**Tips.** Each appears once, when it becomes useful, and goes away for good
+when closed. The three References tips come one at a time, in the order
+below: each waits until the one before it is closed. The Safari tip is
+skipped when the extension is already on or Safari is too old for it.
+
+| Tip | When | Where |
+|---|---|---|
+| Add Research from Anywhere: "Drag images, PDFs or links onto any project in the sidebar to add them there, even when it isn't the one you're looking at." | The project shown has a reference | Above the References grid |
+| Save Pages from Safari: "Turn on the BenchBook extension in Safari to save pages, images and PDFs to a project from the toolbar or the right-click menu." With Open Safari Settings. | The project shown has a reference, the extension is off, and Safari is new enough for it | Above the References grid |
+| Tag Your References: "Tags find references across all your projects. Drag references onto a tag in the sidebar, or choose Edit Tags (⌃⌘T)." | The project shown has three or more references | Above the References grid |
+| Describe What You See: "Draw a box around a feature, such as a panel line or a weathering pattern, then write a note about it." | An image is open in the viewer | Pointing at Draw Box |
+| Paints to Buy: "Paints this project needs that you don't own go on the Shopping List in the sidebar." | A project's Paint tab shows paints to buy | Pointing at "N to buy" |
+
+On Windows, the welcome and starting points behave the same. Tips keep the
+same moments and text, shown in Windows' own way (a `TeachingTip`), and the
+Safari tip becomes one for the Edge and Chrome extension once it exists.
+
 ## Settings
 
 | Setting | Default |

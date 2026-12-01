@@ -2,6 +2,7 @@ import AppKit
 import QuickLook
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// The References section: a filter bar and a grid of tiles, newest first.
 struct ReferencesView: View {
@@ -50,8 +51,25 @@ struct ReferencesView: View {
     @State private var scrollPosition = ScrollPosition()
     /// So empty space below the last row can start a selection rectangle.
     @State private var viewportHeight: CGFloat = 0
+    @State private var safari = SafariExtension()
+    private let addResearchTip = AddResearchTip()
+    private let safariTip = SafariExtensionTip()
+    private let tagTip = TagReferencesTip()
 
     private static let gridSpace = "referenceGrid"
+
+    /// Tips that appear once each, as the project fills up.
+    private var tips: some View {
+        VStack(spacing: 8) {
+            TipView(addResearchTip)
+            TipView(safariTip) { action in
+                if action.id == SafariExtensionTip.openSettingsAction {
+                    safari.openSafariSettings()
+                }
+            }
+            TipView(tagTip)
+        }
+    }
 
     init(project: Project, filter: Binding<ReferenceFilter>, revealID: Binding<UUID?>,
          onAddFiles: @escaping () -> Void, onNewNote: @escaping () -> Void) {
@@ -100,6 +118,27 @@ struct ReferencesView: View {
                         grid
                     }
                 }
+            }
+        }
+        .onChange(of: references.count, initial: true) { _, count in
+            ReferenceTipState.referenceCount = count
+        }
+        .task(id: appearsActive) {
+            guard appearsActive else { return }
+            await safari.refresh()
+            let isOff = safari.state == .off && safari.outdatedSafariVersion == nil
+            ReferenceTipState.safariExtensionIsOff = isOff
+            // With the extension on, unusable or unknown, there's no Safari tip to wait for.
+            if !isOff { ReferenceTipState.safariTipDone = true }
+        }
+        .task {
+            for await status in addResearchTip.statusUpdates {
+                if case .invalidated = status { ReferenceTipState.addResearchTipDone = true }
+            }
+        }
+        .task {
+            for await status in safariTip.statusUpdates {
+                if case .invalidated = status { ReferenceTipState.safariTipDone = true }
             }
         }
         .onChange(of: references.map(\.updatedAt), initial: true) {
@@ -160,6 +199,9 @@ struct ReferencesView: View {
     private var grid: some View {
         ScrollViewReader { proxy in
         ScrollView {
+            // Tips scroll with the tiles, so they can never make the window taller.
+            VStack(spacing: 16) {
+            tips
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
                 ForEach(visibleReferences) { reference in
                     tile(reference)
@@ -171,6 +213,7 @@ struct ReferencesView: View {
                         .onAppear { marquee.onScreen.insert(reference.id) }
                         .onDisappear { marquee.onScreen.remove(reference.id) }
                 }
+            }
             }
             .padding(20)
             .frame(maxWidth: .infinity, minHeight: viewportHeight, alignment: .top)

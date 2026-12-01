@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// A Project's Paint section: the colours this build needs and the paint
 /// chosen for each.
@@ -68,6 +69,7 @@ struct ProjectPaintView: View {
                     .foregroundStyle(.secondary)
                 Label("\(toBuy) to buy", systemImage: "cart")
                     .foregroundStyle(.orange)
+                    .popoverTip(ShoppingListTip(), arrowEdge: .bottom)
             }
             if unchosen > 0 {
                 Text("·")

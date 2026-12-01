@@ -57,7 +57,11 @@ project opens on References.
 
 **Empty states**:
 
-- No projects: "No Projects. Create a project for each build to keep its
+- An empty library (no projects, kits or paints): "Get Started. Start a
+  project for a build you're researching, or begin with the kits in your
+  stash or the paints on your rack." with New Project, Add Kits and Add
+  Paints. See [Getting started](behaviour.md#getting-started).
+- No projects, but kits or paints: "No Projects. Create a project for each build to keep its
   references, paint and aftermarket parts together." with New Project.
 - No project selected: "No Project Selected. Select a project in the sidebar."
 - A tag that no longer exists: "Tag Not Found. This tag may have been deleted
@@ -750,6 +754,25 @@ project couldn't be exported." or the messages in
 On Windows the commands go in the project's right-click menu and the command
 bar (there's no menu bar), and the dialogs are `ContentDialog`s with the same
 text, "Show in Explorer" in place of Show in Finder.
+
+## Welcome
+
+`Views/WelcomeView.swift`
+
+A sheet over the main window, shown once for a new library and from Help ›
+Welcome to BenchBook (on Windows, from Settings › About). The app icon,
+"Welcome to BenchBook", then four rows, each with an icon, a title and a
+sentence:
+
+- **A Project for Each Build**: "Keep a build's references, paint, aftermarket parts and build photos together, from first research to the finished model."
+- **Your Stash and Paint Rack**: "Catalogue the kits you own and the paints you have. Paints a project needs that you don't own go on the Shopping List."
+- **Research from Anywhere**: "Drag in images, PDFs and links, or save pages from Safari and the Share menu. Draw boxes on images to note what matters." (Windows: "…or save pages from your browser.")
+- **Projects That Travel**: "Export a project and open it in BenchBook on another Mac or on Windows." (Windows: "…on another PC or on a Mac.")
+
+Then Continue (Return).
+
+The tips, and where they appear, are in
+[Getting started](behaviour.md#getting-started).
 
 ## Settings
 

@@ -29,12 +29,18 @@ struct NoteAction {
     var newNote: () -> Void
 }
 
+/// Shows the welcome sheet in the focused window.
+struct WelcomeAction {
+    var show: () -> Void
+}
+
 extension FocusedValues {
     @Entry var projectActions: ProjectActions?
     @Entry var workspaceSection: Binding<WorkspaceSection>?
     /// Nil when no Project is shown or a note is already open.
     @Entry var noteAction: NoteAction?
     @Entry var searchAction: SearchAction?
+    @Entry var welcomeAction: WelcomeAction?
     /// Nil when no References are selected.
     @Entry var tagAction: TagAction?
 }
@@ -45,6 +51,7 @@ struct BenchBookCommands: Commands {
     @FocusedValue(\.noteAction) private var noteAction
     @FocusedValue(\.searchAction) private var searchAction
     @FocusedValue(\.tagAction) private var tagAction
+    @FocusedValue(\.welcomeAction) private var welcomeAction
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -106,6 +113,14 @@ struct BenchBookCommands: Commands {
                 projectActions?.deleteProject?()
             }
             .disabled(projectActions?.deleteProject == nil)
+        }
+
+        // BenchBook has no help book, so the welcome takes Help's place.
+        CommandGroup(replacing: .help) {
+            Button("Welcome to BenchBook") {
+                welcomeAction?.show()
+            }
+            .disabled(welcomeAction == nil)
         }
 
         CommandGroup(before: .sidebar) {

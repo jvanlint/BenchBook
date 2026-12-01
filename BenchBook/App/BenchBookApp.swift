@@ -8,6 +8,10 @@ struct BenchBookApp: App {
     /// Starts Sparkle at launch, so its scheduled checks run.
     private let updater = AppUpdater.shared
 
+    init() {
+        Onboarding.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             switch library {

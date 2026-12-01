@@ -31,6 +31,7 @@ struct ContentView: View {
     @State private var transferError: String?
     @State private var projectToExport: Project?
     @State private var isImportingProject = false
+    @State private var isShowingWelcome = false
 
     private var searchQuery: SearchQuery {
         SearchQuery(text: searchText, tags: Set(searchTokens.map(\.normalizedName)))
@@ -92,6 +93,9 @@ struct ContentView: View {
             searchText = String(searchText.dropLast(typed.count)).trimmingCharacters(in: .whitespaces)
         }
         .focusedSceneValue(\.searchAction, SearchAction { isSearchFocused = true })
+        .sheet(isPresented: $isShowingWelcome) {
+            WelcomeView()
+        }
         .sheet(item: $editorRequest) { request in
             ProjectEditorView(request: request) { project in
                 selection = .project(project.id)
@@ -165,6 +169,8 @@ struct ContentView: View {
         ))
         .focusedSceneValue(\.projectActions, editorRequest == nil ? projectActions : nil)
         .onAppear(perform: restoreSelection)
+        .onAppear(perform: offerWelcome)
+        .focusedSceneValue(\.welcomeAction, WelcomeAction { isShowingWelcome = true })
         // Choosing something in the sidebar leaves search.
         .onChange(of: selection) { endSearch() }
         .onChange(of: selection?.projectID) { _, id in
@@ -236,6 +242,18 @@ struct ContentView: View {
             )
             // A fresh workspace per Project, so each one opens on References.
             .id(project.id)
+        } else if projects.isEmpty, Onboarding.libraryIsEmpty(modelContext) {
+            // A new library: start with a build, the stash or the paint rack.
+            ContentUnavailableView {
+                Label("Get Started", systemImage: "hammer")
+            } description: {
+                Text("Start a project for a build you're researching, or begin with the kits in your stash or the paints on your rack.")
+            } actions: {
+                Button("New Project") { editorRequest = .new }
+                    .buttonStyle(.borderedProminent)
+                Button("Add Kits") { selection = .kits }
+                Button("Add Paints") { selection = .paints }
+            }
         } else if projects.isEmpty {
             ContentUnavailableView {
                 Label("No Projects", systemImage: "hammer")
@@ -387,6 +405,14 @@ struct ContentView: View {
             default: break
             }
         }
+    }
+
+    /// Shows the welcome the first time a new, empty library opens.
+    private func offerWelcome() {
+        guard !Onboarding.isQuiet,
+              Onboarding.takeWelcome(libraryIsEmpty: Onboarding.libraryIsEmpty(modelContext))
+        else { return }
+        isShowingWelcome = true
     }
 
     /// Reopens the project last used in the app or share sheet.

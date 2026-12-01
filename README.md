@@ -28,6 +28,7 @@ What BenchBook 1.3 does:
 - PDF markup: read a PDF with page thumbnails, zoom and find, and add numbered notes, highlights and arrows in six colours. Export Marked-Up Copy… saves a separate PDF with them drawn in. The original PDF is never changed.
 - Compare images side by side: select two to four images and choose Open Side by Side (or press Return). Each image zooms on its own; the Notes and Info panel follows the image you last clicked. Switch between a row and a grid, double-click an image to fill the window, and drag images in from any project's gallery to add or replace one.
 - Export and import a project as a `.benchbookproject` file, a standard ZIP that BenchBook for Windows reads and writes too.
+- Getting started: a welcome sheet for a new library (Help › Welcome to BenchBook shows it again), New Project, Add Kits and Add Paints while the library is empty, and tips that appear once each as features become useful.
 - Backup and restore of the whole library, and updates through Sparkle.
 - Local SwiftData persistence, with originals copied byte-for-byte into an app-managed file library.
 
@@ -239,6 +240,8 @@ To try the app without touching your real library, launch a Debug build with a s
 ```sh
 open BenchBook.app --args -BenchBookStoreName BenchBookScratch
 ```
+
+To see the welcome sheet and the tips again, add `-BenchBookResetOnboarding YES` (Debug builds only). The welcome appears only if that store is empty.
 
 ## Project status
 

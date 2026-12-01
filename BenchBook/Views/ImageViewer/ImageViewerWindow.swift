@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// Root of an image viewer window. The window's value is the ID of a
 /// reference image or a build photo, so previous/next simply changes it.
@@ -269,6 +270,7 @@ struct ImageViewer: View {
             .keyboardShortcut("d")
             .disabled(image == nil)
             .help("Draw a box around a feature, then describe it (⌘D)")
+            .popoverTip(DrawBoxTip())
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
