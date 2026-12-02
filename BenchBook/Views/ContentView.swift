@@ -370,6 +370,8 @@ struct ContentView: View {
         switch outcome {
         case .restored: String(localized: "Library Restored")
         case .failed: String(localized: "Restore Didn't Finish")
+        case .deleted: String(localized: "Library Deleted")
+        case .deleteFailed: String(localized: "Couldn't Delete Library")
         }
     }
 
@@ -377,8 +379,10 @@ struct ContentView: View {
         switch outcome {
         case .restored(let date, let previous):
             String(localized: "Your library is back as it was on \(date.formatted(date: .long, time: .shortened)). The library you had before is kept in “\(previous.lastPathComponent)”, also listed in Settings › Backup.")
-        case .failed(let message):
+        case .failed(let message), .deleteFailed(let message):
             message
+        case .deleted:
+            String(localized: "BenchBook has started again with a new, empty library. Your backups, and any libraries kept from earlier restores, haven't been touched.")
         }
     }
 

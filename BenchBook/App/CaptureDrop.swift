@@ -91,4 +91,5 @@ nonisolated final class PromisedFile: @unchecked Sendable {
 
 extension Logger {
     nonisolated static let capture = Logger(subsystem: "com.jasonvanlint.BenchBook", category: "Capture")
+    nonisolated static let library = Logger(subsystem: "com.jasonvanlint.BenchBook", category: "Library")
 }

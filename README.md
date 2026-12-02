@@ -29,7 +29,7 @@ What BenchBook 1.3 does:
 - Compare images side by side: select two to four images and choose Open Side by Side (or press Return). Each image zooms on its own; the Notes and Info panel follows the image you last clicked. Switch between a row and a grid, double-click an image to fill the window, and drag images in from any project's gallery to add or replace one.
 - Export and import a project as a `.benchbookproject` file, a standard ZIP that BenchBook for Windows reads and writes too.
 - Getting started: a welcome sheet for a new library (Help › Welcome to BenchBook shows it again), New Project, Add Kits and Add Paints while the library is empty, and tips that appear once each as features become useful.
-- Backup and restore of the whole library, and updates through Sparkle.
+- Backup and restore of the whole library, Delete Library (with Back Up and Delete) in Settings › Library, and updates through Sparkle.
 - Local SwiftData persistence, with originals copied byte-for-byte into an app-managed file library.
 
 Planned: paints read from instruction sheets (#32), the Chromium extension (#8), and sync (#47).

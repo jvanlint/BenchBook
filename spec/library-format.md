@@ -412,6 +412,41 @@ half-restored library or lose their current one.
 4. **Tell the user** once the app opens: restored, or why not, with a way to
    show the earlier library in Explorer or Finder.
 
+## Deleting the library
+
+Delete Library replaces the whole library with a new, empty one. Like a
+restore, it must never leave a half-deleted library.
+
+1. **Back up first**, if the user chooses Back Up and Delete: write a normal
+   backup, then read it back and check every file against its manifest
+   (step 1 of a restore, without building a store). If the backup is
+   cancelled or fails, nothing is deleted.
+2. **Schedule**: write `BenchBook Delete.json` beside the store, holding the
+   process id of the app that asked, then quit and reopen (Windows: restart).
+3. **Move aside**, at launch, before the store opens, and only once the app
+   that asked has quit. Check that it has really quit: on the Mac, the
+   sandbox refuses to signal another process, and that refusal means it's
+   still running. First make a complete, empty store in the current schema
+   in `BenchBook New` beside the store. Then move the store (with `-wal` and
+   `-shm`) and the library folder into `BenchBook Deleted`, and the new
+   store into place straight away. Something else may open the library by
+   its path at any moment (on the Mac, the system's Spotlight indexing does,
+   with only some of the model), and if it finds no store it makes its own,
+   which the app then can't open. If any move fails,
+   undo every move made so far, in reverse, and tell the user the library
+   hasn't changed. If `BenchBook Deleted` already exists, don't delete:
+   it may be the only copy of an earlier library.
+4. **Open** a new, empty store and library folder as on first launch. If it
+   won't open, put the deleted library back: move whatever is in the way
+   into `BenchBook Not Opened YYYY-MM-DD HH.mm.ss`, move everything in
+   `BenchBook Deleted` back, and tell the user.
+5. **Remove** `BenchBook Deleted` once the new store has opened, at the same
+   launch. A `BenchBook Deleted` folder found at any other time is left
+   alone.
+
+Libraries kept from earlier restores (`BenchBook Before Restore …`), backups
+and settings are never touched.
+
 ## Project file
 
 One project, moved between libraries: from one Mac to another, from a Mac to

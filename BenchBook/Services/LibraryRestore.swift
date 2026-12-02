@@ -13,10 +13,13 @@ enum LibraryRestore {
         var backupDate: Date
     }
 
-    /// The result of a restore, shown once after launch.
+    /// The result of a restore or a library deletion, shown once after launch.
     enum Outcome: Equatable {
         case restored(backupDate: Date, previous: URL)
         case failed(String)
+        /// A new, empty library replaced the deleted one.
+        case deleted
+        case deleteFailed(String)
     }
 
     /// Unpacks a backup next to the library and checks that its files are
@@ -67,19 +70,29 @@ enum LibraryRestore {
 
     /// Opens a new BenchBook, which waits for this one to quit and then
     /// finishes the restore, and quits this one.
-    static func relaunch(onFailure: @escaping (String) -> Void) {
+    static func relaunch(onFailure: @escaping (Error) -> Void) {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         // Debug runs keep their -BenchBookStoreName.
         configuration.arguments = Array(ProcessInfo.processInfo.arguments.dropFirst())
+        // The new BenchBook waits for this one to quit before it finishes
+        // launching, so don't wait for it to report back before quitting.
+        var handled = false
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
             DispatchQueue.main.async {
+                guard !handled else { return }
+                handled = true
                 if let error {
-                    onFailure(String(localized: "BenchBook couldn't reopen itself (\(error.localizedDescription)). Quit BenchBook and open it again to finish restoring."))
+                    onFailure(error)
                 } else {
                     NSApp.terminate(nil)
                 }
             }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            guard !handled else { return }
+            handled = true
+            NSApp.terminate(nil)
         }
     }
 
@@ -158,14 +171,20 @@ enum LibraryRestore {
     }
 
     /// False if it's still running after 30 seconds.
-    private static func waitForExit(of processID: Int32) -> Bool {
+    nonisolated static func waitForExit(of processID: Int32) -> Bool {
         guard processID != ProcessInfo.processInfo.processIdentifier else { return true }
         let deadline = Date.now.addingTimeInterval(30)
-        while kill(processID, 0) == 0 {
+        while isRunning(processID) {
             guard Date.now < deadline else { return false }
             Thread.sleep(forTimeInterval: 0.1)
         }
         return true
+    }
+
+    /// The sandbox refuses to signal other processes, so `kill` fails with
+    /// EPERM for one that's still running. Only ESRCH means it has gone.
+    nonisolated static func isRunning(_ processID: Int32) -> Bool {
+        kill(processID, 0) == 0 || errno == EPERM
     }
 }
 

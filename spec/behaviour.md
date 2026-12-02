@@ -370,6 +370,16 @@ apart from its references.
   3 image notes, 2 PDF markups, 8 paints from its paint list, 2 aftermarket
   parts and 5 build photos".
 
+**Delete Library** (in Settings › Library) removes the whole library:
+every project, reference, kit, paint, tag and saved file. It first warns
+with what will go, with counts and space used, and when the library was last
+backed up. Back Up and Delete… makes a backup, checks it, and deletes only if
+that worked. Delete Without Backup asks again. BenchBook then quits and
+reopens with a new, empty library, and says so. Backups, libraries kept from
+earlier restores, settings and tips are kept; the welcome sheet doesn't
+appear again, but Get Started does, as the library is empty. How the files
+are handled is in [library-format.md](library-format.md#deleting-the-library).
+
 **Clean up** (in Settings) removes leftovers from interrupted work: unused
 assets, files in `Originals` or `Thumbnails` with no asset, leftover partial
 files, and posters with no reference.

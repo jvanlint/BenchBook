@@ -1,3 +1,4 @@
+import OSLog
 import SwiftData
 import SwiftUI
 
@@ -19,8 +20,27 @@ final class LibraryEnvironment {
     init() throws {
         // A restore confirmed before relaunch replaces the library before it opens.
         location = PersistenceController.location
-        restoreNotice = RestoreNotice(location.flatMap { LibraryRestore.finishPending(for: $0) })
-        container = try PersistenceController.makeContainer()
+        // So does a deletion: the old library is moved aside first.
+        let deletion = location.flatMap { LibraryDeletion.finishPending(for: $0) }
+        var outcome = deletion ?? location.flatMap { LibraryRestore.finishPending(for: $0) }
+        do {
+            container = try PersistenceController.makeContainer()
+        } catch {
+            if let location { LibraryDeletion.logFilesBesideStore(location, after: error) }
+            // A library moved aside for deletion is only removed once a new
+            // one opens. If it won't, the deleted library is put back.
+            guard let location, LibraryDeletion.hasDeletedLibrary(for: location),
+                  (try? LibraryDeletion.putBack(for: location)) != nil
+            else { throw error }
+            container = try PersistenceController.makeContainer()
+            outcome = .deleteFailed(String(localized: "BenchBook couldn't open a new library, so your library has been put back as it was. \(error.localizedDescription)"))
+        }
+        restoreNotice = RestoreNotice(outcome)
+        // The new library opened in place of the one deleted at this launch,
+        // so that one can go for good. Anything else is left for the user.
+        if let location, deletion == .deleted, outcome == .deleted {
+            LibraryDeletion.removeDeletedLibrary(for: location)
+        }
         assetLibrary = PersistenceController.makeAssetLibrary()
         thumbnails = ThumbnailStore(library: assetLibrary)
 

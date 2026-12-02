@@ -198,6 +198,16 @@ nonisolated enum LibraryBackup {
         }
     }
 
+    /// Reads a finished backup back and checks every file against its
+    /// manifest, without keeping anything. Throws as `unpack` does.
+    @discardableResult
+    static func verify(_ archive: URL) throws -> BackupManifest {
+        let staging = FileManager.default.temporaryDirectory
+            .appending(path: "BenchBook Verify \(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: staging) }
+        return try unpack(archive, into: staging)
+    }
+
     // MARK: Restore
 
     /// Unpacks a backup into the empty folder `staging` and checks every

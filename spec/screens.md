@@ -820,6 +820,42 @@ Settings page.
   interrupted import. BenchBook also does this at launch."), and "Clear
   thumbnails" with Clear Thumbnails ("Deletes the gallery's thumbnails. Each is
   made again from its file when it's next shown.").
+- Delete Library, last: "Delete this library" with Delete Library… (in red),
+  explained as "Removes every project, kit, paint, tag and saved file, then
+  reopens BenchBook with a new, empty library. You can back it up first."
+  It warns "Delete Your Library?" with a bulleted list, one item per line:
+
+  ```
+  This removes:
+  • 12 projects
+  • 340 references
+  • 85 kits
+  • 610 paints
+  • 24 tags
+  • 4.2 GB of saved files
+
+  BenchBook then quits and reopens with a new, empty library. Your backups,
+  and libraries kept from earlier restores, aren't touched.
+
+  Last backed up 13 November 2026 at 09:41. This can't be undone.
+  ```
+
+  Only counts above zero are listed, and "This removes everything in your
+  library." if there are none; "Not backed up yet." if never backed up. Buttons: Back Up and Delete…
+  (the default), Delete Without Backup (destructive) and Cancel.
+  - Back Up and Delete… asks where to save, as Back Up Library… does, then
+    shows "Backing up…" with progress, "Checking the backup…" and
+    "Reopening BenchBook…". If the backup fails: "The backup didn't finish,
+    so your library hasn't been deleted." with the reason.
+  - Delete Without Backup asks "Delete Without a Backup?", with "There's no
+    backup of this library, so everything in it will be gone for good." or
+    "Anything added or changed since your last backup, on 13 November 2026
+    at 09:41, will be gone for good." Buttons: Delete Library (destructive)
+    and Cancel.
+  - After reopening: "Library Deleted. BenchBook has started again with a
+    new, empty library. Your backups, and any libraries kept from earlier
+    restores, haven't been touched." If it couldn't: "Couldn't Delete
+    Library", with why, and the library unchanged.
 
 ![Settings: Library](screens/settings-library.png)
 

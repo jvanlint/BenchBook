@@ -14,7 +14,7 @@ struct SettingsView: View {
             }
             Tab("Library", systemImage: "externaldrive") {
                 LibrarySettings()
-                    .frame(height: 600)
+                    .frame(height: 720)
             }
             Tab("Backup", systemImage: "externaldrive.badge.timemachine") {
                 BackupSettings()
@@ -126,9 +126,18 @@ private struct LibrarySettings: View {
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.thumbnailStore) private var thumbnailStore
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.libraryLocation) private var location
+    @AppStorage(AppSettings.lastBackupKey) private var lastBackup: Double = 0
 
     @State private var usage: LibraryUsage?
     @State private var status: String?
+    /// What will be deleted, while the warning is shown.
+    @State private var deletionWarning: String?
+    @State private var isConfirmingWithoutBackup = false
+    /// Backing up, checking or reopening; nil when nothing's under way.
+    @State private var deletionStep: String?
+    @State private var backupProgress = BackupProgress()
+    @State private var errorMessage: String?
 
     var body: some View {
         Form {
@@ -183,9 +192,138 @@ private struct LibrarySettings: View {
                         .foregroundStyle(.secondary)
                 }
             }
+
+            Section("Delete Library") {
+                LabeledContent {
+                    Button("Delete Library…", role: .destructive) {
+                        deletionWarning = deletionSummary
+                    }
+                    .disabled(location == nil || deletionStep != nil)
+                } label: {
+                    Text("Delete this library")
+                    Text("Removes every project, kit, paint, tag and saved file, then reopens BenchBook with a new, empty library. You can back it up first.")
+                }
+                if let deletionStep {
+                    if let fraction = backupProgress.fraction {
+                        ProgressView(value: fraction) { Text(deletionStep) }
+                    } else {
+                        HStack {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text(deletionStep)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
         .task { await measure() }
+        .confirmationDialog(
+            "Delete Your Library?",
+            isPresented: Binding(get: { deletionWarning != nil }, set: { if !$0 { deletionWarning = nil } }),
+            presenting: deletionWarning
+        ) { _ in
+            Button("Back Up and Delete…", action: backUpAndDelete)
+                .keyboardShortcut(.defaultAction)
+            Button("Delete Without Backup", role: .destructive) { isConfirmingWithoutBackup = true }
+            Button("Cancel", role: .cancel) {}
+        } message: { summary in
+            Text(summary)
+        }
+        .alert("Delete Without a Backup?", isPresented: $isConfirmingWithoutBackup) {
+            Button("Delete Library", role: .destructive, action: deleteAndReopen)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(withoutBackupMessage)
+        }
+        .alert(
+            "Something Went Wrong",
+            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
+    }
+
+    // MARK: Delete library
+
+    /// What will go, one item per line, then what happens next.
+    private var deletionSummary: String {
+        func count<T: PersistentModel>(_ type: T.Type) -> Int {
+            (try? modelContext.fetchCount(FetchDescriptor<T>())) ?? 0
+        }
+        func phrase(_ resource: LocalizedStringResource) -> String {
+            String(AttributedString(localized: resource).inflected().characters)
+        }
+        var parts: [String] = []
+        let projects = count(Project.self), references = count(Reference.self), kits = count(Kit.self),
+            paints = count(Paint.self), tags = count(Tag.self)
+        if projects > 0 { parts.append(phrase("^[\(projects) project](inflect: true)")) }
+        if references > 0 { parts.append(phrase("^[\(references) reference](inflect: true)")) }
+        if kits > 0 { parts.append(phrase("^[\(kits) kit](inflect: true)")) }
+        if paints > 0 { parts.append(phrase("^[\(paints) paint](inflect: true)")) }
+        if tags > 0 { parts.append(phrase("^[\(tags) tag](inflect: true)")) }
+        if let usage, usage.total > 0 {
+            parts.append(String(localized: "\(usage.total.formatted(.byteCount(style: .file))) of saved files"))
+        }
+        let contents = parts.isEmpty
+            ? String(localized: "This removes everything in your library.")
+            : String(localized: "This removes:") + "\n" + parts.map { "• \($0)" }.joined(separator: "\n")
+        return contents + "\n\n"
+            + String(localized: "BenchBook then quits and reopens with a new, empty library. Your backups, and libraries kept from earlier restores, aren't touched.")
+            + "\n\n" + String(localized: "\(lastBackupText) This can't be undone.")
+    }
+
+    private var lastBackupText: String {
+        _ = lastBackup // Redraw when it changes.
+        guard let date = AppSettings.lastBackup() else { return String(localized: "Not backed up yet.") }
+        return String(localized: "Last backed up \(date.formatted(date: .long, time: .shortened)).")
+    }
+
+    private var withoutBackupMessage: String {
+        guard let date = AppSettings.lastBackup() else {
+            return String(localized: "There's no backup of this library, so everything in it will be gone for good.")
+        }
+        return String(localized: "Anything added or changed since your last backup, on \(date.formatted(date: .long, time: .shortened)), will be gone for good.")
+    }
+
+    /// Backs up to a file the user chooses, checks the backup, and only then deletes.
+    private func backUpAndDelete() {
+        guard let location, let destination = BackupRun.chooseDestination() else { return }
+        deletionStep = String(localized: "Backing up…")
+        Task {
+            do {
+                let manifest = try await BackupRun.run(location, context: modelContext, to: destination, progress: backupProgress)
+                lastBackup = manifest.createdAt.timeIntervalSince1970
+                deletionStep = String(localized: "Checking the backup…")
+                try await Task.detached(priority: .userInitiated) { _ = try LibraryBackup.verify(destination) }.value
+            } catch {
+                deletionStep = nil
+                errorMessage = String(localized: "The backup didn't finish, so your library hasn't been deleted. \(error.localizedDescription)")
+                return
+            }
+            deleteAndReopen()
+        }
+    }
+
+    /// Deleting happens as BenchBook reopens, before the library opens.
+    private func deleteAndReopen() {
+        guard let location else { return }
+        do {
+            try LibraryDeletion.schedule(for: location)
+        } catch {
+            deletionStep = nil
+            errorMessage = String(localized: "Your library couldn't be deleted, so it hasn't been changed. \(error.localizedDescription)")
+            return
+        }
+        deletionStep = String(localized: "Reopening BenchBook…")
+        LibraryRestore.relaunch { error in
+            LibraryDeletion.cancel(for: location)
+            deletionStep = nil
+            errorMessage = String(localized: "BenchBook couldn't reopen itself (\(error.localizedDescription)), so your library hasn't been deleted.")
+        }
     }
 
     /// The folder holding the store and the file library, without a trailing slash.
@@ -334,52 +472,21 @@ private struct BackupSettings: View {
         return String(localized: "Last backed up \(date.formatted(date: .long, time: .shortened)).")
     }
 
-    private var currentCounts: BackupManifest.Counts {
-        BackupManifest.Counts(
-            projects: (try? modelContext.fetchCount(FetchDescriptor<Project>())) ?? 0,
-            references: (try? modelContext.fetchCount(FetchDescriptor<Reference>())) ?? 0,
-            paints: (try? modelContext.fetchCount(FetchDescriptor<Paint>())) ?? 0
-        )
-    }
+    private var currentCounts: BackupManifest.Counts { BackupRun.counts(in: modelContext) }
 
     // MARK: Back up
 
     private func backUp() {
-        guard let location else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.benchBookBackup]
-        panel.nameFieldStringValue = "BenchBook Backup \(Date.now.formatted(.iso8601.year().month().day()))"
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let destination = panel.url else { return }
-
-        do {
-            try modelContext.save()
-        } catch {
-            errorMessage = error.localizedDescription
-            return
-        }
-        let counts = currentCounts
-        let version = CurrentSchema.versionIdentifier
-        let schemaVersion = "\(version.major).\(version.minor).\(version.patch)"
-        let appVersion = Bundle.main.shortVersion
-        let progress = progress
-        progress.fraction = 0
+        guard let location, let destination = BackupRun.chooseDestination() else { return }
         status = nil
         Task {
             do {
-                let manifest = try await Task.detached(priority: .userInitiated) {
-                    try LibraryBackup.backUp(
-                        location, to: destination, appVersion: appVersion, schemaVersion: schemaVersion, counts: counts
-                    ) { fraction in
-                        Task { @MainActor in progress.update(fraction) }
-                    }
-                }.value
+                let manifest = try await BackupRun.run(location, context: modelContext, to: destination, progress: progress)
                 lastBackup = manifest.createdAt.timeIntervalSince1970
                 status = String(localized: "Backed up \(Self.summary(manifest)) to “\(destination.lastPathComponent)”.")
             } catch {
                 errorMessage = error.localizedDescription
             }
-            progress.fraction = nil
         }
     }
 
@@ -433,7 +540,9 @@ private struct BackupSettings: View {
             errorMessage = error.localizedDescription
             return
         }
-        LibraryRestore.relaunch { message in errorMessage = message }
+        LibraryRestore.relaunch { error in
+            errorMessage = String(localized: "BenchBook couldn't reopen itself (\(error.localizedDescription)). Quit BenchBook and open it again to finish restoring.")
+        }
     }
 
     private func cancelRestore() {
@@ -454,6 +563,46 @@ private struct BackupSettings: View {
             errorMessage = error.localizedDescription
         }
         listPreviousLibraries()
+    }
+}
+
+/// Backs up the open library, from Settings › Backup or before deleting it.
+private enum BackupRun {
+    /// Asks where to save the backup; nil if the user cancels.
+    static func chooseDestination() -> URL? {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.benchBookBackup]
+        panel.nameFieldStringValue = "BenchBook Backup \(Date.now.formatted(.iso8601.year().month().day()))"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK else { return nil }
+        return panel.url
+    }
+
+    static func counts(in context: ModelContext) -> BackupManifest.Counts {
+        BackupManifest.Counts(
+            projects: (try? context.fetchCount(FetchDescriptor<Project>())) ?? 0,
+            references: (try? context.fetchCount(FetchDescriptor<Reference>())) ?? 0,
+            paints: (try? context.fetchCount(FetchDescriptor<Paint>())) ?? 0
+        )
+    }
+
+    /// Saves pending changes, then writes the backup, reporting progress.
+    static func run(_ location: LibraryLocation, context: ModelContext, to destination: URL,
+                    progress: BackupProgress) async throws -> BackupManifest {
+        try context.save()
+        let counts = counts(in: context)
+        let version = CurrentSchema.versionIdentifier
+        let schemaVersion = "\(version.major).\(version.minor).\(version.patch)"
+        let appVersion = Bundle.main.shortVersion
+        progress.fraction = 0
+        defer { progress.fraction = nil }
+        return try await Task.detached(priority: .userInitiated) {
+            try LibraryBackup.backUp(
+                location, to: destination, appVersion: appVersion, schemaVersion: schemaVersion, counts: counts
+            ) { fraction in
+                Task { @MainActor in progress.update(fraction) }
+            }
+        }.value
     }
 }
 
