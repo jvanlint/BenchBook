@@ -127,9 +127,20 @@ struct PaintCSVImporter {
         "rlm": "RLM", "rlm code": "RLM", "bs": "BS", "bs381c": "BS", "ral": "RAL", "ana": "ANA",
     ]
 
+    /// How a paint list import differs from importing a user's file.
+    struct Options {
+        /// Only rows in these ranges, folded as `PaintIdentity.words`. Nil is every row.
+        var ranges: Set<String>?
+        /// Leaves paints already in the catalogue exactly as they are,
+        /// counting them as unchanged.
+        var keepsExisting = false
+        /// False leaves saving to the caller, so several files save at once.
+        var saves = true
+    }
+
     let context: ModelContext
 
-    func importCSV(_ text: String) throws -> Summary {
+    func importCSV(_ text: String, options: Options = Options()) throws -> Summary {
         let rows = CSVParser.parse(text)
         guard let header = rows.first else { throw ImportError.empty }
 
@@ -165,6 +176,7 @@ struct PaintCSVImporter {
             identity.brand = value(.brand)
             identity.range = value(.range)
             identity.code = value(.code)
+            if let ranges = options.ranges, !ranges.contains(PaintIdentity.words(identity.range)) { continue }
             if identity.missingRequiredField {
                 summary.problems.append(String(localized: "Line \(row.line): a paint needs a brand and a code."))
                 continue
@@ -175,6 +187,10 @@ struct PaintCSVImporter {
                 continue
             }
             let existing = try service.existingPaint(identityKey: key)
+            if existing != nil, options.keepsExisting {
+                summary.unchanged += 1
+                continue
+            }
             let before = existing.map { PaintDraft(paint: $0) }
             // Blank cells keep what's there: the paint's values, or a new
             // paint's empty ones.
@@ -245,7 +261,7 @@ struct PaintCSVImporter {
         }
 
         // One save for the whole file: it all imports, or nothing does.
-        try service.save()
+        if options.saves { try service.save() }
         return summary
     }
 

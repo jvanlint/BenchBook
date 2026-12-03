@@ -870,6 +870,76 @@ in the identity key, so `AK 480` matches `AK480`. Mixes are never matched.
   and skipped.
 - The whole file saves at once: it all imports, or nothing does.
 
+### Paint lists
+
+Ready-made lists of a brand's paints, published on the website so BenchBook
+can offer them when a library is new and from Paints › Add Paint Lists…. They
+are fetched when needed and never bundled. The website's
+`tools/paint-lists.py` checks the lists and writes the manifest.
+
+**Where.** The manifest is
+`https://jvanlint.github.io/BenchBook-Site/assets/paints/paint-lists.json`,
+and each list is a CSV file beside it. A Debug build reads another manifest
+from `-BenchBookPaintListsURL <url>`.
+
+**The manifest:**
+
+```json
+{
+  "format": 1,
+  "lists": [
+    {
+      "file": "Tamiya_paints.csv",
+      "brand": "Tamiya",
+      "paints": 286,
+      "ranges": [
+        { "name": "Acrylic XF", "paints": 51, "type": "Alcohol-compatible acrylic",
+          "swatches": ["#333333", "#734834"] }
+      ]
+    }
+  ]
+}
+```
+
+- `format` is 1. A higher number means a newer BenchBook is needed: "These
+  paint lists need a newer version of BenchBook."
+- `file` is a file name in the manifest's folder. Anything else, such as a
+  path or an address, is skipped.
+- `type` is a [paint type](#paint-types) CSV name, present when every paint in
+  the range has that type. `swatches` holds up to eight `#RRGGBB` colours from
+  across the range, for the swatch strip, and is left out when the range has
+  no swatch colours.
+- Unknown keys are ignored. A list with no ranges, or a range with no name, is
+  skipped. A brand can have several lists; a brand and range is in one list
+  only.
+
+**A list file** is a [paint CSV](#import) with exactly these columns, in this
+order: `Brand,Range,Code,Name,Type,Standard,Colour`. One brand per file;
+brand, range, code and name are required; Type is a CSV name; Standard is
+written as text ("FS 34092 / RLM 71"); Colour is `#RRGGBB` or empty. There's no
+Owned column: a list is a catalogue, not a stash. UTF-8, LF line endings.
+
+**Adding lists:**
+
+- The user ticks ranges, grouped by brand. Ticking a brand ticks all its
+  ranges.
+- Each list with a ticked range is downloaded once, and only the ticked
+  ranges' rows are imported (range compared folded, as in the identity key).
+- A paint already in the catalogue is left exactly as it is, ownership,
+  name, swatch and all, and counted as already there. So adding a list twice,
+  or a list that overlaps the catalogue, changes nothing.
+- New paints are not owned.
+- All the ticked ranges save at once: they all go in, or nothing does.
+- The summary: "1,021 paints added." and, only when there are any, "12
+  paints already in your catalogue." and up to ten problems.
+
+**Fetching.** HTTPS only, from the manifest's own host, with User-Agent
+`BenchBook`. Nothing about the user or the library is sent. A request gives
+up after 20 seconds. The manifest can be at most 1 MB, and a list 5 MB. A
+failure shows "Couldn't load the paint lists." with the reason ("You're not
+connected to the internet." or the system's message) and Try Again; nothing
+is added.
+
 ### Export
 
 - Columns: `Brand,Range,Code,Name,Standard,Standard Code,Match,Type,Colour`,
@@ -1005,8 +1075,11 @@ reference images.
 **Welcome.** The first time BenchBook opens, it decides once whether to
 welcome the user: if the library has no projects, kits or paints, the welcome
 sheet appears; otherwise it never appears by itself, even if the library is
-later emptied. Tags don't count, as they only exist on other things. Help ›
-Welcome to BenchBook shows it again at any time. Unit tests and the
+later emptied. Tags don't count, as they only exist on other things. Its steps
+offer the website's [paint lists](#paint-lists) and Scalemates import of kits
+and paints, then show what the library now holds (see
+[Welcome](screens.md#welcome)). Help › Welcome to BenchBook shows it again at
+any time. Unit tests and the
 `Screenshots` debug store never show it.
 
 **Starting points.** While the library has no projects, kits or paints, the
@@ -1025,6 +1098,7 @@ skipped when the extension is already on or Safari is too old for it.
 | Save Pages from Safari: "Turn on the BenchBook extension in Safari to save pages, images and PDFs to a project from the toolbar or the right-click menu." With Open Safari Settings. | The project shown has a reference, the extension is off, and Safari is new enough for it | Above the References grid |
 | Tag Your References: "Tags find references across all your projects. Drag references onto a tag in the sidebar, or choose Edit Tags (⌃⌘T)." | The project shown has three or more references | Above the References grid |
 | Describe What You See: "Draw a box around a feature, such as a panel line or a weathering pattern, then write a note about it." | An image is open in the viewer | Pointing at Draw Box |
+| Start with a Paint List: "Add the ranges you use from BenchBook's paint lists, with codes, names, colour standards and swatches." With Add Paint Lists…. Not shown to anyone who has seen the welcome's paint step. | The Paints screen is open | Above the paints table |
 | Paints to Buy: "Paints this project needs that you don't own go on the Shopping List in the sidebar." | A project's Paint tab shows paints to buy | Pointing at "N to buy" |
 
 On Windows, the welcome and starting points behave the same. Tips keep the

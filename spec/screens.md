@@ -392,8 +392,8 @@ menu order with Not Set last. A mix's Name has "Mix" after it, with its recipe
 as help, and its Owned box can't be ticked. Above it: Brand ▸, Range ▸ and Type ▸ menus
 ("Tamiya (286)", "Lacquer (40)", "Not Set (900)"; the label reads "Type Not
 Set" when that's chosen), Owned Only,
-and the count ("286 of 1,267 paints · 40 owned"). Toolbar: Import ▸ (Import
-CSV…, Import from Scalemates…; "Import paints from a CSV file, or mark the
+and the count ("286 of 1,267 paints · 40 owned"). Toolbar: Import ▸ (Add
+Paint Lists…, Import CSV…, Import from Scalemates…; "Import paints from a CSV file, or mark the
 paints in a Scalemates stash export as owned"), Export CSV…, Add Mix (a flask; "Add a custom mix, with a recipe of paints from
 the catalogue"), Add Paint.
 
@@ -417,10 +417,12 @@ the catalogue"), Add Paint.
   ownership and notes out when sharing.", with "Include whether you own each
   paint" and "Include notes", both off.
 
-Empty: "No Paints. Add the paints you use, import a CSV file with Brand,
-Range, Code, Name, Standard, Type, Colour and Owned columns, or import your
-paint stash from Scalemates.", with Add Paint, Import CSV… and Import from
-Scalemates…. With filters
+Empty: "No Paints. Add the ranges you use from BenchBook's paint lists,
+import your paint stash from Scalemates, or add paints yourself.", with Add
+Paint Lists…, Import from Scalemates…, Import CSV… and Add Paint.
+
+The [Start with a Paint List](behaviour.md#getting-started) tip sits above the
+table. With filters
 that hide everything: "No Matching Paints. No paints match the chosen brand,
 range, type and ownership.", with Show All Paints.
 
@@ -760,19 +762,71 @@ text, "Show in Explorer" in place of Show in Finder.
 `Views/WelcomeView.swift`
 
 A sheet over the main window, shown once for a new library and from Help ›
-Welcome to BenchBook (on Windows, from Settings › About). The app icon,
-"Welcome to BenchBook", then four rows, each with an icon, a title and a
-sentence:
+Welcome to BenchBook (on Windows, from Settings › About). Four steps, each
+with Back (from the second step) at the bottom left; Return chooses the
+step's main button.
+
+**1. Welcome.** The app icon, "Welcome to BenchBook", then four rows, each
+with an icon, a title and a sentence:
 
 - **A Project for Each Build**: "Keep a build's references, paint, aftermarket parts and build photos together, from first research to the finished model."
 - **Your Stash and Paint Rack**: "Catalogue the kits you own and the paints you have. Paints a project needs that you don't own go on the Shopping List."
 - **Research from Anywhere**: "Drag in images, PDFs and links, or save pages from Safari and the Share menu. Draw boxes on images to note what matters." (Windows: "…or save pages from your browser.")
 - **Projects That Travel**: "Export a project and open it in BenchBook on another Mac or on Windows." (Windows: "…on another PC or on a Mac.")
 
-Then Continue (Return).
+Then Continue.
 
-The tips, and where they appear, are in
-[Getting started](behaviour.md#getting-started).
+**2. Which Paints Do You Use?** "Tick the ranges on your paint rack.
+BenchBook adds their paints to your catalogue, with codes, names, colour
+standards and swatches." Below, the [paint list chooser](#add-paint-lists).
+Skip, and Add 1,021 Paints (disabled until a range is ticked; "Adding
+Paints…" while it works). Once added, the next step opens; a failure shows
+"Couldn't Add Paints" with the reason and stays on this step.
+
+**3. Already on Scalemates?** "If you keep your stash on Scalemates, export
+it there as a CSV file and import it here. Kits go into your Kits catalogue.
+Paints are marked as owned, and added if they're new." Two rows:
+
+- **Kits**, a shipping box, "Not imported", and Import Kits….
+- **Paints**, a palette, "Not imported", and Import Paints….
+
+Once a file is imported, its row's icon becomes a green checkmark, "Not
+imported" becomes what happened ("Added 37 Kits", "14 Paints Marked Owned, 3
+Added") and the file ('From "SCM-Stash-20261203.csv"'), and the button
+becomes Details… (the full summary, as the Kits or Paints screen shows it)
+and Import Again….
+
+Each opens a file dialog for a Scalemates export (the same import as the
+Kits and Paints screens), and a failure shows "Couldn't Import Kits" or
+"Couldn't Import Paints". Then Continue.
+
+**4. You're Ready.** "Your library has" and the counts that aren't zero:
+"1,021 paints, 14 owned" and "37 kits", or "Your library is empty." when there
+are none. "Start a project for your next build, or browse your kits and
+paints in the sidebar." Then Start Using BenchBook.
+
+Steps 2 to 4 keep their results when going Back. The tips, and where they
+appear, are in [Getting started](behaviour.md#getting-started).
+
+## Add paint lists
+
+`Views/Paint/PaintListChooser.swift`
+
+The chooser lists the website's [paint lists](behaviour.md#paint-lists),
+grouped by brand, brands and ranges in alphabetical order. Each brand has a tick box (mixed when
+only some of its ranges are ticked) with its paint count; under it, each
+range has a tick box, its name, its type ("Lacquer") and paint count, and a
+strip of its swatches. Below: "1,021 paints in 6 ranges", or "Tick the ranges
+you use." while none are.
+
+- While loading: a spinner and "Loading paint lists…".
+- On failure: "Couldn't load the paint lists.", the reason, and Try Again.
+
+**Add Paint Lists…** (Paints › Import menu, and the Paints screen's empty
+state) shows the chooser in a sheet titled "Add Paint Lists", with Cancel and
+Add 1,021 Paints. When it's done the sheet closes and "Added Paints" shows the
+summary ("1,021 paints added.", "12 paints already in your catalogue.").
+A failure shows "Couldn't Add Paints" and leaves the sheet open.
 
 ## Settings
 

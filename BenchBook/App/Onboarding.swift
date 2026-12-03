@@ -115,6 +115,21 @@ struct DrawBoxTip: Tip {
     var image: Image? { Image(systemName: "rectangle.dashed.badge.record") }
 }
 
+/// For people who never saw the welcome's paint step, such as those who
+/// used BenchBook before it had one.
+struct PaintListsTip: Tip {
+    static let addAction = "addPaintLists"
+
+    var title: Text { Text("Start with a Paint List") }
+    var message: Text? {
+        Text("Add the ranges you use from BenchBook's paint lists, with codes, names, colour standards and swatches.")
+    }
+    var image: Image? { Image(systemName: "paintpalette") }
+    var actions: [Action] {
+        Action(id: Self.addAction, title: "Add Paint Lists…")
+    }
+}
+
 struct ShoppingListTip: Tip {
     var title: Text { Text("Paints to Buy") }
     var message: Text? {

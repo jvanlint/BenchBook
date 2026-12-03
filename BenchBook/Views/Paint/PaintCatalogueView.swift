@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 import UniformTypeIdentifiers
 
 /// The library-wide paint catalogue: a sortable table. Searching is done
@@ -19,6 +20,7 @@ struct PaintCatalogueView: View {
     @State private var filter = PaintFilter()
     @State private var editorRequest: PaintEditorRequest?
     @State private var isImporting = false
+    @State private var isAddingPaintLists = false
     /// Whether the file being chosen is a Scalemates stash export.
     @State private var isImportingScalemates = false
     @State private var isChoosingExport = false
@@ -84,12 +86,13 @@ struct PaintCatalogueView: View {
                     .help("Show only paints you own")
 
                     Menu {
+                        Button("Add Paint Lists…") { isAddingPaintLists = true }
                         Button("Import CSV…") { chooseImport(scalemates: false) }
                         Button("Import from Scalemates…") { chooseImport(scalemates: true) }
                     } label: {
                         Label("Import", systemImage: "square.and.arrow.down")
                     }
-                    .help("Import paints from a CSV file, or mark the paints in a Scalemates stash export as owned")
+                    .help("Add BenchBook's paint lists, import paints from a CSV file, or mark the paints in a Scalemates stash export as owned")
 
                     Button("Export CSV…", systemImage: "square.and.arrow.up") { isChoosingExport = true }
                         .disabled(paints.isEmpty)
@@ -100,6 +103,13 @@ struct PaintCatalogueView: View {
 
                     Button("Add Paint", systemImage: "plus") { editorRequest = .new }
                         .help("Add a paint to the catalogue")
+                }
+            }
+            .sheet(isPresented: $isAddingPaintLists) {
+                NavigationStack {
+                    AddPaintListsSheet { summary in
+                        alert = (String(localized: "Added Paints"), PaintListChoice.message(for: summary))
+                    }
                 }
             }
             .sheet(item: $editorRequest) { request in
@@ -163,12 +173,13 @@ struct PaintCatalogueView: View {
             ContentUnavailableView {
                 Label("No Paints", systemImage: "paintpalette")
             } description: {
-                Text("Add the paints you use, import a CSV file with Brand, Range, Code, Name, Standard, Type, Colour and Owned columns, or import your paint stash from Scalemates.")
+                Text("Add the ranges you use from BenchBook's paint lists, import your paint stash from Scalemates, or add paints yourself.")
             } actions: {
-                Button("Add Paint") { editorRequest = .new }
+                Button("Add Paint Lists…") { isAddingPaintLists = true }
                     .buttonStyle(.borderedProminent)
-                Button("Import CSV…") { chooseImport(scalemates: false) }
                 Button("Import from Scalemates…") { chooseImport(scalemates: true) }
+                Button("Import CSV…") { chooseImport(scalemates: false) }
+                Button("Add Paint") { editorRequest = .new }
             }
         } else if visiblePaints.isEmpty, filter == PaintFilter(ownedOnly: true) {
             ContentUnavailableView {
@@ -187,7 +198,16 @@ struct PaintCatalogueView: View {
                 Button("Show All Paints") { filter = PaintFilter() }
             }
         } else {
-            table
+            VStack(spacing: 0) {
+                TipView(PaintListsTip()) { action in
+                    if action.id == PaintListsTip.addAction {
+                        PaintListsTip().invalidate(reason: .actionPerformed)
+                        isAddingPaintLists = true
+                    }
+                }
+                .padding([.horizontal, .top])
+                table
+            }
         }
     }
 
