@@ -1,0 +1,91 @@
+import Foundation
+
+/// The competition class an entry is in. Stored as `EntrySheet.entryClassRaw`.
+nonisolated enum EntryClass: String, CaseIterable, Identifiable, Sendable {
+    /// No limits on changes or aftermarket parts.
+    case open
+    /// Built from one kit's parts, with only the changes the show allows.
+    case outOfBox
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .open: String(localized: "Open")
+        case .outOfBox: String(localized: "Out of Box")
+        }
+    }
+}
+
+extension EntrySheet {
+    /// Unknown values, e.g. from a newer version, read as Open and are kept.
+    var entryClass: EntryClass {
+        get { EntryClass(rawValue: entryClassRaw) ?? .open }
+        set { entryClassRaw = newValue.rawValue }
+    }
+
+    /// The name on the cover: the sheet's own, or the project's.
+    var displayModelName: String {
+        modelName?.trimmedOrNil ?? project?.name ?? ""
+    }
+
+    /// The build photos chosen, in the order they're printed.
+    var photoItems: [EntrySheetItem] {
+        items.filter { $0.buildPhoto != nil }.sorted(by: EntrySheetItem.inOrder)
+    }
+
+    /// The reference images chosen, in the order they're printed.
+    var referenceItems: [EntrySheetItem] {
+        items.filter { $0.reference != nil }.sorted(by: EntrySheetItem.inOrder)
+    }
+
+    /// The work done list as printed: as the user wrote it, or, until they
+    /// edit it, what the project suggests.
+    @MainActor
+    var workDoneText: String {
+        workDone ?? project.map(EntrySheetRules.suggestedWorkDone(for:)) ?? ""
+    }
+}
+
+extension EntrySheetItem {
+    /// By position, then when added.
+    static func inOrder(_ lhs: EntrySheetItem, _ rhs: EntrySheetItem) -> Bool {
+        if lhs.position != rhs.position { return lhs.position < rhs.position }
+        if lhs.createdAt != rhs.createdAt { return lhs.createdAt < rhs.createdAt }
+        return lhs.id.uuidString < rhs.id.uuidString
+    }
+}
+
+/// What an entry sheet starts with, kept apart from the views so it's testable.
+enum EntrySheetRules {
+    /// One line per aftermarket part the project is using or has used, and
+    /// one per kit when it builds from more than one, e.g.
+    /// "• Eduard Cockpit set (FE1234) · Cockpit and interior, Photo-etch".
+    /// Empty when there's nothing to list.
+    static func suggestedWorkDone(for project: Project) -> String {
+        var lines: [String] = []
+        let kits = project.sortedKits
+        if kits.count > 1 {
+            lines += kits.map { String(localized: "Parts from \($0.displayName)") }
+        }
+        for item in project.sortedAftermarketItems where item.status == .using || item.status == .used {
+            var line = item.displayName
+            if let number = item.productNumber?.trimmedOrNil { line += " (\(number))" }
+            var details: [String] = []
+            if let type = item.type, type != .other { details.append(type.displayName) }
+            if !item.materialName.isEmpty { details.append(item.materialName) }
+            if !details.isEmpty { line += " · " + details.joined(separator: ", ") }
+            lines.append(line)
+        }
+        return lines.map { "• " + $0 }.joined(separator: "\n")
+    }
+
+    /// A new item's caption: the first line of a build photo's notes, or a
+    /// reference's note.
+    static func caption(for photo: BuildPhoto) -> String? { photo.caption }
+
+    static func caption(for reference: Reference) -> String? { reference.note?.trimmedOrNil }
+
+    /// Only images can be printed on the sheet.
+    static func canShow(_ reference: Reference) -> Bool { reference.kind == .image && reference.asset != nil }
+}

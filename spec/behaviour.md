@@ -335,6 +335,83 @@ apart from its references.
   together, or none are. There's no moving from References to Build Photos,
   and no copying either way.
 
+## Competition entry sheet
+
+A project can have one entry sheet: a PDF to hand in with the model at a
+competition, following what judges ask for in "accuracy to references" (the
+Model Expo guide, for example): a cover sheet, the work done, and the
+references for the colour scheme. The kit's paper instructions go in the
+folder separately, so the PDF doesn't include them.
+
+- **Opening**: the sheet has its own window, as it's used once or twice in a
+  build rather than every session: Project › Entry Sheet… (⌥⌘E), Entry
+  Sheet… when right-clicking a project, or the project header's Entry Sheet
+  button, which shows once the project has a sheet.
+- **Starting**: Start Entry Sheet in that window makes the sheet, or Add to
+  Entry Sheet when right-clicking build photos or image references, which
+  starts it if needed, adds them and brings the window forward. Nothing is
+  stored until then. Edits are saved as the user types, once typing pauses,
+  and when the window closes.
+- **Cover**: the model name (blank uses the project's name), then for each
+  of the project's kits, in the order they were added, its Manufacturer
+  (brand), Kit (name), Scale and Kit number from the Kits tab, then the class (`open` or `outOfBox`, shown as Open and
+  Out of Box), the show's category code, the entry number and the entrant's
+  name. Blank fields aren't printed, so an anonymous sheet has no name line.
+  Then the project photo (if there is one and Show the project photo is on;
+  its box notes aren't drawn), "About the model" text, and "The kit's
+  instructions are enclosed." unless that's turned off.
+- **Work done**: until the user edits it, the list is made from the project.
+  Each aftermarket part marked Using or Used gives one line, in the
+  Aftermarket tab's order: `• <manufacturer> <name> (<number>) · <type>,
+  <material>`, leaving out the number, a type of Other and a missing
+  material. When the project has more than one kit, each kit comes first, as
+  `• Parts from <kit>`. Once edited, the text is stored as typed, and an
+  emptied list stays empty. Fill In from Project goes back to the made list.
+  **Built out of the box** replaces the list with "Built from the kit with no
+  changes or additions." The list is kept, for if it's turned off again.
+- **Pictures**: build photos go under Work Done; image references (not PDFs or
+  other kinds) under Colour Scheme and Markings, after the finish notes. Each
+  is chosen from the project, at most once, and printed in the order the user
+  sets, with a caption. A build photo's caption starts as its caption (the
+  first line of its notes), a reference's as its note. Box notes are drawn on
+  the picture, numbered as in the image viewer, and their text is listed under
+  the caption: "1. Seam filled".
+- **Deleting** a photo or reference takes it off the sheet. Deleting the
+  project deletes the sheet.
+- **Export PDF…** saves `<project name> Entry Sheet.pdf` (the name cleaned as
+  for a project file). The sheet beside the form shows the same PDF.
+
+### Entry sheet PDF
+
+Black on white, for printing, on the system's default paper size (A4 in
+Australia; Windows: the default printer's paper, else A4), portrait, with
+48-point margins. Pages, in order:
+
+1. **Cover**: the model name (24 pt bold), each kit's filled fields
+   ("Manufacturer: Tamiya", "Kit: Mosquito FB Mk.VI", "Scale: 1:48",
+   "Kit number: 61062"), then the entry's ("Class: Out of Box", Category, Entry
+   number, Entrant), all 12 pt with the label semibold, then the
+   project photo, "About the Model" with its text, and the instructions line
+   (11 pt italic, grey).
+2. **Work Done**, on a new page: the out-of-the-box line or the list
+   (11 pt), then the build photos.
+3. **Colour Scheme and Markings**, straight after, only when there are finish
+   notes or reference images: the finish notes, then the images.
+
+- Headings are 16 pt semibold and stay on the same page as the start of what
+  follows them.
+- Pictures are centred, as wide as the margins allow but no taller than 42%
+  of the space between them (45% for the cover photo), and never scaled up by
+  more than 1.5 times. A picture that doesn't fit what's left of a page
+  starts a new one. A picture whose file can't be read is left out.
+- Text that doesn't fit carries on over the next page.
+- Every page has a footer, centred, 8 pt grey: the model name, category and
+  entry number, joined with " · ", then " — Page 2 of 4". That way, loose
+  pages can be matched up.
+
+Fonts are the system's, so the text wraps a little differently on each
+platform. That's fine; the order and contents are what matter.
+
 ## Moving and copying references
 
 - **Move to project**: the reference changes project and keeps everything.
@@ -349,9 +426,9 @@ apart from its references.
 
 | Deleting | Also deletes | Never deletes |
 |---|---|---|
-| Project | its references, project paints, aftermarket items and build photos | kits (they stay in the catalogue, in no project, with their status), paints, tags |
-| Reference | its tag links, video moments, markups and poster file | the asset, unless nothing else uses it |
-| Build photo | its tag links and box notes; clears the project photo if it was that | the asset, unless nothing else uses it |
+| Project | its references, project paints, aftermarket items, build photos and entry sheet | kits (they stay in the catalogue, in no project, with their status), paints, tags |
+| Reference | its tag links, video moments, markups, poster file and place on the entry sheet | the asset, unless nothing else uses it |
+| Build photo | its tag links, box notes and place on the entry sheet; clears the project photo if it was that | the asset, unless nothing else uses it |
 | Tag | its links | references, build photos |
 | Paint | its ownership record, and a mix's recipe lines | — refused while any project paint or recipe uses it |
 | Aftermarket item | — | its image asset, unless nothing else uses it |
@@ -391,8 +468,8 @@ a Windows PC, or the same library later. The file format and the merge rules
 are in [Project file](library-format.md#project-file); in short:
 
 - **Export Project…** saves one project as a `.benchbookproject` file. Kit
-  prices and paint ownership are left out unless the user ticks "Include kit
-  prices and paint ownership".
+  prices, paint ownership and the entrant's name on the entry sheet are left
+  out unless the user ticks "Include kit prices, paint ownership and your name".
 - **Import Project…** adds the file's project to the library. Paints already
   in the catalogue and tags already in the library are used, not duplicated or
   changed. A kit another project is building stays there.
@@ -431,6 +508,7 @@ touched, which includes:
 - editing the project's details or status, or choosing its project photo;
 - adding, editing, moving, copying or deleting its references, build photos,
   notes, markups, paints or aftermarket items;
+- changing its entry sheet;
 - adding a kit to it or removing one (moving a kit updates both projects);
 - adding or removing tags on its references or build photos.
 

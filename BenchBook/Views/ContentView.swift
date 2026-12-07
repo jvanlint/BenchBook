@@ -12,6 +12,7 @@ struct ContentView: View {
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.restoreNotice) private var restoreNotice
 
     @State private var selection: SidebarItem?
@@ -339,6 +340,7 @@ struct ContentView: View {
             addFiles: selectedProject.map { _ in { isAddingFiles = true } },
             deleteProject: selectedProject.map { project in { projectPendingDeletion = project } },
             exportProject: selectedProject.map { project in { projectToExport = project } },
+            openEntrySheet: selectedProject.map { project in { openWindow(id: EntrySheetWindow.id, value: project.id) } },
             importProject: { isImportingProject = true }
         )
     }
@@ -398,6 +400,7 @@ struct ContentView: View {
     }
 
     private func closeWindows(of project: Project) {
+        dismissWindow(id: EntrySheetWindow.id, value: project.id)
         ImageViewerRequests.shared.willDelete(project.references.map(\.id) + project.buildPhotos.map(\.id))
         for photo in project.buildPhotos {
             dismissWindow(id: ImageViewerWindow.id, value: photo.id)

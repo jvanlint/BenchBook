@@ -483,6 +483,7 @@ struct BuildPhotosView: View {
             Divider()
             tagsMenu(for: targets)
             Button("Move to References") { moveToReferences(targets) }
+            Button("Add to Entry Sheet") { addToEntrySheet(targets) }
             Divider()
             Button("Export…") { export(targets) }
             Divider()
@@ -498,6 +499,7 @@ struct BuildPhotosView: View {
             stageButton(for: targets)
             tagsMenu(for: targets)
             Button("Move \(targets.count) Photos to References") { moveToReferences(targets) }
+            Button("Add \(targets.count) Photos to Entry Sheet") { addToEntrySheet(targets) }
             Divider()
             Button("Export \(targets.count) Photos…") { export(targets) }
             Divider()
@@ -641,6 +643,16 @@ struct BuildPhotosView: View {
         ImageViewerRequests.shared.willDelete(chosen.map(\.id))
         perform { try service.delete(chosen) }
         selection.subtract(chosen.map(\.id))
+    }
+
+    /// Adds the photos to the project's entry sheet, starting one if needed,
+    /// and brings its window forward to show them.
+    private func addToEntrySheet(_ targets: [BuildPhoto]) {
+        perform {
+            let entrySheets = EntrySheetService(context: modelContext)
+            try entrySheets.add(targets, to: try entrySheets.sheet(for: project))
+            openWindow(id: EntrySheetWindow.id, value: project.id)
+        }
     }
 
     private func perform(_ action: () throws -> Void) {

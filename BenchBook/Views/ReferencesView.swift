@@ -568,6 +568,7 @@ struct ReferencesView: View {
             Button("Edit Tags…") { tagEditing = TagEditingTarget(references: targets) }
                 .keyboardShortcut("t", modifiers: [.command, .control])
             transferMenus(for: targets)
+            entrySheetButton(for: targets)
             Divider()
             Button("Delete \(targets.count) References…", role: .destructive) { pendingDeletion = targets }
         }
@@ -615,8 +616,27 @@ struct ReferencesView: View {
         Divider()
         Button(reference.kind == .note ? "Edit Note…" : "Edit Details…") { detailsReference = reference }
         transferMenus(for: [reference])
+        entrySheetButton(for: [reference])
         Divider()
         Button("Delete…", role: .destructive) { pendingDeletion = [reference] }
+    }
+
+    /// Add to Entry Sheet, for the images among the targets: only images
+    /// print on the sheet. Starts the sheet if needed and shows its window.
+    @ViewBuilder
+    private func entrySheetButton(for targets: [Reference]) -> some View {
+        let images = targets.filter { EntrySheetRules.canShow($0) }
+        if !images.isEmpty {
+            Button(images.count == 1 ? "Add to Entry Sheet" : "Add \(images.count) Images to Entry Sheet") {
+                do {
+                    let entrySheets = EntrySheetService(context: modelContext)
+                    try entrySheets.add(images, to: try entrySheets.sheet(for: project))
+                    openWindow(id: EntrySheetWindow.id, value: project.id)
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+            }
+        }
     }
 
     /// Open Side by Side, when two or more images are selected.

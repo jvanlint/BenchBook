@@ -22,6 +22,7 @@ What BenchBook 1.3 does:
 - Kits: a library-wide catalogue with one entry per kit (brand, scale, number, status, rating, prices, picture), Scalemates stash import and CSV export. Each kit can belong to one project, and its status follows the project's.
 - Paints: a library-wide catalogue (add, edit, owned, ready-made paint lists from the website, CSV import and export, Scalemates stash import, filter by brand, range, type and ownership), colour standards (FS 595, RAL, RLM, BS 381C and others) with match and type, custom mixes with a recipe of catalogue paints in parts, a shopping list of paints and kits to buy that exports as text, and a per-project paint list with what each paint is used for, notes and what still needs buying.
 - Build Photos: your own photos of the build, marked WIP or Completed, with notes, tags and box notes, one chosen as the project photo, export with location data removed, and Move to References (right-click) for a photo that turns out to be reference material, keeping its notes, box notes and tags.
+- Entry sheet (Project › Entry Sheet…, in its own window): a PDF to hand in with the model at a competition, with a cover (model, kits, class, category, entry number and an optional entrant's name), the work done (filled in from the aftermarket parts in use) with chosen build photos, and colour scheme references with their box notes. The kit's paper instructions go in separately.
 - iPhone camera: File › Import from iPhone or iPad takes a photo straight into Build Photos, or into the picture of a kit or aftermarket part (Continuity Camera).
 - Aftermarket: each project's decals, resin, photo-etch and other parts, with type, material, status, scale or fit, product page, picture and notes.
 - Image notes: zoom and pan a photo, draw boxes around features, and attach a numbered note to each. The original image is never changed.
@@ -158,7 +159,8 @@ The library you had is moved to a folder beside it, named like `BenchBook Before
 | Space | Quick Look the selected reference |
 | ⌫ | Delete the selected reference (asks first) |
 | ⌘I | Edit selected Project |
-| ⌘1 / ⌘2 / ⌘3 | References / Paint / Aftermarket |
+| ⌘1 to ⌘5 | Kits / References / Paint / Aftermarket / Build Photos |
+| ⌥⌘E | Entry sheet for the selected project |
 | ⌃⌘S | Show or hide sidebar |
 
 In the image viewer:

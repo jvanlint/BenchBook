@@ -191,9 +191,9 @@ private struct ProjectExportSheet: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Include kit prices and paint ownership", isOn: $includesPersonalDetails)
+                Toggle("Include kit prices, paint ownership and your name", isOn: $includesPersonalDetails)
             } footer: {
-                Text("The project is saved with its references, notes, tags, build photos, paint list, aftermarket parts, kits and files, in one file BenchBook on a Mac or a Windows PC can import. Leave prices and ownership out when sharing it with someone else.")
+                Text("The project is saved with its references, notes, tags, build photos, paint list, aftermarket parts, kits, entry sheet and files, in one file BenchBook on a Mac or a Windows PC can import. Leave these out when sharing it with someone else. Your name is the entrant's name on the entry sheet.")
                     .foregroundStyle(.secondary)
             }
         }

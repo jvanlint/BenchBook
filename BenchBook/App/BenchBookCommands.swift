@@ -11,6 +11,8 @@ struct ProjectActions {
     var deleteProject: (() -> Void)?
     /// Nil when no Project is selected.
     var exportProject: (() -> Void)?
+    /// Opens the selected Project's entry sheet window. Nil when none is selected.
+    var openEntrySheet: (() -> Void)?
     var importProject: () -> Void
 }
 
@@ -103,6 +105,12 @@ struct BenchBookCommands: Commands {
             .disabled(tagAction == nil)
 
             Divider()
+            Button("Entry Sheet…") {
+                projectActions?.openEntrySheet?()
+            }
+            .keyboardShortcut("e", modifiers: [.command, .option])
+            .disabled(projectActions?.openEntrySheet == nil)
+
             Button("Export Project…") {
                 projectActions?.exportProject?()
             }

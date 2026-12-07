@@ -144,6 +144,15 @@ struct ProjectTransferTests {
         try context.save()
         let box = try Fixtures.writePNG(to: folder.file("box.png"), width: 12, height: 9)
         try await KitService(context: context, library: library).setPicture(from: box, on: kit)
+
+        let sheets = EntrySheetService(context: context)
+        let sheet = try sheets.sheet(for: project)
+        sheet.category = "A12"
+        sheet.entrantName = "Sam Modeller"
+        sheet.workDone = ""
+        sheet.entryClass = .outOfBox
+        try sheets.add([photo], to: sheet)
+        try sheets.add([imageReference], to: sheet)
         return project
     }
 
@@ -203,6 +212,8 @@ struct ProjectTransferTests {
         #expect(!file.manifest.includesPersonalDetails)
         #expect(file.records.ownedPaints.isEmpty)
         #expect(file.records.kits.first?.pricePaid == nil)
+        #expect(file.records.entrySheets.first?.entrantName == nil)
+        #expect(file.records.entrySheets.first?.category == "A12")
 
         let (otherContainer, otherLibrary) = try otherLibrary()
         _ = try ProjectImporter(context: otherContainer.mainContext, library: otherLibrary).importProject(file, mode: .add)
@@ -254,6 +265,11 @@ struct ProjectTransferTests {
         #expect(Set(copy.references.map(\.id)).isDisjoint(with: project.references.map(\.id)))
         #expect(copy.projectPhotoID == copy.buildPhotos.first?.id)
         #expect(copy.kits.isEmpty && project.kits.count == 1)
+        // The copy's sheet shows the copy's own photo and image.
+        let copySheet = try #require(copy.entrySheet)
+        #expect(copySheet.id != project.entrySheet?.id)
+        #expect(copySheet.photoItems.first?.buildPhoto === copy.buildPhotos.first)
+        #expect(copySheet.referenceItems.first?.reference?.project === copy)
         #expect(originals(library) == files)
         #expect(try context.fetch(FetchDescriptor<Paint>()).count == 3)
         let video = try #require(copy.references.first { $0.kind == .videoLink })

@@ -36,8 +36,8 @@ Counts: use the singular for one ("1 reference", "1 note", "1 part").
   "Show More (6)" or "Show Less".
 - A + button above the list adds a project.
 
-Right-click a project: Edit Project…, Status ▸, Export Project…, Delete
-Project…. Right-click a tag:
+Right-click a project: Edit Project…, Status ▸, Entry Sheet…, Export
+Project…, Delete Project…. Right-click a tag:
 Show Tagged Items, Rename…, Colour, Manage Tags…, Delete Tag….
 
 **Dragging onto the sidebar**:
@@ -50,10 +50,11 @@ Show Tagged Items, Rename…, Colour, Manage Tags…, Delete Tag….
 
 **Project header**: the project photo, if one is set (a small thumbnail that
 opens it), then name and summary, then the Kits / References / Paint /
-Aftermarket / Build Photos switch (⌘1–⌘5), then Add Files, New Note and Edit Project
-buttons, then the search field ("Search All Projects"). In Build Photos, Add
-Files and New Note are replaced by Add Photos and Import from Photos. A
-project opens on References.
+Aftermarket / Build Photos switch (⌘1–⌘5), then Add Files, New Note, Entry
+Sheet (only once the project has one) and Edit Project buttons, then the
+search field ("Search All Projects"). In Build Photos, Add Files and New Note
+are replaced by Add Photos and Import from Photos. A project opens on
+References.
 
 **Empty states**:
 
@@ -116,10 +117,12 @@ Space previews a file, as Quick Look does in Finder.
 - Tags ▸ (the library's tags, ticked when on), Filter by Tag ▸
 - Show Only Images (or the kind's plural)
 - Move to Project ▸, Copy to Project ▸ (the other projects)
+- Add to Entry Sheet (images)
 - Open Side by Side (images), Delete…
 
-For several: Edit Tags…, Move to Project ▸, Copy to Project ▸, Open Side by
-Side (two to four images), Delete 3 References….
+For several: Edit Tags…, Move to Project ▸, Copy to Project ▸, Add 3 Images
+to Entry Sheet (counting only the images), Open Side by Side (two to four
+images), Delete 3 References….
 
 **After moving or copying**, a notice at the bottom: "Moved 3 references to
 F-16C.", with "Show F-16C". If some were already there: "F-16C already has 2 of
@@ -564,9 +567,11 @@ star in its corner.
   selected photos.
 - Right-click one photo: Open, Quick Look, Open in Default App, Edit
   Details…, Mark as Completed (or Mark as WIP), Set as Project Photo (or
-  Remove as Project Photo), Tags ▸, Move to References, Export…, Delete….
+  Remove as Project Photo), Tags ▸, Move to References, Add to Entry Sheet,
+  Export…, Delete….
 - Right-click several: Open Side by Side, Mark as Completed, Tags ▸, Move 3
-  Photos to References, Export 3 Photos…, Delete 3 Photos….
+  Photos to References, Add 3 Photos to Entry Sheet, Export 3 Photos…,
+  Delete 3 Photos….
 - Move to References takes the photos out of the grid at once; image viewer
   windows showing them close.
 - Deleting asks "Delete This Photo?" or "Delete 3 Photos?", with
@@ -585,6 +590,53 @@ Empty: "No Build Photos. Drop photos here, choose Add Photos…, or take one
 with your iPhone using File › Import from iPhone or iPad. Keep
 progress shots and photos of the completed model here, apart from your
 references." with Add Photos… and Import from Photos….
+
+There's no screenshot yet.
+
+## Entry sheet window
+
+`Views/EntrySheet/EntrySheetWindow.swift`, `Views/EntrySheet/EntrySheetView.swift`
+
+The project's competition entry sheet (see behaviour.md › Competition entry
+sheet), in its own window titled "<project name> — Entry Sheet", with Export
+PDF… in its toolbar. One window per project: opening it again brings it
+forward, and deleting the project closes it. Opened by Project › Entry Sheet…
+(⌥⌘E), Entry Sheet… when right-clicking a project in the sidebar, the
+project header's Entry Sheet button (once there's a sheet), or Add to Entry
+Sheet on build photos and image references. Empty: "No Entry Sheet. Make a PDF to hand in with this model at a
+competition: a cover sheet, the work done with build photos, and the
+references for its colour scheme." with Start Entry Sheet.
+
+Once started, a form on the left and the PDF on the right, as it will print
+(the two sides can be resized). The PDF redraws as the form changes. The form
+has three groups:
+
+- **Cover**: Model name (the project's name as a placeholder), Class (Open /
+  Out of Box), Category ("The show's category code"), Entry number, Entrant's
+  name ("Optional"), Show the project photo, About the model ("The subject,
+  its history, or why you built it"), and Say the kit's instructions are
+  enclosed. Footer: "The manufacturer, kit name, scale and kit number come
+  from the project's Kits tab." (with no kits: "Add the kit in the Kits tab to print
+  its manufacturer, name, scale and number."), then "Leave the entrant's name blank for shows that judge
+  entries without names.", and without a project photo, "Choose a project
+  photo in Build Photos to show it on the cover." (the toggle is unavailable).
+- **Work Done**: Built out of the box; when it's off, Work done ("Changes and
+  additions to the kit, one per line") and, once edited, Fill In from
+  Project. Then the chosen build photos and Add Build Photos….
+- **Colour Scheme and Markings**: Finish ("Why the model is finished as it
+  is"), the chosen reference images, and Add Reference Images….
+
+Each chosen picture is a row: a thumbnail, its caption (editable) and a
+remove button. Drag rows to reorder them, or right-click for Move Up, Move
+Down and Remove from Entry Sheet.
+
+Add Build Photos… and Add Reference Images… open a sheet with a grid of the
+project's photos (in gallery order) or image references (newest first).
+Click to choose several. Pictures already on the sheet are ticked and can't
+be chosen again. Cancel and Add.
+
+**Export PDF…** asks where to save, suggesting "F-16C Viper Entry
+Sheet.pdf". If it fails: "The PDF couldn't be saved." with the reason.
 
 There's no screenshot yet.
 
@@ -727,11 +779,12 @@ with text in them would be better.*
 `Views/ProjectTransferViews.swift`
 
 **Export Project…** (Project menu, and right-click a project in the sidebar)
-opens a sheet titled "Export “F-16C Viper”": a tick box "Include kit prices and
-paint ownership", off each time, with "The project is saved with its
-references, notes, tags, build photos, paint list, aftermarket parts, kits and
-files, in one file BenchBook on a Mac or a Windows PC can import. Leave prices
-and ownership out when sharing it with someone else." Cancel and Export….
+opens a sheet titled "Export “F-16C Viper”": a tick box "Include kit prices,
+paint ownership and your name", off each time, with "The project is saved with
+its references, notes, tags, build photos, paint list, aftermarket parts, kits,
+entry sheet and files, in one file BenchBook on a Mac or a Windows PC can
+import. Leave these out when sharing it with someone else. Your name is the
+entrant's name on the entry sheet." Cancel and Export….
 Export… asks where to save (suggesting "F-16C Viper.benchbookproject"),
 shows a spinner while it writes, then "Project Exported": "“F-16C Viper” is
 saved in “F-16C Viper.benchbookproject”. BenchBook on a Mac or a Windows PC

@@ -166,6 +166,13 @@ struct ProjectWorkspaceView: View {
                         Button("New Note", systemImage: "square.and.pencil", action: newNote)
                             .help("Write a note in this project's references")
                     }
+                    // Only once there's a sheet; Project › Entry Sheet… starts one.
+                    if project.entrySheet != nil {
+                        Button("Entry Sheet", systemImage: "rosette") {
+                            openWindow(id: EntrySheetWindow.id, value: project.id)
+                        }
+                        .help("Open this project's competition entry sheet")
+                    }
                     Button("Edit Project", systemImage: "pencil", action: onEdit)
                         .help("Edit Project")
                 }

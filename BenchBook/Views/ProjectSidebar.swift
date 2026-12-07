@@ -29,6 +29,7 @@ struct ProjectSidebar: View {
     let onDelete: (Project) -> Void
     var onExport: (Project) -> Void = { _ in }
 
+    @Environment(\.openWindow) private var openWindow
     @Query private var tags: [Tag]
     @Query private var paintSelections: [ProjectPaint]
     @Query(filter: #Predicate<Kit> { !$0.isOwned && $0.project != nil }) private var kitsNotOwned: [Kit]
@@ -72,6 +73,9 @@ struct ProjectSidebar: View {
                             Button("Edit Project…") { onEdit(project) }
                             statusMenu(for: project)
                             Divider()
+                            Button("Entry Sheet…") {
+                                openWindow(id: EntrySheetWindow.id, value: project.id)
+                            }
                             Button("Export Project…") { onExport(project) }
                             Divider()
                             Button("Delete Project…", role: .destructive) { onDelete(project) }

@@ -24,6 +24,8 @@ nonisolated struct LibraryRecords: Codable, Equatable, Sendable {
     var buildPhotos: [BuildPhotoRecord] = []
     var buildPhotoTags: [BuildPhotoTagRecord] = []
     var kits: [KitRecord] = []
+    var entrySheets: [EntrySheetRecord] = []
+    var entrySheetItems: [EntrySheetItemRecord] = []
 
     init(schemaVersion: String) {
         self.schemaVersion = schemaVersion
@@ -48,6 +50,8 @@ nonisolated struct LibraryRecords: Codable, Equatable, Sendable {
         buildPhotos = try table(.buildPhotos)
         buildPhotoTags = try table(.buildPhotoTags)
         kits = try table(.kits)
+        entrySheets = try table(.entrySheets)
+        entrySheetItems = try table(.entrySheetItems)
     }
 
     static func encoder() -> JSONEncoder {
@@ -297,4 +301,36 @@ nonisolated struct KitRecord: Codable, Equatable, Sendable {
     var notes: String?
     var pictureAssetId: UUID?
     var projectId: UUID?
+}
+
+/// A project's competition entry sheet. Schema 8.
+nonisolated struct EntrySheetRecord: Codable, Equatable, Sendable {
+    var id: UUID
+    var createdAt: Date
+    var updatedAt: Date
+    var projectId: UUID
+    var modelName: String?
+    var entryClass: String
+    var category: String?
+    var entryNumber: String?
+    var entrantName: String?
+    var history: String?
+    /// Missing until the user edits it. Empty is kept: they cleared it.
+    var workDone: String?
+    var builtOutOfBox: Bool
+    var finishNotes: String?
+    var showsProjectPhoto: Bool
+    var mentionsInstructions: Bool
+}
+
+/// A build photo or reference image on an entry sheet. Schema 8.
+nonisolated struct EntrySheetItemRecord: Codable, Equatable, Sendable {
+    var id: UUID
+    var createdAt: Date
+    var updatedAt: Date
+    var entrySheetId: UUID
+    var buildPhotoId: UUID?
+    var referenceId: UUID?
+    var position: Int
+    var caption: String?
 }

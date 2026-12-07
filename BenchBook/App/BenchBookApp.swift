@@ -53,6 +53,15 @@ struct BenchBookApp: App {
         }
         .defaultSize(width: 1000, height: 820)
 
+        // One window per project's entry sheet; reopening it brings the window forward.
+        WindowGroup("Entry Sheet", id: EntrySheetWindow.id, for: UUID.self) { $projectID in
+            if case .success(let library) = library {
+                EntrySheetWindow(projectID: $projectID)
+                    .libraryEnvironment(library)
+            }
+        }
+        .defaultSize(width: 1200, height: 820)
+
         // Two to four images side by side; the same images bring the same window forward.
         WindowGroup("Compare Images", id: ImageComparisonWindow.id, for: [UUID].self) { $referenceIDs in
             if case .success(let library) = library {

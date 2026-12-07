@@ -11,11 +11,13 @@ import SwiftData
 /// the project's own kit fields, after copying them into its notes.
 /// Schema 5 splits paint standards into a system and a code. Schema 6 adds
 /// mixes, which only adds, so it's lightweight. Schema 7 adds an aftermarket
-/// item's material and moves material-style types into it.
+/// item's material and moves material-style types into it. Schema 8 adds
+/// entry sheets, which only adds, so it's lightweight.
 enum BenchBookMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
         [BenchBookSchemaV1.self, BenchBookSchemaV2.self, BenchBookSchemaV3.self, BenchBookSchemaV4.self,
-         BenchBookSchemaV5.self, BenchBookSchemaV6.self, BenchBookSchemaV7.self]
+         BenchBookSchemaV5.self, BenchBookSchemaV6.self, BenchBookSchemaV7.self,
+         BenchBookSchemaV8.self]
     }
 
     static var stages: [MigrationStage] {
@@ -41,6 +43,7 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
                 willMigrate: nil,
                 didMigrate: splitAftermarketMaterials
             ),
+            .lightweight(fromVersion: BenchBookSchemaV7.self, toVersion: BenchBookSchemaV8.self),
         ]
     }
 
@@ -125,7 +128,7 @@ nonisolated enum KitDetailsNote {
 }
 
 /// The current version of each model. Update these when a new schema ships.
-typealias CurrentSchema = BenchBookSchemaV7
+typealias CurrentSchema = BenchBookSchemaV8
 typealias Project = CurrentSchema.Project
 typealias Reference = CurrentSchema.Reference
 typealias ManagedAsset = CurrentSchema.ManagedAsset
@@ -141,3 +144,5 @@ typealias BuildPhoto = CurrentSchema.BuildPhoto
 typealias BuildPhotoTag = CurrentSchema.BuildPhotoTag
 typealias Kit = CurrentSchema.Kit
 typealias PaintMixPart = CurrentSchema.PaintMixPart
+typealias EntrySheet = CurrentSchema.EntrySheet
+typealias EntrySheetItem = CurrentSchema.EntrySheetItem

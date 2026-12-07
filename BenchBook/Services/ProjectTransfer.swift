@@ -193,6 +193,30 @@ struct ProjectExporter {
             ))
         }
 
+        if let sheet = project.entrySheet {
+            let photos = Set(records.buildPhotos.map(\.id))
+            let references = Set(records.references.map(\.id))
+            records.entrySheets = [EntrySheetRecord(
+                id: sheet.id, createdAt: sheet.createdAt, updatedAt: sheet.updatedAt, projectId: project.id,
+                modelName: nonEmpty(sheet.modelName), entryClass: sheet.entryClassRaw, category: nonEmpty(sheet.category),
+                entryNumber: nonEmpty(sheet.entryNumber),
+                entrantName: includePersonalDetails ? nonEmpty(sheet.entrantName) : nil,
+                history: nonEmpty(sheet.history), workDone: sheet.workDone, builtOutOfBox: sheet.isBuiltOutOfBox,
+                finishNotes: nonEmpty(sheet.finishNotes), showsProjectPhoto: sheet.showsProjectPhoto,
+                mentionsInstructions: sheet.mentionsInstructions
+            )]
+            for item in sheet.items.sorted(by: { Self.inOrder($0, $1) }) {
+                // Only what's in the file: a photo or image of this project.
+                guard item.buildPhoto.map({ photos.contains($0.id) }) ?? item.reference.map({ references.contains($0.id) }) ?? false
+                else { continue }
+                records.entrySheetItems.append(EntrySheetItemRecord(
+                    id: item.id, createdAt: item.createdAt, updatedAt: item.updatedAt, entrySheetId: sheet.id,
+                    buildPhotoId: item.buildPhoto?.id, referenceId: item.buildPhoto == nil ? item.reference?.id : nil,
+                    position: item.position, caption: nonEmpty(item.caption)
+                ))
+            }
+        }
+
         records.tags = tags.values.sorted { $0.normalizedName < $1.normalizedName }.map { tag in
             TagRecord(id: tag.id, createdAt: tag.createdAt, updatedAt: tag.updatedAt, name: tag.name,
                       normalizedName: tag.normalizedName, color: tag.colorName)
@@ -351,6 +375,7 @@ nonisolated struct ProjectFile: Sendable {
         let tags = Set(records.tags.map(\.id))
         let paints = Set(records.paints.map(\.id))
         let mixes = Set(records.paints.filter(\.isMix).map(\.id))
+        let sheets = Set(records.entrySheets.map(\.id))
         func has(_ set: Set<UUID>, _ id: UUID?) -> Bool { id.map(set.contains) ?? true }
 
         return records.assets.allSatisfy { asset in
@@ -379,6 +404,16 @@ nonisolated struct ProjectFile: Sendable {
             }
             && records.paints.allSatisfy { !$0.brand.isEmpty && ($0.isMix ? !$0.name.isEmpty : !$0.code.isEmpty) }
             && records.tags.allSatisfy { !TagNames.normalize($0.name).isEmpty }
+            && records.entrySheets.count <= 1
+            && records.entrySheets.allSatisfy { $0.projectId == project.id }
+            && records.entrySheetItems.allSatisfy { item in
+                guard sheets.contains(item.entrySheetId) else { return false }
+                switch (item.buildPhotoId, item.referenceId) {
+                case (let id?, nil): return photos.contains(id)
+                case (nil, let id?): return references.contains(id)
+                default: return false
+                }
+            }
     }
 }
 
@@ -608,6 +643,34 @@ struct ProjectImporter {
                 summary.kitsAdded += 1
             }
 
+            if let record = records.entrySheets.first {
+                let sheet = EntrySheet(id: newID(record.id), project: project, createdAt: record.createdAt)
+                sheet.modelName = record.modelName
+                sheet.entryClassRaw = record.entryClass
+                sheet.category = record.category
+                sheet.entryNumber = record.entryNumber
+                sheet.entrantName = record.entrantName
+                sheet.history = record.history
+                sheet.workDone = record.workDone
+                sheet.isBuiltOutOfBox = record.builtOutOfBox
+                sheet.finishNotes = record.finishNotes
+                sheet.showsProjectPhoto = record.showsProjectPhoto
+                sheet.mentionsInstructions = record.mentionsInstructions
+                sheet.updatedAt = record.updatedAt
+                context.insert(sheet)
+                project.entrySheet = sheet
+                for item in records.entrySheetItems where item.entrySheetId == record.id {
+                    let photo = item.buildPhotoId.flatMap { photos[$0] }
+                    let reference = item.referenceId.flatMap { references[$0] }
+                    guard photo != nil || reference != nil else { continue }
+                    let added = EntrySheetItem(id: newID(item.id), sheet: sheet, buildPhoto: photo,
+                                               reference: photo == nil ? reference : nil, position: item.position,
+                                               caption: item.caption, createdAt: item.createdAt)
+                    added.updatedAt = item.updatedAt
+                    context.insert(added)
+                }
+            }
+
             // One save for the whole project. The project keeps the dates it
             // was exported with, so no "last updated" touch.
             try context.save()
@@ -716,7 +779,7 @@ struct ProjectImporter {
         return try ids(Project.self) + ids(Reference.self) + ids(ManagedAsset.self) + ids(Tag.self)
             + ids(ReferenceTag.self) + ids(VideoMoment.self) + ids(Markup.self) + ids(Paint.self)
             + ids(OwnedPaint.self) + ids(PaintMixPart.self) + ids(ProjectPaint.self) + ids(AftermarketItem.self)
-            + ids(BuildPhoto.self) + ids(BuildPhotoTag.self) + ids(Kit.self)
+            + ids(BuildPhoto.self) + ids(BuildPhotoTag.self) + ids(Kit.self) + ids(EntrySheet.self) + ids(EntrySheetItem.self)
     }
 
     /// The ids of a project's own records, freed when it's replaced.
@@ -735,6 +798,10 @@ struct ProjectImporter {
         }
         ids.formUnion(project.paintRequirements.map(\.id))
         ids.formUnion(project.aftermarketItems.map(\.id))
+        if let sheet = project.entrySheet {
+            ids.insert(sheet.id)
+            ids.formUnion(sheet.items.map(\.id))
+        }
         return ids
     }
 }
@@ -750,3 +817,4 @@ extension ReferenceTag: Dated {}
 extension BuildPhotoTag: Dated {}
 extension VideoMoment: Dated {}
 extension Markup: Dated {}
+extension EntrySheetItem: Dated {}

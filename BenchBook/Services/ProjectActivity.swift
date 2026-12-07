@@ -37,6 +37,8 @@ extension ModelContext {
         case let item as AftermarketItem: item.project
         case let photo as BuildPhoto: photo.project
         case let link as BuildPhotoTag: link.photo?.project
+        case let sheet as EntrySheet: sheet.project
+        case let item as EntrySheetItem: item.sheet?.project
         default: nil
         }
     }

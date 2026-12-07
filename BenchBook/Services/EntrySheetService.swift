@@ -1,0 +1,72 @@
+import Foundation
+import SwiftData
+import SwiftUI
+
+/// Starts a project's entry sheet and changes what's on it.
+struct EntrySheetService {
+    let context: ModelContext
+
+    /// The project's sheet, starting one if it has none.
+    @discardableResult
+    func sheet(for project: Project) throws -> EntrySheet {
+        if let sheet = project.entrySheet { return sheet }
+        let sheet = EntrySheet(project: project)
+        context.insert(sheet)
+        project.entrySheet = sheet
+        try save()
+        return sheet
+    }
+
+    /// Adds build photos after those already on the sheet. Photos already on
+    /// it, or from another project, are skipped.
+    func add(_ photos: [BuildPhoto], to sheet: EntrySheet) throws {
+        var onSheet = Set(sheet.photoItems.compactMap { $0.buildPhoto?.id })
+        var position = (sheet.photoItems.map(\.position).max() ?? -1) + 1
+        for photo in photos where photo.project === sheet.project && onSheet.insert(photo.id).inserted {
+            context.insert(EntrySheetItem(sheet: sheet, buildPhoto: photo, position: position,
+                                          caption: EntrySheetRules.caption(for: photo)))
+            position += 1
+        }
+        try save()
+    }
+
+    /// Adds reference images after those already on the sheet. Other kinds,
+    /// references already on it, or from another project, are skipped.
+    func add(_ references: [Reference], to sheet: EntrySheet) throws {
+        var onSheet = Set(sheet.referenceItems.compactMap { $0.reference?.id })
+        var position = (sheet.referenceItems.map(\.position).max() ?? -1) + 1
+        for reference in references
+        where reference.project === sheet.project && EntrySheetRules.canShow(reference) && onSheet.insert(reference.id).inserted {
+            context.insert(EntrySheetItem(sheet: sheet, reference: reference, position: position,
+                                          caption: EntrySheetRules.caption(for: reference)))
+            position += 1
+        }
+        try save()
+    }
+
+    /// Moves items within one section, as `List.onMove` reports it.
+    func move(_ section: [EntrySheetItem], fromOffsets source: IndexSet, toOffset destination: Int) throws {
+        var ordered = section
+        ordered.move(fromOffsets: source, toOffset: destination)
+        for (index, item) in ordered.enumerated() where item.position != index {
+            item.position = index
+            item.updatedAt = .now
+        }
+        try save()
+    }
+
+    func remove(_ item: EntrySheetItem) throws {
+        context.delete(item)
+        try save()
+    }
+
+    /// Saves edits to the sheet's fields and captions.
+    func save() throws {
+        guard context.hasChanges else { return }
+        let now = Date.now
+        for case let sheet as EntrySheet in context.changedModelsArray { sheet.updatedAt = now }
+        for case let item as EntrySheetItem in context.changedModelsArray { item.updatedAt = now }
+        context.touchEditedProjects(now: now)
+        try context.save()
+    }
+}

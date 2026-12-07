@@ -127,7 +127,9 @@ breaking an older one.
   "aftermarketItems": [ … ],
   "buildPhotos": [ … ],
   "buildPhotoTags": [ … ],
-  "kits": [ … ]
+  "kits": [ … ],
+  "entrySheets": [ … ],
+  "entrySheetItems": [ … ]
 }
 ```
 
@@ -370,6 +372,42 @@ own status and price. A kit can be in one project at most. Schema 3.
 | pictureAssetId | id? | Box art. An asset, not a reference. Copies of a kit can share one asset. |
 | projectId | id? | The project building this kit. Missing means it's in no project. Deleting the project leaves the kit, with this missing. Schema 4. |
 
+#### entrySheets
+
+A project's competition entry sheet: what goes in the PDF handed in with the
+model at a show. At most one per project. See
+[Competition entry sheet](behaviour.md#competition-entry-sheet). Schema 8.
+
+| Field | Type | Notes |
+|---|---|---|
+| projectId | id | Required. |
+| modelName | text? | The name on the cover. Missing uses the project's name. |
+| entryClass | text | `open` or `outOfBox`. Unknown values show as `open` and are kept. |
+| category | text? | The show's category code, e.g. "A12". |
+| entryNumber | text? | |
+| entrantName | text? | Left out of project files without personal details. Missing prints no name. |
+| history | text? | "About the model", on the cover. |
+| workDone | text? | Missing until the user edits the list: the app makes it from the project. **Empty is allowed** and kept: the user cleared it. |
+| builtOutOfBox | boolean | The sheet says the model was built with no changes or additions, in place of `workDone`. |
+| finishNotes | text? | Why the model is finished as it is. |
+| showsProjectPhoto | boolean | Whether the project photo is on the cover. |
+| mentionsInstructions | boolean | Whether the cover says the kit's instructions are enclosed. |
+
+#### entrySheetItems
+
+A build photo or image reference chosen for an entry sheet. Schema 8.
+
+| Field | Type | Notes |
+|---|---|---|
+| entrySheetId | id | Required. |
+| buildPhotoId | id? | Exactly one of `buildPhotoId` and `referenceId` is set, and it's a record of the sheet's own project. Build photos print under Work Done. |
+| referenceId | id? | An image reference. Prints under Colour Scheme and Markings. |
+| position | integer | Order within its section (build photos or references), from 0. Ties go by `createdAt`, then `id`. |
+| caption | text? | Printed under the picture. |
+
+Deleting the photo or reference deletes its items. Deleting the project
+deletes its sheet and the sheet's items.
+
 ## Writing a backup
 
 1. Copy `Originals` and `Posters` to a staging folder, skipping hidden and
@@ -528,14 +566,15 @@ and what it uses:
 | ownedPaints | Only with personal details: whether the user owns those paints. |
 | aftermarketItems | All of the project's. |
 | kits | The kits in the project. `pricePaid` and `salePrice` only with personal details; without them `forSale` is `false`. |
+| entrySheets, entrySheetItems | The project's entry sheet, if it has one, and its items. `entrantName` only with personal details. |
 | assets | Every asset those records use: reference files, build photos, aftermarket pictures, kit box art. |
 
 Records are written oldest first (`createdAt`, then `id`), so the same project
 always gives the same file. **Dates are rounded to the millisecond** when
 written, so reading and writing a date again gives the same text.
 
-**Personal details** (kit prices, for sale, paint ownership) are left out
-unless the user asks. Everything else is always included.
+**Personal details** (kit prices, for sale, paint ownership, the entrant's
+name on the entry sheet) are left out unless the user asks. Everything else is always included.
 
 ### Importing
 
@@ -544,7 +583,9 @@ unless the user asks. Everything else is always included.
    backslashes, drive letters or links); every manifest file exists with the
    right size and SHA-256; there are no files the manifest doesn't list; and
    `library.json` holds exactly one project, with every id a record points at
-   in the file. Each asset's path is `Originals/<name>`. Otherwise: "This isn't
+   in the file. Each asset's path is `Originals/<name>`. There's at most one
+   entry sheet, for that project, and each of its items points at exactly one
+   build photo or reference in the file. Otherwise: "This isn't
    a BenchBook project file, or it's damaged." A wrong checksum names the
    file: "This project file is damaged: “…” doesn't match what was exported.
    Nothing was imported."
@@ -604,6 +645,7 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 5.0.0 | Paint standards, match and type (#42): `paints.standardSystem`, `paints.match`, `paints.type`, `projectPaints.standardSystem`. Upgrading a 4.0.0 library (or reading an older backup) splits each `paints.standardCode` and `projectPaints.standard` into a system and a code, following [Reading standard text](behaviour.md#reading-standard-text). Nothing is lost: text that isn't recognised is kept whole as Multiple or Custom. Match and type start empty. |
 | 6.0.0 | Custom mixes (#42): `paints.isMix`, `paintMixParts`. Additive: a 5.0.0 library reads as 6.0.0 with no mixes. |
 | 7.0.0 | Aftermarket materials (#50): `aftermarketItems.material`, and new `type` values. Upgrading a 6.0.0 library (or reading an older backup or project file) turns each item with type `resin`, `photoEtch`, `printed3D` or `metal` and no material into type `other` with that material. Other types are unchanged and have no material. |
+| 8.0.0 | Entry sheets (#56): `entrySheets`, `entrySheetItems`. Additive: a 7.0.0 library reads as 8.0.0 with no entry sheets. |
 
 ## Mac app changes
 
