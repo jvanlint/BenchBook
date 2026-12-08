@@ -142,11 +142,7 @@ struct ProjectTransferModifier: ViewModifier {
                 willReplace(existing)
             }
             let summary = try importer.importProject(file, mode: mode)
-            let id = summary.projectID
-            if let project = try modelContext.fetch(FetchDescriptor<Project>(predicate: #Predicate { $0.id == id })).first {
-                ImageViewerRequests.shared.didAdd(project.references.map(\.id) + project.buildPhotos.map(\.id))
-            }
-            didImport(id)
+            didImport(summary.projectID)
             notice = (String(localized: "Project Imported"), Self.message(for: summary, counts: file.manifest.counts), nil)
         } catch {
             notice = (String(localized: "Couldn't Import Project"), error.localizedDescription, nil)

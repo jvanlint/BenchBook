@@ -19,7 +19,10 @@ struct BenchBookApp: App {
                 ContentView()
                     .libraryEnvironment(library)
                     .windowFrameAutosave("BenchBook Main Window")
-                    .onAppear { library.capture.startInbox() }
+                    .onAppear {
+                        appDelegate.pasteRouter = library.pasteRouter
+                        library.capture.startInbox()
+                    }
                     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                         library.capture.processInbox()
                     }
@@ -93,6 +96,9 @@ private extension View {
             .environment(\.projectDirectory, library.projectDirectory)
             .environment(\.libraryLocation, library.location)
             .environment(\.restoreNotice, library.restoreNotice)
+            .environment(\.libraryChanges, library.changes)
+            .environment(\.viewerRequests, library.viewerRequests)
+            .environment(\.pasteRouter, library.pasteRouter)
     }
 }
 

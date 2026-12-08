@@ -48,6 +48,7 @@ struct ProjectWorkspaceView: View {
 
     @Environment(\.captureCoordinator) private var captureCoordinator
     @Environment(\.appearsActive) private var appearsActive
+    @Environment(\.pasteRouter) private var pasteRouter
     @State private var pasteOwner = UUID()
     @State private var section: WorkspaceSection = .references
     /// Kept here so it survives switching sections; resets per Project.
@@ -124,7 +125,7 @@ struct ProjectWorkspaceView: View {
             // ⌘V pastes into the project shown in the front window.
             .onChange(of: appearsActive, initial: true) { _, active in
                 if active {
-                    PasteRouter.shared.register(owner: pasteOwner) { providers in
+                    pasteRouter?.register(owner: pasteOwner) { providers in
                         if section == .buildPhotos {
                             addBuildPhotos(from: providers)
                         } else {
@@ -133,7 +134,7 @@ struct ProjectWorkspaceView: View {
                     }
                 }
             }
-            .onDisappear { PasteRouter.shared.unregister(owner: pasteOwner) }
+            .onDisappear { pasteRouter?.unregister(owner: pasteOwner) }
             .navigationTitle(project.name)
             .navigationSubtitle(project.summary)
             .toolbar {

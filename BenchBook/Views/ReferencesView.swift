@@ -773,7 +773,6 @@ struct ReferencesView: View {
     }
 
     private func delete(_ chosen: [Reference]) {
-        ImageViewerRequests.shared.willDelete(chosen.map(\.id))
         let service = ReferenceService(context: modelContext, library: assetLibrary)
         for reference in chosen {
             do {

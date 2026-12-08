@@ -37,6 +37,7 @@ struct SearchResultsView: View {
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
+    @Environment(\.viewerRequests) private var viewerRequests
 
     @State private var selection: SearchResultID?
     @State private var quickLookURL: URL?
@@ -426,10 +427,10 @@ struct SearchResultsView: View {
         case .reference(let referenceID):
             if let reference = reference(referenceID, in: results) { open(reference) }
         case .imageNote(let referenceID, let noteID):
-            ImageViewerRequests.shared.noteToShow[referenceID] = noteID
+            viewerRequests?.noteToShow[referenceID] = noteID
             openWindow(id: ImageViewerWindow.id, value: referenceID)
         case .markup(let referenceID, let markupID):
-            PDFViewerRequests.shared.markupToShow[referenceID] = markupID
+            viewerRequests?.markupToShow[referenceID] = markupID
             openWindow(id: PDFViewerWindow.id, value: referenceID)
         case .moment(let referenceID, let seconds):
             if let source = reference(referenceID, in: results)?.sourcePageURL {
@@ -438,7 +439,7 @@ struct SearchResultsView: View {
         case .buildPhoto(let photoID):
             openWindow(id: ImageViewerWindow.id, value: photoID)
         case .buildPhotoNote(let photoID, let noteID):
-            ImageViewerRequests.shared.noteToShow[photoID] = noteID
+            viewerRequests?.noteToShow[photoID] = noteID
             openWindow(id: ImageViewerWindow.id, value: photoID)
         }
     }

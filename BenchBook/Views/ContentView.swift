@@ -401,7 +401,6 @@ struct ContentView: View {
 
     private func closeWindows(of project: Project) {
         dismissWindow(id: EntrySheetWindow.id, value: project.id)
-        ImageViewerRequests.shared.willDelete(project.references.map(\.id) + project.buildPhotos.map(\.id))
         for photo in project.buildPhotos {
             dismissWindow(id: ImageViewerWindow.id, value: photo.id)
         }

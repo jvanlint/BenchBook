@@ -45,6 +45,7 @@ struct ImageComparisonWindow: View {
 
     @Binding var referenceIDs: [UUID]?
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.libraryChanges) private var libraryChanges
 
     @State private var panes = ImageComparisonPanes()
     @State private var activeID: UUID?
@@ -70,7 +71,9 @@ struct ImageComparisonWindow: View {
     private var ids: [UUID] { referenceIDs ?? [] }
 
     var body: some View {
-        let shownImages = images(ids.filter { !ImageViewerRequests.shared.deletedReferences.contains($0) })
+        // Looks again after each save, so deleted images drop out of the window.
+        let _ = libraryChanges?.generation
+        let shownImages = images(ids)
         if let active = shownImages.first(where: { $0.id == activeID }) ?? shownImages.first {
             comparison(shownImages, active: active)
         } else {

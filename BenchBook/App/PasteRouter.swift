@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 /// sidebar, the grid and empty space, it reaches the app delegate and then
 /// this router. That works no matter where SwiftUI's focus is.
 final class PasteRouter {
-    static let shared = PasteRouter()
 
     /// Types that can become References; mirrors drag and drop.
     static let supportedTypes: [UTType] = [.fileURL, .image, .pdf, .url, .plainText]
@@ -78,13 +77,16 @@ final class PasteRouter {
 
 /// Receives Paste when no focused view handles it.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
+    /// The open library's router, set when its window appears.
+    var pasteRouter: PasteRouter?
+
     @objc func paste(_ sender: Any?) {
-        PasteRouter.shared.paste()
+        pasteRouter?.paste()
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(paste(_:)) {
-            return PasteRouter.shared.canPaste
+            return pasteRouter?.canPaste ?? false
         }
         return true
     }

@@ -16,6 +16,10 @@ final class LibraryEnvironment {
     /// Nil for tests, whose store is in memory.
     let location: LibraryLocation?
     let restoreNotice: RestoreNotice
+    let changes = LibraryChanges()
+    let viewerRequests = ViewerRequests()
+    /// Where Paste goes when no focused view takes it; the app delegate forwards it here.
+    let pasteRouter = PasteRouter()
 
     init() throws {
         // A restore confirmed before relaunch replaces the library before it opens.
@@ -71,4 +75,7 @@ extension EnvironmentValues {
     @Entry var projectDirectory: ProjectDirectory?
     @Entry var libraryLocation: LibraryLocation?
     @Entry var restoreNotice: RestoreNotice?
+    @Entry var libraryChanges: LibraryChanges?
+    @Entry var viewerRequests: ViewerRequests?
+    @Entry var pasteRouter: PasteRouter?
 }

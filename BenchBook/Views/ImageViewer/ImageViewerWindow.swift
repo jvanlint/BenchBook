@@ -9,12 +9,15 @@ struct ImageViewerWindow: View {
 
     @Binding var referenceID: UUID?
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.libraryChanges) private var libraryChanges
 
     private var image: ViewerImage? {
         referenceID.flatMap { ViewerImage.find($0, in: modelContext) }
     }
 
     var body: some View {
+        // Looks again after each save, so a deleted image shows as not found.
+        let _ = libraryChanges?.generation
         if let image {
             ImageViewer(item: image) { referenceID = $0 }
                 .id(image.id)
@@ -26,27 +29,6 @@ struct ImageViewerWindow: View {
             )
             .frame(minWidth: 480, minHeight: 320)
         }
-    }
-}
-
-/// Asks an image viewer to show one of its notes, e.g. from search.
-/// Keyed by Reference or build photo ID; the viewer clears the request once shown.
-@Observable
-final class ImageViewerRequests {
-    static let shared = ImageViewerRequests()
-    var noteToShow: [UUID: UUID] = [:]
-    /// References and build photos deleted this session, so comparison windows drop them.
-    private(set) var deletedReferences = Set<UUID>()
-
-    /// Call before deleting references that a viewer might show.
-    func willDelete(_ ids: some Sequence<UUID>) {
-        deletedReferences.formUnion(ids)
-    }
-
-    /// Call when records with these ids exist again, e.g. a project replaced
-    /// by importing it keeps its ids.
-    func didAdd(_ ids: some Sequence<UUID>) {
-        deletedReferences.subtract(ids)
     }
 }
 
@@ -110,6 +92,7 @@ struct ImageViewer: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
+    @Environment(\.viewerRequests) private var viewerRequests
 
     @State private var loaded: ImageLoader.Loaded?
     @AppStorage("imageViewer.inspectorTab") private var inspectorTab = ImageInspectorTab.notes
@@ -180,7 +163,7 @@ struct ImageViewer: View {
             }
             .toolbar { toolbar }
             .task(id: item.id) { await loadImage() }
-            .task(id: RequestedNote(noteID: ImageViewerRequests.shared.noteToShow[item.id], isLoaded: image != nil)) {
+            .task(id: RequestedNote(noteID: viewerRequests?.noteToShow[item.id], isLoaded: image != nil)) {
                 await showRequestedNote()
             }
             .onDisappear { commit() }
@@ -334,8 +317,8 @@ struct ImageViewer: View {
 
     /// Selects the requested note and zooms to its box, once the image is shown.
     private func showRequestedNote() async {
-        guard image != nil, let id = ImageViewerRequests.shared.noteToShow[item.id] else { return }
-        ImageViewerRequests.shared.noteToShow[item.id] = nil
+        guard image != nil, let id = viewerRequests?.noteToShow[item.id] else { return }
+        viewerRequests?.noteToShow[item.id] = nil
         guard let box = noteBoxes.first(where: { $0.id == id }) else { return }
         showsBoxes = true
         showsNotes = true

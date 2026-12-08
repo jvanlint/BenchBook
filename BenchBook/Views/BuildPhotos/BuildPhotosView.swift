@@ -626,8 +626,6 @@ struct BuildPhotosView: View {
             let result = try service.moveToReferences(chosen)
             let stayed = Set(result.duplicates.map(\.id))
             let moved = ids.filter { !stayed.contains($0) }
-            // Viewer windows showing a moved photo close.
-            ImageViewerRequests.shared.willDelete(moved)
             selection.subtract(moved)
             if result.duplicates.count == 1, let photo = result.duplicates.first {
                 moveNotice = String(localized: "“\(photo.displayTitle)” is already in this project's references, so it wasn't moved.")
@@ -640,7 +638,6 @@ struct BuildPhotosView: View {
     }
 
     private func delete(_ chosen: [BuildPhoto]) {
-        ImageViewerRequests.shared.willDelete(chosen.map(\.id))
         perform { try service.delete(chosen) }
         selection.subtract(chosen.map(\.id))
     }

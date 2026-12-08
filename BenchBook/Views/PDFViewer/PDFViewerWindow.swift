@@ -10,6 +10,7 @@ struct PDFViewerWindow: View {
 
     @Binding var referenceID: UUID?
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.libraryChanges) private var libraryChanges
 
     private var reference: Reference? {
         guard let referenceID else { return nil }
@@ -17,6 +18,8 @@ struct PDFViewerWindow: View {
     }
 
     var body: some View {
+        // Looks again after each save, so a deleted PDF shows as not found.
+        let _ = libraryChanges?.generation
         if let reference, reference.kind == .pdf {
             PDFViewer(reference: reference) { referenceID = $0 }
                 .id(reference.id)
@@ -29,14 +32,6 @@ struct PDFViewerWindow: View {
             .frame(minWidth: 480, minHeight: 320)
         }
     }
-}
-
-/// Asks a PDF viewer to show one of its markups, e.g. from search.
-/// Keyed by Reference ID; the viewer clears the request once shown.
-@Observable
-final class PDFViewerRequests {
-    static let shared = PDFViewerRequests()
-    var markupToShow: [UUID: UUID] = [:]
 }
 
 /// Why a reference's PDF can't be shown, in words for the user.
@@ -108,6 +103,7 @@ struct PDFViewer: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
+    @Environment(\.viewerRequests) private var viewerRequests
 
     @State private var controller = PDFViewerController()
     @State private var isLoaded = false
@@ -184,7 +180,7 @@ struct PDFViewer: View {
         }
         .background { shortcuts }
         .task(id: reference.id) { await loadDocument() }
-        .task(id: RequestedMarkup(markupID: PDFViewerRequests.shared.markupToShow[reference.id], isLoaded: isLoaded)) {
+        .task(id: RequestedMarkup(markupID: viewerRequests?.markupToShow[reference.id], isLoaded: isLoaded)) {
             showRequestedMarkup()
         }
         .onChange(of: MarkupItem.items(for: markups), initial: true) { _, items in
@@ -435,8 +431,8 @@ struct PDFViewer: View {
 
     /// Selects the requested markup and scrolls to it, once the PDF is shown.
     private func showRequestedMarkup() {
-        guard isLoaded, let id = PDFViewerRequests.shared.markupToShow[reference.id] else { return }
-        PDFViewerRequests.shared.markupToShow[reference.id] = nil
+        guard isLoaded, let id = viewerRequests?.markupToShow[reference.id] else { return }
+        viewerRequests?.markupToShow[reference.id] = nil
         guard markups.contains(where: { $0.id == id }) else { return }
         controller.showsMarkups = true
         showsPanel = true
