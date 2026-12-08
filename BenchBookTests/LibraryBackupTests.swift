@@ -237,7 +237,10 @@ struct LibraryBackupTests {
         let newer = LibraryRestore.previousLibraryURL(for: location, on: Date(timeIntervalSince1970: 2_000_000))
         for url in [older, newer] { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
         #expect(older.lastPathComponent.hasPrefix("BenchBook Before Restore "))
-        #expect(LibraryRestore.previousLibraries(for: location) == [newer, older])
+        // By name: outside the sandbox the temporary folder is listed as
+        // /private/var/…, a different URL for the same folder as /var/….
+        #expect(LibraryRestore.previousLibraries(for: location).map(\.lastPathComponent)
+                == [newer, older].map(\.lastPathComponent))
     }
 
     @Test func restoreBringsBackKitsAndTheirPictures() throws {
