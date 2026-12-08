@@ -124,11 +124,7 @@ final class LinkInfoService {
             return  // Offline or a server problem; try again next launch.
         }
 
-        do {
-            try context.save()
-        } catch {
-            context.rollback()
-        }
+        try? context.saveOrRollback(touchingProjects: false)
     }
 
     nonisolated private static func storePoster(_ data: Data, at url: URL, in library: AssetLibrary) {

@@ -66,7 +66,6 @@ struct EntrySheetService {
         let now = Date.now
         for case let sheet as EntrySheet in context.changedModelsArray { sheet.updatedAt = now }
         for case let item as EntrySheetItem in context.changedModelsArray { item.updatedAt = now }
-        context.touchEditedProjects(now: now)
-        try context.save()
+        try context.saveOrRollback(now: now)
     }
 }

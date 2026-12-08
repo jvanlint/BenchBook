@@ -177,12 +177,7 @@ struct KitCSVImporter {
         }
 
         // One save for the whole file: it all imports, or nothing does.
-        do {
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
+        try context.saveOrRollback(touchingProjects: false)
         return summary
     }
 

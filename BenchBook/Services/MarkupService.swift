@@ -20,7 +20,7 @@ struct MarkupService {
             x: rect.minX, y: rect.minY, width: rect.width, height: rect.height
         )
         context.insert(markup)
-        try save()
+        try context.saveOrRollback()
         return markup
     }
 
@@ -53,7 +53,7 @@ struct MarkupService {
             points: MarkupGeometry.flatten(points)
         )
         context.insert(markup)
-        try save()
+        try context.saveOrRollback()
         return markup
     }
 
@@ -67,7 +67,7 @@ struct MarkupService {
             CGPoint(x: $0.x + offset.width, y: $0.y + offset.height)
         })
         markup.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Updates the text without saving; call `commit()` when editing ends.
@@ -89,27 +89,18 @@ struct MarkupService {
         guard markup.color != color else { return }
         markup.colorName = color.rawValue
         markup.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     func delete(_ markup: Markup) throws {
         context.delete(markup)
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Saves pending edits, such as typed text.
     func commit() throws {
         guard context.hasChanges else { return }
-        try save()
+        try context.saveOrRollback()
     }
 
-    private func save() throws {
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-    }
 }

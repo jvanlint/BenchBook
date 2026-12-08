@@ -313,13 +313,7 @@ struct TagService {
     /// Tagging References or build photos counts as working on their projects;
     /// changing tags themselves, such as renaming one, doesn't.
     private func save(touchingProjects: Bool = false) throws {
-        do {
-            if touchingProjects { context.touchEditedProjects() }
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
+        try context.saveOrRollback(touchingProjects: touchingProjects)
     }
 }
 

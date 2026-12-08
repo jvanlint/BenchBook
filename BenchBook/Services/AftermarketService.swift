@@ -36,7 +36,7 @@ struct AftermarketService {
         context.insert(item)
         apply(draft, to: item)
         project.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
         return item
     }
 
@@ -45,7 +45,7 @@ struct AftermarketService {
         guard draft != AftermarketDraft(item: item) else { return }
         apply(draft, to: item)
         item.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     func setStatus(_ status: AftermarketStatus, for items: [AftermarketItem]) throws {
@@ -53,15 +53,15 @@ struct AftermarketService {
             item.statusRaw = status.rawValue
             item.updatedAt = .now
         }
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Deletes the items, then their pictures if nothing else uses them.
     func delete(_ items: [AftermarketItem]) throws {
         let assets = items.compactMap(\.imageAsset)
         for item in items { context.delete(item) }
-        try save()
-        for asset in assets { try references.removeAssetIfUnused(asset) }
+        try context.saveOrRollback()
+        try cleanup.removeIfUnused(assets)
     }
 
     // MARK: Pictures
@@ -82,20 +82,20 @@ struct AftermarketService {
         item.imageAsset = asset
         item.updatedAt = .now
         do {
-            try save()
+            try context.saveOrRollback()
         } catch {
             library.removeFiles(assetID: assetID, originalRelativePath: relativePath)
             throw error
         }
-        if let previous { try references.removeAssetIfUnused(previous) }
+        if let previous { try cleanup.removeIfUnused(previous) }
     }
 
     func removeImage(from item: AftermarketItem) throws {
         guard let previous = item.imageAsset else { return }
         item.imageAsset = nil
         item.updatedAt = .now
-        try save()
-        try references.removeAssetIfUnused(previous)
+        try context.saveOrRollback()
+        try cleanup.removeIfUnused(previous)
     }
 
     /// Downloads the picture a product page offers for link previews into
@@ -120,7 +120,7 @@ struct AftermarketService {
 
     // MARK: Helpers
 
-    private var references: ReferenceService { ReferenceService(context: context, library: library) }
+    private var cleanup: AssetCleanup { AssetCleanup(context: context, library: library) }
 
     private func validate(_ draft: AftermarketDraft) throws {
         guard draft.hasValidName else { throw AftermarketError.blankName }
@@ -139,13 +139,4 @@ struct AftermarketService {
         item.notes = draft.notes.trimmedOrNil
     }
 
-    private func save() throws {
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-    }
 }

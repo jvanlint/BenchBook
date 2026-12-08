@@ -147,7 +147,7 @@ struct KitService {
         let assets = Dictionary(kits.compactMap(\.picture).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for kit in kits { context.delete(kit) }
         try save()
-        for asset in assets.values { try references.removeAssetIfUnused(asset) }
+        try cleanup.removeIfUnused(assets.values)
     }
 
     // MARK: Pictures
@@ -166,7 +166,7 @@ struct KitService {
             library.removeFiles(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
             throw error
         }
-        if let previous { try references.removeAssetIfUnused(previous) }
+        if let previous { try cleanup.removeIfUnused(previous) }
     }
 
     func removePicture(from kit: Kit) throws {
@@ -174,12 +174,12 @@ struct KitService {
         kit.picture = nil
         kit.updatedAt = .now
         try save()
-        try references.removeAssetIfUnused(previous)
+        try cleanup.removeIfUnused(previous)
     }
 
     // MARK: Helpers
 
-    private var references: ReferenceService { ReferenceService(context: context, library: library) }
+    private var cleanup: AssetCleanup { AssetCleanup(context: context, library: library) }
 
     private func validate(_ draft: KitDraft) throws {
         guard draft.hasValidBrand else { throw KitError.blankBrand }
@@ -204,12 +204,10 @@ struct KitService {
         kit.notes = draft.notes.trimmedOrNil
     }
 
+    /// Editing a kit doesn't change its project's last updated date
+    /// (spec: When a project was last updated); `assign` and `remove`
+    /// touch the projects a kit moves between themselves.
     private func save() throws {
-        do {
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
+        try context.saveOrRollback(touchingProjects: false)
     }
 }

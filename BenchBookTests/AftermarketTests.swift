@@ -121,7 +121,7 @@ struct AftermarketServiceTests {
         #expect(fileCount("Originals") == 1)
 
         // Cleanup at launch keeps pictures that are in use...
-        try ReferenceService(context: context, library: library).reconcileLibrary()
+        try AssetCleanup(context: context, library: library).reconcileLibrary()
         #expect(try context.fetchCount(FetchDescriptor<ManagedAsset>()) == 1)
         #expect(fileCount("Originals") == 1)
 

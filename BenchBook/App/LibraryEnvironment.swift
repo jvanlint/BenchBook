@@ -55,7 +55,7 @@ final class LibraryEnvironment {
         capture.imageSuggestions = imageSuggestions
         search = SearchIndex(context: container.mainContext)
 
-        _ = try? ReferenceService(context: container.mainContext, library: assetLibrary).reconcileLibrary()
+        _ = try? AssetCleanup(context: container.mainContext, library: assetLibrary).reconcileLibrary()
         // Links saved while offline, or before their details were fetched.
         linkInfo.fetchMissing()
     }

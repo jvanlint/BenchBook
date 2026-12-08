@@ -307,13 +307,7 @@ struct PaintService {
     }
 
     func save() throws {
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
+        try context.saveOrRollback()
     }
 }
 

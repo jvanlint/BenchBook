@@ -686,9 +686,9 @@ struct ProjectImporter {
                 try? FileManager.default.removeItem(at: destination)
                 try? FileManager.default.copyItem(at: poster, to: destination)
             }
-            let cleanup = ReferenceService(context: context, library: library)
+            let cleanup = AssetCleanup(context: context, library: library)
             for asset in Dictionary(oldAssets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values {
-                try? cleanup.removeAssetIfUnused(asset)
+                try? cleanup.removeIfUnused(asset)
             }
             return summary
         } catch {

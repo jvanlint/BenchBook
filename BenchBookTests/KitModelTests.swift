@@ -84,15 +84,15 @@ struct KitModelTests {
         try context.save()
 
         #expect(!asset.isUnused)
-        let service = ReferenceService(context: context, library: library)
-        try service.removeAssetIfUnused(asset)
+        let cleanup = AssetCleanup(context: context, library: library)
+        try cleanup.removeIfUnused(asset)
         #expect(try context.fetch(FetchDescriptor<ManagedAsset>()).count == 1)
 
         // Deleting the kit leaves the file to the cleaner, which then removes it.
         context.delete(kit)
         try context.save()
         #expect(asset.isUnused)
-        #expect(try service.reconcileLibrary() >= 1)
+        #expect(try cleanup.reconcileLibrary() >= 1)
         #expect(try context.fetch(FetchDescriptor<ManagedAsset>()).isEmpty)
     }
 

@@ -54,7 +54,7 @@ struct ProjectService {
             kit.project = project
             kit.follow(project.status)
         }
-        try save()
+        try context.saveOrRollback()
         return project
     }
 
@@ -66,7 +66,7 @@ struct ProjectService {
         apply(draft, to: project)
         if statusChanged { kitsFollow(project) }
         project.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     func setStatus(_ status: ProjectStatus, for project: Project) throws {
@@ -74,7 +74,7 @@ struct ProjectService {
         project.statusRaw = status.rawValue
         kitsFollow(project)
         project.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     /// In Progress makes the project's BNIB and Opened kits WIP; Completed
@@ -91,16 +91,12 @@ struct ProjectService {
             + project.buildPhotos.compactMap(\.asset)
         let posters = project.references.map { library.posterURL(referenceID: $0.id) }
         context.delete(project)
-        try save()
+        try context.saveOrRollback()
 
         for poster in posters {
             try? FileManager.default.removeItem(at: poster)
         }
-        let references = ReferenceService(context: context, library: library)
-        let unique = Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        for asset in unique.values {
-            try references.removeAssetIfUnused(asset)
-        }
+        try AssetCleanup(context: context, library: library).removeIfUnused(assets)
     }
 
     private func apply(_ draft: ProjectDraft, to project: Project) {
@@ -111,21 +107,4 @@ struct ProjectService {
         project.statusRaw = draft.status.rawValue
     }
 
-    /// Saves explicitly at the end of each workflow. On failure, unsaved
-    /// changes are discarded so the UI never shows edits that aren't stored.
-    private func save() throws {
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-    }
-}
-
-private extension String {
-    var trimmed: String {
-        trimmingCharacters(in: .whitespacesAndNewlines)
-    }
 }

@@ -48,13 +48,7 @@ struct ReferenceTransfer {
         }
         guard !result.transferred.isEmpty else { return result }
 
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
+        try context.saveOrRollback()
         // Posters are named by Reference, so each copy gets its own.
         for poster in posters where FileManager.default.fileExists(atPath: poster.from.path) {
             try? FileManager.default.copyItem(at: poster.from, to: poster.to)

@@ -62,8 +62,8 @@ struct SettingsTests {
         let folder = try TemporaryFolder()
         let library = AssetLibrary(rootURL: folder.url)
         let container = try Fixtures.makeInMemoryContainer()
-        let references = ReferenceService(context: container.mainContext, library: library)
-        #expect(try references.reconcileLibrary() == 0)
+        let cleanup = AssetCleanup(context: container.mainContext, library: library)
+        #expect(try cleanup.reconcileLibrary() == 0)
 
         try FileManager.default.createDirectory(at: library.originalsURL, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: library.postersURL, withIntermediateDirectories: true)
@@ -76,7 +76,7 @@ struct SettingsTests {
         #expect(usage.thumbnails == 0)
         #expect(usage.total == usage.originals + usage.posters)
 
-        #expect(try references.reconcileLibrary() == 2)
+        #expect(try cleanup.reconcileLibrary() == 2)
         #expect(LibraryUsage.measure(library).total == 0)
     }
 

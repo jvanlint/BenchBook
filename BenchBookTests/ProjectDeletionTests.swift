@@ -98,7 +98,7 @@ struct ProjectDeletionTests {
 
         // Nothing is left for launch cleanup to find.
         let assetsBefore = try count(ManagedAsset.self)
-        try ReferenceService(context: context, library: library).reconcileLibrary()
+        try AssetCleanup(context: context, library: library).reconcileLibrary()
         #expect(try count(ManagedAsset.self) == assetsBefore)
         #expect(Set(files(in: library.originalsURL)) == keptPaths)
     }

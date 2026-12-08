@@ -346,7 +346,7 @@ private struct LibrarySettings: View {
 
     private func cleanUp() {
         do {
-            let removed = try ReferenceService(context: modelContext, library: assetLibrary).reconcileLibrary()
+            let removed = try AssetCleanup(context: modelContext, library: assetLibrary).reconcileLibrary()
             status = removed == 0
                 ? String(localized: "Nothing to clean up.")
                 : String(AttributedString(localized: "Removed ^[\(removed) unused item](inflect: true).").inflected().characters)

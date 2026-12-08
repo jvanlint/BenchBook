@@ -27,7 +27,7 @@ struct ImageNoteService {
             Markup.imageNote(on: photo, x: f.x, y: f.y, width: f.width, height: f.height)
         }
         context.insert(note)
-        try save()
+        try context.saveOrRollback()
         return note
     }
 
@@ -38,7 +38,7 @@ struct ImageNoteService {
         note.width = f.width
         note.height = f.height
         note.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Updates the text without saving; call `commit()` when editing ends.
@@ -50,24 +50,15 @@ struct ImageNoteService {
 
     func delete(_ note: Markup) throws {
         context.delete(note)
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Saves pending edits, such as typed note text.
     func commit() throws {
         guard context.hasChanges else { return }
-        try save()
+        try context.saveOrRollback()
     }
 
-    private func save() throws {
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-    }
 }
 
 extension Markup {

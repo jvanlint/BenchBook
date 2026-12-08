@@ -160,7 +160,7 @@ struct ReferenceImportTests {
             try Data("x".utf8).write(to: url)
         }
 
-        try ReferenceService(context: context, library: library).reconcileLibrary()
+        try AssetCleanup(context: context, library: library).reconcileLibrary()
 
         #expect(!FileManager.default.fileExists(atPath: orphan.path))
         #expect(!FileManager.default.fileExists(atPath: partial.path))

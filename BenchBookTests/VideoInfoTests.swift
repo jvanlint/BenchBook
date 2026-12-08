@@ -193,7 +193,7 @@ struct VideoInfoServiceTests {
 
         context.delete(try #require(reference.project))
         try context.save()
-        try ReferenceService(context: context, library: library).reconcileLibrary()
+        try AssetCleanup(context: context, library: library).reconcileLibrary()
         #expect(!FileManager.default.fileExists(atPath: poster.path))
     }
 

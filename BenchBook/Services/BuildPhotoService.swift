@@ -98,7 +98,7 @@ struct BuildPhotoService {
         context.insert(photo)
         photo.asset = asset
         do {
-            try save()
+            try context.saveOrRollback()
         } catch {
             library.removeFiles(assetID: assetID, originalRelativePath: relativePath)
             throw error
@@ -130,7 +130,7 @@ struct BuildPhotoService {
             throw error
         }
         photo.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     func setStage(_ stage: BuildPhotoStage, on photos: [BuildPhoto]) throws {
@@ -138,14 +138,14 @@ struct BuildPhotoService {
             photo.stage = stage
             photo.updatedAt = .now
         }
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Shows the photo in its project's header, or none when nil.
     func setProjectPhoto(_ photo: BuildPhoto?, for project: Project) throws {
         project.projectPhotoID = photo?.id
         project.updatedAt = .now
-        try save()
+        try context.saveOrRollback()
     }
 
     /// Replaces the photo's tags, reusing library Tags by normalized name.
@@ -189,11 +189,8 @@ struct BuildPhotoService {
             }
             context.delete(photo)
         }
-        try save()
-        let references = ReferenceService(context: context, library: library)
-        for asset in Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values {
-            try references.removeAssetIfUnused(asset)
-        }
+        try context.saveOrRollback()
+        try AssetCleanup(context: context, library: library).removeIfUnused(assets)
     }
 
     // MARK: Moving to References
@@ -247,7 +244,7 @@ struct BuildPhotoService {
             result.references.append(reference)
         }
         guard !result.references.isEmpty else { return result }
-        try save()
+        try context.saveOrRollback()
         return result
     }
 
@@ -350,13 +347,4 @@ struct BuildPhotoService {
         guard CGImageDestinationFinalize(output) else { throw BuildPhotoError.exportFailed(name) }
     }
 
-    private func save() throws {
-        do {
-            context.touchEditedProjects()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-    }
 }

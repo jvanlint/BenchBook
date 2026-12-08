@@ -51,9 +51,9 @@ nonisolated struct ImageMetadata: Equatable, Sendable {
 
         let tiff = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] ?? [:]
         let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] ?? [:]
-        cameraMake = (tiff[kCGImagePropertyTIFFMake] as? String)?.nilIfBlank
-        cameraModel = (tiff[kCGImagePropertyTIFFModel] as? String)?.nilIfBlank
-        lensModel = (exif[kCGImagePropertyExifLensModel] as? String)?.nilIfBlank
+        cameraMake = (tiff[kCGImagePropertyTIFFMake] as? String)?.trimmedOrNil
+        cameraModel = (tiff[kCGImagePropertyTIFFModel] as? String)?.trimmedOrNil
+        lensModel = (exif[kCGImagePropertyExifLensModel] as? String)?.trimmedOrNil
         dateTaken = (exif[kCGImagePropertyExifDateTimeOriginal] as? String).flatMap(Self.parseExifDate)
     }
 
@@ -107,12 +107,5 @@ nonisolated enum ImageLoader {
             throw LoadError.unreadable
         }
         return Loaded(image: image, metadata: metadata)
-    }
-}
-
-private extension String {
-    nonisolated var nilIfBlank: String? {
-        let value = trimmingCharacters(in: .whitespacesAndNewlines)
-        return value.isEmpty ? nil : value
     }
 }
