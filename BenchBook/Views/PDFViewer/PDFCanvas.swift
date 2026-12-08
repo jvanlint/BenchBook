@@ -388,11 +388,11 @@ final class MarkupPDFView: PDFView {
     }
 }
 
-/// A menu item that runs a closure.
-private final class ActionMenuItem: NSMenuItem {
-    private let handler: () -> Void
+/// A menu item that runs a closure. AppKit chooses menu items on the main thread.
+nonisolated private final class ActionMenuItem: NSMenuItem {
+    private let handler: @MainActor () -> Void
 
-    init(_ title: String, handler: @escaping () -> Void) {
+    init(_ title: String, handler: @escaping @MainActor () -> Void) {
         self.handler = handler
         super.init(title: title, action: #selector(run), keyEquivalent: "")
         target = self
@@ -401,7 +401,7 @@ private final class ActionMenuItem: NSMenuItem {
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    @objc private func run() { handler() }
+    @MainActor @objc private func run() { handler() }
 }
 
 /// The scrolling pages.

@@ -47,7 +47,6 @@ nonisolated enum MarkupColor: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    @MainActor
     var nsColor: NSColor {
         switch self {
         case .yellow: .systemYellow
@@ -89,7 +88,6 @@ nonisolated enum MarkupGeometry {
     static let minimumStrokeLength: CGFloat = 8
 
     /// A note's size for its text, at its fixed width.
-    @MainActor
     static func noteSize(for text: String) -> CGSize {
         let textWidth = noteWidth - notePadding * 2
         let bounds = NSAttributedString(string: text.isEmpty ? " " : text, attributes: noteTextAttributes)
@@ -98,7 +96,6 @@ nonisolated enum MarkupGeometry {
         return CGSize(width: noteWidth, height: max(noteMinimumHeight, ceil(bounds.height) + notePadding * 2))
     }
 
-    @MainActor
     static var noteTextAttributes: [NSAttributedString.Key: Any] {
         [.font: NSFont.systemFont(ofSize: noteFontSize), .foregroundColor: NSColor.black]
     }

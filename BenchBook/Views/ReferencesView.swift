@@ -56,7 +56,7 @@ struct ReferencesView: View {
     private let safariTip = SafariExtensionTip()
     private let tagTip = TagReferencesTip()
 
-    private static let gridSpace = "referenceGrid"
+    private nonisolated static let gridSpace = "referenceGrid"
 
     /// Tips that appear once each, as the project fills up.
     private var tips: some View {

@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// The colours a tag can have. Stored by name, so they follow the system's
 /// light and dark appearance.
-enum TagColor: String, CaseIterable, Identifiable {
+nonisolated enum TagColor: String, CaseIterable, Identifiable, Sendable {
     case red, orange, yellow, green, mint, teal, blue, indigo, purple, pink, brown, gray
 
     var id: String { rawValue }

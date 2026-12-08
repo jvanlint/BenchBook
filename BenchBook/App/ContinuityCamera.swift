@@ -124,7 +124,10 @@ final class CameraReceiverView: NSView, NSServicesMenuRequestor {
     private static func watchCameraMenu() {
         guard !isWatching else { return }
         isWatching = true
+        // Both are delivered on the main queue, so the notification never
+        // leaves the main thread.
         NotificationCenter.default.addObserver(forName: NSMenu.willSendActionNotification, object: nil, queue: .main) { note in
+            nonisolated(unsafe) let note = note
             MainActor.assumeIsolated {
                 guard let item = note.userInfo?["MenuItem"] as? NSMenuItem, isCameraItem(item),
                       let content = NSApp.keyWindow?.contentView, let receiver = receiver(in: content) else { return }
@@ -133,6 +136,7 @@ final class CameraReceiverView: NSView, NSServicesMenuRequestor {
             }
         }
         NotificationCenter.default.addObserver(forName: NSMenu.didSendActionNotification, object: nil, queue: .main) { note in
+            nonisolated(unsafe) let note = note
             MainActor.assumeIsolated {
                 guard let item = note.userInfo?["MenuItem"] as? NSMenuItem, isCameraItem(item) else { return }
                 waiting?.giveBackFocus()

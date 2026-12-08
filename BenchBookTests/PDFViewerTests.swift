@@ -72,14 +72,14 @@ struct PDFViewerTests {
     @Test func reportsAMissingCopy() async throws {
         let reference = try await importPDF(writeTextPDF(["Step 1"], to: folder.file("sheet.pdf")))
         try FileManager.default.removeItem(at: library.url(forRelativePath: try #require(reference.asset).originalRelativePath))
-        await #expect(throws: PDFLoadError.missingFile) { try await PDFDocument.load(reference, from: library) }
+        await #expect(throws: PDFLoadError.missingFile) { _ = try await PDFDocument.load(reference, from: library) }
     }
 
     @Test func reportsAReferenceWithoutAFile() async throws {
         let project = Fixtures.makeProject("F-16", in: context)
         let note = Reference(project: project, kind: .note, title: "Plan")
         context.insert(note)
-        await #expect(throws: PDFLoadError.noFile) { try await PDFDocument.load(note, from: library) }
+        await #expect(throws: PDFLoadError.noFile) { _ = try await PDFDocument.load(note, from: library) }
     }
 
     @Test func findsMatchesAcrossPagesAndStepsThroughThem() throws {

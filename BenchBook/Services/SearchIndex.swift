@@ -95,7 +95,10 @@ final class SearchIndex {
     @ObservationIgnored private var aftermarketEntries: [(item: AftermarketItem, fields: [SearchField])] = []
     @ObservationIgnored private var referenceEntries: [ReferenceEntry] = []
     @ObservationIgnored private var photoEntries: [PhotoEntry] = []
-    @ObservationIgnored private var saveObserver: NSObjectProtocol?
+    /// Set once in `init` and read only in `deinit`, so it's never shared
+    /// between threads. The observer runs as the library saves, so a search
+    /// straight after a save sees the change.
+    @ObservationIgnored private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
 
     private struct Part {
         let kind: SearchMatchKind

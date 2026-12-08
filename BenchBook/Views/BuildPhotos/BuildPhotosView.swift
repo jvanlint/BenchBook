@@ -45,7 +45,7 @@ struct BuildPhotosView: View {
     /// So empty space below the last row can start a selection rectangle.
     @State private var viewportHeight: CGFloat = 0
 
-    private static let gridSpace = "buildPhotoGrid"
+    private nonisolated static let gridSpace = "buildPhotoGrid"
 
     init(project: Project, revealID: Binding<UUID?>, onAddPhotos: @escaping () -> Void, onImportFromPhotos: @escaping () -> Void) {
         self.project = project

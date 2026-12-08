@@ -90,6 +90,28 @@ struct MarkupServiceTests {
         #expect(note.y + note.height == top)
     }
 
+    @Test func exportIncludesEveryNote() throws {
+        let folder = try TemporaryFolder()
+        let document = try #require(PDFDocument(url: try Fixtures.writePDF(to: folder.file("sheet.pdf"))))
+        let bounds = try #require(document.page(at: 0)).bounds(for: .cropBox)
+        let sheet = try makePDF()
+        let texts = ["Paint the seat XF-1", "Decal 14 goes here", "Drill out the exhaust"]
+        for (index, text) in texts.enumerated() {
+            let note = try service.addNote(to: sheet, page: 0, at: CGPoint(x: 10 + index * 60, y: 190 - index * 60),
+                                           pageBounds: bounds)
+            service.setText(text, on: note)
+            try service.commit()
+        }
+        #expect(sheet.markups.count == 3)
+
+        let items = MarkupItem.items(for: sheet.sortedMarkups)
+        let data = try #require(MarkupExporter.markedUpData(of: document, markups: items))
+        let exported = try #require(PDFDocument(data: data)?.string)
+        for text in texts {
+            #expect(exported.contains(text), "\(text)")
+        }
+    }
+
     @Test func shortStrokesAreIgnored() throws {
         let sheet = try makePDF()
         #expect(try service.addHighlight(to: sheet, page: 0, points: [CGPoint(x: 10, y: 10), CGPoint(x: 12, y: 11)],

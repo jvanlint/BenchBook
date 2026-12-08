@@ -2,7 +2,7 @@ import AppKit
 import PDFKit
 
 /// A markup as drawn: a snapshot of the record plus its number.
-struct MarkupItem: Equatable, Identifiable {
+nonisolated struct MarkupItem: Equatable, Identifiable, Sendable {
     let id: UUID
     let pageIndex: Int
     let kind: MarkupKind
@@ -69,7 +69,8 @@ struct MarkupItem: Equatable, Identifiable {
 }
 
 /// Draws markups in page coordinates, for the viewer and for export.
-enum MarkupRenderer {
+/// Not tied to the main actor: PDFKit may draw annotations on other threads.
+nonisolated enum MarkupRenderer {
     /// `page` is the page's bounds, which the number badge is kept inside.
     static func draw(_ item: MarkupItem, selected: Bool = false, showsNumber: Bool = true, page: CGRect,
                      in context: CGContext) {
@@ -172,8 +173,8 @@ enum MarkupRenderer {
 }
 
 /// Shows one markup on a page of the viewer. It exists only in memory and
-/// is never saved into the PDF.
-final class MarkupAnnotation: PDFAnnotation {
+/// is never saved into the PDF. PDFKit may draw it off the main thread.
+nonisolated final class MarkupAnnotation: PDFAnnotation {
     let item: MarkupItem
     let isMarkupSelected: Bool
     let pageBounds: CGRect
