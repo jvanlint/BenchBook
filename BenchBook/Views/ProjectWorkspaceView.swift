@@ -160,6 +160,8 @@ struct ProjectWorkspaceView: View {
                             .help("Add photos of this build from your files")
                         Button("Import from Photos", systemImage: "photo.on.rectangle") { isPickingPhotos = true }
                             .help("Choose photos of this build from your Photos library")
+                        Button("Take Photo with iPhone", systemImage: "camera") { ContinuityCamera.showDeviceMenu() }
+                            .help("Take a photo of this build with your iPhone or iPad camera")
                     } else {
                         Button("Add Files", systemImage: "plus.rectangle.on.rectangle", action: addFiles)
                             .help("Add images, PDFs or Markdown files to this project")

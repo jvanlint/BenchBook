@@ -77,6 +77,8 @@ struct PictureWell: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Button("Choose Image…") { isChoosing = true }
+                Button("Take Photo with iPhone…") { ContinuityCamera.showDeviceMenu() }
+                    .help("Take the picture with your iPhone or iPad camera")
                 Button("Use Image from Product Page", action: fetchPageImage)
                     .disabled(pageURL == nil || isFetching)
                     .help(pageURL == nil

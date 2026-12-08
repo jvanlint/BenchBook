@@ -25,6 +25,15 @@ enum ContinuityCamera {
         return type.conforms(to: .image)
     }
 
+    /// Shows the iPhones and iPads that can take a photo, at the mouse, as
+    /// File › Import from iPhone or iPad does. AppKit fills in the devices
+    /// only for a menu shown from a view that takes photos, so it's shown
+    /// from the key window's camera receiver, which has focus meanwhile.
+    @MainActor
+    static func showDeviceMenu() {
+        CameraReceiverView.showDeviceMenu()
+    }
+
     /// The camera's photos have no name of their own.
     static func named(_ providers: [NSItemProvider]) -> [NSItemProvider] {
         for provider in providers {
@@ -100,7 +109,7 @@ final class CameraReceiverView: NSView, NSServicesMenuRequestor {
         window.makeFirstResponder(self)
     }
 
-    private func giveBackFocus() {
+    fileprivate func giveBackFocus() {
         guard let window, window.firstResponder === self else { return }
         window.makeFirstResponder(previousResponder)
     }
@@ -130,6 +139,51 @@ final class CameraReceiverView: NSView, NSServicesMenuRequestor {
                 waiting = nil
             }
         }
+    }
+
+    /// The menu for `ContinuityCamera.showDeviceMenu()`. AppKit fills in the
+    /// devices only for File › Import from iPhone or iPad and for contextual
+    /// menus, not for a menu popped up from a button. So it shows the File
+    /// menu's own device list when AppKit has made one, otherwise a
+    /// contextual menu for the receiver. The receiver has focus meanwhile.
+    static func showDeviceMenu() {
+        guard let window = NSApp.keyWindow, let content = window.contentView,
+              let receiver = receiver(in: content) else { return }
+        receiver.takeFocusForPhoto()
+        // Chosen or not, the menu has closed by then; a chosen camera item
+        // has already run.
+        defer { receiver.giveBackFocus() }
+        let location = window.mouseLocationOutsideOfEventStream
+        if let devices = fileMenuDevices(), devices.items.contains(where: \.isEnabled) {
+            devices.popUp(positioning: nil, at: receiver.convert(location, from: nil), in: receiver)
+            return
+        }
+        let menu = NSMenu()
+        let item = NSMenuItem(title: String(localized: "Take Photo with iPhone or iPad"), action: nil, keyEquivalent: "")
+        item.identifier = NSMenuItem.importFromDeviceIdentifier
+        menu.addItem(item)
+        guard let event = NSEvent.mouseEvent(
+            with: .rightMouseDown, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+        ) else { return }
+        NSMenu.popUpContextMenu(menu, with: event, for: receiver)
+    }
+
+    /// The submenu AppKit fills with the nearby devices under File › Import
+    /// from iPhone or iPad, brought up to date first.
+    private static func fileMenuDevices() -> NSMenu? {
+        func find(in menu: NSMenu) -> NSMenuItem? {
+            for item in menu.items {
+                if item.identifier == NSMenuItem.importFromDeviceIdentifier { return item }
+                if let submenu = item.submenu, let found = find(in: submenu) { return found }
+            }
+            return nil
+        }
+        guard let mainMenu = NSApp.mainMenu, let item = find(in: mainMenu) else { return nil }
+        item.menu?.update()
+        item.submenu?.update()
+        return item.submenu
     }
 
     private static func isCameraItem(_ item: NSMenuItem) -> Bool {

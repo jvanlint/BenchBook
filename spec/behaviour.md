@@ -289,8 +289,9 @@ apart from its references.
 
 - **Adding**: drop, paste, Add Photos… (file picker), Import from Photos…
   (the system photo picker, which needs no access to the whole library), or a
-  photo taken with an iPhone or iPad camera (Continuity Camera: File › Import
-  from iPhone or iPad). A camera photo goes to the editor's picture when a kit
+  photo taken with an iPhone or iPad camera (Continuity Camera: Take Photo
+  with iPhone in the Build Photos toolbar or a picture's buttons, or File ›
+  Import from iPhone or iPad). A camera photo goes to the editor's picture when a kit
   or aftermarket editor is in front, otherwise to Build Photos when it's
   showing in the front window; with neither, the menu item is unavailable.
   Its original name is "Camera Photo". Document scans aren't taken. Windows

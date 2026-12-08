@@ -53,7 +53,8 @@ opens it), then name and summary, then the Kits / References / Paint /
 Aftermarket / Build Photos switch (⌘1–⌘5), then Add Files, New Note, Entry
 Sheet (only once the project has one) and Edit Project buttons, then the
 search field ("Search All Projects"). In Build Photos, Add Files and New Note
-are replaced by Add Photos and Import from Photos. A project opens on
+are replaced by Add Photos, Import from Photos and Take Photo with iPhone. A
+project opens on
 References.
 
 **Empty states**:
@@ -539,7 +540,9 @@ menu, each status with its icon), Scale or Fits ("e.g. 1:48, Tamiya F-16C",
 starting with the project's scale), Product Page ("https://…"), and Notes
 ("Optional").
 
-**Picture**: drop an image, Choose Image…, "Use Image from Product Page"
+**Picture**: drop an image, Choose Image…, Take Photo with iPhone… (the
+nearby iPhones and iPads, as in File › Import from iPhone or iPad), "Use
+Image from Product Page"
 (disabled until there's a product page: "Enter the product page first"), and
 Remove Image. While the editor is in front, File › Import from iPhone or iPad
 › Take Photo makes the photo the picture; like a dropped one, it's kept only
@@ -581,13 +584,14 @@ star in its corner.
   photos."), with a **Remove location data** checkbox, on by default.
 
 Adding: drop or paste onto the section, Add Photos…, Import from Photos…, or
-File › Import from iPhone or iPad › Take Photo.
+Take Photo with iPhone in the toolbar (a menu of the nearby iPhones and iPads,
+each with Take Photo; the same as File › Import from iPhone or iPad).
 Anything that isn't an image: "“name” isn't a photo." The same photo twice:
 "Already in Build Photos" or "“name” is already in this project's build
 photos."
 
 Empty: "No Build Photos. Drop photos here, choose Add Photos…, or take one
-with your iPhone using File › Import from iPhone or iPad. Keep
+with your iPhone using Take Photo with iPhone in the toolbar. Keep
 progress shots and photos of the completed model here, apart from your
 references." with Add Photos… and Import from Photos….
 
