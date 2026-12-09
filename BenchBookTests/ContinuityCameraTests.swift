@@ -30,9 +30,14 @@ struct ContinuityCameraTests {
     @Test func aViewTakesPhotosButNotScans() async throws {
         let (hosting, window) = shown(Text("Build Photos").takesCameraPhotos { _ in })
         defer { window.close() }
-        // How long drawing takes varies. Once it takes one type, it has
-        // drawn and the rest can be asked directly.
-        #expect(try await eventually { answer(hosting, .jpeg) != nil })
+        // Drawn here rather than left to the run loop, which a busy machine
+        // may not get round to. Once it takes one type, the rest can be
+        // asked directly.
+        #expect(try await eventually {
+            hosting.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            return answer(hosting, .jpeg) != nil
+        })
         for type in [UTType.jpeg, .heic, .png, .tiff] {
             #expect(answer(hosting, type) != nil, "\(type.identifier)")
         }
