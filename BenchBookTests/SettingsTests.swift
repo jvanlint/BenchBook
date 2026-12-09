@@ -6,14 +6,16 @@ import Testing
 @MainActor
 struct SettingsTests {
     @Test func fetchingIsOnUnlessTurnedOff() throws {
-        let defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
+        let suite = TemporaryDefaults()
+        let defaults = suite.defaults
         #expect(AppSettings.fetchesLinkDetails(in: defaults))
         defaults.set(false, forKey: AppSettings.fetchesLinkDetailsKey)
         #expect(!AppSettings.fetchesLinkDetails(in: defaults))
     }
 
     @Test func viewerAndProjectDefaults() throws {
-        let defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
+        let suite = TemporaryDefaults()
+        let defaults = suite.defaults
         #expect(!AppSettings.opensImagesAtActualSize(in: defaults))
         #expect(AppSettings.showsNoteBoxes(in: defaults))
         #expect(AppSettings.newProjectStatus(in: defaults) == .researching)
@@ -47,9 +49,8 @@ struct SettingsTests {
         container.mainContext.insert(page)
         try container.mainContext.save()
 
-        service.fetch([page])
-        service.fetchMissing()
-        try await Task.sleep(for: .milliseconds(200))
+        #expect(service.fetch([page]) == nil)
+        #expect(service.fetchMissing() == nil)
         #expect(web.requested.isEmpty)
         #expect(page.linkPreviewFetchedAt == nil)
 

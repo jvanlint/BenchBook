@@ -21,7 +21,8 @@ final class CaptureCoordinator {
     private let inbox: CaptureInboxStore?
     private let results: CaptureResultStore?
     private var inboxWatcher: DispatchSourceFileSystemObject?
-    private var isProcessingInbox = false
+    /// The inbox import running now, if any.
+    private var inboxImport: Task<Void, Never>?
     private var needsAnotherInboxPass = false
 
     init(context: ModelContext, library: AssetLibrary, inbox: CaptureInboxStore?, results: CaptureResultStore? = nil) {
@@ -74,7 +75,7 @@ final class CaptureCoordinator {
         if descriptor >= 0 {
             let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: .write, queue: .main)
             source.setEventHandler { [weak self] in
-                MainActor.assumeIsolated { self?.processInbox() }
+                MainActor.assumeIsolated { _ = self?.processInbox() }
             }
             source.setCancelHandler { close(descriptor) }
             source.resume()
@@ -83,21 +84,24 @@ final class CaptureCoordinator {
         processInbox()
     }
 
-    /// Imports every complete envelope. Safe to call repeatedly.
-    func processInbox() {
-        guard inbox != nil else { return }
-        guard !isProcessingInbox else {
+    /// Imports every complete envelope. Safe to call repeatedly: while an
+    /// import is running, it makes another pass and returns that import.
+    @discardableResult
+    func processInbox() -> Task<Void, Never>? {
+        guard inbox != nil else { return nil }
+        if let inboxImport {
             needsAnotherInboxPass = true
-            return
+            return inboxImport
         }
-        isProcessingInbox = true
-        Task {
+        let task = Task {
             repeat {
                 needsAnotherInboxPass = false
                 await importPendingEnvelopes()
             } while needsAnotherInboxPass
-            isProcessingInbox = false
+            inboxImport = nil
         }
+        inboxImport = task
+        return task
     }
 
     private func importPendingEnvelopes() async {

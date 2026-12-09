@@ -9,7 +9,8 @@ struct LibraryMaintenanceModelTests {
     let folder: TemporaryFolder
     let location: LibraryLocation
     let container: ModelContainer
-    let defaults: UserDefaults
+    let suite = TemporaryDefaults()
+    var defaults: UserDefaults { suite.defaults }
     let relaunches = Relaunches()
 
     /// Records relaunches; fails them when `error` is set.
@@ -27,7 +28,6 @@ struct LibraryMaintenanceModelTests {
         container = try PersistenceController.makeContainer(
             configuration: ModelConfiguration(schema: PersistenceController.schema, url: location.storeURL)
         )
-        defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
         _ = Fixtures.makeProject("F-16C", in: container.mainContext)
     }
 

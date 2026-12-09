@@ -63,13 +63,15 @@ final class ImageSuggestionService {
     }
 
     /// For new images, when turned on: fills an empty title and note in the
-    /// background. Text the user wrote is never replaced.
-    func suggestForNewImages(_ references: [Reference]) {
+    /// background. Text the user wrote is never replaced. Returns the work
+    /// started, or nil when there was nothing to do.
+    @discardableResult
+    func suggestForNewImages(_ references: [Reference]) -> Task<Void, Never>? {
         let images = references.filter { reference in
             reference.kind == .image && (reference.title?.trimmedOrNil == nil || reference.note?.trimmedOrNil == nil)
         }
-        guard !images.isEmpty, suggestsAutomatically(), availability().isAvailable else { return }
-        Task {
+        guard !images.isEmpty, suggestsAutomatically(), availability().isAvailable else { return nil }
+        return Task {
             for reference in images {
                 await fillEmptyFields(of: reference)
             }

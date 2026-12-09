@@ -118,10 +118,7 @@ struct CaptureHandoffTests {
         ), stagingFolder: staging)
 
         let coordinator = CaptureCoordinator(context: container.mainContext, library: library, inbox: inbox)
-        coordinator.processInbox()
-        for _ in 0..<100 where !inbox.pendingFolders().isEmpty || project.references.count < 2 {
-            try await Task.sleep(for: .milliseconds(50))
-        }
+        await coordinator.processInbox()?.value
 
         #expect(project.references.count == 2)
         #expect(project.references.allSatisfy { $0.tags.map(\.name) == ["Wheel Well"] })

@@ -22,6 +22,34 @@ final class TemporaryFolder {
     }
 }
 
+/// A defaults domain of its own, removed when the value is released, so
+/// test runs don't leave preference files behind.
+final class TemporaryDefaults {
+    let name = "BenchBookTests-\(UUID().uuidString)"
+    let defaults: UserDefaults
+
+    init() {
+        defaults = UserDefaults(suiteName: name)!
+    }
+
+    deinit {
+        UserDefaults.standard.removePersistentDomain(forName: name)
+    }
+}
+
+/// Checks `condition` until it holds, for what can only be seen by looking,
+/// such as AppKit having drawn a window. Gives up after `timeout`, which is
+/// generous: on a fast machine it holds straight away.
+@MainActor
+func eventually(timeout: Duration = .seconds(10), _ condition: () -> Bool) async throws -> Bool {
+    let deadline = ContinuousClock.now + timeout
+    while !condition() {
+        guard ContinuousClock.now < deadline else { return false }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    return true
+}
+
 enum Fixtures {
     static func makeInMemoryContainer() throws -> ModelContainer {
         try PersistenceController.makeContainer(

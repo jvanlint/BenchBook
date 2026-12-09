@@ -76,9 +76,8 @@ struct MainWindowModelTests {
 @MainActor
 struct ShareExtensionFeedTests {
     @Test func projectsAndTagsArePublishedAtOpeningAndAfterEachSave() throws {
-        let suite = "BenchBookTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let suite = TemporaryDefaults()
+        let defaults = suite.defaults
         let directory = ProjectDirectory(defaults: defaults)
         let context = ModelContext(try Fixtures.makeInMemoryContainer())
         _ = Fixtures.makeProject("Spitfire", in: context)

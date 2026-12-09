@@ -161,8 +161,7 @@ struct VideoInfoServiceTests {
         #expect(reference.videoInfoFetchedAt == nil)
 
         web.offline = false
-        service.fetchMissing()
-        try await waitUntil { reference.videoInfoFetchedAt != nil }
+        await service.fetchMissing()?.value
         #expect(reference.title == "Masking a canopy")
     }
 
@@ -195,11 +194,5 @@ struct VideoInfoServiceTests {
         try context.save()
         try AssetCleanup(context: context, library: library).reconcileLibrary()
         #expect(!FileManager.default.fileExists(atPath: poster.path))
-    }
-
-    private func waitUntil(_ condition: () -> Bool) async throws {
-        for _ in 0..<200 where !condition() {
-            try await Task.sleep(for: .milliseconds(10))
-        }
     }
 }

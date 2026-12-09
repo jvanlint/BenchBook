@@ -74,6 +74,7 @@ struct SafariCaptureTests {
         let inbox: CaptureInboxStore
         let results: CaptureResultStore
         let directory: ProjectDirectory
+        let suite = TemporaryDefaults()
         let project = ProjectSummary(id: UUID(), name: "F-16CJ", detail: "")
 
         init() throws {
@@ -81,8 +82,7 @@ struct SafariCaptureTests {
             inbox = CaptureInboxStore(inboxURL: folder.url.appending(path: "Inbox"))
             try FileManager.default.createDirectory(at: inbox.inboxURL, withIntermediateDirectories: true)
             results = CaptureResultStore(resultsURL: folder.url.appending(path: "Results"))
-            let defaults = UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)")!
-            directory = ProjectDirectory(defaults: defaults)
+            directory = ProjectDirectory(defaults: suite.defaults)
             directory.publish([project])
         }
 
@@ -205,12 +205,8 @@ struct SafariCaptureTests {
         let staging = try setup.inbox.makeStagingFolder()
         for (name, write) in files { try write(staging.appending(path: name)) }
         try setup.inbox.commit(envelope, stagingFolder: staging)
-        coordinator.processInbox()
-        for _ in 0..<100 {
-            if let result = setup.results.take(envelope.id) { return result }
-            try await Task.sleep(for: .milliseconds(30))
-        }
-        return nil
+        await coordinator.processInbox()?.value
+        return setup.results.take(envelope.id)
     }
 
     @Test func benchBookReportsSavesDuplicatesAndChanges() async throws {

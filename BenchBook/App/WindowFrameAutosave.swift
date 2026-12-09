@@ -32,6 +32,8 @@ final class WindowFrameAutosaveView: NSView {
     private let defaults: UserDefaults
     private var observers: [NSObjectProtocol] = []
     private weak var trackedWindow: NSWindow?
+    /// Restores the saved frame and starts saving, once SwiftUI has placed the window.
+    private(set) var placement: Task<Void, Never>?
 
     init(name: String, defaults: UserDefaults = .standard) {
         self.name = name
@@ -50,7 +52,7 @@ final class WindowFrameAutosaveView: NSView {
         stopTracking()
         trackedWindow = window
         // After SwiftUI has finished placing the window.
-        Task { @MainActor [weak self, weak window] in
+        placement = Task { @MainActor [weak self, weak window] in
             guard let self, let window, window === self.trackedWindow else { return }
             self.restoreFrame(of: window)
             self.startSaving(window)

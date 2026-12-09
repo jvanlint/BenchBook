@@ -149,25 +149,23 @@ struct ImageSuggestionServiceTests {
         let service = ImageSuggestionService(context: context, library: library, suggester: stub, readText: { _ in [] })
 
         service.suggestsAutomatically = { false }
-        service.suggestForNewImages([image])
-        try await Task.sleep(for: .milliseconds(200))
+        #expect(service.suggestForNewImages([image]) == nil)
         #expect(stub.requests.isEmpty)
 
         service.suggestsAutomatically = { true }
-        service.suggestForNewImages([image])
-        for _ in 0..<50 where image.title == nil { try await Task.sleep(for: .milliseconds(20)) }
+        await service.suggestForNewImages([image])?.value
         #expect(image.title == "Grey fighter")
         #expect(image.note == "My note")
         #expect(!context.hasChanges)
 
         // Nothing left to fill: not asked again.
-        service.suggestForNewImages([image])
-        try await Task.sleep(for: .milliseconds(100))
+        #expect(service.suggestForNewImages([image]) == nil)
         #expect(stub.requests.count == 1)
     }
 
     @Test func defaultSettingIsOff() throws {
-        let defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
+        let suite = TemporaryDefaults()
+        let defaults = suite.defaults
         #expect(!AppSettings.suggestsImageDetails(in: defaults))
     }
 }

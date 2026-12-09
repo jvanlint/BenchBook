@@ -24,10 +24,12 @@ struct ImageCanvasZoomTests {
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: canvas.frame(width: 600, height: 400))
-        window.layoutIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
-        window.layoutIfNeeded()
         defer { window.close() }
+        // It opens at 100% and fitting, then zooms once it knows its size.
+        _ = try await eventually {
+            window.layoutIfNeeded()
+            return !(controller.isFitting && controller.zoomPercent == 100)
+        }
         return (controller.zoomPercent, controller.isFitting)
     }
 

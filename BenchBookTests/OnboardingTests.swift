@@ -6,7 +6,8 @@ import Testing
 @MainActor
 struct OnboardingTests {
     @Test func aNewLibraryIsWelcomedOnce() throws {
-        let defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
+        let suite = TemporaryDefaults()
+        let defaults = suite.defaults
         #expect(Onboarding.takeWelcome(libraryIsEmpty: true, defaults: defaults))
         #expect(!Onboarding.takeWelcome(libraryIsEmpty: true, defaults: defaults))
     }
@@ -14,7 +15,8 @@ struct OnboardingTests {
     /// Someone upgrading with things in their library never sees it, even if
     /// they later empty the library.
     @Test func anUpgradedLibraryIsNeverWelcomed() throws {
-        let defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
+        let suite = TemporaryDefaults()
+        let defaults = suite.defaults
         #expect(!Onboarding.takeWelcome(libraryIsEmpty: false, defaults: defaults))
         #expect(!Onboarding.takeWelcome(libraryIsEmpty: true, defaults: defaults))
     }

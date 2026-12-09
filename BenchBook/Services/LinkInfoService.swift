@@ -32,7 +32,8 @@ final class LinkInfoService {
     }
 
     /// Fetches details for every video link and webpage that doesn't have them yet.
-    func fetchMissing() {
+    @discardableResult
+    func fetchMissing() -> Task<Void, Never>? {
         let video = ReferenceKind.videoLink.rawValue
         let webpage = ReferenceKind.webpage.rawValue
         let videos = FetchDescriptor<Reference>(
@@ -41,14 +42,16 @@ final class LinkInfoService {
         let pages = FetchDescriptor<Reference>(
             predicate: #Predicate { $0.kindRaw == webpage && $0.linkPreviewFetchedAt == nil }
         )
-        fetch(((try? context.fetch(videos)) ?? []) + ((try? context.fetch(pages)) ?? []))
+        return fetch(((try? context.fetch(videos)) ?? []) + ((try? context.fetch(pages)) ?? []))
     }
 
     /// Starts fetching in the background, unless turned off in Settings.
-    func fetch(_ references: [Reference]) {
+    /// Returns the work started, or nil when there was nothing to do.
+    @discardableResult
+    func fetch(_ references: [Reference]) -> Task<Void, Never>? {
         let links = references.filter { $0.kind == .videoLink || $0.kind == .webpage }
-        guard !links.isEmpty, fetchesAutomatically() else { return }
-        Task {
+        guard !links.isEmpty, fetchesAutomatically() else { return nil }
+        return Task {
             for reference in links {
                 await refresh(reference)
             }
