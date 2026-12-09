@@ -20,6 +20,8 @@ final class LibraryEnvironment {
     let viewerRequests = ViewerRequests()
     /// Where Paste goes when no focused view takes it; the app delegate forwards it here.
     let pasteRouter = PasteRouter()
+    /// Publishes projects and tags to the extensions; nil when they don't share this library.
+    let shareFeed: ShareExtensionFeed?
 
     init() throws {
         // A restore confirmed before relaunch replaces the library before it opens.
@@ -58,6 +60,11 @@ final class LibraryEnvironment {
         imageSuggestions = ImageSuggestionService(context: container.mainContext, library: assetLibrary)
         capture.imageSuggestions = imageSuggestions
         search = SearchIndex(context: container.mainContext)
+        if let projectDirectory {
+            shareFeed = ShareExtensionFeed(context: container.mainContext, directory: projectDirectory)
+        } else {
+            shareFeed = nil
+        }
 
         _ = try? AssetCleanup(context: container.mainContext, library: assetLibrary).reconcileLibrary()
         // Links saved while offline, or before their details were fetched.

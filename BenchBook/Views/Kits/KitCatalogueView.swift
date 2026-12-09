@@ -7,9 +7,7 @@ import UniformTypeIdentifiers
 struct KitCatalogueView: View {
     /// A kit to scroll to and select, e.g. from search. Cleared once shown.
     @Binding var revealID: UUID?
-    var onShowProject: (Project) -> Void = { _ in }
-    /// Opens the new-project sheet with this kit chosen.
-    var onNewProject: (Kit) -> Void = { _ in }
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
 
     @Query private var kits: [Kit]
     @Query(sort: [SortDescriptor(\Project.name, comparator: .localizedStandard)]) private var projects: [Project]
@@ -320,9 +318,9 @@ struct KitCatalogueView: View {
                 Link("Open Link", destination: link)
             }
             if let project = kit.project {
-                Button("Show Project") { onShowProject(project) }
+                Button("Show Project") { window?.show(.project(project.id)) }
             } else {
-                Button("New Project from Kit…") { onNewProject(kit) }
+                Button("New Project from Kit…") { window?.editorRequest = .newFromKit(kit) }
             }
             Divider()
         }

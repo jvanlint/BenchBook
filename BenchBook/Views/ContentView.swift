@@ -15,17 +15,10 @@ struct ContentView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.restoreNotice) private var restoreNotice
 
-    @State private var selection: SidebarItem?
-    @State private var editorRequest: ProjectEditorRequest?
+    /// Where this window is: sidebar selection, search, and what to reveal.
+    @State private var window = MainWindowModel()
     @State private var isAddingFiles = false
-    @State private var searchText = ""
-    @State private var searchTokens: [SearchTagToken] = []
     @FocusState private var isSearchFocused: Bool
-    @State private var revealReferenceID: UUID?
-    @State private var revealPaintID: UUID?
-    @State private var revealKitID: UUID?
-    @State private var revealAftermarketID: UUID?
-    @State private var revealBuildPhotoID: UUID?
     @State private var projectPendingDeletion: Project?
     @State private var deletionError: String?
     @State private var transferNotice: ReferenceTransferNotice?
@@ -35,10 +28,10 @@ struct ContentView: View {
     @State private var isShowingWelcome = false
 
     private var searchQuery: SearchQuery {
-        SearchQuery(text: searchText, tags: Set(searchTokens.map(\.normalizedName)))
+        SearchQuery(text: window.searchText, tags: Set(window.searchTokens.map(\.normalizedName)))
     }
 
-    private var selectedProjectID: UUID? { selection?.projectID }
+    private var selectedProjectID: UUID? { window.selection?.projectID }
 
     private var selectedProject: Project? {
         projects.first { $0.id == selectedProjectID }
@@ -48,9 +41,9 @@ struct ContentView: View {
         NavigationSplitView {
             ProjectSidebar(
                 projects: projects,
-                selection: $selection,
-                onAdd: { editorRequest = .new },
-                onEdit: { editorRequest = .edit($0) },
+                selection: $window.selection,
+                onAdd: { window.editorRequest = .new },
+                onEdit: { window.editorRequest = .edit($0) },
                 onDelete: { projectPendingDeletion = $0 },
                 onExport: { projectToExport = $0 }
             )
@@ -61,7 +54,7 @@ struct ContentView: View {
                     if let notice = transferNotice {
                         ReferenceTransferBanner(notice: notice) {
                             transferNotice = nil
-                            selection = .project(notice.projectID)
+                            window.selection = .project(notice.projectID)
                         } onClose: {
                             transferNotice = nil
                         }
@@ -74,9 +67,10 @@ struct ContentView: View {
                 }
                 .animation(.default, value: transferNotice)
         }
+        .environment(window)
         .environment(\.transferReferences, ReferenceTransferAction(perform: transfer))
         .frame(minWidth: 760, minHeight: 480)
-        .searchable(text: $searchText, tokens: $searchTokens, placement: .toolbar, prompt: "Search All Projects") { token in
+        .searchable(text: $window.searchText, tokens: $window.searchTokens, placement: .toolbar, prompt: "Search All Projects") { token in
             Label(token.name, systemImage: "tag")
         }
         .searchSuggestions {
@@ -86,20 +80,20 @@ struct ContentView: View {
             }
         }
         .searchFocused($isSearchFocused)
-        .onChange(of: searchTokens) { old, new in
+        .onChange(of: window.searchTokens) { old, new in
             // Choosing a tag suggestion replaces the word typed to find it.
             guard new.count > old.count, let added = new.last, let typed = lastWord,
                   SearchField.fold(added.name).contains(SearchField.fold(typed))
             else { return }
-            searchText = String(searchText.dropLast(typed.count)).trimmingCharacters(in: .whitespaces)
+            window.searchText = String(window.searchText.dropLast(typed.count)).trimmingCharacters(in: .whitespaces)
         }
         .focusedSceneValue(\.searchAction, SearchAction { isSearchFocused = true })
         .sheet(isPresented: $isShowingWelcome) {
             WelcomeView()
         }
-        .sheet(item: $editorRequest) { request in
+        .sheet(item: $window.editorRequest) { request in
             ProjectEditorView(request: request) { project in
-                selection = .project(project.id)
+                window.selection = .project(project.id)
             }
         }
         .fileImporter(
@@ -163,41 +157,35 @@ struct ContentView: View {
             exportRequest: $projectToExport,
             isImporting: $isImportingProject,
             willReplace: { project in
-                if selectedProjectID == project.id { selection = nil }
+                if selectedProjectID == project.id { window.selection = nil }
                 closeWindows(of: project)
             },
-            didImport: { id in selection = .project(id) }
+            didImport: { id in window.selection = .project(id) }
         ))
-        .focusedSceneValue(\.projectActions, editorRequest == nil ? projectActions : nil)
+        .focusedSceneValue(\.projectActions, window.editorRequest == nil ? projectActions : nil)
         .onAppear(perform: restoreSelection)
         .onAppear(perform: offerWelcome)
         .focusedSceneValue(\.welcomeAction, WelcomeAction { isShowingWelcome = true })
         // Choosing something in the sidebar leaves search.
-        .onChange(of: selection) { endSearch() }
-        .onChange(of: selection?.projectID) { _, id in
+        .onChange(of: window.selection) { window.endSearch() }
+        .onChange(of: window.selection?.projectID) { _, id in
             if let id { projectDirectory?.activeProjectID = id }
-        }
-        .onChange(of: projects.map { Self.summary($0) }, initial: true) { _, summaries in
-            projectDirectory?.publish(summaries)
-        }
-        .onChange(of: tags.map(\.name), initial: true) { _, names in
-            projectDirectory?.publishTags(names)
         }
     }
 
     /// The tag chosen in the sidebar, if any.
     private var selectedTag: Tag? {
-        guard case .tag(let id) = selection else { return nil }
+        guard case .tag(let id) = window.selection else { return nil }
         return tags.first { $0.id == id }
     }
 
     @ViewBuilder
     private var detail: some View {
-        if case .tag = selection {
+        if case .tag = window.selection {
             if let tag = selectedTag {
                 // Typing in the search field narrows the tag's references.
                 searchResults(
-                    SearchQuery(text: searchText, tags: Set(searchTokens.map(\.normalizedName) + [tag.normalizedName])),
+                    SearchQuery(text: window.searchText, tags: Set(window.searchTokens.map(\.normalizedName) + [tag.normalizedName])),
                     title: tag.name
                 )
             } else {
@@ -206,40 +194,22 @@ struct ContentView: View {
             }
         } else if !searchQuery.isEmpty {
             searchResults(searchQuery, title: String(localized: "Search"))
-        } else if selection == .tags {
-            TagManagerView { tag in selection = .tag(tag.id) }
-        } else if selection == .kits {
-            KitCatalogueView(
-                revealID: $revealKitID,
-                onShowProject: { project in selection = .project(project.id) },
-                onNewProject: { kit in editorRequest = .newFromKit(kit) }
-            )
-        } else if selection == .paints {
-            PaintCatalogueView(revealID: $revealPaintID)
-        } else if selection == .shoppingList {
-            ShoppingListView(
-                onShowInPaints: { paintID in
-                    selection = .paints
-                    revealPaintID = paintID
-                },
-                onShowKit: { kit in
-                    selection = .kits
-                    revealKitID = kit.id
-                },
-                onShowProject: { project in selection = .project(project.id) }
-            )
+        } else if window.selection == .tags {
+            TagManagerView { tag in window.selection = .tag(tag.id) }
+        } else if window.selection == .kits {
+            KitCatalogueView(revealID: $window.revealKitID)
+        } else if window.selection == .paints {
+            PaintCatalogueView(revealID: $window.revealPaintID)
+        } else if window.selection == .shoppingList {
+            ShoppingListView()
         } else if let project = selectedProject {
             ProjectWorkspaceView(
                 project: project,
-                onEdit: { editorRequest = .edit(project) },
+                onEdit: { window.editorRequest = .edit(project) },
                 onAddFiles: { isAddingFiles = true },
-                onShowKit: { kit in
-                    selection = .kits
-                    revealKitID = kit.id
-                },
-                revealReferenceID: $revealReferenceID,
-                revealAftermarketID: $revealAftermarketID,
-                revealBuildPhotoID: $revealBuildPhotoID
+                revealReferenceID: $window.revealReferenceID,
+                revealAftermarketID: $window.revealAftermarketID,
+                revealBuildPhotoID: $window.revealBuildPhotoID
             )
             // A fresh workspace per Project, so each one opens on References.
             .id(project.id)
@@ -250,10 +220,10 @@ struct ContentView: View {
             } description: {
                 Text("Start a project for a build you're researching, or begin with the kits in your stash or the paints on your rack.")
             } actions: {
-                Button("New Project") { editorRequest = .new }
+                Button("New Project") { window.editorRequest = .new }
                     .buttonStyle(.borderedProminent)
-                Button("Add Kits") { selection = .kits }
-                Button("Add Paints") { selection = .paints }
+                Button("Add Kits") { window.selection = .kits }
+                Button("Add Paints") { window.selection = .paints }
             }
         } else if projects.isEmpty {
             ContentUnavailableView {
@@ -261,7 +231,7 @@ struct ContentView: View {
             } description: {
                 Text("Create a project for each build to keep its references, paint and aftermarket parts together.")
             } actions: {
-                Button("New Project") { editorRequest = .new }
+                Button("New Project") { window.editorRequest = .new }
                     .buttonStyle(.borderedProminent)
             }
         } else {
@@ -274,69 +244,29 @@ struct ContentView: View {
     }
 
     private func searchResults(_ query: SearchQuery, title: String) -> some View {
-        SearchResultsView(
-            query: query,
-            title: title,
-            onShowProject: { project in
-                endSearch()
-                selection = .project(project.id)
-            },
-            onShowReference: { reference in
-                guard let projectID = reference.project?.id else { return }
-                endSearch()
-                selection = .project(projectID)
-                revealReferenceID = reference.id
-            },
-            onShowKit: { kit in
-                endSearch()
-                selection = .kits
-                revealKitID = kit.id
-            },
-            onShowPaint: { paint in
-                endSearch()
-                selection = .paints
-                revealPaintID = paint.id
-            },
-            onShowAftermarketItem: { item in
-                guard let projectID = item.project?.id else { return }
-                endSearch()
-                selection = .project(projectID)
-                revealAftermarketID = item.id
-            },
-            onShowBuildPhoto: { photo in
-                guard let projectID = photo.project?.id else { return }
-                endSearch()
-                selection = .project(projectID)
-                revealBuildPhotoID = photo.id
-            }
-        )
+        SearchResultsView(query: query, title: title)
     }
 
     /// The word being typed, used to suggest tags.
     private var lastWord: String? {
-        guard let last = searchText.last, !last.isWhitespace else { return nil }
-        return searchText.split(whereSeparator: \.isWhitespace).last.map(String.init)
+        guard let last = window.searchText.last, !last.isWhitespace else { return nil }
+        return window.searchText.split(whereSeparator: \.isWhitespace).last.map(String.init)
     }
 
     /// Tags matching the word being typed, not already chosen.
     private var tagSuggestions: [SearchTagToken] {
         guard let word = lastWord.map(SearchField.fold) else { return [] }
-        let chosen = Set(searchTokens.map(\.normalizedName))
+        let chosen = Set(window.searchTokens.map(\.normalizedName))
         return tags
             .filter { !chosen.contains($0.normalizedName) && SearchField.fold($0.name).contains(word) }
             .prefix(8)
             .map { SearchTagToken(normalizedName: $0.normalizedName, name: $0.name) }
     }
 
-    private func endSearch() {
-        searchText = ""
-        searchTokens = []
-    }
-
     private var projectActions: ProjectActions {
         ProjectActions(
-            newProject: { editorRequest = .new },
-            editProject: selectedProject.map { project in { editorRequest = .edit(project) } },
+            newProject: { window.editorRequest = .new },
+            editProject: selectedProject.map { project in { window.editorRequest = .edit(project) } },
             addFiles: selectedProject.map { _ in { isAddingFiles = true } },
             deleteProject: selectedProject.map { project in { projectPendingDeletion = project } },
             exportProject: selectedProject.map { project in { projectToExport = project } },
@@ -390,7 +320,7 @@ struct ContentView: View {
 
     private func delete(_ project: Project) {
         // Leave the project and close its image and PDF windows before its records go.
-        if selectedProjectID == project.id { selection = nil }
+        if selectedProjectID == project.id { window.selection = nil }
         closeWindows(of: project)
         do {
             try ProjectService(context: modelContext).delete(project, library: assetLibrary)
@@ -423,14 +353,10 @@ struct ContentView: View {
 
     /// Reopens the project last used in the app or share sheet.
     private func restoreSelection() {
-        guard selection == nil, let id = projectDirectory?.activeProjectID,
+        guard window.selection == nil, let id = projectDirectory?.activeProjectID,
               projects.contains(where: { $0.id == id })
         else { return }
-        selection = .project(id)
-    }
-
-    private static func summary(_ project: Project) -> ProjectSummary {
-        ProjectSummary(id: project.id, name: project.name, detail: project.summary)
+        window.selection = .project(id)
     }
 }
 

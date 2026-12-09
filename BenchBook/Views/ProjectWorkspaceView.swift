@@ -37,8 +37,6 @@ struct ProjectWorkspaceView: View {
     let project: Project
     let onEdit: () -> Void
     let onAddFiles: () -> Void
-    /// Shows a kit in the Kits catalogue.
-    let onShowKit: (Kit) -> Void
     /// A Reference to scroll to and select, e.g. from search. Cleared once shown.
     @Binding var revealReferenceID: UUID?
     /// An aftermarket part to select, e.g. from search. Cleared once shown.
@@ -186,7 +184,7 @@ struct ProjectWorkspaceView: View {
     private var content: some View {
         switch section {
         case .kits:
-            ProjectKitsView(project: project, onShowKit: onShowKit)
+            ProjectKitsView(project: project)
         case .references:
             ReferencesView(project: project, filter: $referenceFilter, revealID: $revealReferenceID,
                            onAddFiles: addFiles, onNewNote: newNote)

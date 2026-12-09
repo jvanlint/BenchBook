@@ -5,10 +5,7 @@ import UniformTypeIdentifiers
 /// Library › Shopping List: kits and paints you don't own that a project
 /// which isn't Completed needs. Ticking one marks it owned.
 struct ShoppingListView: View {
-    /// Shows a paint in the Paints catalogue.
-    let onShowInPaints: (UUID) -> Void
-    var onShowKit: (Kit) -> Void = { _ in }
-    var onShowProject: (Project) -> Void = { _ in }
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
 
     @Query private var selections: [ProjectPaint]
     @Query(filter: #Predicate<Kit> { !$0.isOwned && $0.project != nil }) private var kitsNotOwned: [Kit]
@@ -117,9 +114,9 @@ struct ShoppingListView: View {
         .padding(.vertical, 2)
         .contextMenu {
             Button("Mark as Bought") { markBought(kit) }
-            Button("Show in Kits") { onShowKit(kit) }
+            Button("Show in Kits") { window?.show(.kit(kit.id)) }
             if let project = kit.project {
-                Button("Show Project") { onShowProject(project) }
+                Button("Show Project") { window?.show(.project(project.id)) }
             }
         }
     }
@@ -176,7 +173,7 @@ struct ShoppingListView: View {
         .padding(.vertical, 2)
         .contextMenu {
             Button("Mark as Owned") { markOwned(item) }
-            Button("Show in Paints") { onShowInPaints(item.id) }
+            Button("Show in Paints") { window?.show(.paint(item.id)) }
         }
     }
 

@@ -26,18 +26,13 @@ enum SearchResultID: Hashable {
 struct SearchResultsView: View {
     let query: SearchQuery
     var title: String = String(localized: "Search")
-    var onShowProject: (Project) -> Void
-    var onShowReference: (Reference) -> Void
-    var onShowKit: (Kit) -> Void
-    var onShowPaint: (Paint) -> Void
-    var onShowAftermarketItem: (AftermarketItem) -> Void
-    var onShowBuildPhoto: (BuildPhoto) -> Void
 
     @Environment(\.searchIndex) private var searchIndex
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
     @Environment(\.viewerRequests) private var viewerRequests
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
 
     @State private var selection: SearchResultID?
     @State private var quickLookURL: URL?
@@ -368,28 +363,28 @@ struct SearchResultsView: View {
         switch id {
         case .project(let projectID):
             if let project = results.projects.first(where: { $0.id == projectID }) {
-                Button("Show Project") { onShowProject(project) }
+                Button("Show Project") { window?.show(.project(project.id)) }
             }
         case .kit(let kitID):
             if let kit = results.kits.first(where: { $0.id == kitID }) {
                 Button("Edit Kit…") { kitEditor = .edit(kit) }
-                Button("Show in Kits") { onShowKit(kit) }
+                Button("Show in Kits") { window?.show(.kit(kit.id)) }
             }
         case .paint(let paintID):
             if let paint = results.paints.first(where: { $0.id == paintID }) {
                 Button("Edit Paint…") { paintEditor = .edit(paint) }
-                Button("Show in Paints") { onShowPaint(paint) }
+                Button("Show in Paints") { window?.show(.paint(paint.id)) }
             }
         case .aftermarket(let itemID):
             if let item = results.aftermarketItems.first(where: { $0.id == itemID }) {
                 Button("Edit Part…") { aftermarketEditor = .edit(item) }
-                Button("Show in Project") { onShowAftermarketItem(item) }
+                Button("Show in Project") { window?.show(.aftermarketItem(item)) }
             }
         case .reference(let referenceID), .imageNote(let referenceID, _), .markup(let referenceID, _),
              .moment(let referenceID, _):
             if let reference = reference(referenceID, in: results) {
                 Button("Open") { activate(id, in: results) }
-                Button("Show in Project") { onShowReference(reference) }
+                Button("Show in Project") { window?.show(.reference(reference)) }
                 if reference.kind == .pdf, reference.asset != nil {
                     Button("Export Marked-Up Copy…") {
                         Task {
@@ -407,7 +402,7 @@ struct SearchResultsView: View {
         case .buildPhoto(let photoID), .buildPhotoNote(let photoID, _):
             if let photo = photo(photoID, in: results) {
                 Button("Open") { activate(id, in: results) }
-                Button("Show in Project") { onShowBuildPhoto(photo) }
+                Button("Show in Project") { window?.show(.buildPhoto(photo)) }
                 Divider()
                 Button("Edit Details…") { detailsPhoto = photo }
             }
@@ -417,13 +412,13 @@ struct SearchResultsView: View {
     private func activate(_ id: SearchResultID, in results: SearchResults) {
         switch id {
         case .project(let projectID):
-            if let project = results.projects.first(where: { $0.id == projectID }) { onShowProject(project) }
+            if results.projects.contains(where: { $0.id == projectID }) { window?.show(.project(projectID)) }
         case .kit(let kitID):
             if let kit = results.kits.first(where: { $0.id == kitID }) { kitEditor = .edit(kit) }
         case .paint(let paintID):
             if let paint = results.paints.first(where: { $0.id == paintID }) { paintEditor = .edit(paint) }
         case .aftermarket(let itemID):
-            if let item = results.aftermarketItems.first(where: { $0.id == itemID }) { onShowAftermarketItem(item) }
+            if let item = results.aftermarketItems.first(where: { $0.id == itemID }) { window?.show(.aftermarketItem(item)) }
         case .reference(let referenceID):
             if let reference = reference(referenceID, in: results) { open(reference) }
         case .imageNote(let referenceID, let noteID):

@@ -5,8 +5,7 @@ import SwiftUI
 /// Removing a kit from the project never deletes it.
 struct ProjectKitsView: View {
     let project: Project
-    /// Shows a kit in the Kits catalogue.
-    let onShowKit: (Kit) -> Void
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
@@ -170,7 +169,7 @@ struct ProjectKitsView: View {
     private func menu(for chosen: [Kit]) -> some View {
         if chosen.count == 1, let kit = chosen.first {
             Button("Edit Kit…") { editor = .edit(kit) }
-            Button("Show in Kits") { onShowKit(kit) }
+            Button("Show in Kits") { window?.show(.kit(kit.id)) }
             if let link = kit.link {
                 Button("Open Link") { openURL(link) }
             }
