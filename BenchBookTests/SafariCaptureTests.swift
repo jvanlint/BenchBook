@@ -135,24 +135,20 @@ struct SafariCaptureTests {
 
     @Test func repliesWithBenchBooksResult() async throws {
         let setup = try Setup()
-        let service = setup.service(timeout: .seconds(5))
+        var service = setup.service(timeout: .seconds(5))
         let results = setup.results
         let inbox = setup.inbox
         let referenceID = UUID()
 
-        // Stands in for BenchBook: answers the envelope when it arrives.
-        let app = Task.detached {
-            for _ in 0..<100 {
-                if let folder = inbox.pendingFolders().first, let envelope = try? inbox.readEnvelope(in: folder) {
-                    try? results.write(CaptureResult(envelopeID: envelope.id, status: .saved, projectName: "F-16CJ",
-                                                     referenceIDs: [referenceID]))
-                    return
-                }
-                try? await Task.sleep(for: .milliseconds(20))
-            }
+        // Stands in for BenchBook, which the service launches once the
+        // envelope is in the inbox: it answers straight away. No background
+        // polling, so a busy machine can't make it miss the reply.
+        service.launchApp = {
+            guard let folder = inbox.pendingFolders().first, let envelope = try? inbox.readEnvelope(in: folder) else { return }
+            try? results.write(CaptureResult(envelopeID: envelope.id, status: .saved, projectName: "F-16CJ",
+                                             referenceIDs: [referenceID]))
         }
         let reply = await service.respond(to: ["action": "save", "item": ["kind": "page", "url": "https://example.com/f16", "title": "F-16"]])
-        await app.value
 
         #expect(reply["status"] as? String == "saved")
         #expect(reply["projectName"] as? String == "F-16CJ")
