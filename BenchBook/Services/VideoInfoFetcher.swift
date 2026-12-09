@@ -133,8 +133,8 @@ nonisolated struct VideoInfoFetcher: Sendable {
         }
         guard let oEmbed = try? JSONDecoder().decode(OEmbed.self, from: data) else { return nil }
         return VideoInfo(
-            title: oEmbed.title?.trimmedOrNil,
-            channel: oEmbed.author_name?.trimmedOrNil,
+            title: oEmbed.title.flatMap(cleanTitle),
+            channel: oEmbed.author_name.flatMap(cleanTitle),
             channelURL: oEmbed.author_url.flatMap(URL.init(string:)),
             durationSeconds: oEmbed.duration.flatMap { $0 > 0 ? $0 : nil },
             publishedAt: oEmbed.upload_date.flatMap(parseDate),
@@ -158,8 +158,8 @@ nonisolated struct VideoInfoFetcher: Sendable {
            let decoded = try? JSONDecoder().decode(String.self, from: Data("\"\(escaped)\"".utf8)) {
             info.description = cleanDescription(decoded)
         }
-        info.title = firstMatch(#"<meta name="title" content="([^"]*)""#, in: html).map(decodeEntities)?.trimmedOrNil
-        info.channel = firstMatch(#""ownerChannelName":"((?:[^"\\]|\\.)*)""#, in: html)?.trimmedOrNil
+        info.title = firstMatch(#"<meta name="title" content="([^"]*)""#, in: html).map(decodeEntities).flatMap(cleanTitle)
+        info.channel = firstMatch(#""ownerChannelName":"((?:[^"\\]|\\.)*)""#, in: html).flatMap(cleanTitle)
         return info
     }
 
@@ -194,6 +194,11 @@ nonisolated struct VideoInfoFetcher: Sendable {
         let dateOnly = ISO8601DateFormatter()
         dateOnly.formatOptions = [.withFullDate]
         return dateOnly.date(from: String(text.prefix(10)))
+    }
+
+    /// Trimmed, and no longer than a page title may be.
+    private static func cleanTitle(_ text: String) -> String? {
+        text.trimmedOrNil.map { String($0.prefix(PageInfoFetcher.maxTitleLength)) }
     }
 
     private static func cleanDescription(_ text: String) -> String? {

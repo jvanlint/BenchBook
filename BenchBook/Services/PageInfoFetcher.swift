@@ -26,6 +26,8 @@ nonisolated struct PagePreviewImage: Equatable, Sendable {
 nonisolated struct PageInfoFetcher: Sendable {
     typealias Load = @Sendable (URLRequest, WebLoader.Rules) async throws -> (Data, URLResponse)
 
+    /// Titles, site names and channel names are cut to this many characters.
+    static let maxTitleLength = 300
     static let maxDescriptionLength = 2_000
     /// Preview images are stored no larger than this, on the longer side.
     static let maxImagePixels = 960
@@ -164,8 +166,9 @@ nonisolated struct PageInfoFetcher: Sendable {
         }
 
         var info = PageInfo()
-        info.title = (first("og:title", "twitter:title") ?? titleElement(in: head)).map(collapseWhitespace)
-        info.siteName = first("og:site_name", "application-name", "apple-mobile-web-app-title").map(collapseWhitespace)
+        info.title = (first("og:title", "twitter:title") ?? titleElement(in: head)).map { String(collapseWhitespace($0).prefix(maxTitleLength)) }
+        info.siteName = first("og:site_name", "application-name", "apple-mobile-web-app-title")
+            .map { String(collapseWhitespace($0).prefix(maxTitleLength)) }
         info.description = first("og:description", "description", "twitter:description")
             .map { String(collapseWhitespace($0).prefix(maxDescriptionLength)) }
 

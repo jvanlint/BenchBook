@@ -636,6 +636,11 @@ BenchBook never downloads videos.
 - **Limits**: stop reading a download at its limit rather than reading it all
   first: the page 1 MB, a preview image or icon 10 MB, a YouTube or Vimeo page
   or poster 5 MB. Requests time out after 20 seconds.
+- Pages are read as UTF-8, whatever charset they declare. Bytes that aren't
+  UTF-8 become the replacement character (�). A page with no `</head>` is read
+  to the end of what was downloaded.
+- **Kept text**: a title, site name or channel name keeps its first 300
+  characters, a page description 2,000 and a video description 5,000.
 - **Public addresses only** for anything a website chose: follow a redirect
   only to an http(s) address on the public internet, and fetch preview images,
   icons and video posters only from one. Otherwise there's no preview. Not
@@ -833,6 +838,9 @@ Set. The library is copied first.
 
 - Accepts quoted fields, `""` inside quotes, commas and line breaks inside
   quotes, and CRLF, LF or CR line endings. Blank lines are skipped.
+- A byte order mark at the very start of the file is dropped; anywhere else
+  it's part of the text. A quote that's never closed runs to the end of the
+  file. There's no limit on the number of columns or rows.
 - The first row names the columns, in any order and any case:
 
 | Column | Header names |

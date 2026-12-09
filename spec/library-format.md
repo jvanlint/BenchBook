@@ -521,6 +521,28 @@ Library/Posters/<reference id>.jpg
   Compression framework). `ditto` isn't used. Each entry's CRC-32 is checked
   when it's read.
 
+### Limits
+
+A project file or backup may come from someone else, so a reader refuses
+anything outside these limits rather than trusting the archive. Backups are
+read the same way.
+
+- At most 200,000 entries, and a central directory of at most 64 MB.
+- Every offset and size must fall inside the file. Check by subtracting from
+  the file's size, not by adding to the offset: a hostile file can set a
+  64-bit field near its largest value so that adding overflows.
+- An entry's data can't overlap another's. Sorted by local header offset,
+  each entry's offset + 30 + compressed size must not pass the next entry's
+  offset. Entries sharing data could expand a small file without limit.
+- A Deflate entry may claim at most 1,032 times its compressed size, plus
+  1,024 bytes: Deflate can't shrink data more than that. A stored entry's two
+  sizes must be equal.
+- Reading an entry stops as soon as it gives more bytes than its declared
+  size, and the size and CRC-32 must match at the end.
+- Entry names must be relative, use `/`, and have no empty, `.` or `..` parts,
+  backslashes, colons or control characters. Names can't repeat. Unix links
+  are refused.
+
 ### manifest.json
 
 As for a backup, with `kind` and `includesPersonalDetails`:

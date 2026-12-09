@@ -37,6 +37,9 @@ nonisolated enum ZipArchive {
     }
 
     static let maxEntries = 200_000
+    /// Deflate can't shrink data more than about 1,032 times, so an entry
+    /// claiming more is damaged or a ZIP bomb.
+    static let maxDeflateRatio = 1_032
 
     /// Whether `name` is safe to extract: relative, `/`-separated, with no
     /// empty, `.` or `..` parts, backslashes, drive letters or control characters.
@@ -267,7 +270,7 @@ nonisolated enum ZipArchive {
             let header = try read(30, for: entry.name)
             guard header.le32(at: 0) == 0x0403_4B50 else { throw ZipError.damaged(entry.name) }
             let dataStart = entry.localHeaderOffset + 30 + UInt64(header.le16(at: 26)) + UInt64(header.le16(at: 28))
-            guard dataStart + entry.compressedSize <= fileSize else { throw ZipError.damaged(entry.name) }
+            guard dataStart <= fileSize, entry.compressedSize <= fileSize - dataStart else { throw ZipError.damaged(entry.name) }
             try handle.seek(toOffset: dataStart)
 
             var crc = CRC32()
@@ -332,7 +335,7 @@ nonisolated enum ZipArchive {
                       locator.le32(at: 0) == 0x0706_4B50
                 else { throw ZipError.notAZip }
                 let recordOffset = locator.le64(at: 8)
-                guard recordOffset + 56 <= fileSize else { throw ZipError.notAZip }
+                guard recordOffset <= fileSize, fileSize - recordOffset >= 56 else { throw ZipError.notAZip }
                 try handle.seek(toOffset: recordOffset)
                 guard let record = try handle.read(upToCount: 56), record.count == 56,
                       record.le32(at: 0) == 0x0606_4B50
@@ -341,7 +344,8 @@ nonisolated enum ZipArchive {
                 centralSize = record.le64(at: 40)
                 centralOffset = record.le64(at: 48)
             }
-            guard count <= UInt64(maxEntries), centralOffset + centralSize <= fileSize,
+            // Subtracting, as a hostile file can set these near the largest number.
+            guard count <= UInt64(maxEntries), centralOffset <= fileSize, centralSize <= fileSize - centralOffset,
                   centralSize <= 64 << 20
             else { throw ZipError.notAZip }
 
@@ -396,9 +400,18 @@ nonisolated enum ZipArchive {
                 if madeBy >> 8 == 3, (attributes >> 16) & 0o170000 == 0o120000 { throw ZipError.unsafeName(name) }
                 guard flags & 0x0001 == 0 else { throw ZipError.unsupported(name) } // encrypted
                 guard method == 0 || method == 8 else { throw ZipError.unsupported(name) }
-                guard offset < fileSize, method == 8 || compressed == uncompressed else { throw ZipError.damaged(name) }
+                guard offset < fileSize, compressed <= fileSize - offset,
+                      method == 8 ? uncompressed <= compressed * UInt64(maxDeflateRatio) + 1_024 : compressed == uncompressed
+                else { throw ZipError.damaged(name) }
                 entries.append(Entry(name: name, method: method, crc32: crc, compressedSize: compressed,
                                      uncompressedSize: uncompressed, localHeaderOffset: offset))
+            }
+            // Each entry's data is its own: entries sharing bytes could expand
+            // a small file without limit. 30 bytes is the shortest local header.
+            let byOffset = entries.sorted { $0.localHeaderOffset < $1.localHeaderOffset }
+            for (entry, next) in zip(byOffset, byOffset.dropFirst())
+            where entry.localHeaderOffset + 30 + entry.compressedSize > next.localHeaderOffset {
+                throw ZipError.damaged(next.name)
             }
             return entries
         }
