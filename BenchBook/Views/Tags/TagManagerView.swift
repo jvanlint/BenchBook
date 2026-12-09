@@ -46,7 +46,7 @@ struct TagManagerView: View {
             }
             .confirmationDialog(
                 "Merge \(pendingMerge.count) Tags?",
-                isPresented: Binding(get: { !pendingMerge.isEmpty }, set: { if !$0 { pendingMerge = [] } })
+                isPresented: $pendingMerge.isNotEmpty()
             ) {
                 ForEach(pendingMerge.sorted(by: Tag.byUsage)) { tag in
                     Button("Keep “\(tag.name)”") { merge(into: tag) }
@@ -58,7 +58,7 @@ struct TagManagerView: View {
                 pendingDeletion.count == 1
                     ? "Delete “\(pendingDeletion.first?.name ?? "")”?"
                     : "Delete \(pendingDeletion.count) Tags?",
-                isPresented: Binding(get: { !pendingDeletion.isEmpty }, set: { if !$0 { pendingDeletion = [] } })
+                isPresented: $pendingDeletion.isNotEmpty()
             ) {
                 Button("Delete", role: .destructive) {
                     let chosen = pendingDeletion
@@ -68,14 +68,7 @@ struct TagManagerView: View {
             } message: {
                 Text(deletionMessage)
             }
-            .alert(
-                "Something Went Wrong",
-                isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(errorMessage ?? "")
-            }
+            .errorAlert(message: $errorMessage)
     }
 
     @ViewBuilder

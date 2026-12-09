@@ -157,14 +157,7 @@ struct PaintPickerView: View {
         .onAppear {
             if let standard = row?.guideStandard { searchText = standard.displayText }
         }
-        .alert(
-            "Couldn't Add Paint",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Add Paint", message: $errorMessage)
     }
 
     /// Choosing for a colour picks one paint; adding picks any number.

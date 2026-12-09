@@ -110,17 +110,7 @@ struct ProjectEditorView: View {
                 KitEditorView(request: .new) { kit in kits.append(kit) }
             }
         }
-        .alert(
-            "Couldn't Save Project",
-            isPresented: Binding(
-                get: { saveErrorMessage != nil },
-                set: { if !$0 { saveErrorMessage = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(saveErrorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Project", message: $saveErrorMessage)
     }
 
     private func save() {

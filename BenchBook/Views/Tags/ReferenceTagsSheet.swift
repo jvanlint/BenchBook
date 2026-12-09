@@ -147,14 +147,7 @@ struct ReferenceTagsSheet: View {
         }
         .padding(20)
         .frame(width: 440)
-        .alert(
-            "Couldn't Change Tags",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Change Tags", message: $errorMessage)
     }
 
     /// A tag on all References has a remove button; one on some is dashed

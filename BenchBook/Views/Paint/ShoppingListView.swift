@@ -76,21 +76,14 @@ struct ShoppingListView: View {
             }
         }
         .fileExporter(
-            isPresented: Binding(get: { exportDocument != nil }, set: { if !$0 { exportDocument = nil } }),
+            isPresented: $exportDocument.isPresent(),
             document: exportDocument,
             contentType: .plainText,
             defaultFilename: PaintShoppingList.filename()
         ) { result in
             if case .failure(let error) = result { errorMessage = error.localizedDescription }
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     private func row(for kit: Kit) -> some View {

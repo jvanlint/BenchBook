@@ -53,7 +53,7 @@ struct ProjectWorkspaceView: View {
     @State private var isAddingPhotos = false
     @State private var isPickingPhotos = false
     @State private var pickedPhotos: [PhotosPickerItem] = []
-    @State private var photoReport: CaptureReport?
+    @State private var photoReport: AlertMessage?
 
     init(project: Project, revealReferenceID: Binding<UUID?>, revealAftermarketID: Binding<UUID?>, revealBuildPhotoID: Binding<UUID?>) {
         self.project = project
@@ -92,14 +92,7 @@ struct ProjectWorkspaceView: View {
                 pickedPhotos = []
                 importPicked(items)
             }
-            .alert(
-                photoReport?.title ?? "",
-                isPresented: Binding(get: { photoReport != nil }, set: { if !$0 { photoReport = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(photoReport?.message ?? "")
-            }
+            .messageAlert($photoReport)
             .sheet(item: $workspace.noteRequest) { request in
                 NoteEditorView(request: request)
             }
@@ -273,7 +266,7 @@ struct ProjectWorkspaceView: View {
             }
         }
         if !failures.isEmpty {
-            photoReport = CaptureReport(
+            photoReport = AlertMessage(
                 title: failures.count == 1
                     ? String(localized: "A Photo Couldn't Be Added")
                     : String(localized: "\(failures.count) Photos Couldn't Be Added"),
@@ -281,7 +274,7 @@ struct ProjectWorkspaceView: View {
                     .joined(separator: "\n")
             )
         } else if !duplicates.isEmpty {
-            photoReport = CaptureReport(
+            photoReport = AlertMessage(
                 title: String(localized: "Already in Build Photos"),
                 message: duplicates.map { "“\($0)”" }.joined(separator: "\n")
             )

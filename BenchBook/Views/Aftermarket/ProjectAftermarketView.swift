@@ -57,7 +57,7 @@ struct ProjectAftermarketView: View {
             pendingDeletion.count == 1
                 ? "Delete “\(pendingDeletion.first?.productName ?? "")”?"
                 : "Delete \(pendingDeletion.count) Parts?",
-            isPresented: Binding(get: { !pendingDeletion.isEmpty }, set: { if !$0 { pendingDeletion = [] } })
+            isPresented: $pendingDeletion.isNotEmpty()
         ) {
             Button("Delete", role: .destructive) {
                 let chosen = pendingDeletion
@@ -67,14 +67,7 @@ struct ProjectAftermarketView: View {
         } message: {
             Text("Their details and pictures are removed from this project.")
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     // MARK: Header

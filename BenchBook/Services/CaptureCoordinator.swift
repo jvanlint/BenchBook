@@ -3,20 +3,13 @@ import Foundation
 import Observation
 import SwiftData
 
-/// A message about a capture that needs the user's attention.
-struct CaptureReport: Identifiable {
-    let id = UUID()
-    var title: String
-    var message: String
-}
-
 /// Runs captures from the window (drops, paste, file panel) and imports
 /// envelopes the Share and Safari extensions leave in the App Group inbox.
 /// Safari waits for a result, which is written to the App Group.
 @Observable
 final class CaptureCoordinator {
     /// Set when a capture had duplicates or failures; cleared by the alert.
-    var report: CaptureReport?
+    var report: AlertMessage?
     /// Increments after each import, so views can react (e.g. select References).
     private(set) var importCount = 0
     /// Fetches details for newly saved video links.
@@ -243,7 +236,7 @@ final class CaptureCoordinator {
         }
 
         if !failures.isEmpty {
-            report = CaptureReport(
+            report = AlertMessage(
                 title: failures.count == 1
                     ? String(localized: "An Item Couldn't Be Added")
                     : String(localized: "\(failures.count) Items Couldn't Be Added"),
@@ -251,7 +244,7 @@ final class CaptureCoordinator {
                     .joined(separator: "\n")
             )
         } else if !duplicates.isEmpty {
-            report = CaptureReport(
+            report = AlertMessage(
                 title: String(localized: "Already Saved to This Project"),
                 message: duplicates.map { "“\($0)”" }.joined(separator: "\n")
             )

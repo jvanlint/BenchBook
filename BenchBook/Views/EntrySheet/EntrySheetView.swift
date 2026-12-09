@@ -25,12 +25,7 @@ struct EntrySheetView: View {
                 }
             }
         }
-        .alert("The entry sheet couldn't be changed.",
-               isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("The entry sheet couldn't be changed.", message: $errorMessage)
     }
 
     private func start() {
@@ -85,12 +80,7 @@ private struct EntrySheetEditor: View {
         }
         .onDisappear { perform { try service.save() } }
         .task(id: content) { await render(content) }
-        .alert("The entry sheet couldn't be changed.",
-               isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("The entry sheet couldn't be changed.", message: $errorMessage)
     }
 
     // MARK: Form

@@ -98,24 +98,14 @@ struct PDFViewer: View {
         .onChange(of: controller.selectedMarkupID) { commit() }
         .confirmationDialog(
             "Delete \(markupPendingDeletion?.kind.displayName ?? "")?",
-            isPresented: Binding(
-                get: { markupPendingDeletion != nil },
-                set: { if !$0 { markupPendingDeletion = nil } }
-            ),
+            isPresented: $markupPendingDeletion.isPresent(),
             presenting: markupPendingDeletion
         ) { markup in
             Button("Delete", role: .destructive) { delete(markup) }
         } message: { _ in
             Text("It will be removed along with its text. The PDF isn't changed.")
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     @ViewBuilder

@@ -195,14 +195,7 @@ struct PaintEditorView: View {
                 draft.recipe += paints.map { MixPartDraft(paintID: $0.id) }
             }
         }
-        .alert(
-            "Couldn't Save Paint",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Paint", message: $errorMessage)
     }
 
     // MARK: Recipe

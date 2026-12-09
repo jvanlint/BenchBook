@@ -84,7 +84,7 @@ private struct BackupSettingsForm: View {
         .onAppear { model.listPreviousLibraries() }
         .confirmationDialog(
             model.restoreTitle,
-            isPresented: Binding(get: { model.restoreCandidate != nil }, set: { if !$0 { model.cancelRestore() } }),
+            isPresented: .presenting(model.restoreCandidate, dismiss: model.cancelRestore),
             presenting: model.restoreCandidate
         ) { _ in
             Button("Restore and Reopen") { model.confirmRestore() }
@@ -94,14 +94,14 @@ private struct BackupSettingsForm: View {
         }
         .confirmationDialog(
             "Move “\(libraryToTrash?.lastPathComponent ?? "")” to the Trash?",
-            isPresented: Binding(get: { libraryToTrash != nil }, set: { if !$0 { libraryToTrash = nil } }),
+            isPresented: $libraryToTrash.isPresent(),
             presenting: libraryToTrash
         ) { url in
             Button("Move to Trash", role: .destructive) { model.trash(url) }
         } message: { _ in
             Text("It's no longer needed once you're sure the restored library has everything.")
         }
-        .maintenanceErrorAlert($model.errorMessage)
+        .errorAlert(message: $model.errorMessage)
     }
 }
 

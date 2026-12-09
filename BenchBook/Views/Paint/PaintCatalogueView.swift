@@ -28,7 +28,7 @@ struct PaintCatalogueView: View {
     /// Set by the export sheet; the Save dialog opens once the sheet closes.
     @State private var pendingExport: TextFileDocument?
     @State private var pendingDeletion: [Paint] = []
-    @State private var alert: (title: String, message: String)?
+    @State private var alert: AlertMessage?
 
     private var service: PaintService { PaintService(context: modelContext) }
 
@@ -112,7 +112,7 @@ struct PaintCatalogueView: View {
             .sheet(isPresented: $isAddingPaintLists) {
                 NavigationStack {
                     AddPaintListsSheet { summary in
-                        alert = (String(localized: "Added Paints"), PaintListChoice.message(for: summary))
+                        alert = AlertMessage(title: String(localized: "Added Paints"), message: PaintListChoice.message(for: summary))
                     }
                 }
             }
@@ -138,13 +138,13 @@ struct PaintCatalogueView: View {
             // On its own view: two file dialogs on one view can conflict.
             .background {
                 Color.clear.fileExporter(
-                    isPresented: Binding(get: { exportDocument != nil }, set: { if !$0 { exportDocument = nil } }),
+                    isPresented: $exportDocument.isPresent(),
                     document: exportDocument,
                     contentType: .commaSeparatedText,
                     defaultFilename: PaintCSVExporter.filename()
                 ) { result in
                     if case .failure(let error) = result {
-                        alert = (String(localized: "Couldn't Export Paints"), error.localizedDescription)
+                        alert = AlertMessage(title: String(localized: "Couldn't Export Paints"), message: error.localizedDescription)
                     }
                 }
             }
@@ -157,7 +157,7 @@ struct PaintCatalogueView: View {
                 pendingDeletion.count == 1
                     ? "Delete “\(pendingDeletion.first?.displayName ?? "")”?"
                     : "Delete \(pendingDeletion.count) Paints?",
-                isPresented: Binding(get: { !pendingDeletion.isEmpty }, set: { if !$0 { pendingDeletion = [] } })
+                isPresented: $pendingDeletion.isNotEmpty()
             ) {
                 Button("Delete", role: .destructive) { delete(pendingDeletion) }
             } message: {
@@ -166,14 +166,7 @@ struct PaintCatalogueView: View {
             // Choosing another brand, or editing or deleting paints, can
             // leave a brand or range nothing has, which would hide everything.
             .onChange(of: brands.map(\.key) + ["|"] + ranges.map(\.key)) { clearMissingFilters() }
-            .alert(
-                alert?.title ?? "",
-                isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(alert?.message ?? "")
-            }
+            .messageAlert($alert)
     }
 
     @ViewBuilder
@@ -369,7 +362,7 @@ struct PaintCatalogueView: View {
         }
         selection.subtract(chosen.map(\.id))
         if !refused.isEmpty {
-            alert = (String(localized: "Some Paints Weren't Deleted"), refused.joined(separator: "\n"))
+            alert = AlertMessage(title: String(localized: "Some Paints Weren't Deleted"), message: refused.joined(separator: "\n"))
         }
     }
 
@@ -380,19 +373,19 @@ struct PaintCatalogueView: View {
 
     private func importScalemates(from url: URL) {
         let report = CatalogueImport(context: modelContext).scalematesPaintsReport(from: url)
-        alert = (report.title, report.message)
+        alert = report
     }
 
     private func importCSV(from url: URL) {
         let report = CatalogueImport(context: modelContext).paintsReport(from: url)
-        alert = (report.title, report.message)
+        alert = report
     }
 
     private func perform(_ action: () throws -> Void) {
         do {
             try action()
         } catch {
-            alert = (String(localized: "Something Went Wrong"), error.localizedDescription)
+            alert = AlertMessage(title: String(localized: "Something Went Wrong"), message: error.localizedDescription)
         }
     }
 }

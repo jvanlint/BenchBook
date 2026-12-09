@@ -88,14 +88,7 @@ struct NoteEditorView: View {
         .padding(20)
         .frame(minWidth: 460, idealWidth: 520, minHeight: 360, idealHeight: 440)
         .onAppear { focusedField = isNew ? .text : nil }
-        .alert(
-            "Couldn't Save Note",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Note", message: $errorMessage)
     }
 
     private func save() {

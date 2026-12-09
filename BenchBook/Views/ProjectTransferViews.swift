@@ -51,7 +51,7 @@ private struct ProjectTransferPresentation: ViewModifier {
             }
             .confirmationDialog(
                 "“\(model.existingName ?? "")” Is Already in Your Library",
-                isPresented: Binding(get: { model.existingName != nil }, set: { if !$0 { model.cancelImport() } })
+                isPresented: .presenting(model.existingName, dismiss: model.cancelImport)
             ) {
                 Button("Replace") { model.finishImport(.replace) }
                 Button("Keep Both") { model.finishImport(.keepBoth) }
@@ -61,7 +61,7 @@ private struct ProjectTransferPresentation: ViewModifier {
             }
             .alert(
                 model.notice?.title ?? "",
-                isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } }),
+                isPresented: $model.notice.isPresent(),
                 presenting: model.notice
             ) { notice in
                 if let file = notice.file {

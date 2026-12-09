@@ -120,14 +120,7 @@ struct AftermarketEditorView: View {
         .onDisappear {
             try? FileManager.default.removeItem(at: workFolder)
         }
-        .alert(
-            "Couldn't Save Part",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Part", message: $errorMessage)
     }
 
     // MARK: Picture

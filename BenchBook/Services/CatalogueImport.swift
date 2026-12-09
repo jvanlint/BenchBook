@@ -6,12 +6,6 @@ import SwiftData
 struct CatalogueImport {
     let context: ModelContext
 
-    /// What to tell the user afterwards.
-    struct Report: Equatable {
-        var title: String
-        var message: String
-    }
-
     /// A Scalemates stash export or a BenchBook kit export.
     func kits(from url: URL) throws -> KitCSVImporter.Summary {
         try KitCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: KitCSVImporter.ImportError.empty))
@@ -28,28 +22,28 @@ struct CatalogueImport {
     }
 
     /// The import's outcome or its error, ready for an alert.
-    func kitsReport(from url: URL) -> Report {
+    func kitsReport(from url: URL) -> AlertMessage {
         do {
             let summary = try kits(from: url)
-            return Report(title: summary.title, message: summary.message)
+            return AlertMessage(title: summary.title, message: summary.message)
         } catch {
-            return Report(title: String(localized: "Couldn't Import Kits"), message: error.localizedDescription)
+            return AlertMessage(title: String(localized: "Couldn't Import Kits"), message: error.localizedDescription)
         }
     }
 
-    func paintsReport(from url: URL) -> Report {
+    func paintsReport(from url: URL) -> AlertMessage {
         do {
-            return Report(title: String(localized: "Imported Paints"), message: try paints(from: url).message)
+            return AlertMessage(title: String(localized: "Imported Paints"), message: try paints(from: url).message)
         } catch {
-            return Report(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
+            return AlertMessage(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
         }
     }
 
-    func scalematesPaintsReport(from url: URL) -> Report {
+    func scalematesPaintsReport(from url: URL) -> AlertMessage {
         do {
-            return Report(title: String(localized: "Imported Your Scalemates Stash"), message: try scalematesPaints(from: url).message)
+            return AlertMessage(title: String(localized: "Imported Your Scalemates Stash"), message: try scalematesPaints(from: url).message)
         } catch {
-            return Report(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
+            return AlertMessage(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
         }
     }
 

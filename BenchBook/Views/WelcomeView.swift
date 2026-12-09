@@ -37,7 +37,7 @@ struct WelcomeView: View {
     @State private var isChoosingFile = false
     @State private var kitsResult: ImportResult?
     @State private var paintsResult: ImportResult?
-    @State private var alert: (title: String, message: String)?
+    @State private var alert: AlertMessage?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,11 +61,7 @@ struct WelcomeView: View {
         ) { result in
             if case .success(let url) = result { importScalemates(importKind, from: url) }
         }
-        .alert(alert?.title ?? "", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(alert?.message ?? "")
-        }
+        .messageAlert($alert)
     }
 
     // MARK: Steps
@@ -193,7 +189,7 @@ struct WelcomeView: View {
                 try await paintChoice.add(to: modelContext)
                 go(1)
             } catch {
-                alert = (String(localized: "Couldn't Add Paints"), PaintListChoice.reason(error))
+                alert = AlertMessage(title: String(localized: "Couldn't Add Paints"), message: PaintListChoice.reason(error))
             }
         }
     }
@@ -219,9 +215,10 @@ struct WelcomeView: View {
                 paintsResult = ImportResult(title: summary.title, fileName: url.lastPathComponent, details: summary.message)
             }
         } catch {
-            alert = kind == .kits
-                ? (String(localized: "Couldn't Import Kits"), error.localizedDescription)
-                : (String(localized: "Couldn't Import Paints"), error.localizedDescription)
+            alert = AlertMessage(
+                title: kind == .kits ? String(localized: "Couldn't Import Kits") : String(localized: "Couldn't Import Paints"),
+                message: error.localizedDescription
+            )
         }
     }
 
@@ -284,7 +281,7 @@ struct WelcomeView: View {
             .accessibilityElement(children: .combine)
             Spacer()
             if let result {
-                Button("Details…") { alert = (result.title, result.details) }
+                Button("Details…") { alert = AlertMessage(title: result.title, message: result.details) }
                 Button("Import Again…", action: action)
             } else {
                 Button(button, action: action)

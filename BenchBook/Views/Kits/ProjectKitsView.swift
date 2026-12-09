@@ -54,14 +54,7 @@ struct ProjectKitsView: View {
                 selection = Set(kits.map(\.id))
             }
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     // MARK: Header
@@ -319,14 +312,7 @@ struct KitPickerView: View {
                 KitEditorView(request: .new) { kit in chosen.insert(kit.id) }
             }
         }
-        .alert(
-            "Couldn't Add Kits",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Add Kits", message: $errorMessage)
     }
 
     private func add() {

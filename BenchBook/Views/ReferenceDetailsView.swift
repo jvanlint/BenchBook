@@ -117,14 +117,7 @@ struct ReferenceDetailsView: View {
                 Button("Save", action: save)
             }
         }
-        .alert(
-            "Couldn't Save Reference",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Reference", message: $errorMessage)
     }
 
     // MARK: Apple Intelligence

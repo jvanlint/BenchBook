@@ -86,24 +86,14 @@ struct ImageComparisonWindow: View {
         }
         .confirmationDialog(
             "Delete Note?",
-            isPresented: Binding(
-                get: { notePendingDeletion != nil },
-                set: { if !$0 { notePendingDeletion = nil } }
-            ),
+            isPresented: $notePendingDeletion.isPresent(),
             presenting: notePendingDeletion
         ) { note in
             Button("Delete", role: .destructive) { delete(note) }
         } message: { _ in
             Text("The box and its note will be removed. The image isn't changed.")
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     private func paneView(_ item: ViewerImage, in shownImages: [ViewerImage], isActive: Bool) -> some View {

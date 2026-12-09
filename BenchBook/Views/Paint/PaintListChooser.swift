@@ -208,11 +208,7 @@ struct AddPaintListsSheet: View {
                         .disabled(choice.chosenRanges.isEmpty || choice.isAdding)
                 }
             }
-            .alert("Couldn't Add Paints", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(error ?? "")
-            }
+            .errorAlert("Couldn't Add Paints", message: $error)
     }
 
     private func add() {

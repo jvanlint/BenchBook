@@ -104,45 +104,21 @@ struct ContentView: View {
                 captureCoordinator?.capture(fileURLs: urls, into: project)
             }
         }
-        .alert(
-            captureCoordinator?.report?.title ?? "",
-            isPresented: Binding(
-                get: { captureCoordinator?.report != nil },
-                set: { if !$0 { captureCoordinator?.report = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(captureCoordinator?.report?.message ?? "")
-        }
+        .messageAlert(captureCoordinator?.report) { captureCoordinator?.report = nil }
         .confirmationDialog(
             "Delete “\(window.projectPendingDeletion?.name ?? "")”?",
-            isPresented: Binding(get: { window.projectPendingDeletion != nil }, set: { if !$0 { window.projectPendingDeletion = nil } }),
+            isPresented: $window.projectPendingDeletion.isPresent(),
             presenting: window.projectPendingDeletion
         ) { project in
             Button("Delete Project", role: .destructive) { delete(project) }
         } message: { project in
             Text(deletionMessage(for: project))
         }
-        .alert(
-            "Couldn't Delete Project",
-            isPresented: Binding(get: { deletionError != nil }, set: { if !$0 { deletionError = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(deletionError ?? "")
-        }
-        .alert(
-            "Couldn't Move or Copy",
-            isPresented: Binding(get: { window.transferError != nil }, set: { if !$0 { window.transferError = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(window.transferError ?? "")
-        }
+        .errorAlert("Couldn't Delete Project", message: $deletionError)
+        .errorAlert("Couldn't Move or Copy", message: $window.transferError)
         .alert(
             restoreNotice?.outcome.map { Self.restoreTitle($0) } ?? "",
-            isPresented: Binding(get: { restoreNotice?.outcome != nil }, set: { if !$0 { restoreNotice?.dismiss() } }),
+            isPresented: .presenting(restoreNotice?.outcome) { restoreNotice?.dismiss() },
             presenting: restoreNotice?.outcome
         ) { outcome in
             if case .restored(_, let previous) = outcome {

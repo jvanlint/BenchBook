@@ -96,14 +96,7 @@ struct BuildPhotoDetailsView: View {
                 thumbnail = await thumbnailStore.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
             }
         }
-        .alert(
-            "Couldn't Save Build Photo",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Build Photo", message: $errorMessage)
     }
 
     private func save() {

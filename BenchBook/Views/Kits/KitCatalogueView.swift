@@ -30,7 +30,7 @@ struct KitCatalogueView: View {
     @State private var exportDocument: TextFileDocument?
     /// Set by the export sheet; the Save dialog opens once the sheet closes.
     @State private var pendingExport: TextFileDocument?
-    @State private var alert: (title: String, message: String)?
+    @State private var alert: AlertMessage?
 
     private var service: KitService { KitService(context: modelContext, library: assetLibrary) }
 
@@ -110,13 +110,13 @@ struct KitCatalogueView: View {
             // On its own view: two file dialogs on one view can conflict.
             .background {
                 Color.clear.fileExporter(
-                    isPresented: Binding(get: { exportDocument != nil }, set: { if !$0 { exportDocument = nil } }),
+                    isPresented: $exportDocument.isPresent(),
                     document: exportDocument,
                     contentType: .commaSeparatedText,
                     defaultFilename: KitCSVExporter.filename()
                 ) { result in
                     if case .failure(let error) = result {
-                        alert = (String(localized: "Couldn't Export Kits"), error.localizedDescription)
+                        alert = AlertMessage(title: String(localized: "Couldn't Export Kits"), message: error.localizedDescription)
                     }
                 }
             }
@@ -132,7 +132,7 @@ struct KitCatalogueView: View {
                 pendingDeletion.count == 1
                     ? "Delete “\(pendingDeletion.first?.displayName ?? "")”?"
                     : "Delete \(pendingDeletion.count) Kits?",
-                isPresented: Binding(get: { !pendingDeletion.isEmpty }, set: { if !$0 { pendingDeletion = [] } })
+                isPresented: $pendingDeletion.isNotEmpty()
             ) {
                 Button("Delete", role: .destructive) { delete(pendingDeletion) }
             } message: {
@@ -141,14 +141,7 @@ struct KitCatalogueView: View {
             // Editing or deleting kits can leave a brand or scale nothing
             // has, which would hide everything.
             .onChange(of: brands.map(\.key) + ["|"] + scales.map(\.key)) { clearMissingFilters() }
-            .alert(
-                alert?.title ?? "",
-                isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(alert?.message ?? "")
-            }
+            .messageAlert($alert)
     }
 
     @ViewBuilder
@@ -450,14 +443,14 @@ struct KitCatalogueView: View {
 
     private func importCSV(from url: URL) {
         let report = CatalogueImport(context: modelContext).kitsReport(from: url)
-        alert = (report.title, report.message)
+        alert = report
     }
 
     private func perform(_ action: () throws -> Void) {
         do {
             try action()
         } catch {
-            alert = (String(localized: "Something Went Wrong"), error.localizedDescription)
+            alert = AlertMessage(title: String(localized: "Something Went Wrong"), message: error.localizedDescription)
         }
     }
 }

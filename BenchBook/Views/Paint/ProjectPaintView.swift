@@ -47,14 +47,7 @@ struct ProjectPaintView: View {
             AddColourSheet(project: project)
         }
         .onDisappear { try? service.commit() }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     private var header: some View {
@@ -260,14 +253,7 @@ private struct AddColourSheet: View {
         }
         .frame(width: 380)
         .navigationTitle("Add Colour")
-        .alert(
-            "Couldn't Add Colour",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Add Colour", message: $errorMessage)
     }
 
     private func add() {

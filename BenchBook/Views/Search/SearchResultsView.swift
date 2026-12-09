@@ -66,14 +66,7 @@ struct SearchResultsView: View {
         .sheet(item: $detailsPhoto) { photo in
             BuildPhotoDetailsView(photo: photo)
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     private func list(_ results: SearchResults) -> some View {

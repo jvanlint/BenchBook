@@ -105,7 +105,7 @@ private struct LibrarySettingsForm: View {
         .task { await model.measure() }
         .confirmationDialog(
             "Delete Your Library?",
-            isPresented: Binding(get: { deletionWarning != nil }, set: { if !$0 { deletionWarning = nil } }),
+            isPresented: $deletionWarning.isPresent(),
             presenting: deletionWarning
         ) { _ in
             Button("Back Up and Delete…") {
@@ -124,7 +124,7 @@ private struct LibrarySettingsForm: View {
         } message: {
             Text(model.withoutBackupMessage)
         }
-        .maintenanceErrorAlert($model.errorMessage)
+        .errorAlert(message: $model.errorMessage)
     }
 
     /// The folder holding the store and the file library, without a trailing slash.
@@ -141,16 +141,3 @@ private struct LibrarySettingsForm: View {
     }
 }
 
-extension View {
-    /// "Something Went Wrong", while `message` is set.
-    func maintenanceErrorAlert(_ message: Binding<String?>) -> some View {
-        alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { message.wrappedValue != nil }, set: { if !$0 { message.wrappedValue = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(message.wrappedValue ?? "")
-        }
-    }
-}

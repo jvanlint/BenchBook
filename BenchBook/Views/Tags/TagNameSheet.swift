@@ -54,21 +54,14 @@ struct TagNameSheet: View {
         }
         .confirmationDialog(
             "“\(mergeTarget?.name ?? "")” Already Exists",
-            isPresented: Binding(get: { mergeTarget != nil }, set: { if !$0 { mergeTarget = nil } }),
+            isPresented: $mergeTarget.isPresent(),
             presenting: mergeTarget
         ) { _ in
             Button("Merge Tags") { rename(merging: true) }
         } message: { target in
             Text("Merge the two tags? References and build photos tagged with either will have “\(target.name)”.")
         }
-        .alert(
-            "Couldn't Save Tag",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Couldn't Save Tag", message: $errorMessage)
     }
 
     private var isNew: Bool {

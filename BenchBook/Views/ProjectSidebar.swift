@@ -160,7 +160,7 @@ struct ProjectSidebar: View {
         }
         .confirmationDialog(
             "Delete “\(tagPendingDeletion?.name ?? "")”?",
-            isPresented: Binding(get: { tagPendingDeletion != nil }, set: { if !$0 { tagPendingDeletion = nil } }),
+            isPresented: $tagPendingDeletion.isPresent(),
             presenting: tagPendingDeletion
         ) { tag in
             Button("Delete", role: .destructive) { delete(tag) }

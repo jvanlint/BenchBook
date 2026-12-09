@@ -88,7 +88,7 @@ struct BuildPhotosView: View {
             pendingDeletion.count == 1
                 ? "Delete This Photo?"
                 : "Delete \(pendingDeletion.count) Photos?",
-            isPresented: Binding(get: { !gallery.pendingDeletion.isEmpty }, set: { if !$0 { gallery.pendingDeletion = [] } })
+            isPresented: $gallery.pendingDeletion.isNotEmpty()
         ) {
             Button("Delete", role: .destructive) { delete(pendingDeletion) }
         } message: {
@@ -96,22 +96,8 @@ struct BuildPhotosView: View {
                  ? "This removes the photo, its notes and its saved copy from BenchBook. This can't be undone."
                  : "This removes the photos, their notes and their saved copies from BenchBook. This can't be undone.")
         }
-        .alert(
-            "Some Photos Stayed in Build Photos",
-            isPresented: Binding(get: { moveNotice != nil }, set: { if !$0 { moveNotice = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(moveNotice ?? "")
-        }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert("Some Photos Stayed in Build Photos", message: $moveNotice)
+        .errorAlert(message: $errorMessage)
     }
 
     private func grid(_ groups: [BuildPhotoGroup], ordered: [BuildPhoto], selected: [BuildPhoto]) -> some View {
@@ -275,11 +261,8 @@ struct BuildPhotosView: View {
             ForEach(allTags) { tag in
                 let state = tags.state(of: tag, on: targets)
                 let onCount = targets.filter { photo in photo.tagLinks.contains { $0.tag?.id == tag.id } }.count
-                Toggle(isOn: Binding(
-                    get: { state == .all },
-                    set: { _ in perform { try tags.toggle(tag, on: targets) } }
-                )) {
-                    Text(state == .some ? "\(tag.name) (\(onCount) of \(targets.count))" : tag.name)
+                TagToggle(tag: tag, state: state, count: onCount, of: targets.count) {
+                    perform { try tags.toggle(tag, on: targets) }
                 }
             }
             if !allTags.isEmpty { Divider() }

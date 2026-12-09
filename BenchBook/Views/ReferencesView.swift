@@ -165,10 +165,7 @@ struct ReferencesView: View {
             pendingDeletion.count == 1
                 ? "Delete “\(pendingDeletion.first?.displayTitle ?? "")”?"
                 : "Delete \(pendingDeletion.count) References?",
-            isPresented: Binding(
-                get: { !gallery.pendingDeletion.isEmpty },
-                set: { if !$0 { gallery.pendingDeletion = [] } }
-            )
+            isPresented: $gallery.pendingDeletion.isNotEmpty()
         ) {
             Button("Delete", role: .destructive) { delete(pendingDeletion) }
         } message: {
@@ -176,14 +173,7 @@ struct ReferencesView: View {
                  ? "This removes the reference and its saved copy from BenchBook. This can't be undone."
                  : "This removes the references and their saved copies from BenchBook. This can't be undone.")
         }
-        .alert(
-            "Something Went Wrong",
-            isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert(message: $errorMessage)
     }
 
     private func grid(_ visible: [Reference], selected: [Reference]) -> some View {
@@ -296,13 +286,8 @@ struct ReferencesView: View {
             ForEach(allTags) { tag in
                 let state = service.state(of: tag, on: targets)
                 let onCount = targets.count { reference in reference.tagLinks.contains { $0.tag?.id == tag.id } }
-                Toggle(isOn: Binding(
-                    get: { state == .all },
-                    set: { _ in
-                        do { try service.toggle(tag, on: targets) } catch { errorMessage = error.localizedDescription }
-                    }
-                )) {
-                    Text(state == .some ? "\(tag.name) (\(onCount) of \(targets.count))" : tag.name)
+                TagToggle(tag: tag, state: state, count: onCount, of: targets.count) {
+                    do { try service.toggle(tag, on: targets) } catch { errorMessage = error.localizedDescription }
                 }
             }
             if !allTags.isEmpty { Divider() }
