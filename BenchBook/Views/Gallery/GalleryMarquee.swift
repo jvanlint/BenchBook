@@ -25,12 +25,13 @@ final class GalleryMarquee {
     /// The AppKit view behind the gallery, for telling where clicks land.
     weak var galleryView: NSView?
     var clickMonitor: Any?
-    var deleteMonitor: Any?
+    /// Delete, ⌘A and the arrow keys, which work whether or not a tile has focus.
+    var commandKeyMonitor: Any?
 
     func stopWatchingClicks() {
-        for monitor in [clickMonitor, deleteMonitor].compactMap(\.self) { NSEvent.removeMonitor(monitor) }
+        for monitor in [clickMonitor, commandKeyMonitor].compactMap(\.self) { NSEvent.removeMonitor(monitor) }
         clickMonitor = nil
-        deleteMonitor = nil
+        commandKeyMonitor = nil
     }
 
     func forgetOffscreenFrames() {

@@ -19,34 +19,17 @@ struct BuildPhotosView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.appearsActive) private var appearsActive
 
     @FocusState private var focusedID: UUID?
-    @State private var selection = Set<UUID>()
-    /// Where a ⇧-click range starts.
-    @State private var anchorID: UUID?
+    /// Selection, the selection rectangle and scrolling, shared with References.
+    @State private var gallery = GallerySelection()
     @State private var tagDropTargetID: UUID?
     @State private var tagEditing: [BuildPhoto]?
     @State private var detailsPhoto: BuildPhoto?
-    @State private var pendingDeletion: [BuildPhoto] = []
     @State private var quickLookURL: URL?
     @State private var errorMessage: String?
     /// Why some photos weren't moved to References.
     @State private var moveNotice: String?
-    @State private var scrollTarget: UUID?
-    /// The last click in this window was in the gallery, so its selection
-    /// shows in the accent colour and Delete applies to it.
-    @State private var galleryWasClicked = false
-    /// The rectangle being dragged to select tiles, in grid coordinates.
-    @State private var selectionRect: CGRect?
-    /// Tile positions and the drag in progress, kept out of view state.
-    @State private var marquee = GalleryMarquee()
-    @State private var scrollPosition = ScrollPosition()
-    /// So empty space below the last row can start a selection rectangle.
-    @State private var viewportHeight: CGFloat = 0
-
-    private nonisolated static let gridSpace = "buildPhotoGrid"
-
     init(project: Project, revealID: Binding<UUID?>, onAddPhotos: @escaping () -> Void, onImportFromPhotos: @escaping () -> Void) {
         self.project = project
         _revealID = revealID
@@ -81,9 +64,7 @@ struct BuildPhotosView: View {
         .onChange(of: revealID, initial: true) { _, id in
             guard let id, photos.contains(where: { $0.id == id }) else { return }
             focusedID = id
-            selection = [id]
-            anchorID = id
-            scrollTarget = id
+            gallery.reveal(id)
             revealID = nil
         }
         .quickLookPreview($quickLookURL, in: ordered.compactMap(originalURL))
@@ -101,7 +82,7 @@ struct BuildPhotosView: View {
             pendingDeletion.count == 1
                 ? "Delete This Photo?"
                 : "Delete \(pendingDeletion.count) Photos?",
-            isPresented: Binding(get: { !pendingDeletion.isEmpty }, set: { if !$0 { pendingDeletion = [] } })
+            isPresented: Binding(get: { !gallery.pendingDeletion.isEmpty }, set: { if !$0 { gallery.pendingDeletion = [] } })
         ) {
             Button("Delete", role: .destructive) { delete(pendingDeletion) }
         } message: {
@@ -128,89 +109,18 @@ struct BuildPhotosView: View {
     }
 
     private var grid: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 24, pinnedViews: []) {
-                    ForEach(groups) { group in
-                        VStack(alignment: .leading, spacing: 10) {
-                            groupHeader(group)
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
-                                ForEach(group.photos) { photo in
-                                    tile(photo)
-                                        // Where each tile is, for selection rectangles. Kept
-                                        // after it scrolls away, as the rectangle may still reach it.
-                                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { frame in
-                                            marquee.frames[photo.id] = frame
-                                        }
-                                        .onAppear { marquee.onScreen.insert(photo.id) }
-                                        .onDisappear { marquee.onScreen.remove(photo.id) }
-                                }
+        SelectableGallery(selection: gallery, order: ordered.map(\.id), focusedID: $focusedID) {
+            LazyVStack(alignment: .leading, spacing: 24) {
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: 10) {
+                        groupHeader(group)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
+                            ForEach(group.photos) { photo in
+                                tile(photo)
                             }
                         }
                     }
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, minHeight: viewportHeight, alignment: .topLeading)
-                // Clicking between tiles clears the selection; dragging there
-                // draws a selection rectangle.
-                .background {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture { clearSelection() }
-                        .gesture(selectionDrag)
-                }
-                .overlay(alignment: .topLeading) {
-                    if let selectionRect {
-                        Rectangle()
-                            .fill(Color.secondary.opacity(0.15))
-                            .overlay(Rectangle().strokeBorder(Color.secondary.opacity(0.7), lineWidth: 1))
-                            .frame(width: selectionRect.width, height: selectionRect.height)
-                            .offset(x: selectionRect.minX, y: selectionRect.minY)
-                            .allowsHitTesting(false)
-                    }
-                }
-                .coordinateSpace(.named(Self.gridSpace))
-            }
-            .background { ViewAnchor { marquee.galleryView = $0 } }
-            .onAppear(perform: watchClicks)
-            .onDisappear {
-                marquee.stopWatchingClicks()
-                marquee.stop()
-            }
-            .onChange(of: focusedID) { old, new in
-                // Focus moving to somewhere else with the keyboard, e.g. ⌘F.
-                if old != nil, new == nil, NSApp.currentEvent?.type == .keyDown {
-                    galleryWasClicked = false
-                }
-            }
-            .scrollPosition($scrollPosition)
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
-            } action: { _, height in
-                viewportHeight = height
-            }
-            .onScrollGeometryChange(for: ScrollGeometry.self) { $0 } action: { _, geometry in
-                marquee.scroll = geometry
-            }
-            // Positions of tiles out of view are out of date once the layout changes.
-            .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.width } action: { _, _ in
-                marquee.forgetOffscreenFrames()
-            }
-            .onChange(of: ordered.map(\.id)) { marquee.forgetOffscreenFrames() }
-            .onCommand(#selector(NSResponder.selectAll(_:))) {
-                selection = Set(ordered.map(\.id))
-            }
-            .onExitCommand { clearSelection() }
-            .onChange(of: focusedID) { _, id in
-                // Moving focus with the keyboard selects that tile alone.
-                guard let id, NSApp.currentEvent?.type == .keyDown else { return }
-                selection = [id]
-                anchorID = id
-            }
-            .onChange(of: scrollTarget, initial: true) { _, id in
-                guard let id else { return }
-                withAnimation { proxy.scrollTo(id, anchor: .center) }
-                scrollTarget = nil
             }
         }
     }
@@ -236,7 +146,7 @@ struct BuildPhotosView: View {
         BuildPhotoTile(
             photo: photo,
             isProjectPhoto: project.projectPhotoID == photo.id,
-            highlight: TileHighlight(isSelected: selection.contains(photo.id), galleryIsActive: galleryIsActive)
+            highlight: TileHighlight(isSelected: gallery.selected.contains(photo.id), galleryIsActive: gallery.isActive)
         )
         .overlay {
             if tagDropTargetID == photo.id {
@@ -244,11 +154,7 @@ struct BuildPhotosView: View {
                     .strokeBorder(Color.accentColor, lineWidth: 3)
             }
         }
-        .id(photo.id)
-        .focusable()
-        .focused($focusedID, equals: photo.id)
-        .onTapGesture(count: 2) { open(photo) }
-        .onTapGesture { click(photo) }
+        .galleryTile(photo.id, selection: gallery, focusedID: $focusedID) { open(photo) }
         .onKeyPress(.return) {
             open(photo)
             return .handled
@@ -257,7 +163,6 @@ struct BuildPhotosView: View {
             quickLook(photo)
             return .handled
         }
-        .onDeleteCommand { pendingDeletion = targets(for: photo) }
         .contextMenu { menu(for: targets(for: photo)) }
         // Drag onto a tag in the sidebar to tag, or into a comparison window.
         .draggable(ReferencesDragItem(referenceIDs: targets(for: photo).map(\.id))) {
@@ -291,177 +196,17 @@ struct BuildPhotosView: View {
     // MARK: Selection
 
     private var selectedPhotos: [BuildPhoto] {
-        ordered.filter { selection.contains($0.id) }
+        ordered.filter { gallery.selected.contains($0.id) }
     }
 
     /// The whole selection when the photo is part of it, otherwise just that photo.
     private func targets(for photo: BuildPhoto) -> [BuildPhoto] {
-        selection.contains(photo.id) && selection.count > 1 ? selectedPhotos : [photo]
+        gallery.selected.contains(photo.id) && gallery.selected.count > 1 ? selectedPhotos : [photo]
     }
 
-    private func click(_ photo: BuildPhoto) {
-        let modifiers = NSEvent.modifierFlags
-        focusedID = photo.id
-        if modifiers.contains(.command) {
-            if selection.contains(photo.id) {
-                selection.remove(photo.id)
-            } else {
-                selection.insert(photo.id)
-            }
-            anchorID = photo.id
-        } else if modifiers.contains(.shift), let anchorID,
-                  let start = ordered.firstIndex(where: { $0.id == anchorID }),
-                  let end = ordered.firstIndex(where: { $0.id == photo.id }) {
-            selection = Set(ordered[min(start, end)...max(start, end)].map(\.id))
-        } else {
-            selection = [photo.id]
-            anchorID = photo.id
-        }
-    }
-
-    private func clearSelection() {
-        selection = []
-        anchorID = nil
-    }
-
-    /// Whether selected tiles show in the accent colour: the window is in
-    /// front and the gallery, not the search field or sidebar, was used last.
-    private var galleryIsActive: Bool {
-        appearsActive && (focusedID != nil || galleryWasClicked || selectionRect != nil)
-    }
-
-    // MARK: Gallery activity
-
-    /// Notes whether each click in this window lands in the gallery, and
-    /// handles Delete while it does.
-    private func watchClicks() {
-        marquee.stopWatchingClicks()
-        marquee.clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
-            MainActor.assumeIsolated {
-                if let gallery = marquee.galleryView, event.window === gallery.window {
-                    let point = gallery.convert(event.locationInWindow, from: nil)
-                    let inside = gallery.bounds.contains(point)
-                    if galleryWasClicked != inside { galleryWasClicked = inside }
-                }
-            }
-            return event
-        }
-        // Tiles only get Delete while one has keyboard focus, which a
-        // selection rectangle doesn't give them.
-        marquee.deleteMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            MainActor.assumeIsolated { handleDelete(event) } ? nil : event
-        }
-    }
-
-    /// Delete, Forward Delete or ⌘Delete asks to delete the selected photos.
-    /// Returns whether it handled the key.
-    private func handleDelete(_ event: NSEvent) -> Bool {
-        let deleteKeys: Set<UInt16> = [51, 117]  // Delete, Forward Delete
-        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        guard deleteKeys.contains(event.keyCode), modifiers.isEmpty || modifiers == .command,
-              let gallery = marquee.galleryView, let window = gallery.window,
-              event.window === window, window.isKeyWindow,
-              galleryIsActive, selectionRect == nil, pendingDeletion.isEmpty,
-              !(window.firstResponder is NSText)  // typing in a field
-        else { return false }
-        let targets = selectedPhotos.isEmpty ? ordered.filter { $0.id == focusedID } : selectedPhotos
-        guard !targets.isEmpty else { return false }
-        pendingDeletion = targets
-        return true
-    }
-
-    // MARK: Selection rectangle
-
-    /// Dragging across empty space selects the tiles the rectangle touches:
-    /// ⇧ adds them to the selection, ⌘ flips them, Esc cancels.
-    private var selectionDrag: some Gesture {
-        DragGesture(minimumDistance: 3, coordinateSpace: .named(Self.gridSpace))
-            .onChanged { value in dragSelection(from: value.startLocation, to: value.location) }
-            .onEnded { _ in endDragSelection() }
-    }
-
-    private func dragSelection(from start: CGPoint, to point: CGPoint) {
-        if marquee.drag == nil { beginDragSelection(at: start) }
-        guard var drag = marquee.drag, !drag.isCancelled else { return }
-        drag.pointerX = point.x
-        drag.pointerYInView = point.y - (marquee.scroll?.visibleRect.minY ?? 0)
-        marquee.drag = drag
-        updateDragSelection(to: point)
-        startAutoscroll()
-    }
-
-    private func beginDragSelection(at start: CGPoint) {
-        let flags = NSEvent.modifierFlags
-        marquee.drag = GalleryMarquee.Drag(
-            start: start,
-            base: selection,
-            mode: SelectionRectangle.Mode(command: flags.contains(.command), shift: flags.contains(.shift)),
-            pointerX: start.x,
-            pointerYInView: start.y - (marquee.scroll?.visibleRect.minY ?? 0)
-        )
-        marquee.keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard event.keyCode == 53 else { return event } // Escape
-            MainActor.assumeIsolated { cancelDragSelection() }
-            return nil
-        }
-    }
-
-    private func updateDragSelection(to point: CGPoint) {
-        guard let drag = marquee.drag else { return }
-        let rect = SelectionRectangle.rect(from: drag.start, to: point)
-        selectionRect = rect
-        let hits = SelectionRectangle.hits(rect, frames: marquee.frames, among: ordered.map(\.id))
-        let updated = SelectionRectangle.selection(base: drag.base, hits: hits, mode: drag.mode)
-        if updated != selection { selection = updated }
-    }
-
-    /// Esc: puts back the selection from before the drag.
-    private func cancelDragSelection() {
-        guard var drag = marquee.drag else { return }
-        drag.isCancelled = true
-        marquee.drag = drag
-        selection = drag.base
-        selectionRect = nil
-        marquee.stop()
-    }
-
-    private func endDragSelection() {
-        marquee.stop()
-        if marquee.drag?.isCancelled == false, let first = selectedPhotos.first {
-            anchorID = first.id
-        }
-        marquee.drag = nil
-        selectionRect = nil
-    }
-
-    /// Scrolls while the pointer is held near or past the top or bottom,
-    /// growing the rectangle with it.
-    private func startAutoscroll() {
-        guard marquee.autoscroll == nil else { return }
-        marquee.autoscroll = Task {
-            while !Task.isCancelled, autoscrollStep() {
-                try? await Task.sleep(for: .milliseconds(16))
-            }
-            // A cancelled loop may already have been replaced by a newer one.
-            if !Task.isCancelled { marquee.autoscroll = nil }
-        }
-    }
-
-    /// One step of auto-scrolling; false once the pointer leaves the edges.
-    private func autoscrollStep() -> Bool {
-        guard let drag = marquee.drag, !drag.isCancelled, let scroll = marquee.scroll else { return false }
-        let visible = scroll.visibleRect
-        let pointerY = visible.minY + drag.pointerYInView
-        let step = SelectionRectangle.autoscrollStep(pointerY: pointerY, visibleMinY: visible.minY, visibleMaxY: visible.maxY)
-        guard step != 0 else { return false }
-        let lowest = -scroll.contentInsets.top
-        let highest = max(lowest, scroll.contentSize.height + scroll.contentInsets.bottom - scroll.containerSize.height)
-        let offset = min(max(scroll.contentOffset.y + step, lowest), highest)
-        if offset != scroll.contentOffset.y {
-            scrollPosition.scrollTo(y: offset)
-            updateDragSelection(to: CGPoint(x: drag.pointerX, y: pointerY + offset - scroll.contentOffset.y))
-        }
-        return true
+    /// The photos waiting for the user to confirm deleting them.
+    private var pendingDeletion: [BuildPhoto] {
+        gallery.pendingDeletion.compactMap { id in photos.first { $0.id == id } }
     }
 
     // MARK: Menus
@@ -487,7 +232,7 @@ struct BuildPhotosView: View {
             Divider()
             Button("Export…") { export(targets) }
             Divider()
-            Button("Delete…", role: .destructive) { pendingDeletion = targets }
+            Button("Delete…", role: .destructive) { gallery.pendingDeletion = targets.map(\.id) }
         } else {
             if ImageComparison.canCompare(targets.count) {
                 Button("Open Side by Side") { compare(targets) }
@@ -503,7 +248,7 @@ struct BuildPhotosView: View {
             Divider()
             Button("Export \(targets.count) Photos…") { export(targets) }
             Divider()
-            Button("Delete \(targets.count) Photos…", role: .destructive) { pendingDeletion = targets }
+            Button("Delete \(targets.count) Photos…", role: .destructive) { gallery.pendingDeletion = targets.map(\.id) }
         }
     }
 
@@ -556,13 +301,12 @@ struct BuildPhotosView: View {
     private func open(_ photo: BuildPhoto) {
         focusedID = photo.id
         // Opening one of several selected photos compares them.
-        if selection.contains(photo.id), selection.count > 1, ImageComparison.canCompare(selection.count) {
+        if gallery.selected.contains(photo.id), gallery.selected.count > 1, ImageComparison.canCompare(gallery.selected.count) {
             compare(selectedPhotos)
             return
         }
-        if !selection.contains(photo.id) {
-            selection = [photo.id]
-            anchorID = photo.id
+        if !gallery.selected.contains(photo.id) {
+            gallery.selectOnly(photo.id)
         }
         openWindow(id: ImageViewerWindow.id, value: photo.id)
     }
@@ -626,7 +370,7 @@ struct BuildPhotosView: View {
             let result = try service.moveToReferences(chosen)
             let stayed = Set(result.duplicates.map(\.id))
             let moved = ids.filter { !stayed.contains($0) }
-            selection.subtract(moved)
+            gallery.deselect(moved)
             if result.duplicates.count == 1, let photo = result.duplicates.first {
                 moveNotice = String(localized: "“\(photo.displayTitle)” is already in this project's references, so it wasn't moved.")
             } else if result.duplicates.count > 1 {
@@ -639,7 +383,7 @@ struct BuildPhotosView: View {
 
     private func delete(_ chosen: [BuildPhoto]) {
         perform { try service.delete(chosen) }
-        selection.subtract(chosen.map(\.id))
+        gallery.deselect(chosen.map(\.id))
     }
 
     /// Adds the photos to the project's entry sheet, starting one if needed,
