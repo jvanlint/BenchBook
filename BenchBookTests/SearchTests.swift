@@ -48,12 +48,12 @@ struct SearchIndexTests {
         try context.save()
         let index = SearchIndex(context: context)
 
-        #expect(index.search(SearchQuery(text: "italeri cobra")).kits.count == 2)
-        #expect(index.search(SearchQuery(text: "1234")).kits.count == 2)
-        #expect(index.search(SearchQuery(text: "decal")).kits.map(\.id) == [cobra.id])
-        #expect(index.search(SearchQuery(text: "spitfire")).kits.map(\.id) == [spitfire.id])
+        #expect(index.search(SearchQuery(text: "italeri cobra")).records(Kit.self).count == 2)
+        #expect(index.search(SearchQuery(text: "1234")).records(Kit.self).count == 2)
+        #expect(index.search(SearchQuery(text: "decal")).records(Kit.self).map(\.id) == [cobra.id])
+        #expect(index.search(SearchQuery(text: "spitfire")).records(Kit.self).map(\.id) == [spitfire.id])
         // Tags only belong to references and build photos.
-        #expect(index.search(SearchQuery(text: "cobra", tags: ["cockpit"])).kits.isEmpty)
+        #expect(index.search(SearchQuery(text: "cobra", tags: ["cockpit"])).records(Kit.self).isEmpty)
     }
 
     private func reference(_ kind: ReferenceKind, in project: Project, title: String? = nil, text: String? = nil,
@@ -87,24 +87,24 @@ struct SearchIndexTests {
 
         // A box's text finds its image, and says which box.
         let belts = index.search(SearchQuery(text: "belts"))
-        #expect(belts.referenceGroups.map(\.project.name) == ["F-16CJ", "Spitfire Mk IX"])
-        let hit = try #require(belts.referenceGroups.last?.hits.first)
-        #expect(hit.reference.id == photo.id)
+        #expect(belts.projectGroups.map(\.project.name) == ["F-16CJ", "Spitfire Mk IX"])
+        let hit = try #require(belts.projectGroups.last?.hits(of: Reference.self).first)
+        #expect(hit.record.persistentModelID == photo.persistentModelID)
         #expect(hit.matches.map(\.kind) == [.imageNote(id: seat.id, number: 2)])
 
         // Words can match different parts of the same reference.
         let cockpitSeat = index.search(SearchQuery(text: "cockpit sutton"))
-        #expect(cockpitSeat.referenceGroups.flatMap(\.hits).map(\.reference.id) == [photo.id])
+        #expect(cockpitSeat.records(Reference.self).map(\.id) == [photo.id])
 
         // Paints and projects are found too.
         let grey = index.search(SearchQuery(text: "36320"))
-        #expect(grey.paints.map(\.code) == ["C307"])
-        #expect(index.search(SearchQuery(text: "spitfire")).projects.map(\.name) == ["Spitfire Mk IX"])
+        #expect(grey.records(Paint.self).map(\.code) == ["C307"])
+        #expect(index.search(SearchQuery(text: "spitfire")).records(Project.self).map(\.name) == ["Spitfire Mk IX"])
 
         // A tag token narrows to tagged references only.
         let tagged = index.search(SearchQuery(text: "seat", tags: ["cockpit"]))
-        #expect(tagged.referenceGroups.flatMap(\.hits).map(\.reference.id) == [photo.id])
-        #expect(tagged.paints.isEmpty && tagged.projects.isEmpty)
+        #expect(tagged.records(Reference.self).map(\.id) == [photo.id])
+        #expect(tagged.records(Paint.self).isEmpty && tagged.records(Project.self).isEmpty)
 
         #expect(index.search(SearchQuery(text: "canopy")).isEmpty)
     }
@@ -117,7 +117,44 @@ struct SearchIndexTests {
         let generation = index.generation
         _ = try reference(.note, in: project, text: "Spinner spiral is white")
         #expect(index.generation > generation)
-        #expect(index.search(SearchQuery(text: "spinner")).referenceCount == 1)
+        #expect(index.search(SearchQuery(text: "spinner")).count(of: Reference.self) == 1)
+    }
+
+    /// After a save, the index updates just what changed, including records
+    /// whose text comes from another record: a tag, an image box, a kit.
+    @Test func updatesOnlyWhatASaveChanged() throws {
+        let cobra = Fixtures.makeProject("Cobra", in: context)
+        let viper = Fixtures.makeProject("Viper", in: context)
+        let photo = try reference(.image, in: cobra, title: "Rotor head", tags: ["detail"])
+        let index = SearchIndex(context: context)
+        func found(_ text: String, tags: Set<String> = []) -> SearchResults { index.search(SearchQuery(text: text, tags: tags)) }
+        #expect(found("rotor").count(of: Reference.self) == 1)
+
+        // Renaming a tag updates what's tagged with it.
+        _ = try TagService(context: context).rename(try #require(photo.tags.first), to: "Hub")
+        #expect(found("rotor", tags: ["hub"]).count(of: Reference.self) == 1)
+        #expect(found("rotor", tags: ["detail"]).isEmpty)
+
+        // A new box on an image finds the image.
+        context.insert(Markup.imageNote(on: photo, x: 0, y: 0, width: 0.1, height: 0.1, text: "Swashplate linkage"))
+        try context.save()
+        #expect(found("swashplate").records(Reference.self).map(\.id) == [photo.id])
+
+        // A kit added to a project finds the project; moving it moves that too.
+        let kit = Kit(brand: "Academy", name: "AH-1Z", scale: "1:35")
+        kit.project = cobra
+        context.insert(kit)
+        try context.save()
+        #expect(found("academy").records(Project.self).map(\.name) == ["Cobra"])
+        kit.project = viper
+        try context.save()
+        #expect(found("academy").records(Project.self).map(\.name) == ["Viper"])
+
+        // Deleted records drop out.
+        context.delete(photo)
+        try context.save()
+        #expect(found("rotor").isEmpty)
+        #expect(found("swashplate").isEmpty)
     }
 
     @Test func titleMatchesComeFirst() throws {
@@ -127,7 +164,7 @@ struct SearchIndexTests {
         let newer = try reference(.note, in: project, title: "Interior", text: "Wheel well doors")
         try context.save()
 
-        let hits = SearchIndex(context: context).search(SearchQuery(text: "wheel")).referenceGroups.first?.hits
-        #expect(hits?.map(\.reference.id) == [older.id, newer.id])
+        let found = SearchIndex(context: context).search(SearchQuery(text: "wheel")).records(Reference.self)
+        #expect(found.map(\.id) == [older.id, newer.id])
     }
 }

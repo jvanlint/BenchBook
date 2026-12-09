@@ -62,7 +62,7 @@ struct SearchResultsView: View {
             }
         }
         .navigationTitle(title)
-        .navigationSubtitle(summary(results))
+        .navigationSubtitle(results.summary)
         .quickLookPreview($quickLookURL)
         .sheet(item: $detailsReference) { reference in
             if reference.kind == .note {
@@ -95,51 +95,15 @@ struct SearchResultsView: View {
 
     private func list(_ results: SearchResults) -> some View {
         List(selection: $selection) {
-            if !results.projects.isEmpty {
-                Section("Projects") {
-                    ForEach(results.projects) { project in
-                        projectRow(project).tag(SearchResultID.project(project.id))
-                    }
+            ForEach(results.sections) { section in
+                Section(section.kind.searchSectionTitle) {
+                    ForEach(section.hits) { hit in rows(for: hit) }
                 }
             }
-            if !results.kits.isEmpty {
-                Section("Kits") {
-                    ForEach(results.kits) { kit in
-                        kitRow(kit).tag(SearchResultID.kit(kit.id))
-                    }
-                }
-            }
-            if !results.paints.isEmpty {
-                Section("Paints") {
-                    ForEach(results.paints) { paint in
-                        paintRow(paint).tag(SearchResultID.paint(paint.id))
-                    }
-                }
-            }
-            if !results.aftermarketItems.isEmpty {
-                Section("Aftermarket") {
-                    ForEach(results.aftermarketItems) { item in
-                        aftermarketRow(item).tag(SearchResultID.aftermarket(item.id))
-                    }
-                }
-            }
-            ForEach(results.referenceGroups) { group in
+            ForEach(results.projectGroups) { group in
                 Section {
-                    ForEach(group.hits) { hit in
-                        referenceRow(hit).tag(SearchResultID.reference(hit.reference.id))
-                        ForEach(Array(hit.matches.enumerated()), id: \.offset) { _, match in
-                            childRow(match, in: hit.reference)
-                        }
-                    }
-                    ForEach(group.photoHits) { hit in
-                        photoRow(hit).tag(SearchResultID.buildPhoto(hit.photo.id))
-                        ForEach(Array(hit.matches.enumerated()), id: \.offset) { _, match in
-                            if case .imageNote(let noteID, _) = match.kind {
-                                matchRow(match, systemImage: "rectangle.dashed")
-                                    .tag(SearchResultID.buildPhotoNote(photo: hit.photo.id, note: noteID))
-                                    .help("Open the photo at this box")
-                            }
-                        }
+                    ForEach(group.sections) { section in
+                        ForEach(section.hits) { hit in rows(for: hit) }
                     }
                 } header: {
                     Text("\(group.project.name) — \(Self.groupSummary(group))")
@@ -152,6 +116,38 @@ struct SearchResultsView: View {
             }
         } primaryAction: { ids in
             if let id = ids.first { activate(id, in: results) }
+        }
+    }
+
+    /// A found record's row, and rows for the boxes, markups and moments in
+    /// it that matched. Each searchable kind has its row here.
+    @ViewBuilder
+    private func rows(for hit: SearchHit) -> some View {
+        switch hit.record {
+        case let project as Project:
+            projectRow(project).tag(SearchResultID.project(project.id))
+        case let kit as Kit:
+            kitRow(kit).tag(SearchResultID.kit(kit.id))
+        case let paint as Paint:
+            paintRow(paint).tag(SearchResultID.paint(paint.id))
+        case let item as AftermarketItem:
+            aftermarketRow(item).tag(SearchResultID.aftermarket(item.id))
+        case let reference as Reference:
+            referenceRow(reference, matches: hit.matches).tag(SearchResultID.reference(reference.id))
+            ForEach(Array(hit.matches.enumerated()), id: \.offset) { _, match in
+                childRow(match, in: reference)
+            }
+        case let photo as BuildPhoto:
+            photoRow(photo, matches: hit.matches).tag(SearchResultID.buildPhoto(photo.id))
+            ForEach(Array(hit.matches.enumerated()), id: \.offset) { _, match in
+                if case .imageNote(let noteID, _) = match.kind {
+                    matchRow(match, systemImage: "rectangle.dashed")
+                        .tag(SearchResultID.buildPhotoNote(photo: photo.id, note: noteID))
+                        .help("Open the photo at this box")
+                }
+            }
+        default:
+            EmptyView()
         }
     }
 
@@ -236,9 +232,8 @@ struct SearchResultsView: View {
         .padding(.vertical, 2)
     }
 
-    private func referenceRow(_ hit: ReferenceSearchHit) -> some View {
-        let reference = hit.reference
-        let lines = hit.matches.filter { match in
+    private func referenceRow(_ reference: Reference, matches: [SearchMatch]) -> some View {
+        let lines = matches.filter { match in
             switch match.kind {
             case .imageNote, .markup, .moment: false
             default: match.kind.isShownAsLine
@@ -275,9 +270,8 @@ struct SearchResultsView: View {
         .padding(.vertical, 2)
     }
 
-    private func photoRow(_ hit: BuildPhotoSearchHit) -> some View {
-        let photo = hit.photo
-        let lines = hit.matches.filter { match in
+    private func photoRow(_ photo: BuildPhoto, matches: [SearchMatch]) -> some View {
+        let lines = matches.filter { match in
             if case .imageNote = match.kind { return false }
             return match.kind.isShownAsLine
         }
@@ -314,12 +308,7 @@ struct SearchResultsView: View {
 
     /// e.g. "3 references, 2 build photos".
     private static func groupSummary(_ group: ProjectSearchGroup) -> String {
-        [
-            group.hits.isEmpty ? nil : String(AttributedString(
-                localized: "^[\(group.hits.count) reference](inflect: true)").inflected().characters),
-            group.photoHits.isEmpty ? nil : String(AttributedString(
-                localized: "^[\(group.photoHits.count) build photo](inflect: true)").inflected().characters),
-        ].compactMap { $0 }.joined(separator: ", ")
+        group.sections.map { $0.kind.searchCount($0.hits.count) }.joined(separator: ", ")
     }
 
     /// A matching box or moment, indented under its reference.
@@ -362,21 +351,21 @@ struct SearchResultsView: View {
     private func menu(for id: SearchResultID, in results: SearchResults) -> some View {
         switch id {
         case .project(let projectID):
-            if let project = results.projects.first(where: { $0.id == projectID }) {
+            if let project = results.records(Project.self).first(where: { $0.id == projectID }) {
                 Button("Show Project") { window?.show(.project(project.id)) }
             }
         case .kit(let kitID):
-            if let kit = results.kits.first(where: { $0.id == kitID }) {
+            if let kit = results.records(Kit.self).first(where: { $0.id == kitID }) {
                 Button("Edit Kit…") { kitEditor = .edit(kit) }
                 Button("Show in Kits") { window?.show(.kit(kit.id)) }
             }
         case .paint(let paintID):
-            if let paint = results.paints.first(where: { $0.id == paintID }) {
+            if let paint = results.records(Paint.self).first(where: { $0.id == paintID }) {
                 Button("Edit Paint…") { paintEditor = .edit(paint) }
                 Button("Show in Paints") { window?.show(.paint(paint.id)) }
             }
         case .aftermarket(let itemID):
-            if let item = results.aftermarketItems.first(where: { $0.id == itemID }) {
+            if let item = results.records(AftermarketItem.self).first(where: { $0.id == itemID }) {
                 Button("Edit Part…") { aftermarketEditor = .edit(item) }
                 Button("Show in Project") { window?.show(.aftermarketItem(item)) }
             }
@@ -412,13 +401,13 @@ struct SearchResultsView: View {
     private func activate(_ id: SearchResultID, in results: SearchResults) {
         switch id {
         case .project(let projectID):
-            if results.projects.contains(where: { $0.id == projectID }) { window?.show(.project(projectID)) }
+            if results.records(Project.self).contains(where: { $0.id == projectID }) { window?.show(.project(projectID)) }
         case .kit(let kitID):
-            if let kit = results.kits.first(where: { $0.id == kitID }) { kitEditor = .edit(kit) }
+            if let kit = results.records(Kit.self).first(where: { $0.id == kitID }) { kitEditor = .edit(kit) }
         case .paint(let paintID):
-            if let paint = results.paints.first(where: { $0.id == paintID }) { paintEditor = .edit(paint) }
+            if let paint = results.records(Paint.self).first(where: { $0.id == paintID }) { paintEditor = .edit(paint) }
         case .aftermarket(let itemID):
-            if let item = results.aftermarketItems.first(where: { $0.id == itemID }) { window?.show(.aftermarketItem(item)) }
+            if let item = results.records(AftermarketItem.self).first(where: { $0.id == itemID }) { window?.show(.aftermarketItem(item)) }
         case .reference(let referenceID):
             if let reference = reference(referenceID, in: results) { open(reference) }
         case .imageNote(let referenceID, let noteID):
@@ -440,10 +429,7 @@ struct SearchResultsView: View {
     }
 
     private func photo(_ id: UUID, in results: SearchResults) -> BuildPhoto? {
-        for group in results.referenceGroups {
-            if let hit = group.photoHits.first(where: { $0.photo.id == id }) { return hit.photo }
-        }
-        return nil
+        results.records(BuildPhoto.self).first { $0.id == id }
     }
 
     /// Opens a reference the same way the gallery does.
@@ -476,26 +462,7 @@ struct SearchResultsView: View {
     }
 
     private func reference(_ id: UUID, in results: SearchResults) -> Reference? {
-        for group in results.referenceGroups {
-            if let hit = group.hits.first(where: { $0.reference.id == id }) { return hit.reference }
-        }
-        return nil
-    }
-
-    private func summary(_ results: SearchResults) -> String {
-        var parts: [String] = []
-        if !results.projects.isEmpty { parts.append(String(AttributedString(localized: "^[\(results.projects.count) project](inflect: true)").inflected().characters)) }
-        if !results.kits.isEmpty {
-            parts.append(String(AttributedString(localized: "^[\(results.kits.count) kit](inflect: true)").inflected().characters))
-        }
-        if !results.paints.isEmpty { parts.append(String(AttributedString(localized: "^[\(results.paints.count) paint](inflect: true)").inflected().characters)) }
-        if !results.aftermarketItems.isEmpty { parts.append(String(AttributedString(localized: "^[\(results.aftermarketItems.count) part](inflect: true)").inflected().characters)) }
-        if results.referenceCount > 0 { parts.append(String(AttributedString(localized: "^[\(results.referenceCount) reference](inflect: true)").inflected().characters)) }
-        if results.buildPhotoCount > 0 {
-            parts.append(String(AttributedString(
-                localized: "^[\(results.buildPhotoCount) build photo](inflect: true)").inflected().characters))
-        }
-        return parts.joined(separator: " · ")
+        results.records(Reference.self).first { $0.id == id }
     }
 }
 

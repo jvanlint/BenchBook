@@ -190,8 +190,8 @@ struct MarkupServiceTests {
         try service.commit()
 
         let results = SearchIndex(context: context).search(SearchQuery(text: "ejection"))
-        let hit = try #require(results.referenceGroups.first?.hits.first)
-        #expect(hit.reference.id == sheet.id)
+        let hit = try #require(results.projectGroups.first?.hits(of: Reference.self).first)
+        #expect(hit.record.persistentModelID == sheet.persistentModelID)
         #expect(hit.matches.map(\.kind) == [.markup(id: arrow.id, number: 2, kind: .arrow)])
         #expect(hit.matches.first?.kind.label == "Arrow 2")
     }

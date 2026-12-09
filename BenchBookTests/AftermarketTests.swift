@@ -174,9 +174,9 @@ struct AftermarketServiceTests {
         try service.create(in: project, from: draft("FOD cover", type: .other, material: .printed3D, status: .considering))
 
         let index = SearchIndex(context: context)
-        #expect(index.search(SearchQuery(text: "galaxy decals")).aftermarketItems.map(\.productName) == ["50th Anniversary 2015"])
-        #expect(index.search(SearchQuery(text: "3d printed")).aftermarketItems.map(\.productName) == ["FOD cover"])
-        #expect(index.search(SearchQuery(text: "galaxy", tags: ["cockpit"])).aftermarketItems.isEmpty)
+        #expect(index.search(SearchQuery(text: "galaxy decals")).records(AftermarketItem.self).map(\.productName) == ["50th Anniversary 2015"])
+        #expect(index.search(SearchQuery(text: "3d printed")).records(AftermarketItem.self).map(\.productName) == ["FOD cover"])
+        #expect(index.search(SearchQuery(text: "galaxy", tags: ["cockpit"])).records(AftermarketItem.self).isEmpty)
     }
 }
 

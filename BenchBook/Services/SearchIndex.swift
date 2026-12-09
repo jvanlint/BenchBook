@@ -45,84 +45,122 @@ struct SearchMatch {
     let text: String
 }
 
-struct ReferenceSearchHit: Identifiable {
-    let reference: Reference
-    /// Every part that contains a searched word, in reading order.
+/// One record a search found, with every part that contains a searched word.
+struct SearchHit: Identifiable {
+    let record: any Searchable
+    /// In reading order.
     let matches: [SearchMatch]
-    var id: UUID { reference.id }
+    var id: PersistentIdentifier { record.persistentModelID }
 }
 
-struct BuildPhotoSearchHit: Identifiable {
-    let photo: BuildPhoto
-    /// Every part that contains a searched word, in reading order.
-    let matches: [SearchMatch]
-    var id: UUID { photo.id }
+/// The hits of one kind, e.g. kits, in the order that kind lists them.
+struct SearchSection: Identifiable {
+    let kind: any Searchable.Type
+    var hits: [SearchHit]
+    var id: ObjectIdentifier { ObjectIdentifier(kind) }
 }
 
+/// References and build photos found in one project.
 struct ProjectSearchGroup: Identifiable {
     let project: Project
-    let hits: [ReferenceSearchHit]
-    var photoHits: [BuildPhotoSearchHit] = []
-    var id: UUID { project.id }
+    var sections: [SearchSection]
+    var id: PersistentIdentifier { project.persistentModelID }
+
+    func hits(of kind: any Searchable.Type) -> [SearchHit] {
+        sections.first { $0.kind == kind }?.hits ?? []
+    }
 }
 
 struct SearchResults {
-    var projects: [Project] = []
-    var kits: [Kit] = []
-    var paints: [Paint] = []
-    var aftermarketItems: [AftermarketItem] = []
-    /// References and build photos, grouped by project.
-    var referenceGroups: [ProjectSearchGroup] = []
+    /// Records listed in their own section, such as kits, in `SearchIndex.kinds` order.
+    var sections: [SearchSection] = []
+    /// Records listed under their project, such as references, by project name.
+    var projectGroups: [ProjectSearchGroup] = []
 
-    var referenceCount: Int { referenceGroups.reduce(0) { $0 + $1.hits.count } }
-    var buildPhotoCount: Int { referenceGroups.reduce(0) { $0 + $1.photoHits.count } }
-    var isEmpty: Bool { projects.isEmpty && kits.isEmpty && paints.isEmpty && aftermarketItems.isEmpty && referenceGroups.isEmpty }
+    var isEmpty: Bool { sections.isEmpty && projectGroups.isEmpty }
+
+    /// How many records of a kind were found, in sections and projects.
+    func count(of kind: any Searchable.Type) -> Int {
+        let listed = sections.first { $0.kind == kind }?.hits.count ?? 0
+        return listed + projectGroups.reduce(0) { $0 + $1.hits(of: kind).count }
+    }
+
+    /// The records of a kind that were found, in the order they're listed.
+    func records<T: Searchable>(_ kind: T.Type) -> [T] {
+        let listed = sections.first { $0.kind == kind }?.hits ?? []
+        return (listed + projectGroups.flatMap { $0.hits(of: kind) }).compactMap { $0.record as? T }
+    }
+
+    /// e.g. "2 projects · 5 references", in `SearchIndex.kinds` order.
+    var summary: String {
+        SearchIndex.kinds.compactMap { kind in
+            let count = count(of: kind)
+            return count > 0 ? kind.searchCount(count) : nil
+        }
+        .joined(separator: " · ")
+    }
 }
 
-/// Searches every Project, Kit, Paint, Reference and build photo, including the
-/// notes drawn on images, build photos and PDFs. The searchable text is prepared once and rebuilt after the
-/// library is saved, so typing stays fast.
+/// Searches every kind of `Searchable` record, including the notes drawn on
+/// images, build photos and PDFs. The searchable text is prepared once; after
+/// each save, only the records the save touched are prepared again, so
+/// typing stays fast.
 @Observable
 final class SearchIndex {
+    /// The kinds of record search finds, in the order results list them.
+    static let kinds: [any Searchable.Type] = [
+        Project.self, Kit.self, Paint.self, AftermarketItem.self, Reference.self, BuildPhoto.self,
+    ]
+
     /// Changes whenever the library is saved, so open results refresh.
     private(set) var generation = 0
 
     @ObservationIgnored private let context: ModelContext
-    @ObservationIgnored private var isStale = true
-    @ObservationIgnored private var projectEntries: [(project: Project, fields: [SearchField])] = []
-    @ObservationIgnored private var kitEntries: [(kit: Kit, fields: [SearchField])] = []
-    @ObservationIgnored private var paintEntries: [(paint: Paint, fields: [SearchField])] = []
-    @ObservationIgnored private var aftermarketEntries: [(item: AftermarketItem, fields: [SearchField])] = []
-    @ObservationIgnored private var referenceEntries: [ReferenceEntry] = []
-    @ObservationIgnored private var photoEntries: [PhotoEntry] = []
+    @ObservationIgnored private var entries: [PersistentIdentifier: Entry] = [:]
+    /// For each record a document's text came from, the documents that used it.
+    @ObservationIgnored private var users: [PersistentIdentifier: Set<PersistentIdentifier>] = [:]
+    /// Everything must be prepared again: at first, and when a save doesn't say what it changed.
+    @ObservationIgnored private var needsFullRebuild = true
+    /// What saves have changed since the last search.
+    @ObservationIgnored private var changed = Changes()
     /// Set once in `init` and read only in `deinit`, so it's never shared
     /// between threads. The observer runs as the library saves, so a search
     /// straight after a save sees the change.
     @ObservationIgnored private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
 
-    private struct Part {
-        let kind: SearchMatchKind
-        let field: SearchField
+    private struct Entry {
+        let record: any Searchable
+        let document: SearchDocument
     }
 
-    private struct ReferenceEntry {
-        let reference: Reference
-        let projectID: UUID?
-        let tags: Set<String>
-        let parts: [Part]
-    }
-
-    private struct PhotoEntry {
-        let photo: BuildPhoto
-        let projectID: UUID?
-        let tags: Set<String>
-        let parts: [Part]
+    private struct Changes {
+        var touched = Set<PersistentIdentifier>()
+        var deleted = Set<PersistentIdentifier>()
+        var isEmpty: Bool { touched.isEmpty && deleted.isEmpty }
     }
 
     init(context: ModelContext) {
         self.context = context
-        saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.markStale() }
+        saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] note in
+            let userInfo = note.userInfo ?? [:]
+            func ids(_ key: ModelContext.NotificationKey) -> [PersistentIdentifier]? {
+                userInfo[key.rawValue] as? [PersistentIdentifier]
+            }
+            let inserted = ids(.insertedIdentifiers)
+            let updated = ids(.updatedIdentifiers)
+            let deleted = ids(.deletedIdentifiers)
+            let invalidatedAll = userInfo[ModelContext.NotificationKey.invalidatedAllIdentifiers.rawValue] != nil
+            nonisolated(unsafe) let saver = note.object as? ModelContext
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                // Only this library's saves; their records can be looked up here.
+                guard saver == nil || saver?.container === self.context.container else { return }
+                if invalidatedAll || (inserted == nil && updated == nil && deleted == nil) {
+                    self.markStale()
+                } else {
+                    self.recordChanges(touched: (inserted ?? []) + (updated ?? []), deleted: deleted ?? [])
+                }
+            }
         }
     }
 
@@ -130,192 +168,128 @@ final class SearchIndex {
         if let saveObserver { NotificationCenter.default.removeObserver(saveObserver) }
     }
 
+    /// Prepares everything again at the next search.
     func markStale() {
-        isStale = true
+        needsFullRebuild = true
+        generation += 1
+    }
+
+    private func recordChanges(touched: [PersistentIdentifier], deleted: [PersistentIdentifier]) {
+        changed.touched.formUnion(touched)
+        changed.deleted.formUnion(deleted)
         generation += 1
     }
 
     func search(_ query: SearchQuery) -> SearchResults {
         guard !query.isEmpty else { return SearchResults() }
-        rebuildIfNeeded()
-        var results = SearchResults()
+        prepare()
 
-        // Only References and build photos have tags, so a tag token leaves only them.
-        if query.tags.isEmpty {
-            results.projects = projectEntries
-                .filter { query.matchesEveryWord(in: $0.fields) }
-                .map(\.project)
-            results.kits = kitEntries
-                .filter { query.matchesEveryWord(in: $0.fields) }
-                .map(\.kit)
-            results.paints = paintEntries
-                .filter { query.matchesEveryWord(in: $0.fields) }
-                .map(\.paint)
-            results.aftermarketItems = aftermarketEntries
-                .filter { query.matchesEveryWord(in: $0.fields) }
-                .map(\.item)
-        }
-
-        var hitsByProject: [UUID: [ReferenceSearchHit]] = [:]
-        for entry in referenceEntries {
-            guard let projectID = entry.projectID,
-                  query.tags.isSubset(of: entry.tags),
-                  query.matchesEveryWord(in: entry.parts.map(\.field))
-            else { continue }
-            let matches = entry.parts
-                .filter { query.matchesAnyWord($0.field) }
-                .map { SearchMatch(kind: $0.kind, text: $0.field.text) }
-            hitsByProject[projectID, default: []].append(ReferenceSearchHit(reference: entry.reference, matches: matches))
-        }
-        var photosByProject: [UUID: [BuildPhotoSearchHit]] = [:]
-        for entry in photoEntries {
-            guard let projectID = entry.projectID,
-                  query.tags.isSubset(of: entry.tags),
-                  query.matchesEveryWord(in: entry.parts.map(\.field))
-            else { continue }
-            let matches = entry.parts
-                .filter { query.matchesAnyWord($0.field) }
-                .map { SearchMatch(kind: $0.kind, text: $0.field.text) }
-            photosByProject[projectID, default: []].append(BuildPhotoSearchHit(photo: entry.photo, matches: matches))
-        }
-        results.referenceGroups = projectEntries.compactMap { entry in
-            let hits = hitsByProject[entry.project.id] ?? []
-            let photoHits = photosByProject[entry.project.id] ?? []
-            guard !hits.isEmpty || !photoHits.isEmpty else { return nil }
-            // Title matches first, then newest first, as in the gallery.
-            let sorted = hits.sorted { lhs, rhs in
-                let lhsTitle = lhs.matches.contains { $0.kind == .title }
-                let rhsTitle = rhs.matches.contains { $0.kind == .title }
-                if lhsTitle != rhsTitle { return lhsTitle }
-                return lhs.reference.capturedAt > rhs.reference.capturedAt
+        var listed: [ObjectIdentifier: [SearchHit]] = [:]
+        var byProject: [PersistentIdentifier: (project: Project, hits: [ObjectIdentifier: [SearchHit]])] = [:]
+        for entry in entries.values {
+            let document = entry.document
+            // A tag token leaves only tagged records that have every chosen tag.
+            if !query.tags.isEmpty {
+                guard let tags = document.tags, query.tags.isSubset(of: tags) else { continue }
             }
-            return ProjectSearchGroup(
-                project: entry.project,
-                hits: sorted,
-                photoHits: photoHits.sorted { BuildPhoto.galleryOrder($0.photo, $1.photo) }
-            )
+            guard query.matchesEveryWord(in: document.parts.map(\.field)) else { continue }
+            let matches = document.parts
+                .filter { query.matchesAnyWord($0.field) }
+                .map { SearchMatch(kind: $0.kind, text: $0.field.text) }
+            let hit = SearchHit(record: entry.record, matches: matches)
+            let kind = type(of: entry.record)
+            if kind.isListedUnderProject {
+                guard let project = document.project else { continue }
+                byProject[project.persistentModelID, default: (project, [:])].hits[ObjectIdentifier(kind), default: []].append(hit)
+            } else {
+                listed[ObjectIdentifier(kind), default: []].append(hit)
+            }
         }
+
+        var results = SearchResults()
+        results.sections = Self.sections(from: listed)
+        results.projectGroups = byProject.values
+            .sorted { $0.project.name.localizedStandardCompare($1.project.name) == .orderedAscending }
+            .map { ProjectSearchGroup(project: $0.project, sections: Self.sections(from: $0.hits)) }
         return results
     }
 
-    // MARK: Building
-
-    private func rebuildIfNeeded() {
-        guard isStale else { return }
-        isStale = false
-
-        let projects = (try? context.fetch(FetchDescriptor<Project>())) ?? []
-        projectEntries = projects
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            .map { project in
-                // A project's kits are found through it, as its references are.
-                let kitTexts = project.sortedKits.flatMap { [$0.brand, $0.name, $0.scale ?? "", $0.number ?? ""] }
-                let texts = [project.name, project.subject] + kitTexts
-                    + [project.markingsScheme ?? "", project.notes ?? ""]
-                return (project, texts.filter { !$0.isEmpty }.map(SearchField.init))
-            }
-
-        // Brand, name, number and notes. Copies of a kit are each listed.
-        let kits = (try? context.fetch(FetchDescriptor<Kit>())) ?? []
-        kitEntries = kits
-            .sorted { lhs, rhs in
-                for (a, b) in [(lhs.brand, rhs.brand), (lhs.name, rhs.name), (lhs.number ?? "", rhs.number ?? "")] {
-                    let result = a.localizedStandardCompare(b)
-                    if result != .orderedSame { return result == .orderedAscending }
-                }
-                return lhs.createdAt < rhs.createdAt
-            }
-            .map { kit in
-                let texts = [kit.brand, kit.name, kit.number ?? "", kit.notes ?? ""]
-                return (kit, texts.filter { !$0.isEmpty }.map(SearchField.init))
-            }
-
-        let paints = (try? context.fetch(FetchDescriptor<Paint>())) ?? []
-        paintEntries = paints
-            .sorted { lhs, rhs in
-                let brand = lhs.brand.localizedStandardCompare(rhs.brand)
-                if brand != .orderedSame { return brand == .orderedAscending }
-                return lhs.code.localizedStandardCompare(rhs.code) == .orderedAscending
-            }
-            .map { paint in
-                let texts = [paint.brand, paint.range, paint.code, paint.name, paint.searchableStandard, paint.notes ?? ""]
-                return (paint, texts.filter { !$0.isEmpty }.map(SearchField.init))
-            }
-
-        let items = (try? context.fetch(FetchDescriptor<AftermarketItem>())) ?? []
-        aftermarketEntries = items
-            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
-            .map { item in
-                let texts = [item.productName, item.manufacturer, item.productNumber ?? "", item.typeName, item.materialName,
-                             item.scaleCompatibility ?? "", item.notes ?? "", item.productURL?.host() ?? ""]
-                return (item, texts.filter { !$0.isEmpty }.map(SearchField.init))
-            }
-
-        let references = (try? context.fetch(FetchDescriptor<Reference>())) ?? []
-        referenceEntries = references.map { reference in
-            ReferenceEntry(
-                reference: reference,
-                projectID: reference.project?.id,
-                tags: Set(reference.tags.map(\.normalizedName)),
-                parts: Self.parts(of: reference)
-            )
-        }
-
-        let photos = (try? context.fetch(FetchDescriptor<BuildPhoto>())) ?? []
-        photoEntries = photos.map { photo in
-            PhotoEntry(
-                photo: photo,
-                projectID: photo.project?.id,
-                tags: Set(photo.tags.map(\.normalizedName)),
-                parts: Self.parts(of: photo)
-            )
+    private static func sections(from hits: [ObjectIdentifier: [SearchHit]]) -> [SearchSection] {
+        kinds.compactMap { kind in
+            guard let found = hits[ObjectIdentifier(kind)], !found.isEmpty else { return nil }
+            return SearchSection(kind: kind, hits: sorted(found, as: kind))
         }
     }
 
-    private static func parts(of photo: BuildPhoto) -> [Part] {
-        var parts: [Part] = []
-        func add(_ kind: SearchMatchKind, _ text: String?) {
-            if let text = text?.trimmedOrNil { parts.append(Part(kind: kind, field: SearchField(text))) }
+    private static func sorted<T: Searchable>(_ hits: [SearchHit], as kind: T.Type) -> [SearchHit] {
+        hits.sorted { lhs, rhs in
+            if T.ranksTitleMatchesFirst {
+                let lhsTitle = lhs.matches.contains { $0.kind == .title }
+                let rhsTitle = rhs.matches.contains { $0.kind == .title }
+                if lhsTitle != rhsTitle { return lhsTitle }
+            }
+            guard let a = lhs.record as? T, let b = rhs.record as? T else { return false }
+            return T.searchOrder(a, b)
         }
-        add(.title, photo.caption)
-        add(.type, String(localized: "Build Photo"))
-        add(.type, photo.stage.displayName)
-        for tag in photo.tags { add(.tag, tag.name) }
-        if let filename = photo.asset?.originalFilename { add(.fileName, filename) }
-        // The whole note, when it's more than the first line shown as the title.
-        if let notes = photo.notes, notes.trimmedOrNil != photo.caption { add(.note, notes) }
-        for (index, note) in photo.sortedImageNotes.enumerated() {
-            add(.imageNote(id: note.id, number: index + 1), note.text)
-        }
-        return parts
     }
 
-    private static func parts(of reference: Reference) -> [Part] {
-        var parts: [Part] = []
-        func add(_ kind: SearchMatchKind, _ text: String?) {
-            if let text = text?.trimmedOrNil { parts.append(Part(kind: kind, field: SearchField(text))) }
+    // MARK: Preparing
+
+    private func prepare() {
+        if needsFullRebuild {
+            needsFullRebuild = false
+            changed = Changes()
+            entries = [:]
+            users = [:]
+            for kind in Self.kinds {
+                for record in kind.fetchAllForSearch(in: context) { add(record) }
+            }
+        } else if !changed.isEmpty {
+            let changes = changed
+            changed = Changes()
+            update(changes)
         }
-        add(.title, reference.displayTitle)
-        add(.type, reference.kind?.displayName)
-        for tag in reference.tags { add(.tag, tag.name) }
-        if let filename = reference.asset?.originalFilename, filename != reference.displayTitle {
-            add(.fileName, filename)
+    }
+
+    /// Prepares again just the records a save touched, and those whose text
+    /// came from something it touched.
+    private func update(_ changes: Changes) {
+        var affected = Set<PersistentIdentifier>()
+        for id in changes.touched.union(changes.deleted) {
+            affected.formUnion(users[id] ?? [])
+            if entries[id] != nil { affected.insert(id) }
         }
-        add(.link, reference.sourcePageURL?.absoluteString)
-        add(.text, reference.text.flatMap { $0 == reference.displayTitle ? nil : $0 })
-        add(.note, reference.note)
-        add(.channel, reference.videoChannel)
-        add(.site, reference.linkSiteName)
-        add(.description, reference.videoDescription ?? reference.linkDescription)
-        for (index, note) in reference.sortedImageNotes.enumerated() {
-            add(.imageNote(id: note.id, number: index + 1), note.text)
+        for id in changes.touched where !changes.deleted.contains(id) {
+            guard let model = liveModel(id) else { continue }
+            if model is any Searchable { affected.insert(id) }
+            for kind in Self.kinds {
+                affected.formUnion(kind.searchRecords(relatedTo: model).map(\.persistentModelID))
+            }
         }
-        for (index, markup) in (reference.kind == .image ? [] : reference.sortedMarkups).enumerated() {
-            add(.markup(id: markup.id, number: index + 1, kind: markup.kind), markup.text)
+        for id in affected {
+            remove(id)
+            if !changes.deleted.contains(id), let record = liveModel(id) as? any Searchable { add(record) }
         }
-        for moment in reference.sortedVideoMoments {
-            add(.moment(seconds: moment.offsetSeconds), [moment.title, moment.note].compactMap { $0 }.joined(separator: " — "))
+    }
+
+    /// The model, unless it's been deleted.
+    private func liveModel(_ id: PersistentIdentifier) -> (any PersistentModel)? {
+        let model = context.model(for: id)
+        return model.isDeleted || model.modelContext == nil ? nil : model
+    }
+
+    private func add(_ record: any Searchable) {
+        let id = record.persistentModelID
+        let document = record.searchDocument
+        entries[id] = Entry(record: record, document: document)
+        for source in document.sources { users[source, default: []].insert(id) }
+    }
+
+    private func remove(_ id: PersistentIdentifier) {
+        guard let entry = entries.removeValue(forKey: id) else { return }
+        for source in entry.document.sources {
+            users[source]?.remove(id)
+            if users[source]?.isEmpty == true { users[source] = nil }
         }
-        return parts
     }
 }

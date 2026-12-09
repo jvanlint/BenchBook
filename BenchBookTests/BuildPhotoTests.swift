@@ -370,17 +370,17 @@ struct BuildPhotoTests {
         let index = SearchIndex(context: context)
 
         let byNote = index.search(SearchQuery(text: "darker"))
-        #expect(byNote.buildPhotoCount == 1)
-        #expect(byNote.referenceGroups.first?.photoHits.first?.matches.contains { $0.kind == .note } == true)
+        #expect(byNote.count(of: BuildPhoto.self) == 1)
+        #expect(byNote.projectGroups.first?.hits(of: BuildPhoto.self).first?.matches.contains { $0.kind == .note } == true)
 
         let byBox = index.search(SearchQuery(text: "belts"))
-        #expect(byBox.referenceGroups.first?.photoHits.first?.matches.contains { $0.kind == .imageNote(id: note.id, number: 1) } == true)
+        #expect(byBox.projectGroups.first?.hits(of: BuildPhoto.self).first?.matches.contains { $0.kind == .imageNote(id: note.id, number: 1) } == true)
 
         let byTag = index.search(SearchQuery(text: "", tags: ["weathering"]))
-        #expect(byTag.buildPhotoCount == 1)
-        #expect(byTag.referenceCount == 0)
+        #expect(byTag.count(of: BuildPhoto.self) == 1)
+        #expect(byTag.count(of: Reference.self) == 0)
 
-        #expect(index.search(SearchQuery(text: "missing")).buildPhotoCount == 0)
+        #expect(index.search(SearchQuery(text: "missing")).count(of: BuildPhoto.self) == 0)
     }
 
     // MARK: Moving to References
