@@ -51,7 +51,7 @@ extension ImageLoader {
         guard let asset = image.asset else { throw ReferenceError.noImage }
         let url = library.url(forRelativePath: asset.originalRelativePath)
         do {
-            return try await Task.detached(priority: .userInitiated) { try ImageLoader.load(url) }.value
+            return try await BlockingWork.run(priority: ImageLoader.decodePriority) { try ImageLoader.load(url) }
         } catch {
             if FileManager.default.fileExists(atPath: url.path) { throw error }
             throw ReferenceError.missingFile

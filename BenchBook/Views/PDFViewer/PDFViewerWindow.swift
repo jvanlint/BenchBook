@@ -56,7 +56,7 @@ extension PDFDocument {
         let url = library.url(forRelativePath: asset.originalRelativePath)
         let data: Data
         do {
-            data = try await Task.detached(priority: .userInitiated) { try Data(contentsOf: url) }.value
+            data = try await BlockingWork.run { try Data(contentsOf: url) }
         } catch {
             throw FileManager.default.fileExists(atPath: url.path) ? PDFLoadError.unreadable : PDFLoadError.missingFile
         }

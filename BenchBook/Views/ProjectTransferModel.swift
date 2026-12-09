@@ -64,9 +64,9 @@ final class ProjectTransferModel {
         isWorking = true
         defer { isWorking = false }
         do {
-            try await Task.detached(priority: .userInitiated) {
+            try await BlockingWork.run {
                 try ProjectExporter.write(package, to: destination)
-            }.value
+            }
             notice = Notice(
                 title: String(localized: "Project Exported"),
                 message: String(localized: "“\(name)” is saved in “\(destination.lastPathComponent)”. BenchBook on a Mac or a Windows PC can import it with File › Import Project…."),
@@ -85,11 +85,11 @@ final class ProjectTransferModel {
         let staging = staging
         isWorking = true
         do {
-            let file = try await Task.detached(priority: .userInitiated) {
+            let file = try await BlockingWork.run {
                 let accessing = url.startAccessingSecurityScopedResource()
                 defer { if accessing { url.stopAccessingSecurityScopedResource() } }
                 return try ProjectFile.open(url, staging: staging)
-            }.value
+            }
             isWorking = false
             pendingFile = file
             if let existing = try importer.existingProject(for: file) {

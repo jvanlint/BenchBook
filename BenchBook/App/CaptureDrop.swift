@@ -1,5 +1,6 @@
 import AppKit
 import OSLog
+import Synchronization
 import UniformTypeIdentifiers
 
 /// What the window accepts from drags, and how a drop is read.
@@ -41,13 +42,16 @@ enum CaptureDrop {
 }
 
 /// A file promised by a drag source, requested as soon as the drop lands.
-nonisolated final class PromisedFile: @unchecked Sendable {
-    private let lock = NSLock()
-    private var isFinished = false
-    private var url: URL?
-    private var waiters: [(URL?) -> Void] = []
+nonisolated final class PromisedFile: Sendable {
+    private struct State {
+        var isFinished = false
+        var url: URL?
+        var waiters: [@Sendable (URL?) -> Void] = []
+    }
 
-    init(receiver: NSFilePromiseReceiver, timeout: TimeInterval = 60) {
+    private let state = Mutex(State())
+
+    init(receiver: NSFilePromiseReceiver, timeout: Duration = .seconds(60)) {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "BenchBook-Promised-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -58,33 +62,32 @@ nonisolated final class PromisedFile: @unchecked Sendable {
             finish(error == nil ? url : nil)
         }
         // Don't wait forever on a source that never delivers.
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [self] in finish(nil) }
+        Task { [self] in
+            try? await Task.sleep(for: timeout)
+            finish(nil)
+        }
     }
 
     /// Calls `handler` with the received file, or nil if it didn't arrive.
-    func wait(_ handler: @escaping (URL?) -> Void) {
-        lock.lock()
-        guard isFinished else {
-            waiters.append(handler)
-            lock.unlock()
-            return
+    func wait(_ handler: @escaping @Sendable (URL?) -> Void) {
+        let finished: URL?? = state.withLock { state in
+            guard state.isFinished else {
+                state.waiters.append(handler)
+                return nil
+            }
+            return .some(state.url)
         }
-        let url = url
-        lock.unlock()
-        handler(url)
+        if let finished { handler(finished) }
     }
 
     private func finish(_ received: URL?) {
-        lock.lock()
-        guard !isFinished else {
-            lock.unlock()
-            return
+        let waiting = state.withLock { state -> [@Sendable (URL?) -> Void] in
+            guard !state.isFinished else { return [] }
+            state.isFinished = true
+            state.url = received
+            defer { state.waiters = [] }
+            return state.waiters
         }
-        isFinished = true
-        url = received
-        let waiting = waiters
-        waiters = []
-        lock.unlock()
         waiting.forEach { $0(received) }
     }
 }

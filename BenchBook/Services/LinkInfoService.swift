@@ -106,9 +106,15 @@ final class LinkInfoService {
         inProgress.insert(id)
         defer { inProgress.remove(id) }
 
-        let result: Result<Info, Error> = await Task.detached {
-            do { return .success(try await work()) } catch { return .failure(error) }
-        }.value
+        // At default priority: it's background work, and previews are
+        // decoded with ImageIO, which runs at default priority (see
+        // `ImageLoader.decodePriority`).
+        let result = await withTaskGroup(of: Result<Info, Error>.self) { group in
+            group.addTask(priority: ImageLoader.decodePriority) {
+                do { return .success(try await work()) } catch { return .failure(error) }
+            }
+            return await group.next() ?? .failure(CancellationError())
+        }
 
         // The Reference may have been deleted while waiting.
         guard reference.modelContext != nil, !reference.isDeleted else { return }

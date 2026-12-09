@@ -67,9 +67,9 @@ struct BuildPhotoService {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
 
-        let (inspected, taken) = try await Task.detached(priority: .userInitiated) {
+        let (inspected, taken) = try await BlockingWork.run {
             (try FileInspector.inspect(url), Self.dateTaken(of: url))
-        }.value
+        }
         guard inspected.kind == .image else { throw BuildPhotoError.notAPhoto(filename) }
 
         if let existing = project.buildPhotos.first(where: { $0.asset?.sha256 == inspected.sha256 }) {
@@ -79,9 +79,9 @@ struct BuildPhotoService {
         let assetID = UUID()
         let relativePath = AssetLibrary.originalRelativePath(assetID: assetID, fileExtension: inspected.fileExtension)
         let library = library
-        try await Task.detached(priority: .userInitiated) {
+        try await BlockingWork.run {
             try library.copyOriginal(from: url, toRelativePath: relativePath)
-        }.value
+        }
 
         let asset = ManagedAsset(
             id: assetID,

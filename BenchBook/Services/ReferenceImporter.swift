@@ -91,9 +91,9 @@ struct ReferenceImporter {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
 
-        let inspected = try await Task.detached(priority: .userInitiated) {
+        let inspected = try await BlockingWork.run {
             try FileInspector.inspect(url)
-        }.value
+        }
 
         if let existing = project.references.first(where: { $0.asset?.sha256 == inspected.sha256 }) {
             return .duplicate(existing: existing, item: item)
@@ -102,9 +102,9 @@ struct ReferenceImporter {
         let assetID = UUID()
         let relativePath = AssetLibrary.originalRelativePath(assetID: assetID, fileExtension: inspected.fileExtension)
         let library = library
-        try await Task.detached(priority: .userInitiated) {
+        try await BlockingWork.run {
             try library.copyOriginal(from: url, toRelativePath: relativePath)
-        }.value
+        }
 
         let asset = ManagedAsset(
             id: assetID,

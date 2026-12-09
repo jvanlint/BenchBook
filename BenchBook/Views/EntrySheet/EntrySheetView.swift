@@ -214,7 +214,8 @@ private struct EntrySheetEditor: View {
             guard !Task.isCancelled else { return }
         }
         let size = EntrySheetPDF.defaultPageSize
-        let data = await Task.detached(priority: .userInitiated) { EntrySheetPDF.data(for: content, pageSize: size) }.value
+        // Drawing decodes photos with ImageIO.
+        let data = try? await BlockingWork.run(priority: ImageLoader.decodePriority) { EntrySheetPDF.data(for: content, pageSize: size) }
         guard !Task.isCancelled, let data, let rendered = PDFDocument(data: data) else { return }
         document = rendered
     }
@@ -232,10 +233,10 @@ private struct EntrySheetEditor: View {
         Task {
             defer { isExporting = false }
             do {
-                try await Task.detached(priority: .userInitiated) {
+                try await BlockingWork.run(priority: ImageLoader.decodePriority) {
                     guard let data = EntrySheetPDF.data(for: content, pageSize: size) else { throw CocoaError(.fileWriteUnknown) }
                     try data.write(to: destination, options: .atomic)
-                }.value
+                }
             } catch {
                 errorMessage = String(localized: "The PDF couldn't be saved. \(error.localizedDescription)")
             }

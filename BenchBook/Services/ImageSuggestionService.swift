@@ -52,7 +52,7 @@ final class ImageSuggestionService {
 
         let imageURL = library.url(forRelativePath: asset.originalRelativePath)
         let readText = readText
-        let text = await Task.detached(priority: .userInitiated) { readText(imageURL) }.value
+        let text = await BlockingWork.run { readText(imageURL) }
         let tagNames = try context.fetch(FetchDescriptor<Tag>()).map(\.name)
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         let prompt = ImageSuggestionRules.prompt(

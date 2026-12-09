@@ -49,7 +49,8 @@ final class WindowFrameAutosaveView: NSView {
         guard let window, window !== trackedWindow else { return }
         stopTracking()
         trackedWindow = window
-        DispatchQueue.main.async { [weak self, weak window] in
+        // After SwiftUI has finished placing the window.
+        Task { @MainActor [weak self, weak window] in
             guard let self, let window, window === self.trackedWindow else { return }
             self.restoreFrame(of: window)
             self.startSaving(window)

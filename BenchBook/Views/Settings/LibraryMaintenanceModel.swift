@@ -64,7 +64,7 @@ final class LibraryMaintenanceModel {
 
     func measure() async {
         let library = library
-        usage = await Task.detached(priority: .userInitiated) { LibraryUsage.measure(library) }.value
+        usage = await BlockingWork.run { LibraryUsage.measure(library) }
     }
 
     func cleanUp() async {
@@ -121,13 +121,13 @@ final class LibraryMaintenanceModel {
         let appVersion = appVersion
         backupFraction = 0
         defer { backupFraction = nil }
-        let manifest = try await Task.detached(priority: .userInitiated) { [weak self] in
+        let manifest = try await BlockingWork.run { [weak self] in
             try LibraryBackup.backUp(
                 location, to: destination, appVersion: appVersion, schemaVersion: schemaVersion, counts: counts
             ) { fraction in
                 Task { @MainActor in self?.updateProgress(fraction) }
             }
-        }.value
+        }
         lastBackup = manifest.createdAt
         defaults.set(manifest.createdAt.timeIntervalSince1970, forKey: AppSettings.lastBackupKey)
         return manifest
@@ -250,7 +250,7 @@ final class LibraryMaintenanceModel {
         do {
             _ = try await writeBackup(to: destination)
             deletionStep = String(localized: "Checking the backup…")
-            try await Task.detached(priority: .userInitiated) { _ = try LibraryBackup.verify(destination) }.value
+            try await BlockingWork.run { _ = try LibraryBackup.verify(destination) }
         } catch {
             deletionStep = nil
             errorMessage = String(localized: "The backup didn't finish, so your library hasn't been deleted. \(error.localizedDescription)")

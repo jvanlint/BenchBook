@@ -22,17 +22,17 @@ struct PictureImporter {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
 
-        let inspected = try await Task.detached(priority: .userInitiated) {
+        let inspected = try await BlockingWork.run {
             try FileInspector.inspect(url)
-        }.value
+        }
         guard inspected.kind == .image else { throw PictureError.notAnImage(url.lastPathComponent) }
 
         let assetID = UUID()
         let relativePath = AssetLibrary.originalRelativePath(assetID: assetID, fileExtension: inspected.fileExtension)
         let library = library
-        try await Task.detached(priority: .userInitiated) {
+        try await BlockingWork.run {
             try library.copyOriginal(from: url, toRelativePath: relativePath)
-        }.value
+        }
 
         return ManagedAsset(
             id: assetID,

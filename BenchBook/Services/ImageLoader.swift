@@ -73,7 +73,12 @@ nonisolated enum ImageLoader {
     /// shown scaled to this; notes are stored as fractions, so they still line up.
     static let maxDisplaySide = 16_384
 
-    struct Loaded: @unchecked Sendable {
+    /// ImageIO decodes on its own threads at default priority, so images
+    /// are decoded at that priority too. Higher, and the thread waiting on
+    /// ImageIO's is a priority inversion, which Xcode reports.
+    static let decodePriority = TaskPriority.medium
+
+    struct Loaded: Sendable {
         let image: CGImage
         let metadata: ImageMetadata
 

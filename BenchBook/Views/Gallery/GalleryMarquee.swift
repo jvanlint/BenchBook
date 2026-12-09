@@ -51,11 +51,20 @@ final class GalleryMarquee {
 struct ViewAnchor: NSViewRepresentable {
     let onView: (NSView) -> Void
 
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async { onView(view) }
+    func makeNSView(context: Context) -> AnchorView {
+        let view = AnchorView()
+        view.onWindow = onView
         return view
     }
 
-    func updateNSView(_ view: NSView, context: Context) {}
+    func updateNSView(_ view: AnchorView, context: Context) {}
+
+    final class AnchorView: NSView {
+        var onWindow: ((NSView) -> Void)?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window != nil { onWindow?(self) }
+        }
+    }
 }

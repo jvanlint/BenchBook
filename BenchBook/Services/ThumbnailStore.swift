@@ -23,7 +23,7 @@ final class ThumbnailStore {
         let library = library
         let thumbnailURL = library.thumbnailURL(assetID: assetID)
 
-        if let data = await Task.detached(operation: { try? Data(contentsOf: thumbnailURL) }).value,
+        if let data = await BlockingWork.run({ try? Data(contentsOf: thumbnailURL) }),
            let image = NSImage(data: data) {
             cache.setObject(image, forKey: assetID as NSUUID)
             return image
@@ -43,12 +43,12 @@ final class ThumbnailStore {
         let image = NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
         cache.setObject(image, forKey: assetID as NSUUID)
 
-        await Task.detached {
+        await BlockingWork.run {
             let rep = NSBitmapImageRep(cgImage: cgImage)
             guard let png = rep.representation(using: .png, properties: [:]) else { return }
             try? FileManager.default.createDirectory(at: library.thumbnailsURL, withIntermediateDirectories: true)
             try? png.write(to: thumbnailURL, options: .atomic)
-        }.value
+        }
         return image
     }
 
@@ -68,7 +68,7 @@ final class ThumbnailStore {
             return cached
         }
         let url = library.posterURL(referenceID: referenceID)
-        guard let data = await Task.detached(operation: { try? Data(contentsOf: url) }).value,
+        guard let data = await BlockingWork.run({ try? Data(contentsOf: url) }),
               let image = NSImage(data: data)
         else { return nil }
         posterCache.setObject(image, forKey: key)

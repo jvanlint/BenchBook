@@ -28,9 +28,9 @@ enum LibraryRestore {
         let staging = stagingURL(for: location)
         try? FileManager.default.removeItem(at: staging)
         do {
-            let manifest = try await Task.detached(priority: .userInitiated) {
+            let manifest = try await BlockingWork.run {
                 try LibraryBackup.unpack(archive, into: staging)
-            }.value
+            }
             try checkOpens(staging.appending(path: LibraryBackup.storeName), manifest: manifest)
             return manifest
         } catch {

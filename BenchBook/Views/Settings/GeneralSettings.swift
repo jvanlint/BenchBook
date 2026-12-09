@@ -87,10 +87,12 @@ struct GeneralSettings: View {
             }
         }
         .formStyle(.grouped)
-        .task { await safari.refresh() }
-        // Catch the change after the user turns the extension on in Safari.
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            Task { await safari.refresh() }
+        .task {
+            await safari.refresh()
+            // Catch the change after the user turns the extension on in Safari.
+            for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification) {
+                await safari.refresh()
+            }
         }
         .onChange(of: fetchesLinkDetails) { _, isOn in
             // Catch up on links saved while it was off.
