@@ -292,8 +292,8 @@ struct ProjectKitModelTests {
         let spare = Kit(brand: "Revell", name: "Spitfire")
         for kit in [kit, spare] { context.insert(kit) }
         kit.project = project
-        #expect(KitCatalogueView.deletionMessage([kit]).hasPrefix("It's used by the project “Cobra”."))
-        #expect(!KitCatalogueView.deletionMessage([spare]).contains("used by"))
+        #expect([kit].deletionMessage.hasPrefix("It's used by the project “Cobra”."))
+        #expect(![spare].deletionMessage.contains("used by"))
     }
 
     @Test func boughtKitsAreOwnedAndBNIB() throws {

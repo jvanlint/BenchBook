@@ -3,6 +3,7 @@ import SwiftData
 import SwiftUI
 
 /// Project › Export Project… and File › Import Project…, for ContentView.
+/// `ProjectTransferModel` does the work; this chooses files and shows the outcome.
 struct ProjectTransferModifier: ViewModifier {
     /// The project to export; the sheet shows while it's set.
     @Binding var exportRequest: Project?
@@ -13,17 +14,34 @@ struct ProjectTransferModifier: ViewModifier {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
-
-    @State private var pendingFile: ProjectFile?
-    @State private var existingName: String?
-    @State private var isWorking = false
-    @State private var notice: (title: String, message: String, file: URL?)?
+    @State private var model: ProjectTransferModel?
 
     func body(content: Content) -> some View {
+        let model = model ?? ProjectTransferModel(context: modelContext, library: assetLibrary)
+        content
+            .modifier(ProjectTransferPresentation(
+                model: model, exportRequest: $exportRequest, isImporting: $isImporting
+            ))
+            .onAppear {
+                if self.model == nil { self.model = model }
+                model.willReplace = willReplace
+                model.didImport = didImport
+            }
+    }
+}
+
+private struct ProjectTransferPresentation: ViewModifier {
+    let model: ProjectTransferModel
+    @Binding var exportRequest: Project?
+    @Binding var isImporting: Bool
+
+    func body(content: Content) -> some View {
+        @Bindable var model = model
         content
             .sheet(item: $exportRequest) { project in
                 ProjectExportSheet(project: project) { includePersonal in
-                    export(project, includePersonal: includePersonal)
+                    guard let destination = chooseDestination(for: project) else { return }
+                    Task { await model.export(project, includePersonalDetails: includePersonal, to: destination) }
                 }
             }
             // On its own view: ContentView has a file importer of its own,
@@ -31,23 +49,23 @@ struct ProjectTransferModifier: ViewModifier {
             .background {
                 Color.clear
                     .fileImporter(isPresented: $isImporting, allowedContentTypes: [.benchBookProject]) { result in
-                        if case .success(let url) = result { open(url) }
+                        if case .success(let url) = result { Task { await model.open(url) } }
                     }
             }
             .confirmationDialog(
-                "“\(existingName ?? "")” Is Already in Your Library",
-                isPresented: Binding(get: { existingName != nil }, set: { if !$0 { existingName = nil } })
+                "“\(model.existingName ?? "")” Is Already in Your Library",
+                isPresented: Binding(get: { model.existingName != nil }, set: { if !$0 { model.cancelImport() } })
             ) {
-                Button("Replace") { finishImport(.replace) }
-                Button("Keep Both") { finishImport(.keepBoth) }
-                Button("Cancel", role: .cancel) { cancelImport() }
+                Button("Replace") { model.finishImport(.replace) }
+                Button("Keep Both") { model.finishImport(.keepBoth) }
+                Button("Cancel", role: .cancel) { model.cancelImport() }
             } message: {
                 Text("Replace it with the version in the file, or keep both? Replacing loses any changes made to it since the file was exported.")
             }
             .alert(
-                notice?.title ?? "",
-                isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
-                presenting: notice
+                model.notice?.title ?? "",
+                isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } }),
+                presenting: model.notice
             ) { notice in
                 if let file = notice.file {
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
@@ -57,7 +75,7 @@ struct ProjectTransferModifier: ViewModifier {
                 Text(notice.message)
             }
             .overlay {
-                if isWorking {
+                if model.isWorking {
                     ProgressView()
                         .controlSize(.large)
                         .padding(24)
@@ -66,113 +84,13 @@ struct ProjectTransferModifier: ViewModifier {
             }
     }
 
-    // MARK: Export
-
-    private func export(_ project: Project, includePersonal: Bool) {
+    private func chooseDestination(for project: Project) -> URL? {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.benchBookProject]
         panel.nameFieldStringValue = ProjectExporter.suggestedFilename(for: project)
         panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let destination = panel.url else { return }
-
-        let version = CurrentSchema.versionIdentifier
-        let package: ProjectExporter.Package
-        do {
-            try modelContext.save()
-            package = try ProjectExporter(library: assetLibrary).package(
-                project, includePersonalDetails: includePersonal, appVersion: Bundle.main.shortVersion,
-                schemaVersion: "\(version.major).\(version.minor).\(version.patch)"
-            )
-        } catch {
-            notice = (String(localized: "Couldn't Export Project"), error.localizedDescription, nil)
-            return
-        }
-        let name = project.name
-        isWorking = true
-        Task {
-            do {
-                try await Task.detached(priority: .userInitiated) {
-                    try ProjectExporter.write(package, to: destination)
-                }.value
-                notice = (
-                    String(localized: "Project Exported"),
-                    String(localized: "“\(name)” is saved in “\(destination.lastPathComponent)”. BenchBook on a Mac or a Windows PC can import it with File › Import Project…."),
-                    destination
-                )
-            } catch {
-                notice = (String(localized: "Couldn't Export Project"), error.localizedDescription, nil)
-            }
-            isWorking = false
-        }
-    }
-
-    // MARK: Import
-
-    private func open(_ url: URL) {
-        let staging = FileManager.default.temporaryDirectory.appending(path: "BenchBook Import", directoryHint: .isDirectory)
-        isWorking = true
-        Task {
-            do {
-                let file = try await Task.detached(priority: .userInitiated) {
-                    let accessing = url.startAccessingSecurityScopedResource()
-                    defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-                    return try ProjectFile.open(url, staging: staging)
-                }.value
-                isWorking = false
-                pendingFile = file
-                if let existing = try importer.existingProject(for: file) {
-                    existingName = existing.name
-                } else {
-                    finishImport(.add)
-                }
-            } catch {
-                isWorking = false
-                notice = (String(localized: "Couldn't Import Project"), error.localizedDescription, nil)
-            }
-        }
-    }
-
-    private var importer: ProjectImporter { ProjectImporter(context: modelContext, library: assetLibrary) }
-
-    private func finishImport(_ mode: ProjectImporter.Mode) {
-        guard let file = pendingFile else { return }
-        defer { cancelImport() }
-        do {
-            if mode == .replace, let existing = try importer.existingProject(for: file) {
-                willReplace(existing)
-            }
-            let summary = try importer.importProject(file, mode: mode)
-            didImport(summary.projectID)
-            notice = (String(localized: "Project Imported"), Self.message(for: summary, counts: file.manifest.counts), nil)
-        } catch {
-            notice = (String(localized: "Couldn't Import Project"), error.localizedDescription, nil)
-        }
-    }
-
-    private func cancelImport() {
-        pendingFile?.discard()
-        pendingFile = nil
-        existingName = nil
-    }
-
-    static func message(for summary: ProjectImporter.Summary, counts: ProjectFileManifest.Counts) -> String {
-        var lines = [
-            String(localized: "“\(summary.projectName)” has ^[\(counts.references) reference](inflect: true), ^[\(counts.buildPhotos) build photo](inflect: true) and ^[\(counts.aftermarketItems) aftermarket part](inflect: true)."),
-        ]
-        if summary.paintsAdded + summary.paintsMatched > 0 {
-            lines.append(String(localized: "Paints: ^[\(summary.paintsAdded) added](inflect: true) to your catalogue, \(summary.paintsMatched) already there."))
-        }
-        if summary.tagsAdded > 0 {
-            lines.append(String(localized: "^[\(summary.tagsAdded) new tag](inflect: true)."))
-        }
-        if summary.kitsAdded + summary.kitsMatched > 0 {
-            lines.append(String(localized: "Kits: ^[\(summary.kitsAdded) added](inflect: true) to your catalogue, \(summary.kitsMatched) already there."))
-        }
-        if !summary.kitsInOtherProjects.isEmpty {
-            let names = summary.kitsInOtherProjects.formatted(.list(type: .and))
-            lines.append(String(localized: "\(names) stayed in the project already building them."))
-        }
-        return lines.joined(separator: "\n")
+        guard panel.runModal() == .OK else { return nil }
+        return panel.url
     }
 }
 

@@ -393,73 +393,14 @@ struct PaintCatalogueView: View {
         isImporting = true
     }
 
-    private func readText(at url: URL) throws -> String {
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: url)
-        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .macOSRoman) else {
-            throw PaintCSVImporter.ImportError.empty
-        }
-        return text
-    }
-
     private func importScalemates(from url: URL) {
-        do {
-            let summary = try ScalematesPaintImporter(context: modelContext).importCSV(try readText(at: url))
-            alert = (String(localized: "Imported Your Scalemates Stash"), Self.message(for: summary))
-        } catch {
-            alert = (String(localized: "Couldn't Import Paints"), error.localizedDescription)
-        }
-    }
-
-    static func message(for summary: PaintCSVImporter.Summary) -> String {
-        var lines = [
-            String(localized: "^[\(summary.added) new paint](inflect: true) added."),
-            String(localized: "^[\(summary.updated) paint](inflect: true) in your catalogue updated."),
-        ]
-        if summary.unchanged > 0 {
-            lines.append(String(localized: "^[\(summary.unchanged) paint](inflect: true) already up to date."))
-        }
-        if summary.repeated > 0 {
-            lines.append(String(localized: "^[\(summary.repeated) row](inflect: true) repeated a paint earlier in the file and skipped."))
-        }
-        lines += summary.problems.prefix(10)
-        if summary.problems.count > 10 {
-            lines.append(String(localized: "…and \(summary.problems.count - 10) more problems."))
-        }
-        return lines.joined(separator: "\n")
-    }
-
-    static func message(for summary: ScalematesPaintImporter.Summary) -> String {
-        var lines = [
-            String(localized: "^[\(summary.markedOwned) paint](inflect: true) marked owned."),
-            String(localized: "^[\(summary.added) new paint](inflect: true) added, marked owned."),
-        ]
-        if summary.alreadyOwned > 0 {
-            lines.append(String(localized: "^[\(summary.alreadyOwned) paint](inflect: true) already owned."))
-        }
-        if summary.sameRows > 0 {
-            lines.append(String(localized: "^[\(summary.sameRows) row](inflect: true) repeated a paint earlier in the file."))
-        }
-        if !summary.unknownCompanies.isEmpty {
-            let names = summary.unknownCompanies.formatted(.list(type: .and))
-            lines.append(String(localized: "BenchBook doesn't know how to split \(names) into brand and range, so the whole name is the brand."))
-        }
-        lines += summary.problems.prefix(10)
-        if summary.problems.count > 10 {
-            lines.append(String(localized: "…and \(summary.problems.count - 10) more problems."))
-        }
-        return lines.joined(separator: "\n")
+        let report = CatalogueImport(context: modelContext).scalematesPaintsReport(from: url)
+        alert = (report.title, report.message)
     }
 
     private func importCSV(from url: URL) {
-        do {
-            let text = try readText(at: url)
-            let summary = try PaintCSVImporter(context: modelContext).importCSV(text)
-            alert = (String(localized: "Imported Paints"), Self.message(for: summary))
-        } catch {
-            alert = (String(localized: "Couldn't Import Paints"), error.localizedDescription)
-        }
+        let report = CatalogueImport(context: modelContext).paintsReport(from: url)
+        alert = (report.title, report.message)
     }
 
     private func perform(_ action: () throws -> Void) {

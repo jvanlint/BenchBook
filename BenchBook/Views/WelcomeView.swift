@@ -204,41 +204,25 @@ struct WelcomeView: View {
     }
 
     private func importScalemates(_ kind: ImportKind, from url: URL) {
+        let imports = CatalogueImport(context: modelContext)
         do {
-            let text = try readText(at: url)
             switch kind {
             case .kits:
-                let summary = try KitCSVImporter(context: modelContext).importCSV(text)
-                let details = KitCatalogueView.importMessage(summary)
+                let summary = try imports.kits(from: url)
                 kitsResult = ImportResult(
-                    title: KitCatalogueView.importTitle(summary),
+                    title: summary.title,
                     fileName: url.lastPathComponent,
-                    details: details.isEmpty ? KitCatalogueView.importTitle(summary) : details
+                    details: summary.message.isEmpty ? summary.title : summary.message
                 )
             case .paints:
-                let summary = try ScalematesPaintImporter(context: modelContext).importCSV(text)
-                let owned = String(AttributedString(localized: "^[\(summary.markedOwned + summary.added) Paint](inflect: true) Marked Owned").inflected().characters)
-                paintsResult = ImportResult(
-                    title: summary.added > 0 ? String(localized: "\(owned), \(summary.added) Added") : owned,
-                    fileName: url.lastPathComponent,
-                    details: PaintCatalogueView.message(for: summary)
-                )
+                let summary = try imports.scalematesPaints(from: url)
+                paintsResult = ImportResult(title: summary.title, fileName: url.lastPathComponent, details: summary.message)
             }
         } catch {
             alert = kind == .kits
                 ? (String(localized: "Couldn't Import Kits"), error.localizedDescription)
                 : (String(localized: "Couldn't Import Paints"), error.localizedDescription)
         }
-    }
-
-    private func readText(at url: URL) throws -> String {
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: url)
-        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .macOSRoman) else {
-            throw KitCSVImporter.ImportError.empty
-        }
-        return text
     }
 
     /// "1,021 paints, 14 owned" and "37 kits", leaving out what's zero.

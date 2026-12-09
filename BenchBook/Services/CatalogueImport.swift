@@ -1,0 +1,66 @@
+import Foundation
+import SwiftData
+
+/// Imports a CSV file the user chose into the kit or paint catalogue, for
+/// the catalogue screens and the welcome window.
+struct CatalogueImport {
+    let context: ModelContext
+
+    /// What to tell the user afterwards.
+    struct Report: Equatable {
+        var title: String
+        var message: String
+    }
+
+    /// A Scalemates stash export or a BenchBook kit export.
+    func kits(from url: URL) throws -> KitCSVImporter.Summary {
+        try KitCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: KitCSVImporter.ImportError.empty))
+    }
+
+    /// A BenchBook paint export.
+    func paints(from url: URL) throws -> PaintCSVImporter.Summary {
+        try PaintCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: PaintCSVImporter.ImportError.empty))
+    }
+
+    /// A Scalemates paint stash export: marks those paints owned.
+    func scalematesPaints(from url: URL) throws -> ScalematesPaintImporter.Summary {
+        try ScalematesPaintImporter(context: context).importCSV(try Self.readText(at: url, empty: PaintCSVImporter.ImportError.empty))
+    }
+
+    /// The import's outcome or its error, ready for an alert.
+    func kitsReport(from url: URL) -> Report {
+        do {
+            let summary = try kits(from: url)
+            return Report(title: summary.title, message: summary.message)
+        } catch {
+            return Report(title: String(localized: "Couldn't Import Kits"), message: error.localizedDescription)
+        }
+    }
+
+    func paintsReport(from url: URL) -> Report {
+        do {
+            return Report(title: String(localized: "Imported Paints"), message: try paints(from: url).message)
+        } catch {
+            return Report(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
+        }
+    }
+
+    func scalematesPaintsReport(from url: URL) -> Report {
+        do {
+            return Report(title: String(localized: "Imported Your Scalemates Stash"), message: try scalematesPaints(from: url).message)
+        } catch {
+            return Report(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
+        }
+    }
+
+    /// UTF-8, or Mac Roman for older exports.
+    static func readText(at url: URL, empty: some Error) throws -> String {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        let data = try Data(contentsOf: url)
+        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .macOSRoman) else {
+            throw empty
+        }
+        return text
+    }
+}

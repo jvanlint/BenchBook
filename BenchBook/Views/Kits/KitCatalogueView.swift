@@ -128,7 +128,7 @@ struct KitCatalogueView: View {
             ) {
                 Button("Delete", role: .destructive) { delete(pendingDeletion) }
             } message: {
-                Text(Self.deletionMessage(pendingDeletion))
+                Text(pendingDeletion.deletionMessage)
             }
             // Editing or deleting kits can leave a brand or scale nothing
             // has, which would hide everything.
@@ -378,20 +378,6 @@ struct KitCatalogueView: View {
         .disabled(projects.isEmpty)
     }
 
-    /// Names the projects using the kits, as deleting takes the kits out of them.
-    static func deletionMessage(_ kits: [Kit]) -> String {
-        let removes = kits.count == 1
-            ? String(localized: "This removes the kit and its picture from BenchBook. This can't be undone.")
-            : String(localized: "This removes the kits and their pictures from BenchBook. This can't be undone.")
-        var names: [String] = []
-        for name in kits.compactMap(\.project?.name) where !names.contains(name) { names.append(name) }
-        guard !names.isEmpty else { return removes }
-        let used = names.count == 1
-            ? String(localized: "It's used by the project “\(names[0])”.")
-            : String(localized: "They're used by the projects \(names.map { "“\($0)”" }.formatted(.list(type: .and))).")
-        return used + " " + removes
-    }
-
     /// e.g. "116 kits · 4 not owned", or "12 of 116 kits · 4 not owned".
     private var subtitle: String {
         let notOwned = kits.filter { !$0.isOwned }.count
@@ -479,46 +465,8 @@ struct KitCatalogueView: View {
     }
 
     private func importCSV(from url: URL) {
-        let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let data = try Data(contentsOf: url)
-            guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .macOSRoman) else {
-                throw KitCSVImporter.ImportError.empty
-            }
-            let summary = try KitCSVImporter(context: modelContext).importCSV(text)
-            alert = (Self.importTitle(summary), Self.importMessage(summary))
-        } catch {
-            alert = (String(localized: "Couldn't Import Kits"), error.localizedDescription)
-        }
-    }
-
-    /// e.g. "Added 3 Kits and Updated 1".
-    static func importTitle(_ summary: KitCSVImporter.Summary) -> String {
-        let added = String(AttributedString(localized: "^[\(summary.added) Kit](inflect: true)").inflected().characters)
-        switch (summary.added, summary.updated) {
-        case (0, 0): return String(localized: "No Kits Added")
-        case (_, 0): return String(localized: "Added \(added)")
-        case (0, let updated): return String(AttributedString(localized: "Updated ^[\(updated) Kit](inflect: true)").inflected().characters)
-        default: return String(localized: "Added \(added) and Updated \(summary.updated)")
-        }
-    }
-
-    /// The rest of the summary: kits already there, rows skipped, problems.
-    static func importMessage(_ summary: KitCSVImporter.Summary) -> String {
-        var lines: [String] = []
-        if summary.unchanged > 0 {
-            lines.append(String(localized: "Already in your catalogue: \(summary.unchanged)."))
-        }
-        if summary.skippedCount > 0 {
-            let types = summary.skipped.map { "\($0.type) \($0.count)" }.formatted(.list(type: .and, width: .narrow))
-            lines.append(String(AttributedString(localized: "Skipped ^[\(summary.skippedCount) row](inflect: true) for things other than kits: \(types).").inflected().characters))
-        }
-        lines += summary.problems.prefix(10)
-        if summary.problems.count > 10 {
-            lines.append(String(localized: "…and \(summary.problems.count - 10) more problems."))
-        }
-        return lines.joined(separator: "\n")
+        let report = CatalogueImport(context: modelContext).kitsReport(from: url)
+        alert = (report.title, report.message)
     }
 
     private func perform(_ action: () throws -> Void) {

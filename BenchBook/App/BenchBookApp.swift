@@ -99,6 +99,7 @@ private extension View {
             .environment(\.libraryChanges, library.changes)
             .environment(\.viewerRequests, library.viewerRequests)
             .environment(\.pasteRouter, library.pasteRouter)
+            .environment(\.libraryMaintenance, library.maintenance)
     }
 }
 

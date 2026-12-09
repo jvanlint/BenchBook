@@ -51,9 +51,9 @@ final class PaintListChoice {
     }
 
     static func message(for summary: PaintLists.Summary) -> String {
-        var lines = [String(localized: "^[\(summary.added) paint](inflect: true) added.")]
+        var lines = [String(inflecting: "^[\(summary.added) paint](inflect: true) added.")]
         if summary.alreadyThere > 0 {
-            lines.append(String(localized: "^[\(summary.alreadyThere) paint](inflect: true) already in your catalogue."))
+            lines.append(String(inflecting: "^[\(summary.alreadyThere) paint](inflect: true) already in your catalogue."))
         }
         lines += summary.problems.prefix(10)
         return lines.joined(separator: "\n")

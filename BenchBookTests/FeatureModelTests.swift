@@ -1,0 +1,245 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import BenchBook
+
+/// Settings › Library and Backup, without the views.
+@MainActor
+struct LibraryMaintenanceModelTests {
+    let folder: TemporaryFolder
+    let location: LibraryLocation
+    let container: ModelContainer
+    let defaults: UserDefaults
+    let relaunches = Relaunches()
+
+    /// Records relaunches; fails them when `error` is set.
+    final class Relaunches {
+        var count = 0
+        var error: Error?
+    }
+
+    init() throws {
+        folder = try TemporaryFolder()
+        location = LibraryLocation(
+            storeURL: folder.url.appending(path: "BenchBook.store"),
+            libraryURL: folder.url.appending(path: "Library", directoryHint: .isDirectory)
+        )
+        container = try PersistenceController.makeContainer(
+            configuration: ModelConfiguration(schema: PersistenceController.schema, url: location.storeURL)
+        )
+        defaults = try #require(UserDefaults(suiteName: "BenchBookTests-\(UUID().uuidString)"))
+        _ = Fixtures.makeProject("F-16C", in: container.mainContext)
+    }
+
+    private func makeModel() -> LibraryMaintenanceModel {
+        let relaunches = relaunches
+        return LibraryMaintenanceModel(
+            context: container.mainContext, library: AssetLibrary(rootURL: location.libraryURL), thumbnails: nil,
+            location: location, defaults: defaults, appVersion: "1.0.0"
+        ) { onFailure in
+            relaunches.count += 1
+            if let error = relaunches.error { onFailure(error) }
+        }
+    }
+
+    private var deletionIsScheduled: Bool {
+        FileManager.default.fileExists(atPath: LibraryDeletion.pendingURL(for: location).path)
+    }
+
+    @Test func backsUpChecksThenDeletes() async throws {
+        let model = makeModel()
+        #expect(model.withoutBackupMessage.hasPrefix("There's no backup"))
+        let backup = folder.file("Before Delete.benchbookbackup")
+
+        await model.backUpAndDelete(to: backup)
+
+        #expect(model.errorMessage == nil)
+        #expect(try LibraryBackup.verify(backup).counts.projects == 1)
+        #expect(deletionIsScheduled)
+        #expect(relaunches.count == 1)
+        #expect(model.deletionStep == "Reopening BenchBook…")
+        #expect(AppSettings.lastBackup(in: defaults) != nil)
+        #expect(model.lastBackup != nil)
+    }
+
+    @Test func aFailedBackupDeletesNothing() async {
+        let model = makeModel()
+        await model.backUpAndDelete(to: folder.url.appending(path: "Missing Folder/Backup.benchbookbackup"))
+
+        #expect(model.errorMessage?.hasPrefix("The backup didn't finish, so your library hasn't been deleted.") == true)
+        #expect(!deletionIsScheduled)
+        #expect(relaunches.count == 0)
+        #expect(model.deletionStep == nil)
+        #expect(model.lastBackup == nil)
+    }
+
+    @Test func aFailedRelaunchCancelsTheDeletion() {
+        relaunches.error = CocoaError(.executableNotLoadable)
+        let model = makeModel()
+        model.deleteAndReopen()
+
+        #expect(relaunches.count == 1)
+        #expect(!deletionIsScheduled)
+        #expect(model.deletionStep == nil)
+        #expect(model.errorMessage?.contains("so your library hasn't been deleted") == true)
+    }
+
+    @Test func restoresOnlyWhenConfirmed() async throws {
+        let model = makeModel()
+        let backup = folder.file("Backup.benchbookbackup")
+        await model.backUp(to: backup)
+        #expect(model.backupStatus?.hasPrefix("Backed up 1 project, 0 references") == true)
+        #expect(!model.isBusy)
+
+        await model.prepareRestore(from: backup)
+        #expect(model.restoreCandidate?.counts.projects == 1)
+        #expect(model.restoreMessage(for: try #require(model.restoreCandidate)).contains("with 1 project and 0 references"))
+        model.cancelRestore()
+        #expect(model.restoreCandidate == nil)
+        #expect(!FileManager.default.fileExists(atPath: LibraryRestore.stagingURL(for: location).path))
+        #expect(relaunches.count == 0)
+
+        await model.prepareRestore(from: backup)
+        model.confirmRestore()
+        #expect(model.restoreCandidate == nil)
+        #expect(relaunches.count == 1)
+        #expect(model.errorMessage == nil)
+    }
+
+    @Test func refusesABackupThatIsNotOne() async throws {
+        let model = makeModel()
+        let notABackup = try Fixtures.writeText("hello", to: folder.file("Notes.benchbookbackup"))
+        await model.prepareRestore(from: notABackup)
+        #expect(model.restoreCandidate == nil)
+        #expect(model.errorMessage != nil)
+        #expect(!model.isCheckingBackup)
+    }
+
+    @Test func summarisesWhatDeletingRemoves() async {
+        let model = makeModel()
+        let kit = Kit(brand: "Tamiya", name: "F-16C", scale: "1:48", number: "61098")
+        container.mainContext.insert(kit)
+        try? container.mainContext.save()
+        await model.measure()
+        #expect(model.deletionSummary.hasPrefix("This removes:\n• 1 project\n• 1 kit\n\n"))
+        #expect(model.deletionSummary.hasSuffix("Not backed up yet. This can't be undone."))
+    }
+
+    @Test func reportsCleanUp() async {
+        let model = makeModel()
+        await model.cleanUp()
+        #expect(model.maintenanceStatus == "Nothing to clean up.")
+        #expect(model.usage != nil)
+    }
+}
+
+/// Importing the CSV files the user chooses in the catalogues.
+@MainActor
+struct CatalogueImportTests {
+    @Test func importsAKitExportIntoAnotherLibrary() throws {
+        let folder = try TemporaryFolder()
+        let source = try Fixtures.makeInMemoryContainer()
+        let kit = Kit(brand: "Tamiya", name: "F-16C Block 50", scale: "1:48", number: "61098")
+        source.mainContext.insert(kit)
+        let csv = try Fixtures.writeText(KitCSVExporter.csv(KitCSVExporter.rows(for: [kit])), to: folder.file("kits.csv"))
+
+        let target = try Fixtures.makeInMemoryContainer()
+        let report = CatalogueImport(context: target.mainContext).kitsReport(from: csv)
+        #expect(report.title == "Added 1 Kit")
+        #expect(try target.mainContext.fetchCount(FetchDescriptor<Kit>()) == 1)
+
+        let again = CatalogueImport(context: target.mainContext).kitsReport(from: csv)
+        #expect(again.title == "No Kits Added")
+        #expect(again.message == "Already in your catalogue: 1.")
+    }
+
+    @Test func importsAPaintExport() throws {
+        let folder = try TemporaryFolder()
+        let source = try Fixtures.makeInMemoryContainer()
+        var draft = PaintDraft()
+        draft.brand = "Tamiya"
+        draft.code = "XF-1"
+        draft.name = "Flat Black"
+        let paint = try PaintService(context: source.mainContext).createPaint(from: draft)
+        let csv = try Fixtures.writeText(PaintCSVExporter.csv(PaintCSVExporter.rows(for: [paint])), to: folder.file("paints.csv"))
+
+        let target = try Fixtures.makeInMemoryContainer()
+        let report = CatalogueImport(context: target.mainContext).paintsReport(from: csv)
+        #expect(report.title == "Imported Paints")
+        #expect(report.message == "1 new paint added.\n0 paints in your catalogue updated.")
+    }
+
+    @Test func reportsAFileItCannotRead() throws {
+        let folder = try TemporaryFolder()
+        let context = try Fixtures.makeInMemoryContainer().mainContext
+        let missing = folder.file("missing.csv")
+        #expect(CatalogueImport(context: context).kitsReport(from: missing).title == "Couldn't Import Kits")
+        #expect(CatalogueImport(context: context).paintsReport(from: missing).title == "Couldn't Import Paints")
+        #expect(CatalogueImport(context: context).scalematesPaintsReport(from: missing).title == "Couldn't Import Paints")
+    }
+
+    @Test func describesAScalematesPaintImport() {
+        var summary = ScalematesPaintImporter.Summary()
+        summary.markedOwned = 11
+        summary.added = 1
+        #expect(summary.title == "12 Paints Marked Owned, 1 Added")
+        #expect(summary.message == "11 paints marked owned.\n1 new paint added, marked owned.")
+        summary.added = 0
+        #expect(summary.title == "11 Paints Marked Owned")
+    }
+}
+
+/// Exporting and importing project files, without the views.
+@MainActor
+struct ProjectTransferModelTests {
+    @Test func exportsThenImportsAndAsksBeforeReplacing() async throws {
+        let folder = try TemporaryFolder()
+        let container = try Fixtures.makeInMemoryContainer()
+        let library = AssetLibrary(rootURL: folder.url.appending(path: "Library", directoryHint: .isDirectory))
+        let model = ProjectTransferModel(
+            context: container.mainContext, library: library, appVersion: "1.0.0",
+            staging: folder.url.appending(path: "Staging", directoryHint: .isDirectory)
+        )
+        var imported: [UUID] = []
+        var replaced: [String] = []
+        model.didImport = { imported.append($0) }
+        model.willReplace = { replaced.append($0.name) }
+
+        let project = Fixtures.makeProject("F-16C", in: container.mainContext)
+        let file = folder.file("F-16C.benchbookproject")
+        await model.export(project, includePersonalDetails: false, to: file)
+        #expect(model.notice?.title == "Project Exported")
+        #expect(model.notice?.file == file)
+        #expect(!model.isWorking)
+
+        // The same project is already here, so it asks.
+        await model.open(file)
+        #expect(model.existingName == "F-16C")
+        #expect(imported.isEmpty)
+        model.finishImport(.replace)
+        #expect(replaced == ["F-16C"])
+        #expect(imported == [project.id])
+        #expect(model.notice?.title == "Project Imported")
+        #expect(model.notice?.message == "“F-16C” has 0 references, 0 build photos and 0 aftermarket parts.")
+        #expect(model.existingName == nil)
+
+        // Cancelling imports nothing.
+        await model.open(file)
+        model.cancelImport()
+        #expect(imported.count == 1)
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Project>()) == 1)
+    }
+
+    @Test func reportsAFileThatIsNotAProject() async throws {
+        let folder = try TemporaryFolder()
+        let container = try Fixtures.makeInMemoryContainer()
+        let model = ProjectTransferModel(
+            context: container.mainContext, library: AssetLibrary(rootURL: folder.url),
+            staging: folder.url.appending(path: "Staging", directoryHint: .isDirectory)
+        )
+        await model.open(try Fixtures.writeText("hello", to: folder.file("Notes.benchbookproject")))
+        #expect(model.notice?.title == "Couldn't Import Project")
+        #expect(model.existingName == nil)
+        #expect(!model.isWorking)
+    }
+}

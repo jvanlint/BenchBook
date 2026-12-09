@@ -22,6 +22,8 @@ final class LibraryEnvironment {
     let pasteRouter = PasteRouter()
     /// Publishes projects and tags to the extensions; nil when they don't share this library.
     let shareFeed: ShareExtensionFeed?
+    /// Settings › Library and Backup.
+    let maintenance: LibraryMaintenanceModel
 
     init() throws {
         // A restore confirmed before relaunch replaces the library before it opens.
@@ -65,6 +67,9 @@ final class LibraryEnvironment {
         } else {
             shareFeed = nil
         }
+        maintenance = LibraryMaintenanceModel(
+            context: container.mainContext, library: assetLibrary, thumbnails: thumbnails, location: location
+        )
 
         _ = try? AssetCleanup(context: container.mainContext, library: assetLibrary).reconcileLibrary()
         // Links saved while offline, or before their details were fetched.
@@ -85,4 +90,5 @@ extension EnvironmentValues {
     @Entry var libraryChanges: LibraryChanges?
     @Entry var viewerRequests: ViewerRequests?
     @Entry var pasteRouter: PasteRouter?
+    @Entry var libraryMaintenance: LibraryMaintenanceModel?
 }

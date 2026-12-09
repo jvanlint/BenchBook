@@ -262,20 +262,20 @@ struct KitImportSummaryTests {
         summary.updated = 1
         summary.unchanged = 110
         summary.skipped = [("Markings (Decals)", 22), ("Detail and Conversion sets", 5)]
-        #expect(KitCatalogueView.importTitle(summary) == "Added 3 Kits and Updated 1")
-        #expect(KitCatalogueView.importMessage(summary) == """
+        #expect(summary.title == "Added 3 Kits and Updated 1")
+        #expect(summary.message == """
         Already in your catalogue: 110.
         Skipped 27 rows for things other than kits: Markings (Decals) 22, Detail and Conversion sets 5.
         """)
         var one = KitCSVImporter.Summary()
         one.skipped = [("Paints", 1)]
-        #expect(KitCatalogueView.importMessage(one) == "Skipped 1 row for things other than kits: Paints 1.")
+        #expect(one.message == "Skipped 1 row for things other than kits: Paints 1.")
 
-        #expect(KitCatalogueView.importTitle(KitCSVImporter.Summary()) == "No Kits Added")
+        #expect(KitCSVImporter.Summary().title == "No Kits Added")
         summary.added = 0
-        #expect(KitCatalogueView.importTitle(summary) == "Updated 1 Kit")
+        #expect(summary.title == "Updated 1 Kit")
         summary.updated = 0
         summary.added = 1
-        #expect(KitCatalogueView.importTitle(summary) == "Added 1 Kit")
+        #expect(summary.title == "Added 1 Kit")
     }
 }
