@@ -53,7 +53,7 @@ struct ProjectColourTests {
         #expect(lower.standard == "36375")
         #expect(lower.standardText == "FS 36375")
         #expect(upper.usedFor == nil)
-        #expect(Set(f16.unchosenColours.map(\.id)) == [lower.id, upper.id])
+        #expect(lower.selectedPaint == nil && upper.selectedPaint == nil)
         // Colours without a paint come first, by standard.
         #expect(f16.sortedPaintRequirements.map(\.id) == [upper.id, lower.id, f16.sortedPaintRequirements[2].id])
         #expect(f16.sortedPaintRequirements.last?.selectedPaint?.id == black.id)
@@ -63,7 +63,7 @@ struct ProjectColourTests {
         #expect(upper.selectedPaint?.id == grey.id)
         #expect(upper.standardText == "FS 36270")
         #expect(grey.projectNames == ["F-16C"])
-        #expect(f16.unchosenColours.map(\.id) == [lower.id])
+        #expect(lower.selectedPaint == nil)
 
         // Changing the paint frees the old one.
         let other = try paint("Gunze", "H308", standard: "FS 36270")

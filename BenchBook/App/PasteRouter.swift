@@ -29,17 +29,14 @@ final class PasteRouter {
         handler = nil
     }
 
-    var hasDestination: Bool {
-        handler != nil
+    /// Whether Paste has somewhere to go and something it can take.
+    func canPaste(from pasteboard: NSPasteboard = .general) -> Bool {
+        handler != nil && Self.hasSupportedContent(pasteboard)
     }
 
-    var canPaste: Bool {
-        handler != nil && Self.hasSupportedContent(NSPasteboard.general)
-    }
-
-    func paste() {
+    func paste(from pasteboard: NSPasteboard = .general) {
         guard let handler else { return }
-        let providers = Self.providers(from: NSPasteboard.general)
+        let providers = Self.providers(from: pasteboard)
         if !providers.isEmpty {
             handler(providers)
         }
@@ -86,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(paste(_:)) {
-            return pasteRouter?.canPaste ?? false
+            return pasteRouter?.canPaste() ?? false
         }
         return true
     }

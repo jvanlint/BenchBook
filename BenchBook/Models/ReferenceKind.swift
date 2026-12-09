@@ -11,14 +11,6 @@ nonisolated enum ReferenceKind: String, CaseIterable, Codable, Sendable {
     /// Text the user wrote in BenchBook, rather than captured.
     case note
 
-    /// Kinds whose original bytes are kept in the asset library.
-    var storesFile: Bool {
-        switch self {
-        case .image, .pdf, .markdown: true
-        case .webpage, .videoLink, .textSnippet, .note: false
-        }
-    }
-
     var displayName: String {
         switch self {
         case .image: String(localized: "Image")

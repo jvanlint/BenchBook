@@ -328,9 +328,4 @@ extension Project {
             }
         }
     }
-
-    /// Rows still waiting for a paint.
-    var unchosenColours: [ProjectPaint] {
-        paintRequirements.filter { $0.selectedPaint == nil }
-    }
 }

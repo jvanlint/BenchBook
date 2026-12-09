@@ -81,8 +81,6 @@ final class PDFViewerController: NSObject {
 
     // MARK: Markups
 
-    var markupItems: [MarkupItem] { items }
-
     /// Shows these markups, replacing any shown before.
     func setMarkups(_ newItems: [MarkupItem]) {
         guard newItems != items else { return }
@@ -160,16 +158,8 @@ final class PDFViewerController: NSObject {
 
     // MARK: Pages
 
-    var canGoToPreviousPage: Bool { pageIndex > 0 }
-    var canGoToNextPage: Bool { pageIndex < pageCount - 1 }
-
     func goToPreviousPage() { pdfView.goToPreviousPage(nil) }
     func goToNextPage() { pdfView.goToNextPage(nil) }
-
-    func goToPage(at index: Int) {
-        guard let page = pdfView.document?.page(at: index) else { return }
-        pdfView.go(to: page)
-    }
 
     // MARK: Find
 

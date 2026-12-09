@@ -14,14 +14,23 @@ struct PasteTests {
     }
 
     @Test func latestRegistrationWinsAndOnlyOwnerCanClear() {
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("BenchBookTests-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        pasteboard.setString("Main gear bay is white.", forType: .string)
+
         let router = PasteRouter()
         let first = UUID(), second = UUID()
-        router.register(owner: first) { _ in }
-        router.register(owner: second) { _ in }
+        var pastedTo: [UUID] = []
+        router.register(owner: first) { _ in pastedTo.append(first) }
+        router.register(owner: second) { _ in pastedTo.append(second) }
         router.unregister(owner: first)
-        #expect(router.hasDestination)
+        #expect(router.canPaste(from: pasteboard))
+        router.paste(from: pasteboard)
+        #expect(pastedTo == [second])
+
         router.unregister(owner: second)
-        #expect(!router.hasDestination)
+        #expect(!router.canPaste(from: pasteboard))
     }
 
     /// Clipboard contents become the same captured items as a drop would.
