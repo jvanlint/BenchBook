@@ -94,3 +94,80 @@ struct ShareExtensionFeedTests {
         withExtendedLifetime(feed) {}
     }
 }
+
+/// The menu bar's commands, through the models the focused window publishes.
+@MainActor
+struct WindowCommandTests {
+    @Test func projectCommandsNeedAProjectAndNoOpenEditor() throws {
+        let container = try Fixtures.makeInMemoryContainer()
+        let context = container.mainContext
+        let window = MainWindowModel()
+        #expect(window.canUseCommands)
+        #expect(!window.canUseProjectCommands)
+
+        // With nothing shown, the project commands do nothing.
+        window.editSelectedProject()
+        window.deleteSelectedProject()
+        window.addFilesToSelectedProject()
+        #expect(window.editorRequest == nil && window.projectPendingDeletion == nil && !window.isAddingFiles)
+
+        let project = Fixtures.makeProject("F-16C", in: context)
+        window.selectedProject = project
+        #expect(window.canUseProjectCommands)
+        window.deleteSelectedProject()
+        #expect(window.projectPendingDeletion === project)
+        window.exportSelectedProject()
+        #expect(window.projectToExport === project)
+        window.addFilesToSelectedProject()
+        #expect(window.isAddingFiles)
+
+        window.editSelectedProject()
+        #expect(!window.canUseCommands)
+        #expect(!window.canUseProjectCommands)
+    }
+
+    @Test func movingReferencesReportsInTheWindow() throws {
+        let folder = try TemporaryFolder()
+        let container = try Fixtures.makeInMemoryContainer()
+        let context = container.mainContext
+        let from = Fixtures.makeProject("F-16C", in: context)
+        let to = Fixtures.makeProject("F-15E", in: context)
+        let note = Reference(project: from, kind: .note)
+        note.title = "Intakes"
+        context.insert(note)
+        try context.save()
+
+        let window = MainWindowModel()
+        window.transfer([note], to: to, mode: .move, with: ReferenceTransfer(context: context, library: AssetLibrary(rootURL: folder.url)))
+        #expect(note.project === to)
+        #expect(window.transferNotice?.projectID == to.id)
+        #expect(window.transferError == nil)
+    }
+
+    @Test func newNoteShowsAllReferencesAndWaitsForTheEditor() throws {
+        let container = try Fixtures.makeInMemoryContainer()
+        let context = container.mainContext
+        let workspace = WorkspaceModel(project: Fixtures.makeProject("F-16C", in: context))
+        workspace.section = .paint
+        workspace.referenceFilter.kind = .pdf
+        #expect(workspace.canAddNote)
+
+        workspace.newNote()
+        #expect(workspace.section == .references)
+        #expect(workspace.referenceFilter == ReferenceFilter())
+        #expect(workspace.noteRequest != nil)
+        #expect(!workspace.canAddNote)
+    }
+
+    @Test func editTagsActsOnTheSelectionInGridOrder() {
+        let gallery = GallerySelection()
+        let ids = [UUID(), UUID(), UUID()]
+        gallery.order = ids
+        gallery.editTagsOfSelection()
+        #expect(gallery.tagEditRequest == nil)
+
+        gallery.selected = [ids[2], ids[0]]
+        gallery.editTagsOfSelection()
+        #expect(gallery.tagEditRequest == [ids[0], ids[2]])
+    }
+}

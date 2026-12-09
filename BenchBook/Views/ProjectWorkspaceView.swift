@@ -35,8 +35,6 @@ enum WorkspaceSection: String, CaseIterable, Identifiable {
 
 struct ProjectWorkspaceView: View {
     let project: Project
-    let onEdit: () -> Void
-    let onAddFiles: () -> Void
     /// A Reference to scroll to and select, e.g. from search. Cleared once shown.
     @Binding var revealReferenceID: UUID?
     /// An aftermarket part to select, e.g. from search. Cleared once shown.
@@ -48,31 +46,39 @@ struct ProjectWorkspaceView: View {
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.pasteRouter) private var pasteRouter
     @State private var pasteOwner = UUID()
-    @State private var section: WorkspaceSection = .references
-    /// Kept here so it survives switching sections; resets per Project.
-    @State private var referenceFilter = ReferenceFilter()
+    /// The section, filter and note editor; the menu bar reaches it too.
+    @State private var workspace: WorkspaceModel
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
     @State private var isDropTargeted = false
-    @State private var noteRequest: NoteEditorView.Request?
     @State private var isAddingPhotos = false
     @State private var isPickingPhotos = false
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var photoReport: CaptureReport?
+
+    init(project: Project, revealReferenceID: Binding<UUID?>, revealAftermarketID: Binding<UUID?>, revealBuildPhotoID: Binding<UUID?>) {
+        self.project = project
+        _revealReferenceID = revealReferenceID
+        _revealAftermarketID = revealAftermarketID
+        _revealBuildPhotoID = revealBuildPhotoID
+        _workspace = State(initialValue: WorkspaceModel(project: project))
+    }
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        workspace
-            .focusedSceneValue(\.workspaceSection, $section)
+        @Bindable var workspace = workspace
+        workspaceContent
+            .focusedSceneValue(workspace)
             .onChange(of: revealReferenceID, initial: true) { _, id in
-                if id != nil { section = .references }
+                if id != nil { workspace.section = .references }
             }
             .onChange(of: revealAftermarketID, initial: true) { _, id in
-                if id != nil { section = .aftermarket }
+                if id != nil { workspace.section = .aftermarket }
             }
             .onChange(of: revealBuildPhotoID, initial: true) { _, id in
-                if id != nil { section = .buildPhotos }
+                if id != nil { workspace.section = .buildPhotos }
             }
             .fileImporter(isPresented: $isAddingPhotos, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
                 if case .success(let urls) = result {
@@ -94,13 +100,12 @@ struct ProjectWorkspaceView: View {
             } message: {
                 Text(photoReport?.message ?? "")
             }
-            .focusedSceneValue(\.noteAction, noteRequest == nil ? NoteAction(newNote: newNote) : nil)
-            .sheet(item: $noteRequest) { request in
+            .sheet(item: $workspace.noteRequest) { request in
                 NoteEditorView(request: request)
             }
     }
 
-    private var workspace: some View {
+    private var workspaceContent: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
@@ -113,7 +118,7 @@ struct ProjectWorkspaceView: View {
             }
             .onDrop(of: CaptureDrop.types, isTargeted: $isDropTargeted) { providers in
                 let providers = CaptureDrop.providers(fallback: providers)
-                if section == .buildPhotos {
+                if workspace.section == .buildPhotos {
                     addBuildPhotos(from: providers)
                 } else {
                     capture(providers)
@@ -124,7 +129,7 @@ struct ProjectWorkspaceView: View {
             .onChange(of: appearsActive, initial: true) { _, active in
                 if active {
                     pasteRouter?.register(owner: pasteOwner) { providers in
-                        if section == .buildPhotos {
+                        if workspace.section == .buildPhotos {
                             addBuildPhotos(from: providers)
                         } else {
                             capture(providers)
@@ -144,7 +149,7 @@ struct ProjectWorkspaceView: View {
                     }
                 }
                 ToolbarItem(placement: .principal) {
-                    Picker("Section", selection: $section) {
+                    Picker("Section", selection: $workspace.section) {
                         ForEach(WorkspaceSection.allCases) { section in
                             Text(section.title).tag(section)
                         }
@@ -154,7 +159,7 @@ struct ProjectWorkspaceView: View {
                     .help("Switch between Kits, References, Paint, Aftermarket and Build Photos")
                 }
                 ToolbarItemGroup(placement: .primaryAction) {
-                    if section == .buildPhotos {
+                    if workspace.section == .buildPhotos {
                         Button("Add Photos", systemImage: "photo.badge.plus") { isAddingPhotos = true }
                             .help("Add photos of this build from your files")
                         Button("Import from Photos", systemImage: "photo.on.rectangle") { isPickingPhotos = true }
@@ -164,7 +169,7 @@ struct ProjectWorkspaceView: View {
                     } else {
                         Button("Add Files", systemImage: "plus.rectangle.on.rectangle", action: addFiles)
                             .help("Add images, PDFs or Markdown files to this project")
-                        Button("New Note", systemImage: "square.and.pencil", action: newNote)
+                        Button("New Note", systemImage: "square.and.pencil", action: workspace.newNote)
                             .help("Write a note in this project's references")
                     }
                     // Only once there's a sheet; Project › Entry Sheet… starts one.
@@ -174,7 +179,7 @@ struct ProjectWorkspaceView: View {
                         }
                         .help("Open this project's competition entry sheet")
                     }
-                    Button("Edit Project", systemImage: "pencil", action: onEdit)
+                    Button("Edit Project", systemImage: "pencil") { window?.editorRequest = .edit(project) }
                         .help("Edit Project")
                 }
             }
@@ -182,12 +187,13 @@ struct ProjectWorkspaceView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch section {
+        @Bindable var workspace = workspace
+        switch workspace.section {
         case .kits:
             ProjectKitsView(project: project)
         case .references:
-            ReferencesView(project: project, filter: $referenceFilter, revealID: $revealReferenceID,
-                           onAddFiles: addFiles, onNewNote: newNote)
+            ReferencesView(project: project, filter: $workspace.referenceFilter, revealID: $revealReferenceID,
+                           onAddFiles: addFiles, onNewNote: workspace.newNote)
         case .paint:
             ProjectPaintView(project: project)
         case .aftermarket:
@@ -201,16 +207,9 @@ struct ProjectWorkspaceView: View {
         }
     }
 
-    /// Shows References with no filters, so the new note is visible.
-    private func newNote() {
-        section = .references
-        referenceFilter = ReferenceFilter()
-        noteRequest = .new(project)
-    }
-
     private func addFiles() {
-        referenceFilter = ReferenceFilter()
-        onAddFiles()
+        workspace.referenceFilter = ReferenceFilter()
+        window?.isAddingFiles = true
     }
 
     // MARK: Build photos
@@ -291,8 +290,7 @@ struct ProjectWorkspaceView: View {
 
     /// Everything dropped or pasted becomes a Reference, so show all References.
     private func capture(_ providers: [NSItemProvider]) {
-        section = .references
-        referenceFilter = ReferenceFilter()
+        workspace.showAllReferences()
         captureCoordinator?.capture(providers, into: project)
     }
 }

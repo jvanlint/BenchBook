@@ -17,15 +17,8 @@ struct ContentView: View {
 
     /// Where this window is: sidebar selection, search, and what to reveal.
     @State private var window = MainWindowModel()
-    @State private var isAddingFiles = false
     @FocusState private var isSearchFocused: Bool
-    @State private var projectPendingDeletion: Project?
     @State private var deletionError: String?
-    @State private var transferNotice: ReferenceTransferNotice?
-    @State private var transferError: String?
-    @State private var projectToExport: Project?
-    @State private var isImportingProject = false
-    @State private var isShowingWelcome = false
 
     private var searchQuery: SearchQuery {
         SearchQuery(text: window.searchText, tags: Set(window.searchTokens.map(\.normalizedName)))
@@ -44,31 +37,30 @@ struct ContentView: View {
                 selection: $window.selection,
                 onAdd: { window.editorRequest = .new },
                 onEdit: { window.editorRequest = .edit($0) },
-                onDelete: { projectPendingDeletion = $0 },
-                onExport: { projectToExport = $0 }
+                onDelete: { window.projectPendingDeletion = $0 },
+                onExport: { window.projectToExport = $0 }
             )
             .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 360)
         } detail: {
             detail
                 .overlay(alignment: .bottom) {
-                    if let notice = transferNotice {
+                    if let notice = window.transferNotice {
                         ReferenceTransferBanner(notice: notice) {
-                            transferNotice = nil
+                            window.transferNotice = nil
                             window.selection = .project(notice.projectID)
                         } onClose: {
-                            transferNotice = nil
+                            window.transferNotice = nil
                         }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .task(id: notice.id) {
                             try? await Task.sleep(for: .seconds(6))
-                            if transferNotice?.id == notice.id { transferNotice = nil }
+                            if window.transferNotice?.id == notice.id { window.transferNotice = nil }
                         }
                     }
                 }
-                .animation(.default, value: transferNotice)
+                .animation(.default, value: window.transferNotice)
         }
         .environment(window)
-        .environment(\.transferReferences, ReferenceTransferAction(perform: transfer))
         .frame(minWidth: 760, minHeight: 480)
         .searchable(text: $window.searchText, tokens: $window.searchTokens, placement: .toolbar, prompt: "Search All Projects") { token in
             Label(token.name, systemImage: "tag")
@@ -87,8 +79,12 @@ struct ContentView: View {
             else { return }
             window.searchText = String(window.searchText.dropLast(typed.count)).trimmingCharacters(in: .whitespaces)
         }
-        .focusedSceneValue(\.searchAction, SearchAction { isSearchFocused = true })
-        .sheet(isPresented: $isShowingWelcome) {
+        .onChange(of: window.isSearchFocusRequested) { _, requested in
+            guard requested else { return }
+            isSearchFocused = true
+            window.isSearchFocusRequested = false
+        }
+        .sheet(isPresented: $window.isShowingWelcome) {
             WelcomeView()
         }
         .sheet(item: $window.editorRequest) { request in
@@ -97,7 +93,7 @@ struct ContentView: View {
             }
         }
         .fileImporter(
-            isPresented: $isAddingFiles,
+            isPresented: $window.isAddingFiles,
             allowedContentTypes: ItemProviderReader.fileTypes,
             allowsMultipleSelection: true
         ) { result in
@@ -117,9 +113,9 @@ struct ContentView: View {
             Text(captureCoordinator?.report?.message ?? "")
         }
         .confirmationDialog(
-            "Delete “\(projectPendingDeletion?.name ?? "")”?",
-            isPresented: Binding(get: { projectPendingDeletion != nil }, set: { if !$0 { projectPendingDeletion = nil } }),
-            presenting: projectPendingDeletion
+            "Delete “\(window.projectPendingDeletion?.name ?? "")”?",
+            isPresented: Binding(get: { window.projectPendingDeletion != nil }, set: { if !$0 { window.projectPendingDeletion = nil } }),
+            presenting: window.projectPendingDeletion
         ) { project in
             Button("Delete Project", role: .destructive) { delete(project) }
         } message: { project in
@@ -135,11 +131,11 @@ struct ContentView: View {
         }
         .alert(
             "Couldn't Move or Copy",
-            isPresented: Binding(get: { transferError != nil }, set: { if !$0 { transferError = nil } })
+            isPresented: Binding(get: { window.transferError != nil }, set: { if !$0 { window.transferError = nil } })
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(transferError ?? "")
+            Text(window.transferError ?? "")
         }
         .alert(
             restoreNotice?.outcome.map { Self.restoreTitle($0) } ?? "",
@@ -154,18 +150,19 @@ struct ContentView: View {
             Text(Self.restoreMessage(outcome))
         }
         .modifier(ProjectTransferModifier(
-            exportRequest: $projectToExport,
-            isImporting: $isImportingProject,
+            exportRequest: $window.projectToExport,
+            isImporting: $window.isImportingProject,
             willReplace: { project in
                 if selectedProjectID == project.id { window.selection = nil }
                 closeWindows(of: project)
             },
             didImport: { id in window.selection = .project(id) }
         ))
-        .focusedSceneValue(\.projectActions, window.editorRequest == nil ? projectActions : nil)
+        // The menu bar's commands act on the focused window.
+        .focusedSceneValue(window)
+        .onChange(of: selectedProject, initial: true) { _, project in window.selectedProject = project }
         .onAppear(perform: restoreSelection)
         .onAppear(perform: offerWelcome)
-        .focusedSceneValue(\.welcomeAction, WelcomeAction { isShowingWelcome = true })
         // Choosing something in the sidebar leaves search.
         .onChange(of: window.selection) { window.endSearch() }
         .onChange(of: window.selection?.projectID) { _, id in
@@ -205,8 +202,6 @@ struct ContentView: View {
         } else if let project = selectedProject {
             ProjectWorkspaceView(
                 project: project,
-                onEdit: { window.editorRequest = .edit(project) },
-                onAddFiles: { isAddingFiles = true },
                 revealReferenceID: $window.revealReferenceID,
                 revealAftermarketID: $window.revealAftermarketID,
                 revealBuildPhotoID: $window.revealBuildPhotoID
@@ -263,18 +258,6 @@ struct ContentView: View {
             .map { SearchTagToken(normalizedName: $0.normalizedName, name: $0.name) }
     }
 
-    private var projectActions: ProjectActions {
-        ProjectActions(
-            newProject: { window.editorRequest = .new },
-            editProject: selectedProject.map { project in { window.editorRequest = .edit(project) } },
-            addFiles: selectedProject.map { _ in { isAddingFiles = true } },
-            deleteProject: selectedProject.map { project in { projectPendingDeletion = project } },
-            exportProject: selectedProject.map { project in { projectToExport = project } },
-            openEntrySheet: selectedProject.map { project in { openWindow(id: EntrySheetWindow.id, value: project.id) } },
-            importProject: { isImportingProject = true }
-        )
-    }
-
     private func deletionMessage(for project: Project) -> String {
         let contents = project.deletionSummary
         let kept = project.kits.isEmpty
@@ -283,19 +266,6 @@ struct ContentView: View {
         return contents.isEmpty
             ? String(localized: "The project is empty. \(kept)")
             : String(localized: "Its \(contents) will be deleted. \(kept)")
-    }
-
-    private func transfer(_ references: [Reference], to project: Project, mode: ReferenceTransfer.Mode) {
-        do {
-            let result = try ReferenceTransfer(context: modelContext, library: assetLibrary)
-                .transfer(references, to: project, mode: mode)
-            guard !result.transferred.isEmpty || !result.duplicates.isEmpty else { return }
-            let notice = ReferenceTransferNotice(result: result, mode: mode, project: project)
-            transferNotice = notice
-            AccessibilityNotification.Announcement(notice.message).post()
-        } catch {
-            transferError = error.localizedDescription
-        }
     }
 
     private static func restoreTitle(_ outcome: LibraryRestore.Outcome) -> String {
@@ -348,7 +318,7 @@ struct ContentView: View {
         guard !Onboarding.isQuiet,
               Onboarding.takeWelcome(libraryIsEmpty: Onboarding.libraryIsEmpty(modelContext))
         else { return }
-        isShowingWelcome = true
+        window.isShowingWelcome = true
     }
 
     /// Reopens the project last used in the app or share sheet.

@@ -287,8 +287,9 @@ private struct ProjectRow: View {
     let project: Project
 
     @Environment(\.captureCoordinator) private var captureCoordinator
-    @Environment(\.transferReferences) private var transferReferences
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.assetLibrary) private var assetLibrary
     @State private var isDropTargeted = false
 
     var body: some View {
@@ -352,6 +353,6 @@ private struct ProjectRow: View {
         guard let references = try? modelContext.fetch(FetchDescriptor<Reference>(predicate: #Predicate { ids.contains($0.id) })),
               !references.isEmpty
         else { return }
-        transferReferences?(references, to: project, mode: mode)
+        window?.transfer(references, to: project, mode: mode, with: ReferenceTransfer(context: modelContext, library: assetLibrary))
     }
 }

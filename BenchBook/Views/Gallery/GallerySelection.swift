@@ -32,6 +32,8 @@ final class GallerySelection {
     var scrollTarget: UUID?
     /// A tile the arrow keys moved to, for the gallery to focus and scroll into view.
     var focusRequest: UUID?
+    /// Tiles Project › Edit Tags… asked to tag, for the gallery to open its tag sheet.
+    var tagEditRequest: [UUID]?
     var scrollPosition = ScrollPosition()
     /// So empty space below the last row can start a selection rectangle.
     var viewportHeight: CGFloat = 0
@@ -105,6 +107,11 @@ final class GallerySelection {
     /// Forgets tiles that have been deleted or moved away.
     func deselect(_ ids: some Sequence<UUID>) {
         selected.subtract(ids)
+    }
+
+    /// Project › Edit Tags…, on the selected tiles.
+    func editTagsOfSelection() {
+        if !selected.isEmpty { tagEditRequest = selectedInOrder }
     }
 
     /// What Delete applies to: the selection, or the focused tile when

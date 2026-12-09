@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// Somewhere the main window can show: a sidebar item, optionally with one
 /// record in it to reveal (scrolled to and selected).
@@ -45,6 +46,21 @@ final class MainWindowModel {
     var searchTokens: [SearchTagToken] = []
     /// The project editor sheet, when it's showing.
     var editorRequest: ProjectEditorRequest?
+    /// The project shown, kept up to date by the window.
+    var selectedProject: Project?
+
+    // Sheets, dialogs and file panels the menu bar can open.
+    var isAddingFiles = false
+    var projectPendingDeletion: Project?
+    var projectToExport: Project?
+    var isImportingProject = false
+    var isShowingWelcome = false
+    /// Find (⌘F) asks for the search field; the window focuses it.
+    var isSearchFocusRequested = false
+
+    /// What a move or copy of references did, shown briefly in the window.
+    var transferNotice: ReferenceTransferNotice?
+    var transferError: String?
     /// Where `show(_:)` went last, until the screen showing it has revealed its record.
     private(set) var pending: Destination?
 
@@ -60,6 +76,52 @@ final class MainWindowModel {
     func endSearch() {
         searchText = ""
         searchTokens = []
+    }
+
+    // MARK: Commands
+    //
+    // The menu bar calls these on the focused window. None is available
+    // while the project editor is open.
+
+    var canUseCommands: Bool { editorRequest == nil }
+    /// A project is shown and the editor isn't open.
+    var canUseProjectCommands: Bool { canUseCommands && selectedProject != nil }
+
+    func newProject() { editorRequest = .new }
+
+    func editSelectedProject() {
+        if let selectedProject { editorRequest = .edit(selectedProject) }
+    }
+
+    func addFilesToSelectedProject() {
+        if selectedProject != nil { isAddingFiles = true }
+    }
+
+    /// Asks before deleting.
+    func deleteSelectedProject() { projectPendingDeletion = selectedProject }
+
+    func exportSelectedProject() { projectToExport = selectedProject }
+
+    func importProject() { isImportingProject = true }
+
+    func focusSearch() { isSearchFocusRequested = true }
+
+    func showWelcome() { isShowingWelcome = true }
+
+    // MARK: Moving and copying references
+
+    /// Moves or copies references to another project, then reports the
+    /// result in the window.
+    func transfer(_ references: [Reference], to project: Project, mode: ReferenceTransfer.Mode, with transfer: ReferenceTransfer) {
+        do {
+            let result = try transfer.transfer(references, to: project, mode: mode)
+            guard !result.transferred.isEmpty || !result.duplicates.isEmpty else { return }
+            let notice = ReferenceTransferNotice(result: result, mode: mode, project: project)
+            transferNotice = notice
+            AccessibilityNotification.Announcement(notice.message).post()
+        } catch {
+            transferError = error.localizedDescription
+        }
     }
 
     // MARK: Records to reveal

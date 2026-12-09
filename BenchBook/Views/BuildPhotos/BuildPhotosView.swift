@@ -77,7 +77,13 @@ struct BuildPhotosView: View {
         )) { target in
             ReferenceTagsSheet(photos: target.photos)
         }
-        .focusedSceneValue(\.tagAction, selectedPhotos.isEmpty ? nil : TagAction { tagEditing = selectedPhotos })
+        // Project › Edit Tags… acts on the focused gallery's selection.
+        .focusedSceneValue(gallery)
+        .onChange(of: gallery.tagEditRequest) { _, ids in
+            guard ids != nil else { return }
+            gallery.tagEditRequest = nil
+            if !selectedPhotos.isEmpty { tagEditing = selectedPhotos }
+        }
         .confirmationDialog(
             pendingDeletion.count == 1
                 ? "Delete This Photo?"

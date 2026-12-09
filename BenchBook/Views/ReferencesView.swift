@@ -23,7 +23,7 @@ struct ReferencesView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.linkInfoService) private var linkInfoService
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.transferReferences) private var transferReferences
+    @Environment(MainWindowModel.self) private var window: MainWindowModel?
     @Environment(\.appearsActive) private var appearsActive
 
     /// The tile with keyboard focus.
@@ -149,9 +149,13 @@ struct ReferencesView: View {
         .sheet(item: $tagEditing) { target in
             ReferenceTagsSheet(references: target.references)
         }
-        .focusedSceneValue(\.tagAction, selectedReferences.isEmpty ? nil : TagAction {
-            tagEditing = TagEditingTarget(references: selectedReferences)
-        })
+        // Project › Edit Tags… acts on the focused gallery's selection.
+        .focusedSceneValue(gallery)
+        .onChange(of: gallery.tagEditRequest) { _, ids in
+            guard ids != nil else { return }
+            gallery.tagEditRequest = nil
+            if !selectedReferences.isEmpty { tagEditing = TagEditingTarget(references: selectedReferences) }
+        }
         .confirmationDialog(
             pendingDeletion.count == 1
                 ? "Delete “\(pendingDeletion.first?.displayTitle ?? "")”?"
@@ -397,22 +401,24 @@ struct ReferencesView: View {
     }
 
     /// Move to Project and Copy to Project, listing the other projects.
+    private var transfer: ReferenceTransfer { ReferenceTransfer(context: modelContext, library: assetLibrary) }
+
     @ViewBuilder
     private func transferMenus(for targets: [Reference]) -> some View {
         let others = allProjects.filter { $0.id != project.id }
-        if let transferReferences, !others.isEmpty {
+        if let window, !others.isEmpty {
             Divider()
             Menu("Move to Project") {
                 ForEach(others) { other in
                     Button(other.name) {
                         gallery.deselect(targets.map(\.id))
-                        transferReferences(targets, to: other, mode: .move)
+                        window.transfer(targets, to: other, mode: .move, with: transfer)
                     }
                 }
             }
             Menu("Copy to Project") {
                 ForEach(others) { other in
-                    Button(other.name) { transferReferences(targets, to: other, mode: .copy) }
+                    Button(other.name) { window.transfer(targets, to: other, mode: .copy, with: transfer) }
                 }
             }
         }

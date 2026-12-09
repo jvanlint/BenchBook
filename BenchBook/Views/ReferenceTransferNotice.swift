@@ -1,19 +1,5 @@
 import SwiftUI
 
-/// Moves or copies References to another Project, then reports the result
-/// in the window. Provided by ContentView.
-struct ReferenceTransferAction {
-    let perform: ([Reference], Project, ReferenceTransfer.Mode) -> Void
-
-    func callAsFunction(_ references: [Reference], to project: Project, mode: ReferenceTransfer.Mode) {
-        perform(references, project, mode)
-    }
-}
-
-extension EnvironmentValues {
-    @Entry var transferReferences: ReferenceTransferAction?
-}
-
 /// What a move or copy did, shown briefly at the bottom of the window.
 struct ReferenceTransferNotice: Identifiable, Equatable {
     let id = UUID()
