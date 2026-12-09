@@ -73,9 +73,9 @@ struct KitCatalogueView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if !kits.isEmpty {
-                        filterMenu("Brand", allTitle: "All Brands", options: brands, selection: $filter.brand)
+                        CountedFilterMenu(title: "Brand", allTitle: "All Brands", options: brands, selection: $filter.brand)
                             .help("Show one brand's kits")
-                        filterMenu("Scale", allTitle: "All Scales", options: scales, selection: $filter.scale)
+                        CountedFilterMenu(title: "Scale", allTitle: "All Scales", options: scales, selection: $filter.scale)
                             .disabled(scales.isEmpty)
                             .help("Show kits in one scale")
                         statusMenu
@@ -98,7 +98,11 @@ struct KitCatalogueView: View {
                 pendingExport = nil
             }) {
                 NavigationStack {
-                    KitExportSheet(kitCount: kits.count) { options in
+                    ExportOptionsSheet(String(localized: "Export Kits"), options: KitCSVExporter.Options()) { options in
+                        Toggle("Include notes", isOn: options.includesNotes)
+                    } footer: {
+                        Text("^[\(kits.count) kit](inflect: true) will be saved, one row per kit, with details, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them.")
+                    } onExport: { options in
                         pendingExport = TextFileDocument(text: KitCSVExporter.csv(KitCSVExporter.rows(for: kits), options: options))
                     }
                 }
@@ -392,30 +396,6 @@ struct KitCatalogueView: View {
 
     // MARK: Filters
 
-    /// A toolbar menu naming the chosen brand or scale, with kit counts.
-    private func filterMenu(
-        _ title: LocalizedStringKey, allTitle: LocalizedStringKey,
-        options: [PaintFilterOption], selection: Binding<String?>
-    ) -> some View {
-        Menu {
-            Picker(title, selection: selection) {
-                Text(allTitle).tag(String?.none)
-                Divider()
-                ForEach(options) { option in
-                    Text("\(option.name) (\(option.count))").tag(Optional(option.key))
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            if let key = selection.wrappedValue, let option = options.first(where: { $0.key == key }) {
-                Text(option.name)
-            } else {
-                Text(allTitle)
-            }
-        }
-        .accessibilityLabel(Text(title))
-    }
-
     /// Only owned kits have a status, so the counts are of owned kits.
     private var statusMenu: some View {
         Menu {
@@ -478,40 +458,6 @@ struct KitCatalogueView: View {
             try action()
         } catch {
             alert = (String(localized: "Something Went Wrong"), error.localizedDescription)
-        }
-    }
-}
-
-/// Chooses what a kit CSV export includes, before the Save dialog.
-private struct KitExportSheet: View {
-    let kitCount: Int
-    let onExport: (KitCSVExporter.Options) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var options = KitCSVExporter.Options()
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle("Include notes", isOn: $options.includesNotes)
-            } footer: {
-                Text("^[\(kitCount) kit](inflect: true) will be saved, one row per kit, with details, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them.")
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 420)
-        .navigationTitle("Export Kits")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Export…") {
-                    onExport(options)
-                    dismiss()
-                }
-            }
         }
     }
 }

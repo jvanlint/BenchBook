@@ -39,10 +39,7 @@ private struct ProjectTransferPresentation: ViewModifier {
         @Bindable var model = model
         content
             .sheet(item: $exportRequest) { project in
-                ProjectExportSheet(project: project) { includePersonal in
-                    guard let destination = chooseDestination(for: project) else { return }
-                    Task { await model.export(project, includePersonalDetails: includePersonal, to: destination) }
-                }
+                exportSheet(for: project, model: model)
             }
             // On its own view: ContentView has a file importer of its own,
             // and two on one view get in each other's way.
@@ -84,6 +81,20 @@ private struct ProjectTransferPresentation: ViewModifier {
             }
     }
 
+    private func exportSheet(for project: Project, model: ProjectTransferModel) -> some View {
+    ExportOptionsSheet(String(localized: "Export “\(project.name)”"), options: false, width: 440) { includesPersonalDetails in
+        Toggle("Include kit prices, paint ownership and your name", isOn: includesPersonalDetails)
+    } footer: {
+        Text("The project is saved with its references, notes, tags, build photos, paint list, aftermarket parts, kits, entry sheet and files, in one file BenchBook on a Mac or a Windows PC can import. Leave these out when sharing it with someone else. Your name is the entrant's name on the entry sheet.")
+    } onExport: { includePersonal in
+        // After the sheet closes, so the Save panel isn't behind it.
+        Task { @MainActor in
+            guard let destination = chooseDestination(for: project) else { return }
+            await model.export(project, includePersonalDetails: includePersonal, to: destination)
+        }
+    }
+    }
+
     private func chooseDestination(for project: Project) -> URL? {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.benchBookProject]
@@ -91,41 +102,5 @@ private struct ProjectTransferPresentation: ViewModifier {
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK else { return nil }
         return panel.url
-    }
-}
-
-/// Chooses whether a project export carries personal details.
-private struct ProjectExportSheet: View {
-    let project: Project
-    let onExport: (Bool) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var includesPersonalDetails = false
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle("Include kit prices, paint ownership and your name", isOn: $includesPersonalDetails)
-            } footer: {
-                Text("The project is saved with its references, notes, tags, build photos, paint list, aftermarket parts, kits, entry sheet and files, in one file BenchBook on a Mac or a Windows PC can import. Leave these out when sharing it with someone else. Your name is the entrant's name on the entry sheet.")
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 440)
-        .navigationTitle("Export “\(project.name)”")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Export…") {
-                    let choice = includesPersonalDetails
-                    dismiss()
-                    // After the sheet closes, so the Save panel isn't behind it.
-                    Task { @MainActor in onExport(choice) }
-                }
-            }
-        }
     }
 }

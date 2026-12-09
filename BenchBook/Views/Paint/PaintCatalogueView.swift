@@ -75,9 +75,9 @@ struct PaintCatalogueView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if !paints.isEmpty {
-                        filterMenu("Brand", allTitle: "All Brands", options: brands, selection: $filter.brand)
+                        CountedFilterMenu(title: "Brand", allTitle: "All Brands", options: brands, selection: $filter.brand)
                             .help("Show one brand's paints")
-                        filterMenu("Range", allTitle: "All Ranges", options: ranges, selection: $filter.range)
+                        CountedFilterMenu(title: "Range", allTitle: "All Ranges", options: ranges, selection: $filter.range)
                             .disabled(ranges.isEmpty)
                             .help("Show one range's paints")
                         typeMenu
@@ -124,7 +124,12 @@ struct PaintCatalogueView: View {
                 pendingExport = nil
             }) {
                 NavigationStack {
-                    PaintExportSheet(paintCount: paints.count { !$0.isMix }) { options in
+                    ExportOptionsSheet(String(localized: "Export Paints"), options: PaintCSVExporter.Options()) { options in
+                        Toggle("Include whether you own each paint", isOn: options.includesOwnership)
+                        Toggle("Include notes", isOn: options.includesNotes)
+                    } footer: {
+                        Text("^[\(paints.count { !$0.isMix }) paint](inflect: true) will be saved, with brand, range, code, name, standard, match, type and colour, in a CSV file another BenchBook can import. Mixes aren't included. Leave ownership and notes out when sharing.")
+                    } onExport: { options in
                         let csv = PaintCSVExporter.csv(PaintCSVExporter.rows(for: paints), options: options)
                         pendingExport = TextFileDocument(text: csv)
                     }
@@ -313,30 +318,6 @@ struct PaintCatalogueView: View {
 
     // MARK: Filters
 
-    /// A toolbar menu naming the chosen brand or range, with paint counts.
-    private func filterMenu(
-        _ title: LocalizedStringKey, allTitle: LocalizedStringKey,
-        options: [PaintFilterOption], selection: Binding<String?>
-    ) -> some View {
-        Menu {
-            Picker(title, selection: selection) {
-                Text(allTitle).tag(String?.none)
-                Divider()
-                ForEach(options) { option in
-                    Text("\(option.name) (\(option.count))").tag(Optional(option.key))
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            if let key = selection.wrappedValue, let option = options.first(where: { $0.key == key }) {
-                Text(option.name)
-            } else {
-                Text(allTitle)
-            }
-        }
-        .accessibilityLabel(Text(title))
-    }
-
     /// A toolbar menu naming the chosen type, with paint counts.
     private var typeMenu: some View {
         let counts = typeCounts
@@ -412,41 +393,6 @@ struct PaintCatalogueView: View {
             try action()
         } catch {
             alert = (String(localized: "Something Went Wrong"), error.localizedDescription)
-        }
-    }
-}
-
-/// Chooses what a paint CSV export includes, before the Save dialog.
-private struct PaintExportSheet: View {
-    let paintCount: Int
-    let onExport: (PaintCSVExporter.Options) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var options = PaintCSVExporter.Options()
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle("Include whether you own each paint", isOn: $options.includesOwnership)
-                Toggle("Include notes", isOn: $options.includesNotes)
-            } footer: {
-                Text("^[\(paintCount) paint](inflect: true) will be saved, with brand, range, code, name, standard, match, type and colour, in a CSV file another BenchBook can import. Mixes aren't included. Leave ownership and notes out when sharing.")
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 420)
-        .navigationTitle("Export Paints")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Export…") {
-                    onExport(options)
-                    dismiss()
-                }
-            }
         }
     }
 }
