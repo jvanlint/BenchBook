@@ -14,11 +14,14 @@ struct ContentView: View {
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.openWindow) private var openWindow
     @Environment(\.restoreNotice) private var restoreNotice
+    @Environment(\.libraryChanges) private var libraryChanges
 
     /// Where this window is: sidebar selection, search, and what to reveal.
     @State private var window = MainWindowModel()
     @FocusState private var isSearchFocused: Bool
     @State private var deletionError: String?
+    /// No projects, kits or paints yet. Counted after each save, not each redraw.
+    @State private var libraryIsEmpty = false
 
     private var searchQuery: SearchQuery {
         SearchQuery(text: window.searchText, tags: Set(window.searchTokens.map(\.normalizedName)))
@@ -163,6 +166,9 @@ struct ContentView: View {
         .onChange(of: selectedProject, initial: true) { _, project in window.selectedProject = project }
         .onAppear(perform: restoreSelection)
         .onAppear(perform: offerWelcome)
+        .onChange(of: libraryChanges?.generation, initial: true) {
+            libraryIsEmpty = Onboarding.libraryIsEmpty(modelContext)
+        }
         // Choosing something in the sidebar leaves search.
         .onChange(of: window.selection) { window.endSearch() }
         .onChange(of: window.selection?.projectID) { _, id in
@@ -208,7 +214,7 @@ struct ContentView: View {
             )
             // A fresh workspace per Project, so each one opens on References.
             .id(project.id)
-        } else if projects.isEmpty, Onboarding.libraryIsEmpty(modelContext) {
+        } else if projects.isEmpty, libraryIsEmpty {
             // A new library: start with a build, the stash or the paint rack.
             ContentUnavailableView {
                 Label("Get Started", systemImage: "hammer")

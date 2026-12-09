@@ -63,16 +63,20 @@ struct KitCatalogueView: View {
     }
 
     var body: some View {
-        content
+        // Filtered, sorted and counted once per update, then passed down.
+        let visible = visibleKits
+        let brands = brandOptions
+        let scales = scaleOptions
+        content(visible)
             .navigationTitle("Kits")
-            .navigationSubtitle(subtitle)
+            .navigationSubtitle(subtitle(visibleCount: visible.count))
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if !kits.isEmpty {
-                        filterMenu("Brand", allTitle: "All Brands", options: brandOptions, selection: $filter.brand)
+                        filterMenu("Brand", allTitle: "All Brands", options: brands, selection: $filter.brand)
                             .help("Show one brand's kits")
-                        filterMenu("Scale", allTitle: "All Scales", options: scaleOptions, selection: $filter.scale)
-                            .disabled(scaleOptions.isEmpty)
+                        filterMenu("Scale", allTitle: "All Scales", options: scales, selection: $filter.scale)
+                            .disabled(scales.isEmpty)
                             .help("Show kits in one scale")
                         statusMenu
                         ownershipMenu
@@ -132,7 +136,7 @@ struct KitCatalogueView: View {
             }
             // Editing or deleting kits can leave a brand or scale nothing
             // has, which would hide everything.
-            .onChange(of: brandOptions.map(\.key) + ["|"] + scaleOptions.map(\.key)) { clearMissingFilters() }
+            .onChange(of: brands.map(\.key) + ["|"] + scales.map(\.key)) { clearMissingFilters() }
             .alert(
                 alert?.title ?? "",
                 isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })
@@ -144,7 +148,7 @@ struct KitCatalogueView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(_ visible: [Kit]) -> some View {
         if kits.isEmpty {
             ContentUnavailableView {
                 Label("No Kits", systemImage: "shippingbox")
@@ -155,7 +159,7 @@ struct KitCatalogueView: View {
                     .buttonStyle(.borderedProminent)
                 Button("Import CSV…") { isImporting = true }
             }
-        } else if visibleKits.isEmpty {
+        } else if visible.isEmpty {
             ContentUnavailableView {
                 Label("No Matching Kits", systemImage: "line.3.horizontal.decrease.circle")
             } description: {
@@ -164,13 +168,13 @@ struct KitCatalogueView: View {
                 Button("Show All Kits") { filter = KitFilter() }
             }
         } else {
-            table
+            table(visible)
         }
     }
 
-    private var table: some View {
+    private func table(_ visible: [Kit]) -> some View {
         ScrollViewReader { proxy in
-        Table(visibleKits, selection: $selection, sortOrder: $sortOrder, columnCustomization: $columnCustomization) {
+        Table(visible, selection: $selection, sortOrder: $sortOrder, columnCustomization: $columnCustomization) {
             identityColumns
             stateColumns
             priceColumns
@@ -379,10 +383,10 @@ struct KitCatalogueView: View {
     }
 
     /// e.g. "116 kits · 4 not owned", or "12 of 116 kits · 4 not owned".
-    private var subtitle: String {
-        let notOwned = kits.filter { !$0.isOwned }.count
+    private func subtitle(visibleCount: Int) -> String {
+        let notOwned = kits.count { !$0.isOwned }
         let total = String(AttributedString(localized: "^[\(kits.count) kit](inflect: true)").inflected().characters)
-        let counted = filter.isActive ? String(localized: "\(visibleKits.count) of \(total)") : total
+        let counted = filter.isActive ? String(localized: "\(visibleCount) of \(total)") : total
         return notOwned == 0 ? counted : String(localized: "\(counted) · \(notOwned) not owned")
     }
 
@@ -419,7 +423,7 @@ struct KitCatalogueView: View {
                 Text("Any Status").tag(KitStatus?.none)
                 Divider()
                 ForEach(KitStatus.allCases) { status in
-                    let count = kits.filter { $0.isOwned && $0.status == status }.count
+                    let count = kits.count { $0.isOwned && $0.status == status }
                     Text("\(status.displayName) (\(count))").tag(Optional(status))
                 }
             }

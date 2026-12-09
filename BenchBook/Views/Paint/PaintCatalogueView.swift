@@ -65,16 +65,20 @@ struct PaintCatalogueView: View {
     }
 
     var body: some View {
-        content
+        // Filtered, sorted and counted once per update, then passed down.
+        let visible = visiblePaints
+        let brands = brandOptions
+        let ranges = rangeOptions
+        content(visible)
             .navigationTitle("Paints")
-            .navigationSubtitle(subtitle)
+            .navigationSubtitle(subtitle(visibleCount: visible.count))
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
                     if !paints.isEmpty {
-                        filterMenu("Brand", allTitle: "All Brands", options: brandOptions, selection: $filter.brand)
+                        filterMenu("Brand", allTitle: "All Brands", options: brands, selection: $filter.brand)
                             .help("Show one brand's paints")
-                        filterMenu("Range", allTitle: "All Ranges", options: rangeOptions, selection: $filter.range)
-                            .disabled(rangeOptions.isEmpty)
+                        filterMenu("Range", allTitle: "All Ranges", options: ranges, selection: $filter.range)
+                            .disabled(ranges.isEmpty)
                             .help("Show one range's paints")
                         typeMenu
                             .help("Show one type of paint, such as lacquers")
@@ -120,7 +124,7 @@ struct PaintCatalogueView: View {
                 pendingExport = nil
             }) {
                 NavigationStack {
-                    PaintExportSheet(paintCount: paints.filter { !$0.isMix }.count) { options in
+                    PaintExportSheet(paintCount: paints.count { !$0.isMix }) { options in
                         let csv = PaintCSVExporter.csv(PaintCSVExporter.rows(for: paints), options: options)
                         pendingExport = TextFileDocument(text: csv)
                     }
@@ -156,7 +160,7 @@ struct PaintCatalogueView: View {
             }
             // Choosing another brand, or editing or deleting paints, can
             // leave a brand or range nothing has, which would hide everything.
-            .onChange(of: brandOptions.map(\.key) + ["|"] + rangeOptions.map(\.key)) { clearMissingFilters() }
+            .onChange(of: brands.map(\.key) + ["|"] + ranges.map(\.key)) { clearMissingFilters() }
             .alert(
                 alert?.title ?? "",
                 isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })
@@ -168,7 +172,7 @@ struct PaintCatalogueView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(_ visible: [Paint]) -> some View {
         if paints.isEmpty {
             ContentUnavailableView {
                 Label("No Paints", systemImage: "paintpalette")
@@ -181,7 +185,7 @@ struct PaintCatalogueView: View {
                 Button("Import CSV…") { chooseImport(scalemates: false) }
                 Button("Add Paint") { editorRequest = .new }
             }
-        } else if visiblePaints.isEmpty, filter == PaintFilter(ownedOnly: true) {
+        } else if visible.isEmpty, filter == PaintFilter(ownedOnly: true) {
             ContentUnavailableView {
                 Label("No Owned Paints", systemImage: "checkmark.circle")
             } description: {
@@ -189,7 +193,7 @@ struct PaintCatalogueView: View {
             } actions: {
                 Button("Show All Paints") { filter = PaintFilter() }
             }
-        } else if visiblePaints.isEmpty {
+        } else if visible.isEmpty {
             ContentUnavailableView {
                 Label("No Matching Paints", systemImage: "line.3.horizontal.decrease.circle")
             } description: {
@@ -206,14 +210,14 @@ struct PaintCatalogueView: View {
                     }
                 }
                 .padding([.horizontal, .top])
-                table
+                table(visible)
             }
         }
     }
 
-    private var table: some View {
+    private func table(_ visible: [Paint]) -> some View {
         ScrollViewReader { proxy in
-        Table(visiblePaints, selection: $selection, sortOrder: $sortOrder) {
+        Table(visible, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("Swatch") { paint in
                 PaintSwatch(hex: paint.swatchHex, isClear: paint.isClear)
             }
@@ -301,10 +305,10 @@ struct PaintCatalogueView: View {
         }
     }
 
-    private var subtitle: String {
-        let owned = paints.filter(\.isOwned).count
+    private func subtitle(visibleCount: Int) -> String {
+        let owned = paints.count(where: \.isOwned)
         guard filter.isActive else { return String(AttributedString(localized: "^[\(paints.count) paint](inflect: true) · \(owned) owned").inflected().characters) }
-        return String(AttributedString(localized: "\(visiblePaints.count) of ^[\(paints.count) paint](inflect: true) · \(owned) owned").inflected().characters)
+        return String(AttributedString(localized: "\(visibleCount) of ^[\(paints.count) paint](inflect: true) · \(owned) owned").inflected().characters)
     }
 
     // MARK: Filters

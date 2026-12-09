@@ -41,12 +41,11 @@ struct BuildPhotosView: View {
 
     private var service: BuildPhotoService { BuildPhotoService(context: modelContext, library: assetLibrary) }
 
-    private var groups: [BuildPhotoGroup] { BuildPhotoGroup.groups(photos) }
-
-    /// Every photo in grid order, for ⇧-click ranges and Select All.
-    private var ordered: [BuildPhoto] { groups.flatMap(\.photos) }
-
     var body: some View {
+        // Grouped once per update and passed down, not regrouped per use.
+        let groups = BuildPhotoGroup.groups(photos)
+        let ordered = groups.flatMap(\.photos)
+        let selected = gallery.selected.isEmpty ? [] : ordered.filter { gallery.selected.contains($0.id) }
         Group {
             if photos.isEmpty {
                 ContentUnavailableView {
@@ -58,7 +57,7 @@ struct BuildPhotosView: View {
                     Button("Import from Photos…", action: onImportFromPhotos)
                 }
             } else {
-                grid
+                grid(groups, ordered: ordered, selected: selected)
             }
         }
         .onChange(of: revealID, initial: true) { _, id in
@@ -82,7 +81,8 @@ struct BuildPhotosView: View {
         .onChange(of: gallery.tagEditRequest) { _, ids in
             guard ids != nil else { return }
             gallery.tagEditRequest = nil
-            if !selectedPhotos.isEmpty { tagEditing = selectedPhotos }
+            let chosen = selectedPhotos
+            if !chosen.isEmpty { tagEditing = chosen }
         }
         .confirmationDialog(
             pendingDeletion.count == 1
@@ -114,7 +114,7 @@ struct BuildPhotosView: View {
         }
     }
 
-    private var grid: some View {
+    private func grid(_ groups: [BuildPhotoGroup], ordered: [BuildPhoto], selected: [BuildPhoto]) -> some View {
         SelectableGallery(selection: gallery, order: ordered.map(\.id), focusedID: $focusedID) {
             LazyVStack(alignment: .leading, spacing: 24) {
                 ForEach(groups) { group in
@@ -122,7 +122,7 @@ struct BuildPhotosView: View {
                         groupHeader(group)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
                             ForEach(group.photos) { photo in
-                                tile(photo)
+                                tile(photo, selected: selected)
                             }
                         }
                     }
@@ -148,8 +148,9 @@ struct BuildPhotosView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func tile(_ photo: BuildPhoto) -> some View {
-        BuildPhotoTile(
+    private func tile(_ photo: BuildPhoto, selected: [BuildPhoto]) -> some View {
+        let targets = targets(for: photo, selected: selected)
+        return BuildPhotoTile(
             photo: photo,
             isProjectPhoto: project.projectPhotoID == photo.id,
             highlight: TileHighlight(isSelected: gallery.selected.contains(photo.id), galleryIsActive: gallery.isActive)
@@ -169,13 +170,13 @@ struct BuildPhotosView: View {
             quickLook(photo)
             return .handled
         }
-        .contextMenu { menu(for: targets(for: photo)) }
+        .contextMenu { menu(for: targets) }
         // Drag onto a tag in the sidebar to tag, or into a comparison window.
-        .draggable(ReferencesDragItem(referenceIDs: targets(for: photo).map(\.id))) {
-            dragPreview(for: photo)
+        .draggable(ReferencesDragItem(referenceIDs: targets.map(\.id))) {
+            dragPreview(for: photo, count: targets.count)
         }
         .dropDestination(for: TagDragItem.self) { items, _ in
-            applyDroppedTags(items, to: targets(for: photo))
+            applyDroppedTags(items, to: targets)
         } isTargeted: { targeted in
             if targeted {
                 tagDropTargetID = photo.id
@@ -184,13 +185,12 @@ struct BuildPhotosView: View {
             }
         }
         .accessibilityAction(named: "Open") { open(photo) }
-        .accessibilityAction(named: "Edit Tags") { tagEditing = targets(for: photo) }
+        .accessibilityAction(named: "Edit Tags") { tagEditing = targets }
         .accessibilityAction(named: "Edit Details") { detailsPhoto = photo }
     }
 
-    private func dragPreview(for photo: BuildPhoto) -> some View {
-        let count = targets(for: photo).count
-        return Label(
+    private func dragPreview(for photo: BuildPhoto, count: Int) -> some View {
+        Label(
             count == 1 ? photo.displayTitle : String(AttributedString(localized: "^[\(count) build photo](inflect: true)").inflected().characters),
             systemImage: count == 1 ? "camera" : "square.stack"
         )
@@ -201,13 +201,15 @@ struct BuildPhotosView: View {
 
     // MARK: Selection
 
+    /// Selected photos in grid order, for actions. Views use the order
+    /// worked out in `body`.
     private var selectedPhotos: [BuildPhoto] {
-        ordered.filter { gallery.selected.contains($0.id) }
+        BuildPhotoGroup.groups(photos).flatMap(\.photos).filter { gallery.selected.contains($0.id) }
     }
 
     /// The whole selection when the photo is part of it, otherwise just that photo.
-    private func targets(for photo: BuildPhoto) -> [BuildPhoto] {
-        gallery.selected.contains(photo.id) && gallery.selected.count > 1 ? selectedPhotos : [photo]
+    private func targets(for photo: BuildPhoto, selected: [BuildPhoto]) -> [BuildPhoto] {
+        gallery.selected.contains(photo.id) && gallery.selected.count > 1 ? selected : [photo]
     }
 
     /// The photos waiting for the user to confirm deleting them.

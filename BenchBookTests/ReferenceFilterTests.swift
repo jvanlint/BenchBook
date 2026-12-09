@@ -30,6 +30,33 @@ struct ReferenceFilterTests {
         #expect(usage.map(\.count) == [3, 1])
     }
 
+    /// What the References section shows, worked out once per update.
+    @Test func listingCountsEveryReferenceButShowsMatchingOnes() async throws {
+        let folder = try TemporaryFolder()
+        let container = try Fixtures.makeInMemoryContainer()
+        let context = container.mainContext
+        let importer = ReferenceImporter(context: context, library: AssetLibrary(rootURL: folder.url))
+        let project = Fixtures.makeProject("F-16", in: context)
+        _ = await importer.importItems([.link(url: URL(string: "https://example.com")!, title: nil)], into: project, tags: [])
+        _ = await importer.importItems([.text("a", sourceURL: nil, title: nil)], into: project, tags: ["Cockpit"])
+        _ = await importer.importItems([.text("b", sourceURL: nil, title: nil)], into: project, tags: [])
+        let refs = project.references.sorted { $0.capturedAt > $1.capturedAt }
+
+        let listing = ReferenceListing(refs, filter: ReferenceFilter(kind: .textSnippet))
+        #expect(listing.visible.count == 2)
+        // Counts are of the whole project, so the filter bar can offer every type.
+        #expect(listing.kindCounts.map(\.kind) == [.textSnippet, .webpage].sorted { lhs, rhs in
+            ReferenceKind.allCases.firstIndex(of: lhs)! < ReferenceKind.allCases.firstIndex(of: rhs)!
+        })
+        #expect(listing.tagUsage.map(\.name) == ["Cockpit"])
+
+        // Selected ones come back in grid order, and only if they're showing.
+        let link = try #require(refs.first { $0.kind == .webpage })
+        let ids = Set(listing.visible.map(\.id)).union([link.id])
+        #expect(listing.selected(ids).map(\.id) == listing.visible.map(\.id))
+        #expect(listing.selected([]).isEmpty)
+    }
+
     @Test func togglesAndPrunesSelections() {
         var filter = ReferenceFilter(kind: .pdf, tags: ["decals"])
         filter.toggle(tag: "cockpit")

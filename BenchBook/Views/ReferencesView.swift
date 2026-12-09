@@ -69,6 +69,9 @@ struct ReferencesView: View {
     }
 
     var body: some View {
+        // Worked out once per update and passed down, not re-filtered per use.
+        let listing = ReferenceListing(references, filter: filter)
+        let selected = listing.selected(gallery.selected)
         Group {
             if references.isEmpty {
                 ContentUnavailableView {
@@ -83,13 +86,13 @@ struct ReferencesView: View {
                 VStack(spacing: 0) {
                     ReferenceFilterBar(
                         filter: $filter,
-                        kinds: kindCounts,
-                        tags: tagUsage,
+                        kinds: listing.kindCounts,
+                        tags: listing.tagUsage,
                         totalCount: references.count,
-                        matchingCount: visibleReferences.count
+                        matchingCount: listing.visible.count
                     )
                     Divider()
-                    if visibleReferences.isEmpty {
+                    if listing.visible.isEmpty {
                         ContentUnavailableView {
                             Label("No Matching References", systemImage: "line.3.horizontal.decrease.circle")
                         } description: {
@@ -98,7 +101,7 @@ struct ReferencesView: View {
                             Button("Clear Filters") { filter = ReferenceFilter() }
                         }
                     } else {
-                        grid
+                        grid(listing.visible, selected: selected)
                     }
                 }
             }
@@ -125,9 +128,10 @@ struct ReferencesView: View {
             }
         }
         .onChange(of: references.map(\.updatedAt), initial: true) {
+            let listing = ReferenceListing(references, filter: filter)
             filter.prune(
-                availableKinds: Set(kindCounts.map(\.kind)),
-                availableTags: Set(tagUsage.map(\.normalizedName))
+                availableKinds: Set(listing.kindCounts.map(\.kind)),
+                availableTags: Set(listing.tagUsage.map(\.normalizedName))
             )
         }
         // Show a Reference found by search: clear filters that could hide it.
@@ -138,7 +142,7 @@ struct ReferencesView: View {
             gallery.reveal(id)
             revealID = nil
         }
-        .quickLookPreview($quickLookURL, in: previewableURLs)
+        .quickLookPreview($quickLookURL, in: previewableURLs(listing.visible))
         .sheet(item: $detailsReference) { reference in
             if reference.kind == .note {
                 NoteEditorView(request: .edit(reference))
@@ -154,7 +158,8 @@ struct ReferencesView: View {
         .onChange(of: gallery.tagEditRequest) { _, ids in
             guard ids != nil else { return }
             gallery.tagEditRequest = nil
-            if !selectedReferences.isEmpty { tagEditing = TagEditingTarget(references: selectedReferences) }
+            let chosen = selectedReferences
+            if !chosen.isEmpty { tagEditing = TagEditingTarget(references: chosen) }
         }
         .confirmationDialog(
             pendingDeletion.count == 1
@@ -181,22 +186,23 @@ struct ReferencesView: View {
         }
     }
 
-    private var grid: some View {
-        SelectableGallery(selection: gallery, order: visibleReferences.map(\.id), focusedID: $focusedID) {
+    private func grid(_ visible: [Reference], selected: [Reference]) -> some View {
+        SelectableGallery(selection: gallery, order: visible.map(\.id), focusedID: $focusedID) {
             // Tips scroll with the tiles, so they can never make the window taller.
             VStack(spacing: 16) {
                 tips
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
-                    ForEach(visibleReferences) { reference in
-                        tile(reference)
+                    ForEach(visible) { reference in
+                        tile(reference, selected: selected)
                     }
                 }
             }
         }
     }
 
-    private func tile(_ reference: Reference) -> some View {
-        ReferenceTile(
+    private func tile(_ reference: Reference, selected: [Reference]) -> some View {
+        let targets = targets(for: reference, selected: selected)
+        return ReferenceTile(
             reference: reference,
             highlight: TileHighlight(isSelected: gallery.selected.contains(reference.id), galleryIsActive: gallery.isActive)
         )
@@ -215,15 +221,15 @@ struct ReferencesView: View {
                 quickLook(reference)
                 return .handled
             }
-            .contextMenu { menu(for: targets(for: reference)) }
+            .contextMenu { menu(for: targets) }
             // Drag tiles onto a tag in the sidebar to tag them.
-            .draggable(ReferencesDragItem(referenceIDs: targets(for: reference).map(\.id))) {
-                dragPreview(for: reference)
+            .draggable(ReferencesDragItem(referenceIDs: targets.map(\.id))) {
+                dragPreview(for: reference, count: targets.count)
             }
             // Drop a tag from the sidebar here to tag this tile, or the
             // whole selection when this tile is part of it.
             .dropDestination(for: TagDragItem.self) { items, _ in
-                applyDroppedTags(items, to: targets(for: reference))
+                applyDroppedTags(items, to: targets)
             } isTargeted: { targeted in
                 if targeted {
                     tagDropTargetID = reference.id
@@ -232,13 +238,12 @@ struct ReferencesView: View {
                 }
             }
             .accessibilityAction(named: "Open") { open(reference) }
-            .accessibilityAction(named: "Edit Tags") { tagEditing = TagEditingTarget(references: targets(for: reference)) }
+            .accessibilityAction(named: "Edit Tags") { tagEditing = TagEditingTarget(references: targets) }
             .accessibilityAction(named: "Edit Details") { detailsReference = reference }
     }
 
-    private func dragPreview(for reference: Reference) -> some View {
-        let count = targets(for: reference).count
-        return Label(
+    private func dragPreview(for reference: Reference, count: Int) -> some View {
+        Label(
             count == 1 ? reference.displayTitle : String(localized: "\(count) References"),
             systemImage: count == 1 ? (reference.kind?.systemImage ?? "doc") : "square.stack"
         )
@@ -249,15 +254,16 @@ struct ReferencesView: View {
 
     // MARK: Selection
 
-    /// Selected References in grid order.
+    /// Selected References in grid order, for actions. Views use the
+    /// listing worked out in `body`.
     private var selectedReferences: [Reference] {
-        visibleReferences.filter { gallery.selected.contains($0.id) }
+        ReferenceListing(references, filter: filter).selected(gallery.selected)
     }
 
     /// What an action on `reference` applies to: the whole selection when
     /// the tile is part of it, otherwise just that tile.
-    private func targets(for reference: Reference) -> [Reference] {
-        gallery.selected.contains(reference.id) && gallery.selected.count > 1 ? selectedReferences : [reference]
+    private func targets(for reference: Reference, selected: [Reference]) -> [Reference] {
+        gallery.selected.contains(reference.id) && gallery.selected.count > 1 ? selected : [reference]
     }
 
     /// The references waiting for the user to confirm deleting them.
@@ -289,7 +295,7 @@ struct ReferencesView: View {
             let service = TagService(context: modelContext)
             ForEach(allTags) { tag in
                 let state = service.state(of: tag, on: targets)
-                let onCount = targets.filter { reference in reference.tagLinks.contains { $0.tag?.id == tag.id } }.count
+                let onCount = targets.count { reference in reference.tagLinks.contains { $0.tag?.id == tag.id } }
                 Toggle(isOn: Binding(
                     get: { state == .all },
                     set: { _ in
@@ -424,23 +430,9 @@ struct ReferencesView: View {
         }
     }
 
-    private var visibleReferences: [Reference] {
-        filter.isActive ? references.filter(filter.matches) : references
-    }
-
-    /// Types present in the Project, in a fixed order.
-    private var kindCounts: [(kind: ReferenceKind, count: Int)] {
-        let counts = Dictionary(grouping: references.compactMap(\.kind), by: { $0 }).mapValues(\.count)
-        return ReferenceKind.allCases.compactMap { kind in counts[kind].map { (kind, $0) } }
-    }
-
-    private var tagUsage: [TagUsage] {
-        TagUsage.summarize(references)
-    }
-
     /// Originals of the visible image, PDF and Markdown references, for Quick Look's previous/next.
-    private var previewableURLs: [URL] {
-        visibleReferences.compactMap { $0.asset.map { assetLibrary.url(forRelativePath: $0.originalRelativePath) } }
+    private func previewableURLs(_ visible: [Reference]) -> [URL] {
+        visible.compactMap { $0.asset.map { assetLibrary.url(forRelativePath: $0.originalRelativePath) } }
     }
 
     private func open(_ reference: Reference) {
