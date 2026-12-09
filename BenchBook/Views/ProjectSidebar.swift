@@ -99,9 +99,16 @@ struct ProjectSidebar: View {
                     .tag(SidebarItem.kits)
                 Label("Paints", systemImage: "paintpalette")
                     .tag(SidebarItem.paints)
-                Label("Shopping List", systemImage: "cart")
-                    .badge(itemsToBuy)
-                    .tag(SidebarItem.shoppingList)
+                HStack {
+                    Label("Shopping List", systemImage: "cart")
+                    Spacer()
+                    if itemsToBuy > 0 {
+                        CountBadge(count: itemsToBuy)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(itemsToBuy > 0 ? Text("\(itemsToBuy) to buy") : Text(""))
+                .tag(SidebarItem.shoppingList)
                 Label("Tags", systemImage: "tag")
                     .tag(SidebarItem.tags)
             }
@@ -243,10 +250,7 @@ private struct TagRow: View {
             Text(tag.name)
                 .lineLimit(1)
             Spacer()
-            Text(tag.usageCount, format: .number)
-                .font(.callout)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+            CountBadge(count: tag.usageCount)
                 .accessibilityLabel(tag.usageSummary)
         }
         .contentShape(Rectangle())

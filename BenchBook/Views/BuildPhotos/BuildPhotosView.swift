@@ -139,10 +139,7 @@ struct BuildPhotosView: View {
             }
             Text(group.title)
                 .font(.headline)
-            Text(group.photos.count, format: .number)
-                .font(.callout)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+            CountBadge(count: group.photos.count)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
