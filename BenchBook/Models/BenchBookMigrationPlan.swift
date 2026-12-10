@@ -6,6 +6,9 @@ import SwiftData
 /// 2. Update spec/library-format.md and add a row to spec/changes.md.
 /// 3. Add a fixture set for the new version to spec/fixtures/format (see
 ///    its README); `FormatFixtureTests` fails until there is one.
+/// 4. Once a release ships it, add a store made by that release and the
+///    schema's hash (see BenchBookTests/Fixtures/Stores/README.md).
+///    `ShippedStoreUpgradeTests` fails if a shipped schema changes.
 ///
 /// Schema 1 is the 1.0 baseline. Libraries from the 0.9 betas still open,
 /// as SwiftData upgrades them itself, but their image notes are dropped.
