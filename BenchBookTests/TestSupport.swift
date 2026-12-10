@@ -62,7 +62,7 @@ func eventually(timeout: Duration = .seconds(10), _ condition: () -> Bool) async
 enum Fixtures {
     /// The repository's spec/fixtures folder, shared with the Windows app.
     /// Found from this file, which sits at the top of the test folder.
-    static let specFixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    nonisolated static let specFixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "spec/fixtures", directoryHint: .isDirectory)
 
     static func makeInMemoryContainer() throws -> ModelContainer {

@@ -15,6 +15,7 @@ commit.
 | [windows-app.md](windows-app.md) | How the Windows app is built: technology, screens, what maps to what, phases, and decisions still to make. |
 | [screens.md](screens.md) | Every screen: what it shows, what it does and what it says, with screenshots in [screens/](screens/). |
 | [changes.md](changes.md) | What the Mac app has gained since 1.0, as a checklist for the Windows app. |
+| [fixtures/](fixtures/) | Sample files both apps' tests read: CSVs, ZIPs, and a project file and backup for each schema version in [fixtures/format/](fixtures/format/README.md). |
 | [windows-handoff.md](windows-handoff.md) | Start here. The brief for whoever builds the Windows app, with the working rules. Copy it into the Windows project as `CLAUDE.md`. |
 
 ## Terms
@@ -33,9 +34,10 @@ commit.
 
 ## Versions
 
-- Data model: schema **7.0.0**. Schema 2.0.0 added build photos (#43),
+- Data model: schema **8.0.0**. Schema 2.0.0 added build photos (#43),
   3.0.0 added kits (#41), 4.0.0 puts kits in projects (#44), 5.0.0 splits
   paint standards and adds paint match and type (#42), 6.0.0 adds custom
-  mixes (#42), and 7.0.0 adds an aftermarket part's material (#50), on top of the
-  schema 1.0.0 that shipped in BenchBook 1.0.0.
+  mixes (#42), 7.0.0 adds an aftermarket part's material (#50), and 8.0.0
+  adds entry sheets (#56), on top of the schema 1.0.0 that shipped in
+  BenchBook 1.0.0.
 - Portable backup: format **2** (proposed here). The Mac app's current backups are format 1, which only a Mac can read.

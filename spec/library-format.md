@@ -656,7 +656,8 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
   keep the raw text, show a sensible fallback (for example the raw text, or
   "Other"), and write it back unchanged.
 - **Schema changes**: any change to the tables above raises `schemaVersion`
-  and is listed here, in the same commit as the Mac change.
+  and is listed here, in the same commit as the Mac change. The same commit
+  adds a [fixture set](fixtures/format/README.md) for the new version.
 
 | schemaVersion | Change |
 |---|---|

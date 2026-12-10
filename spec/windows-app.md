@@ -202,11 +202,10 @@ works.
   and page parsing, search folding, markup geometry and the shopping list.
 - **Shared test cases** for the rules marked "stored": a JSON file of inputs and
   expected outputs, kept in `spec/`, that both apps' tests read.
-- **Interop fixtures**: a small format 2 backup made by the Mac app from a
-  test library (never a real one), with images, a PDF with all three markup
-  kinds on a rotated page, an image with notes, paints and aftermarket items.
-  The Windows tests restore it and check every value, then back it up again,
-  and the Mac tests restore that.
+- **Format fixtures**: a project file and a format 2 backup for each schema
+  version, made by the Mac app from made-up data, with an `expected.json`
+  for each listing every record. Both apps' tests read them. See
+  [fixtures/format/README.md](fixtures/format/README.md).
 - **Manual checks** on Windows 11 x64 and Arm64. They need a Windows PC or
   Windows 11 in a virtual machine. Code written on the Mac can't be run or
   tested there.

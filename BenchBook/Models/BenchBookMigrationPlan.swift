@@ -1,8 +1,11 @@
 import Foundation
 import SwiftData
 
-/// Every shipped schema, oldest first. Add a new `VersionedSchema` and stage
-/// for each model change; never edit a schema that has shipped.
+/// Every shipped schema, oldest first. For each model change:
+/// 1. Add a new `VersionedSchema` and stage; never edit a schema that has shipped.
+/// 2. Update spec/library-format.md and add a row to spec/changes.md.
+/// 3. Add a fixture set for the new version to spec/fixtures/format (see
+///    its README); `FormatFixtureTests` fails until there is one.
 ///
 /// Schema 1 is the 1.0 baseline. Libraries from the 0.9 betas still open,
 /// as SwiftData upgrades them itself, but their image notes are dropped.
