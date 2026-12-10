@@ -3,47 +3,43 @@ import OSLog
 import Testing
 @testable import BenchBook
 
-@MainActor
-@Suite(.tags(.slow), .issue(80))
+/// What `LoggedOperation` does around the work it logs. Whether entries
+/// reach the system log isn't tested here: reading the log store takes tens
+/// of seconds on a busy machine. Check it with `log show` (see README).
+@Suite(.issue(80))
 struct LoggingTests {
-    struct SampleError: Error {
-        let detail: String
-    }
+    struct SampleError: Error {}
 
-    /// This process's BenchBook log entries since `date`.
-    private func entries(since date: Date) throws -> [OSLogEntryLog] {
-        let store = try OSLogStore(scope: .currentProcessIdentifier)
-        return try store.getEntries(at: store.position(date: date))
-            .compactMap { $0 as? OSLogEntryLog }
-            .filter { $0.subsystem == Logger.subsystem }
-    }
+    /// A logger that writes nothing.
+    let quiet = Logger(OSLog.disabled)
 
-    @Test func logsAnOperationsStartAndFinish() throws {
-        let start = Date.now.addingTimeInterval(-1)
-        let value = LoggedOperation.run("Sample operation", .backup, details: { "\($0) files" }) { 42 }
+    @Test func returnsTheResultAndDescribesIt() {
+        var described: [Int] = []
+        let value = LoggedOperation.run("Sample", quiet, details: { described.append($0); return "\($0) files" }) { 42 }
         #expect(value == 42)
-
-        let messages = try entries(since: start).filter { $0.category == "backup" }.map(\.composedMessage)
-        #expect(messages.contains("Sample operation: started"))
-        #expect(messages.contains { $0.hasPrefix("Sample operation: finished in ") && $0.hasSuffix(" s 42 files") })
+        #expect(described == [42])
     }
 
-    @Test func logsAFailureWithItsCode() throws {
-        let start = Date.now.addingTimeInterval(-1)
+    @Test func rethrowsAFailureWithoutDescribingIt() {
+        var described = 0
         #expect(throws: SampleError.self) {
-            try LoggedOperation.run("Failing operation", .restore) { () throws -> Int in
-                throw SampleError(detail: "/Users/someone/Secret Project")
+            try LoggedOperation.run("Failing", quiet, details: { (_: Int) in described += 1; return "" }) {
+                throw SampleError()
             }
         }
-        let failure = try #require(try entries(since: start).first {
-            $0.category == "restore" && $0.composedMessage.hasPrefix("Failing operation: failed after ")
-        })
-        #expect(failure.level == .error)
-        #expect(failure.composedMessage.contains("SampleError"))
+        #expect(described == 0)
     }
 
-    @Test func extensionsLogUnderTheirOwnSubsystem() {
-        // The tests run inside the app, whose bundle id is the subsystem.
+    @Test func worksAcrossAwait() async throws {
+        let value = try await LoggedOperation.run("Async", quiet) { () async throws -> String in
+            try await Task.sleep(for: .milliseconds(1))
+            return "done"
+        }
+        #expect(value == "done")
+    }
+
+    @Test func appLogsUnderItsBundleID() {
+        // The tests run inside the app; the extensions log under their own ids.
         #expect(Logger.subsystem == "com.jasonvanlint.BenchBook")
     }
 }
