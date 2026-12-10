@@ -1,4 +1,5 @@
 import Combine
+import OSLog
 import Sparkle
 import SwiftUI
 
@@ -15,6 +16,8 @@ final class AppUpdater {
 
     /// Nil while unit tests run, so no update prompt can appear over them.
     private let controller: SPUStandardUpdaterController?
+    /// Sparkle keeps its delegate weakly.
+    private let log = UpdateLog()
     private var observations: Set<AnyCancellable> = []
 
     /// False while a check or an update is already under way.
@@ -37,7 +40,7 @@ final class AppUpdater {
             controller = nil
             return
         }
-        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: log, userDriverDelegate: nil)
         self.controller = controller
         controller.updater.publisher(for: \.canCheckForUpdates)
             .receive(on: RunLoop.main)
@@ -53,11 +56,45 @@ final class AppUpdater {
     }
 
     func checkForUpdates() {
+        Logger.updates.notice("Check for updates chosen")
         controller?.checkForUpdates(nil)
     }
 
     private static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+}
+
+/// Logs what Sparkle does. Versions and error codes are public.
+nonisolated final class UpdateLog: NSObject, SPUUpdaterDelegate {
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
+        Logger.updates.notice("Update found: \(item.displayVersionString, privacy: .public) (\(item.versionString, privacy: .public))")
+    }
+
+    func updater(_ updater: SPUUpdater, willInstallUpdate item: SUAppcastItem) {
+        Logger.updates.notice("Installing \(item.displayVersionString, privacy: .public)")
+    }
+
+    func updater(_ updater: SPUUpdater, failedToDownloadUpdate item: SUAppcastItem, error: Error) {
+        let nsError = error as NSError
+        Logger.updates.error("""
+            Download of \(item.displayVersionString, privacy: .public) failed: \
+            \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public)
+            """)
+    }
+
+    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
+        let nsError = error as NSError
+        Logger.updates.error("Update stopped: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public): \(error.localizedDescription, privacy: .private)")
+    }
+
+    func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+        // Being up to date also arrives as an error, SUNoUpdateError.
+        let nsError = error as NSError?
+        Logger.updates.notice("""
+            Update check \(updateCheck.rawValue, privacy: .public) finished: \
+            \(nsError?.domain ?? "no error", privacy: .public) \(nsError?.code ?? 0, privacy: .public)
+            """)
     }
 }
 

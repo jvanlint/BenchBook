@@ -7,7 +7,6 @@ import UniformTypeIdentifiers
 /// Turns dragged, pasted or shared `NSItemProvider`s into captured items.
 /// Used by the app (drag and drop, paste) and by the Share extension.
 nonisolated struct ItemProviderReader {
-    private static let log = Logger(subsystem: "com.jasonvanlint.BenchBook", category: "Capture")
 
     struct Result {
         var items: [CapturedItem] = []
@@ -31,7 +30,7 @@ nonisolated struct ItemProviderReader {
     /// either the page title or the selected text, so that's decided from
     /// what else is attached.
     func read(attachments: [NSItemProvider], title: String?, contentText: String?) async -> Result {
-        Self.log.notice("Shared item offering: \(attachments.map(\.registeredTypeIdentifiers), privacy: .public)")
+        Logger.capture.notice("Shared item offering: \(attachments.map(\.registeredTypeIdentifiers), privacy: .public)")
         let (providers, title) = Self.sharedProviders(attachments: attachments, title: title, contentText: contentText)
         return await read(providers, title: title)
     }
@@ -127,7 +126,7 @@ nonisolated struct ItemProviderReader {
                     texts.append(text)
                 }
             } else {
-                Self.log.error("Skipped item offering: \(provider.registeredTypeIdentifiers, privacy: .public)")
+                Logger.capture.error("Skipped item offering: \(provider.registeredTypeIdentifiers, privacy: .public)")
                 result.skipped.append(provider.suggestedName ?? String(localized: "Unsupported item"))
             }
         }

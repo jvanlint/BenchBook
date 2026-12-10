@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// Every shipped schema, oldest first. For each model change:
@@ -57,15 +58,31 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
     /// scale are added to the end of its notes. Running it again never adds
     /// the line twice.
     private static func moveKitDetailsToNotes(_ context: ModelContext) throws {
+        let operation = LoggedOperation("Upgrade to schema 4", .migration)
+        var changed = 0
         for project in try context.fetch(FetchDescriptor<BenchBookSchemaV3.Project>()) {
             let notes = KitDetailsNote.notes(
                 project.notes,
                 adding: KitDetailsNote.line(manufacturer: project.manufacturer,
                                             number: project.kitNumber, scale: project.scale)
             )
-            if notes != project.notes { project.notes = notes }
+            if notes != project.notes {
+                project.notes = notes
+                changed += 1
+            }
         }
-        try context.save()
+        try saving(context, operation, "kit details added to \(changed) projects' notes")
+    }
+
+    /// Saves, and logs the stage's outcome.
+    private static func saving(_ context: ModelContext, _ operation: LoggedOperation, _ details: String) throws {
+        do {
+            try context.save()
+            operation.finish(details)
+        } catch {
+            operation.fail(error)
+            throw error
+        }
     }
 
     /// The new fields start empty, then each paint's and project paint's
@@ -73,6 +90,9 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
     /// recognised is kept whole as Multiple or Custom, so nothing is lost.
     /// Only rows with no system yet are changed, so running it again is safe.
     private static func splitPaintStandards(_ context: ModelContext) throws {
+        let operation = LoggedOperation("Upgrade to schema 5", .migration)
+        var paints = 0
+        var rows = 0
         for paint in try context.fetch(FetchDescriptor<BenchBookSchemaV5.Paint>())
         where paint.standardSystemRaw.isEmpty {
             guard let standard = PaintStandardParser.parse(paint.standardCode) else {
@@ -81,6 +101,7 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
             }
             paint.standardSystemRaw = standard.system.rawValue
             paint.standardCode = standard.code
+            paints += 1
         }
         for row in try context.fetch(FetchDescriptor<BenchBookSchemaV5.ProjectPaint>())
         where row.standardSystemRaw.isEmpty {
@@ -90,8 +111,9 @@ enum BenchBookMigrationPlan: SchemaMigrationPlan {
             }
             row.standardSystemRaw = standard.system.rawValue
             row.standard = standard.code.isEmpty ? nil : standard.code
+            rows += 1
         }
-        try context.save()
+        try saving(context, operation, "standards split for \(paints) paints and \(rows) project paints")
     }
 }
 
@@ -100,13 +122,18 @@ extension BenchBookMigrationPlan {
     /// metal) become part Other with that material. Only rows with no
     /// material yet are changed, so running it again is safe.
     fileprivate static func splitAftermarketMaterials(_ context: ModelContext) throws {
+        let operation = LoggedOperation("Upgrade to schema 7", .migration)
+        var changed = 0
         for item in try context.fetch(FetchDescriptor<BenchBookSchemaV7.AftermarketItem>())
         where item.materialRaw == nil {
             let split = AftermarketType.normalised(type: item.typeRaw, material: nil)
             if split.type != item.typeRaw { item.typeRaw = split.type }
-            if split.material != nil { item.materialRaw = split.material }
+            if split.material != nil {
+                item.materialRaw = split.material
+                changed += 1
+            }
         }
-        try context.save()
+        try saving(context, operation, "\(changed) aftermarket parts given a material")
     }
 }
 

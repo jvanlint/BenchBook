@@ -16,10 +16,12 @@ enum LibraryDeletion {
     /// Deletes the library at the next launch.
     static func schedule(for location: LibraryLocation, processID: Int32 = ProcessInfo.processInfo.processIdentifier) throws {
         try JSONEncoder().encode(Pending(processID: processID)).write(to: pendingURL(for: location))
+        Logger.library.notice("Deletion scheduled for the next launch, by process \(processID, privacy: .public)")
     }
 
     /// Forgets a deletion that won't happen, e.g. when BenchBook couldn't reopen.
     static func cancel(for location: LibraryLocation) {
+        Logger.library.notice("Scheduled deletion cancelled")
         try? FileManager.default.removeItem(at: pendingURL(for: location))
     }
 
@@ -33,11 +35,14 @@ enum LibraryDeletion {
         let pendingURL = pendingURL(for: location)
         guard let data = try? Data(contentsOf: pendingURL) else { return nil }
         guard let pending = try? JSONDecoder().decode(Pending.self, from: data) else {
+            Logger.library.error("Ignored an unreadable deletion request")
             try? fileManager.removeItem(at: pendingURL)
             return nil
         }
+        let operation = LoggedOperation("Delete library", .library)
         // Never move the library from under a BenchBook that still has it open.
         guard waitForExit(pending.processID) else {
+            operation.fail(RestoreError(message: "Process \(pending.processID) is still running"))
             return .deleteFailed(String(localized: "Another BenchBook was still open, so your library hasn't been deleted yet. Quit BenchBook and open it again to finish."))
         }
         try? fileManager.removeItem(at: pendingURL)
@@ -46,6 +51,7 @@ enum LibraryDeletion {
         // Never overwrite a library deleted earlier that hasn't been removed:
         // it may be the only copy.
         guard !fileManager.fileExists(atPath: aside.path) else {
+            operation.fail(RestoreError(message: "A library deleted earlier is still aside"))
             return .deleteFailed(String(localized: "A library deleted earlier is still in “\(aside.lastPathComponent)” beside this one, so this one hasn't been deleted. Move that folder somewhere else, or to the Trash, and try again."))
         }
         // The new, empty store is made complete off to the side first, then
@@ -71,8 +77,10 @@ enum LibraryDeletion {
                 moved.append((staged, file))
             }
             try? fileManager.removeItem(at: fresh)
+            operation.finish("\(moved.count) items moved")
             return .deleted
         } catch {
+            operation.fail(error)
             for step in moved.reversed() {
                 try? fileManager.removeItem(at: step.from)
                 try? fileManager.moveItem(at: step.to, to: step.from)
@@ -96,6 +104,7 @@ enum LibraryDeletion {
 
     /// Once the new library has opened: removes the old one for good.
     static func removeDeletedLibrary(for location: LibraryLocation) {
+        Logger.library.notice("The new library opened; removing the deleted one")
         try? FileManager.default.removeItem(at: asideURL(for: location))
     }
 
@@ -107,7 +116,11 @@ enum LibraryDeletion {
             .filter { $0.lastPathComponent.hasPrefix(base) }
             .map { url in "\(url.lastPathComponent) (\((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).flatMap { $0 } ?? -1) bytes)" }
             .sorted()
-        Logger.library.error("Library didn't open: \(error.localizedDescription, privacy: .public). Beside the store: \(items.joined(separator: ", "), privacy: .public)")
+        let nsError = error as NSError
+        Logger.library.error("""
+            Library didn't open: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public): \
+            \(error.localizedDescription, privacy: .private). Beside the store: \(items.joined(separator: ", "), privacy: .public)
+            """)
     }
 
     // MARK: Locations
@@ -142,6 +155,10 @@ enum LibraryDeletion {
     /// If the new library won't open, puts the deleted one back. Whatever
     /// is in the way is moved into a dated "… Not Opened" folder, not deleted.
     static func putBack(for location: LibraryLocation, on date: Date = .now) throws {
+        try LoggedOperation.run("Put the deleted library back", .library) { try movePutBack(for: location, on: date) }
+    }
+
+    private static func movePutBack(for location: LibraryLocation, on date: Date) throws {
         let fileManager = FileManager.default
         let aside = asideURL(for: location)
         let folder = location.storeURL.deletingLastPathComponent()

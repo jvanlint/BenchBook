@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 /// A message from the Safari extension's JavaScript, checked before anything
 /// is written. Anything unexpected is refused rather than guessed at.
@@ -194,6 +195,11 @@ nonisolated struct SafariCaptureService {
         do {
             return try await handle(SafariRequest(message: message))
         } catch {
+            let nsError = error as NSError
+            Logger.extension.error("""
+                Safari request failed: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public): \
+                \(error.localizedDescription, privacy: .private)
+                """)
             return ["ok": false, "error": error.localizedDescription]
         }
     }
@@ -308,12 +314,17 @@ nonisolated struct SafariCaptureService {
             try? FileManager.default.removeItem(at: folder)
             throw error
         }
+        Logger.extension.notice("""
+            Capture \(envelope.id, privacy: .public) sent from Safari: \(envelope.items.count, privacy: .public) items, \
+            amending \(envelope.amends?.count ?? 0, privacy: .public) references
+            """)
         launchApp()
 
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: resultTimeout)
         while clock.now < deadline {
             if let result = results.take(envelope.id) {
+                Logger.extension.notice("Capture \(envelope.id, privacy: .public): BenchBook replied \(result.status.rawValue, privacy: .public)")
                 var reply: [String: Any] = [
                     "ok": true,
                     "status": result.status.rawValue,
@@ -325,6 +336,7 @@ nonisolated struct SafariCaptureService {
             }
             try? await Task.sleep(for: .milliseconds(100))
         }
+        Logger.extension.notice("Capture \(envelope.id, privacy: .public): no reply in time; BenchBook will report later")
         return ["ok": true, "status": "sent"]
     }
 

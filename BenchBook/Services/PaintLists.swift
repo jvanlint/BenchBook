@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// One range in a website paint list, such as Tamiya Acrylic XF.
@@ -88,7 +89,11 @@ nonisolated enum PaintLists {
     /// Fetches the manifest and lists its brands alphabetically, each with
     /// its ranges alphabetically.
     static func load(from manifestURL: URL = manifestURL, fetch: Fetch = PaintLists.fetch) async throws -> [PaintListBrand] {
-        try brands(in: await fetch(manifestURL, manifestLimit), manifestURL: manifestURL)
+        try await LoggedOperation.run("Load paint lists", .catalogueImport, details: { brands in
+            "\(brands.count) brands, \(brands.reduce(0) { $0 + $1.ranges.count }) ranges"
+        }) {
+            try brands(in: await fetch(manifestURL, manifestLimit), manifestURL: manifestURL)
+        }
     }
 
     static func brands(in data: Data, manifestURL: URL) throws -> [PaintListBrand] {
@@ -140,14 +145,19 @@ nonisolated enum PaintLists {
     /// Downloads each list with a chosen range once, and adds the chosen
     /// ranges' paints that aren't in the catalogue. All of it saves at once.
     @MainActor @discardableResult static func add(_ ranges: [PaintListRange], to context: ModelContext, fetch: Fetch = PaintLists.fetch) async throws -> Summary {
-        let byFile = Dictionary(grouping: ranges, by: \.file)
-        var texts: [(URL, String)] = []
-        for file in byFile.keys.sorted(by: { $0.absoluteString < $1.absoluteString }) {
-            let data = try await fetch(file, listLimit)
-            guard let text = String(data: data, encoding: .utf8) else { throw LoadError.notAManifest }
-            texts.append((file, text))
+        try await LoggedOperation.run("Add paint lists", .catalogueImport, details: { (summary: Summary) in
+            "\(ranges.count) ranges, \(summary.added) paints added, \(summary.alreadyThere) already there, " +
+                "\(summary.problems.count) problems"
+        }) {
+            let byFile = Dictionary(grouping: ranges, by: \.file)
+            var texts: [(URL, String)] = []
+            for file in byFile.keys.sorted(by: { $0.absoluteString < $1.absoluteString }) {
+                let data = try await fetch(file, listLimit)
+                guard let text = String(data: data, encoding: .utf8) else { throw LoadError.notAManifest }
+                texts.append((file, text))
+            }
+            return try add(texts.map { ($0.1, Set(byFile[$0.0, default: []].map { PaintIdentity.words($0.name) })) }, to: context)
         }
-        return try add(texts.map { ($0.1, Set(byFile[$0.0, default: []].map { PaintIdentity.words($0.name) })) }, to: context)
     }
 
     /// Adds the given ranges of each list text, in one save.

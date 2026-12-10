@@ -1,6 +1,7 @@
 import AppleArchive
 import CryptoKit
 import Foundation
+import OSLog
 import SQLite3
 import System
 import UniformTypeIdentifiers
@@ -98,6 +99,26 @@ nonisolated enum LibraryBackup {
         schemaVersion: String,
         counts: BackupManifest.Counts,
         progress: @Sendable (Double) -> Void = { _ in }
+    ) throws -> BackupManifest {
+        try LoggedOperation.run("Back up", .backup, details: describe) {
+            try writeBackup(location, to: destination, appVersion: appVersion, schemaVersion: schemaVersion,
+                            counts: counts, progress: progress)
+        }
+    }
+
+    /// Counts and versions for the log.
+    static func describe(_ manifest: BackupManifest) -> String {
+        "\(manifest.files.count) files, \(manifest.totalSize) bytes, schema \(manifest.schemaVersion), " +
+            "app \(manifest.appVersion), \(manifest.counts.projects) projects"
+    }
+
+    private static func writeBackup(
+        _ location: LibraryLocation,
+        to destination: URL,
+        appVersion: String,
+        schemaVersion: String,
+        counts: BackupManifest.Counts,
+        progress: @Sendable (Double) -> Void
     ) throws -> BackupManifest {
         let fileManager = FileManager.default
         let staging = fileManager.temporaryDirectory.appending(path: "BenchBook Backup \(UUID().uuidString)", directoryHint: .isDirectory)
@@ -202,6 +223,10 @@ nonisolated enum LibraryBackup {
     /// manifest, without keeping anything. Throws as `unpack` does.
     @discardableResult
     static func verify(_ archive: URL) throws -> BackupManifest {
+        try LoggedOperation.run("Verify backup", .backup, details: describe) { try unpackAndDiscard(archive) }
+    }
+
+    private static func unpackAndDiscard(_ archive: URL) throws -> BackupManifest {
         let staging = FileManager.default.temporaryDirectory
             .appending(path: "BenchBook Verify \(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: staging) }

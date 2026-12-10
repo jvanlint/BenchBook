@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// A project file unpacked and checked, ready to import.
@@ -13,6 +14,12 @@ nonisolated struct ProjectFile: Sendable {
     /// file is listed in the manifest with the right size and checksum, and
     /// every id the records use is in the file. Nothing in the library changes.
     static func open(_ url: URL, staging: URL) throws -> ProjectFile {
+        try LoggedOperation.run("Open project file", .transfer, details: { "\($0.manifest.files.count) files, \($0.manifest.logDescription)" }) {
+            try unpack(url, staging: staging)
+        }
+    }
+
+    private static func unpack(_ url: URL, staging: URL) throws -> ProjectFile {
         guard ZipArchive.looksLikeZip(url) else { throw ProjectFileError.notAProjectFile }
         let folder = staging.appending(path: "Import-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

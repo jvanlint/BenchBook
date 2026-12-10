@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// Imports a CSV file the user chose into the kit or paint catalogue, for
@@ -8,17 +9,32 @@ struct CatalogueImport {
 
     /// A Scalemates stash export or a BenchBook kit export.
     func kits(from url: URL) throws -> KitCSVImporter.Summary {
-        try KitCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: KitCSVImporter.ImportError.empty))
+        try LoggedOperation.run("Import kits CSV", .catalogueImport, details: { summary in
+            "\(summary.added) added, \(summary.updated) updated, \(summary.unchanged) unchanged, " +
+                "\(summary.skipped.reduce(0) { $0 + $1.count }) skipped"
+        }) {
+            try KitCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: KitCSVImporter.ImportError.empty))
+        }
     }
 
     /// A BenchBook paint export.
     func paints(from url: URL) throws -> PaintCSVImporter.Summary {
-        try PaintCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: PaintCSVImporter.ImportError.empty))
+        try LoggedOperation.run("Import paints CSV", .catalogueImport, details: { summary in
+            "\(summary.added) added, \(summary.updated) updated, \(summary.unchanged) unchanged, " +
+                "\(summary.repeated) repeated, \(summary.problems.count) problems"
+        }) {
+            try PaintCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: PaintCSVImporter.ImportError.empty))
+        }
     }
 
     /// A Scalemates paint stash export: marks those paints owned.
     func scalematesPaints(from url: URL) throws -> ScalematesPaintImporter.Summary {
-        try ScalematesPaintImporter(context: context).importCSV(try Self.readText(at: url, empty: PaintCSVImporter.ImportError.empty))
+        try LoggedOperation.run("Import Scalemates paints", .catalogueImport, details: { summary in
+            "\(summary.markedOwned) marked owned, \(summary.added) added, \(summary.alreadyOwned) already owned, " +
+                "\(summary.sameRows) repeated, \(summary.problems.count) problems"
+        }) {
+            try ScalematesPaintImporter(context: context).importCSV(try Self.readText(at: url, empty: PaintCSVImporter.ImportError.empty))
+        }
     }
 
     /// The import's outcome or its error, ready for an alert.

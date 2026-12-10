@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// Adds a project file's project to the library, merging with what's there:
@@ -39,13 +40,19 @@ struct ProjectImporter {
     }
 
     func importProject(_ file: ProjectFile, mode: Mode) throws -> Summary {
-        let run = try ImportRun(importer: self, file: file, mode: mode)
-        do {
-            return try run.perform()
-        } catch {
-            context.rollback()
-            run.removeCopiedFiles()
-            throw error
+        try LoggedOperation.run("Import project", .transfer, details: { summary in
+            "\(mode), \(summary.paintsAdded) paints added, \(summary.paintsMatched) matched, " +
+                "\(summary.tagsAdded) tags added, \(summary.kitsAdded) kits added, \(summary.kitsMatched) matched, " +
+                "\(summary.kitsInOtherProjects.count) in other projects"
+        }) {
+            let run = try ImportRun(importer: self, file: file, mode: mode)
+            do {
+                return try run.perform()
+            } catch {
+                context.rollback()
+                run.removeCopiedFiles()
+                throw error
+            }
         }
     }
 

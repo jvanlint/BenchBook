@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import OSLog
 import Observation
 import SwiftData
 
@@ -114,9 +115,12 @@ final class CaptureCoordinator {
                   envelope.version <= CaptureEnvelope.currentVersion
             else {
                 // Not readable yet, or from a newer version; leave it for later.
+                Logger.capture.notice("Inbox: left a capture for later (not readable yet, or from a newer version)")
                 continue
             }
+            let operation = LoggedOperation("Import capture", .capture)
             let envelopeOutcomes = await importEnvelope(envelope, in: folder)
+            operation.finish(Self.describe(envelope, envelopeOutcomes))
             // Every item is now a durable Reference, a duplicate or a reported failure.
             try? FileManager.default.removeItem(at: folder)
             importedAny = true
@@ -133,6 +137,23 @@ final class CaptureCoordinator {
         if importedAny {
             finish(outcomes, skipped: [])
         }
+    }
+
+    /// The envelope's id and source, and what became of its items, for the log.
+    private static func describe(_ envelope: CaptureEnvelope, _ outcomes: [CaptureOutcome]) -> String {
+        var added = 0, duplicates = 0, failures: [String] = []
+        for outcome in outcomes {
+            switch outcome {
+            case .added: added += 1
+            case .duplicate: duplicates += 1
+            case .failed(_, let error):
+                let nsError = error as NSError
+                failures.append("\(nsError.domain) \(nsError.code)")
+            }
+        }
+        let kind = envelope.amends == nil ? "\(envelope.items.count) items" : "amending \(envelope.amends?.count ?? 0) references"
+        return "\(envelope.id.uuidString) from \(envelope.source?.rawValue ?? "an older version"), \(kind): \(added) added, " +
+            "\(duplicates) duplicates, \(failures.count) failed \(failures.joined(separator: ", "))"
     }
 
     /// Imports or amends one envelope and, for Safari, writes its result.
@@ -190,6 +211,7 @@ final class CaptureCoordinator {
             return .success(changed.map(CaptureOutcome.added) + duplicates)
         } catch {
             context.rollback()
+            LoggedOperation("Amend capture", .capture).fail(error)
             return .failure(error)
         }
     }

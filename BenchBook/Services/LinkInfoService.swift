@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import OSLog
 import Observation
 import SwiftData
 
@@ -51,6 +52,7 @@ final class LinkInfoService {
     func fetch(_ references: [Reference]) -> Task<Void, Never>? {
         let links = references.filter { $0.kind == .videoLink || $0.kind == .webpage }
         guard !links.isEmpty, fetchesAutomatically() else { return nil }
+        Logger.network.notice("Fetching details for \(links.count, privacy: .public) links")
         return Task {
             for reference in links {
                 await refresh(reference)
@@ -106,8 +108,10 @@ final class LinkInfoService {
         markTried: () -> Void
     ) async {
         let id = reference.id
+        let kind = reference.kindRaw
         inProgress.insert(id)
         defer { inProgress.remove(id) }
+        let operation = LoggedOperation("Fetch link details", .network)
 
         // At default priority: it's background work, and previews are
         // decoded with ImageIO, which runs at default priority (see
@@ -121,6 +125,13 @@ final class LinkInfoService {
 
         // The Reference may have been deleted while waiting.
         guard reference.modelContext != nil, !reference.isDeleted else { return }
+
+        switch result {
+        case .success:
+            operation.finish("\(kind) \(id.uuidString)")
+        case .failure(let error):
+            operation.fail(error)
+        }
 
         switch result {
         case .success(let info):

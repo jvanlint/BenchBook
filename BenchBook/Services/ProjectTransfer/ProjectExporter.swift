@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import OSLog
 import SwiftData
 
 /// Exports one project as a .benchbookproject file: manifest.json,
@@ -17,6 +18,12 @@ struct ProjectExporter {
 
     /// Kit prices and paint ownership are left out unless `includePersonalDetails`.
     func package(_ project: Project, includePersonalDetails: Bool, appVersion: String, schemaVersion: String) throws -> Package {
+        try LoggedOperation.run("Gather project for export", .transfer, details: { "\($0.files.count) files besides the records, \($0.manifest.logDescription)" }) {
+            try gather(project, includePersonalDetails: includePersonalDetails, appVersion: appVersion, schemaVersion: schemaVersion)
+        }
+    }
+
+    private func gather(_ project: Project, includePersonalDetails: Bool, appVersion: String, schemaVersion: String) throws -> Package {
         let run = ExportRun(project: project, library: library, includePersonalDetails: includePersonalDetails,
                             schemaVersion: schemaVersion)
         run.addProject()
@@ -33,6 +40,12 @@ struct ProjectExporter {
 
     /// Writes the file. Off the main actor: it reads every file twice.
     nonisolated static func write(_ package: Package, to destination: URL) throws {
+        try LoggedOperation.run("Write project file", .transfer, details: { _ in "\(package.files.count + 1) files" }) {
+            try writeFile(package, to: destination)
+        }
+    }
+
+    private nonisolated static func writeFile(_ package: Package, to destination: URL) throws {
         let json = try LibraryRecords.encoder().encode(package.records)
         var manifest = package.manifest
         manifest.files = [BackupManifest.File(path: "library.json", size: Int64(json.count), sha256: sha256(json))]

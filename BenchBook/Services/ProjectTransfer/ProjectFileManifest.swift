@@ -30,6 +30,13 @@ nonisolated struct ProjectFileManifest: Codable, Equatable, Sendable {
     var includesPersonalDetails: Bool
     var counts: Counts
     var files: [BackupManifest.File]
+
+    /// Counts and versions for the log.
+    var logDescription: String {
+        "schema \(schemaVersion), app \(appVersion) on \(platform), " +
+            "\(counts.references) references, \(counts.buildPhotos) build photos, \(counts.paints) paints, " +
+            "\(counts.aftermarketItems) aftermarket parts, \(counts.kits) kits, personal details \(includesPersonalDetails)"
+    }
 }
 
 nonisolated enum ProjectFileError: LocalizedError, Equatable {

@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import OSLog
 import Observation
 
 /// Reads the shared items, then hands them to BenchBook through the App Group inbox.
@@ -48,6 +49,7 @@ final class ShareModel {
         selectedProjectID = projects.contains { $0.id == active } ? active : projects.first?.id
 
         guard let inbox, let folder = try? inbox.makeStagingFolder() else {
+            Logger.extension.error("Share: the App Group inbox isn't available")
             state = .failed(String(localized: "BenchBook's shared folder isn't available. Open BenchBook once, then try again."))
             return
         }
@@ -63,6 +65,7 @@ final class ShareModel {
             items += result.items
             skipped += result.skipped
         }
+        Logger.extension.notice("Share: \(self.items.count, privacy: .public) items read, \(self.skipped.count, privacy: .public) skipped")
         state = items.isEmpty ? .nothingToAdd : .ready
     }
 
@@ -92,9 +95,15 @@ final class ShareModel {
         do {
             try inbox.commit(envelope, stagingFolder: folder)
         } catch {
+            let nsError = error as NSError
+            Logger.extension.error("""
+                Share: couldn't send capture \(envelope.id, privacy: .public): \
+                \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public)
+                """)
             state = .failed(error.localizedDescription)
             return
         }
+        Logger.extension.notice("Capture \(envelope.id, privacy: .public) sent from the Share menu: \(envelope.items.count, privacy: .public) items")
         stagingFolder = nil
         directory?.activeProjectID = projectID
         launchBenchBookInBackground()

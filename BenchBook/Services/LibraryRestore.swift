@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import OSLog
 import SwiftData
 
 /// Restoring replaces the open library, so it happens in two parts: the
@@ -25,17 +26,19 @@ enum LibraryRestore {
     /// Unpacks a backup next to the library and checks that its files are
     /// intact and that this BenchBook can open its database. Returns what it holds.
     static func prepare(_ archive: URL, for location: LibraryLocation) async throws -> BackupManifest {
-        let staging = stagingURL(for: location)
-        try? FileManager.default.removeItem(at: staging)
-        do {
-            let manifest = try await BlockingWork.run {
-                try LibraryBackup.unpack(archive, into: staging)
-            }
-            try checkOpens(staging.appending(path: LibraryBackup.storeName), manifest: manifest)
-            return manifest
-        } catch {
+        try await LoggedOperation.run("Prepare restore", .restore, details: LibraryBackup.describe) {
+            let staging = stagingURL(for: location)
             try? FileManager.default.removeItem(at: staging)
-            throw error
+            do {
+                let manifest = try await BlockingWork.run {
+                    try LibraryBackup.unpack(archive, into: staging)
+                }
+                try checkOpens(staging.appending(path: LibraryBackup.storeName), manifest: manifest)
+                return manifest
+            } catch {
+                try? FileManager.default.removeItem(at: staging)
+                throw error
+            }
         }
     }
 
@@ -61,10 +64,12 @@ enum LibraryRestore {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         try encoder.encode(pending).write(to: pendingURL(for: location))
+        Logger.restore.notice("Restore scheduled for the next launch, by process \(pending.processID, privacy: .public)")
     }
 
     /// Forgets a prepared backup that won't be restored.
     static func discard(for location: LibraryLocation) {
+        Logger.restore.notice("Prepared restore discarded")
         try? FileManager.default.removeItem(at: stagingURL(for: location))
     }
 
@@ -78,6 +83,7 @@ enum LibraryRestore {
         // The new BenchBook waits for this one to quit before it finishes
         // launching, so don't wait for it to report back before quitting.
         let relaunch = Relaunch(onFailure: onFailure)
+        Logger.restore.notice("Relaunching to finish")
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
             Task { @MainActor in relaunch.finish(error) }
         }
@@ -101,6 +107,7 @@ enum LibraryRestore {
             guard !isFinished else { return }
             isFinished = true
             if let error {
+                Logger.restore.error("Relaunch failed: \((error as NSError).domain, privacy: .public) \((error as NSError).code, privacy: .public)")
                 onFailure(error)
             } else {
                 NSApp.terminate(nil)
@@ -121,20 +128,25 @@ enum LibraryRestore {
               let pending = try? decoder.decode(Pending.self, from: data)
         else {
             // Unpacked but never confirmed, e.g. BenchBook quit while asking.
+            Logger.restore.notice("Removed a prepared restore that was never confirmed")
             try? fileManager.removeItem(at: staging)
             return nil
         }
 
         // Never swap under a BenchBook that still has the library open; try again next launch.
+        let operation = LoggedOperation("Finish restore", .restore)
         guard waitForExit(of: pending.processID) else {
+            operation.fail(RestoreError(message: "Process \(pending.processID) is still running"))
             return .failed(String(localized: "Another BenchBook was still open, so the backup hasn't been restored yet. Quit BenchBook and open it again to finish."))
         }
         defer { try? fileManager.removeItem(at: staging) }
         let previous = previousLibraryURL(for: location, on: .now)
         do {
             try LibraryBackup.swap(location, withUnpacked: staging, keepingCurrentIn: previous)
+            operation.finish()
             return .restored(backupDate: pending.backupDate, previous: previous)
         } catch {
+            operation.fail(error)
             // Only if the undo left it empty; otherwise it holds the library.
             if (try? fileManager.contentsOfDirectory(atPath: previous.path))?.isEmpty == true {
                 try? fileManager.removeItem(at: previous)

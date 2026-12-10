@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 enum PersistenceController {
@@ -20,11 +21,22 @@ enum PersistenceController {
     /// needs upgrading is copied first (`LibraryUpgradeCopy`).
     static func makeContainer() throws -> ModelContainer {
         let configuration = defaultConfiguration
+        let version = CurrentSchema.versionIdentifier
+        let versionText = "\(version.major).\(version.minor).\(version.patch)"
         if !configuration.isStoredInMemoryOnly {
-            try LibraryUpgradeCopy.makeIfNeeded(storeURL: configuration.url, models: CurrentSchema.models,
-                                                version: CurrentSchema.versionIdentifier)
+            do {
+                if let copy = try LibraryUpgradeCopy.makeIfNeeded(storeURL: configuration.url, models: CurrentSchema.models,
+                                                                  version: version) {
+                    Logger.migration.notice("Upgrading the library to schema \(versionText, privacy: .public); copy kept as \(copy.lastPathComponent, privacy: .public)")
+                }
+            } catch {
+                LoggedOperation("Copy the library before upgrading", .migration).fail(error)
+                throw error
+            }
         }
-        return try makeContainer(configuration: configuration)
+        return try LoggedOperation.run("Open library", .migration, details: { _ in "schema \(versionText)" }) {
+            try makeContainer(configuration: configuration)
+        }
     }
 
     static func makeContainer(configuration: ModelConfiguration) throws -> ModelContainer {

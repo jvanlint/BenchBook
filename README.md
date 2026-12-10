@@ -298,6 +298,34 @@ After a webpage link is saved, BenchBook reads the page's header for the details
 
 After a YouTube or Vimeo link is saved, BenchBook fetches its poster image, title, channel, length, publish date and description from the sites' public pages (oEmbed, plus the YouTube watch page). No account or API key is needed, and the video itself is never downloaded. Saving never waits for this: links saved while offline get their details the next time BenchBook launches, and right-clicking a video offers Refresh Video Details. A title the user typed is kept; a browser page title such as "… - YouTube" is replaced. Video details and webpage previews are the only network access the app makes on its own (`com.apple.security.network.client`), and Settings can turn them off.
 
+## Logs and reporting a problem
+
+BenchBook writes what it does to the macOS log: each backup, verify, restore, library deletion, upgrade, project export and import, CSV import, paint list download, capture from the Share menu or Safari, link preview and update check, with when it started, how long it took, and the error code if it failed. Counts, versions and error codes are visible to anyone reading the log. File names, project names, addresses, notes and error messages are marked private, so macOS shows them as `<private>`.
+
+To send a log with a problem report, run this in Terminal soon after the problem happens, then attach `BenchBook.log` from the desktop:
+
+```sh
+log show --last 1h --info --predicate 'subsystem BEGINSWITH "com.jasonvanlint.BenchBook"' > ~/Desktop/BenchBook.log
+```
+
+Change `1h` to cover when it happened, such as `1d`. Restores and library deletions finish at the next launch, so cover both launches. The same entries are in the Console app: start streaming, search for `com.jasonvanlint.BenchBook`, then reproduce the problem. Avoid `sudo log collect` unless asked: it gathers every app's log.
+
+| Category | What it covers |
+|---|---|
+| `backup`, `restore` | Backing up, verifying, preparing and finishing a restore |
+| `library` | Deleting the library, and a library that won't open |
+| `migration` | The copy before an upgrade, each upgrade step, and opening the library |
+| `transfer` | Project export and import |
+| `import` | Kit and paint CSVs, Scalemates paints and paint lists |
+| `capture` | Drops and the capture inbox, with each capture's id |
+| `extension` | The Share and Safari extensions (subsystems `.Share` and `.Safari`), with the same capture id |
+| `network` | Link previews and video details |
+| `updates` | Sparkle's update checks |
+
+Backup, restore, import and upgrade steps are also signpost intervals, so Instruments' os_signpost track can time them.
+
+If BenchBook crashes, macOS saves a report in `~/Library/Logs/DiagnosticReports` (Console › Crash Reports) named `BenchBook-<date>.ips`; attach that too.
+
 ## Licence
 
 BenchBook is released under the [MIT Licence](LICENSE).
