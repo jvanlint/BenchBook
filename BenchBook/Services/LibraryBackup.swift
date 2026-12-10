@@ -1,4 +1,5 @@
 import AppleArchive
+import BenchBookCore
 import CryptoKit
 import Foundation
 import OSLog

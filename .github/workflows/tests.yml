@@ -55,6 +55,18 @@ jobs:
             | grep -E '^(􀢄|✘)|Test run with|:[0-9]+:[0-9]+: error:|^xcodebuild: error:|\*\* (TEST|BUILD) (SUCCEEDED|FAILED)'
           # The full log is kept as an artefact when tests fail.
 
+      - name: Build the shared package for iOS
+        # BenchBookKit is shared with a future iPhone and iPad app (#81), so
+        # it mustn't use AppKit. Building it for iOS checks that on every push.
+        working-directory: Packages/BenchBookKit
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -scheme BenchBookKit \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            | grep -E ':[0-9]+:[0-9]+: error:|^xcodebuild: error:|\*\* BUILD (SUCCEEDED|FAILED)'
+
       - name: Coverage summary
         if: ${{ !cancelled() && hashFiles('TestResults.xcresult/Info.plist') != '' }}
         run: |

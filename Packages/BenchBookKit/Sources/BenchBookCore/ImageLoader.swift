@@ -2,26 +2,39 @@ import Foundation
 import ImageIO
 
 /// Facts about an original image, read from the file's own metadata.
-nonisolated struct ImageMetadata: Equatable, Sendable {
+public nonisolated struct ImageMetadata: Equatable, Sendable {
     /// Upright size of the original, after applying its orientation.
-    var pixelWidth: Int
-    var pixelHeight: Int
-    var colorModel: String?
-    var colorProfile: String?
-    var bitsPerComponent: Int?
-    var dpi: Int?
-    var hasAlpha = false
-    var cameraMake: String?
-    var cameraModel: String?
-    var lensModel: String?
-    var dateTaken: Date?
+    public var pixelWidth: Int
+    public var pixelHeight: Int
+    public var colorModel: String?
+    public var colorProfile: String?
+    public var bitsPerComponent: Int?
+    public var dpi: Int?
+    public var hasAlpha = false
+    public var cameraMake: String?
+    public var cameraModel: String?
+    public var lensModel: String?
+    public var dateTaken: Date?
 
-    var megapixels: Double {
+    public init(pixelWidth: Int, pixelHeight: Int, colorModel: String? = nil, colorProfile: String? = nil, bitsPerComponent: Int? = nil, dpi: Int? = nil, cameraMake: String? = nil, cameraModel: String? = nil, lensModel: String? = nil, dateTaken: Date? = nil) {
+        self.pixelWidth = pixelWidth
+        self.pixelHeight = pixelHeight
+        self.colorModel = colorModel
+        self.colorProfile = colorProfile
+        self.bitsPerComponent = bitsPerComponent
+        self.dpi = dpi
+        self.cameraMake = cameraMake
+        self.cameraModel = cameraModel
+        self.lensModel = lensModel
+        self.dateTaken = dateTaken
+    }
+
+    public var megapixels: Double {
         Double(pixelWidth * pixelHeight) / 1_000_000
     }
 
     /// e.g. "Canon EOS R5"; avoids repeating the make when the model includes it.
-    var camera: String? {
+    public var camera: String? {
         switch (cameraMake?.trimmingCharacters(in: .whitespaces), cameraModel?.trimmingCharacters(in: .whitespaces)) {
         case let (make?, model?) where model.lowercased().hasPrefix(make.lowercased()): model
         case let (make?, model?): "\(make) \(model)"
@@ -32,7 +45,7 @@ nonisolated struct ImageMetadata: Equatable, Sendable {
     }
 
     /// Reads ImageIO properties for one image.
-    init?(properties: [CFString: Any]) {
+    public init?(properties: [CFString: Any]) {
         guard let width = properties[kCGImagePropertyPixelWidth] as? Int,
               let height = properties[kCGImagePropertyPixelHeight] as? Int
         else { return nil }
@@ -58,7 +71,7 @@ nonisolated struct ImageMetadata: Equatable, Sendable {
     }
 
     /// EXIF dates look like "2015:07:18 14:32:05" with no time zone.
-    static func parseExifDate(_ text: String) -> Date? {
+    public static func parseExifDate(_ text: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
@@ -68,35 +81,40 @@ nonisolated struct ImageMetadata: Equatable, Sendable {
 
 /// Decodes an original image for the viewer, upright according to its
 /// orientation metadata. The file on disk is never changed.
-nonisolated enum ImageLoader {
+public nonisolated enum ImageLoader {
     /// The largest side a GPU texture reliably supports. Bigger images are
     /// shown scaled to this; notes are stored as fractions, so they still line up.
-    static let maxDisplaySide = 16_384
+    public static let maxDisplaySide = 16_384
 
     /// ImageIO decodes on its own threads at default priority, so images
     /// are decoded at that priority too. Higher, and the thread waiting on
     /// ImageIO's is a priority inversion, which Xcode reports.
-    static let decodePriority = TaskPriority.medium
+    public static let decodePriority = TaskPriority.medium
 
-    struct Loaded: Sendable {
-        let image: CGImage
-        let metadata: ImageMetadata
+    public struct Loaded: Sendable {
+        public let image: CGImage
+        public let metadata: ImageMetadata
+
+        public init(image: CGImage, metadata: ImageMetadata) {
+            self.image = image
+            self.metadata = metadata
+        }
 
         /// True when the image is shown smaller than the original.
-        var isDownscaled: Bool {
+        public var isDownscaled: Bool {
             image.width < metadata.pixelWidth || image.height < metadata.pixelHeight
         }
     }
 
-    enum LoadError: LocalizedError {
+    public enum LoadError: LocalizedError {
         case unreadable
 
-        var errorDescription: String? {
+        public var errorDescription: String? {
             String(localized: "This image couldn't be opened. The saved copy may be damaged.")
         }
     }
 
-    static func load(_ url: URL) throws -> Loaded {
+    public static func load(_ url: URL) throws -> Loaded {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let metadata = ImageMetadata(properties: properties)

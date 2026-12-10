@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		000000000000000131000000 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000132000000 /* Sparkle */; };
+		000000000000000134000000 /* BenchBookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000133000000 /* BenchBookCore */; };
+		000000000000000334000000 /* BenchBookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000333000000 /* BenchBookCore */; };
+		000000000000000434000000 /* BenchBookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000433000000 /* BenchBookCore */; };
 		000000000000000151000000 /* BenchBookShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000122 /* BenchBookShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		000000000000000152000000 /* BenchBookSafari.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000123 /* BenchBookSafari.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -94,11 +97,6 @@
 			path = BenchBookTests;
 			sourceTree = "<group>";
 		};
-		000000000000000000000012 /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Shared;
-			sourceTree = "<group>";
-		};
 		000000000000000000000013 /* BenchBookShare */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -127,6 +125,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				000000000000000131000000 /* Sparkle in Frameworks */,
+				000000000000000134000000 /* BenchBookCore in Frameworks */,
 			);
 		};
 		000000000000000230000000 /* Frameworks */ = {
@@ -137,11 +136,13 @@
 		000000000000000330000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				000000000000000334000000 /* BenchBookCore in Frameworks */,
 			);
 		};
 		000000000000000430000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				000000000000000434000000 /* BenchBookCore in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -152,7 +153,6 @@
 			children = (
 				000000000000000000000010 /* BenchBook */,
 				000000000000000000000011 /* BenchBookTests */,
-				000000000000000000000012 /* Shared */,
 				000000000000000000000013 /* BenchBookShare */,
 				000000000000000000000017 /* BenchBookSafari */,
 				000000000000000000000018 /* WebExtension */,
@@ -191,11 +191,11 @@
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* BenchBook */,
-				000000000000000000000012 /* Shared */,
 			);
 			name = BenchBook;
 			packageProductDependencies = (
 				000000000000000132000000 /* Sparkle */,
+				000000000000000133000000 /* BenchBookCore */,
 			);
 			productName = BenchBook;
 			productReference = 000000000000000000000120 /* BenchBook.app */;
@@ -233,10 +233,12 @@
 			buildRules = (
 			);
 			fileSystemSynchronizedGroups = (
-				000000000000000000000012 /* Shared */,
 				000000000000000000000013 /* BenchBookShare */,
 			);
 			name = BenchBookShare;
+			packageProductDependencies = (
+				000000000000000333000000 /* BenchBookCore */,
+			);
 			productName = BenchBookShare;
 			productReference = 000000000000000000000122 /* BenchBookShare.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -252,11 +254,13 @@
 			buildRules = (
 			);
 			fileSystemSynchronizedGroups = (
-				000000000000000000000012 /* Shared */,
 				000000000000000000000017 /* BenchBookSafari */,
 				000000000000000000000018 /* WebExtension */,
 			);
 			name = BenchBookSafari;
+			packageProductDependencies = (
+				000000000000000433000000 /* BenchBookCore */,
+			);
 			productName = BenchBookSafari;
 			productReference = 000000000000000000000123 /* BenchBookSafari.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -296,6 +300,7 @@
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */,
 				000000000000000020000000 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 90;
@@ -767,6 +772,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/BenchBookKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		000000000000000020000000 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -783,6 +795,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000020000000 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		000000000000000133000000 /* BenchBookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookCore;
+		};
+		000000000000000333000000 /* BenchBookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookCore;
+		};
+		000000000000000433000000 /* BenchBookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

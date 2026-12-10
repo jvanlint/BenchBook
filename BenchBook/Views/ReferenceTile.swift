@@ -1,3 +1,4 @@
+import BenchBookCore
 import SwiftUI
 
 /// How a gallery tile shows that it's selected, as in Finder: every

@@ -1,10 +1,10 @@
 import Foundation
 
 /// Tag text rules shared by every place tags are entered.
-nonisolated enum TagNames {
+public nonisolated enum TagNames {
     /// Splits "wheel well, Cockpit ,  decals" into display names,
     /// dropping blanks and case-insensitive duplicates.
-    static func parse(_ text: String) -> [String] {
+    public static func parse(_ text: String) -> [String] {
         var seen = Set<String>()
         return text
             .split(separator: ",")
@@ -12,7 +12,7 @@ nonisolated enum TagNames {
             .filter { !$0.isEmpty && seen.insert(normalize($0)).inserted }
     }
 
-    static func normalize(_ name: String) -> String {
+    public static func normalize(_ name: String) -> String {
         collapseWhitespace(name).lowercased()
     }
 

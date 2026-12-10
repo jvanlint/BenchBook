@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// Where a build photo was taken in the build. Stored as `BuildPhoto.stageRaw`.

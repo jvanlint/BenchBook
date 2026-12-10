@@ -1,3 +1,4 @@
+import BenchBookCore
 import Combine
 import OSLog
 import Sparkle

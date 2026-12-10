@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// What an aftermarket part is. Stored as `AftermarketItem.typeRaw`; what

@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookCore
 import SwiftUI
 
 /// How paints are identified for duplicate checks: brand, range and code,

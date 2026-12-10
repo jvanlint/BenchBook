@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Foundation
 import ImageIO
 import OSLog
@@ -6,30 +10,40 @@ import UniformTypeIdentifiers
 
 /// Turns dragged, pasted or shared `NSItemProvider`s into captured items.
 /// Used by the app (drag and drop, paste) and by the Share extension.
-nonisolated struct ItemProviderReader {
+public nonisolated struct ItemProviderReader {
 
-    struct Result {
-        var items: [CapturedItem] = []
+    public struct Result {
+        public var items: [CapturedItem] = []
         /// Names of things that were offered but can't be saved.
-        var skipped: [String] = []
+        public var skipped: [String] = []
+
+        public init(items: [CapturedItem] = [], skipped: [String] = []) {
+            self.items = items
+            self.skipped = skipped
+        }
     }
 
     /// File types worth copying, best first. The app re-checks contents on import.
-    static let fileTypes: [UTType] = [
+    public static let fileTypes: [UTType] = [
         .pdf, .jpeg, .png, .webP, .heic,
         UTType("net.daringfireball.markdown") ?? .plainText,
     ]
 
     /// Where files delivered as data or promises are written.
-    let fileDirectory: URL
+    public let fileDirectory: URL
     /// The Share extension must copy shared files, because its access ends
     /// when the sheet closes. The app imports dropped files directly.
-    let copiesFileURLs: Bool
+    public let copiesFileURLs: Bool
+
+    public init(fileDirectory: URL, copiesFileURLs: Bool) {
+        self.fileDirectory = fileDirectory
+        self.copiesFileURLs = copiesFileURLs
+    }
 
     /// Reads one shared `NSExtensionItem`. Apps use its content text for
     /// either the page title or the selected text, so that's decided from
     /// what else is attached.
-    func read(attachments: [NSItemProvider], title: String?, contentText: String?) async -> Result {
+    public func read(attachments: [NSItemProvider], title: String?, contentText: String?) async -> Result {
         Logger.capture.notice("Shared item offering: \(attachments.map(\.registeredTypeIdentifiers), privacy: .public)")
         let (providers, title) = Self.sharedProviders(attachments: attachments, title: title, contentText: contentText)
         return await read(providers, title: title)
@@ -39,7 +53,7 @@ nonisolated struct ItemProviderReader {
     /// - Content text with text already attached is the same selection again.
     /// - A single line shared with a link or file, and no title, is the title.
     /// - Otherwise it's the text being shared.
-    static func sharedProviders(attachments: [NSItemProvider], title: String?,
+    public static func sharedProviders(attachments: [NSItemProvider], title: String?,
                                 contentText: String?) -> (providers: [NSItemProvider], title: String?) {
         let title = title.flatMap(singleLine)
         guard let content = contentText, !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -58,7 +72,7 @@ nonisolated struct ItemProviderReader {
     }
 
     /// Types a selection of text arrives as, plainest first.
-    static let textTypes: [UTType] = [.plainText, .rtf, .rtfd, .flatRTFD, .html]
+    public static let textTypes: [UTType] = [.plainText, .rtf, .rtfd, .flatRTFD, .html]
 
     private static func carriesText(_ provider: NSItemProvider) -> Bool {
         textTypes.contains { provider.hasItemConformingToTypeIdentifier($0.identifier) }
@@ -73,7 +87,7 @@ nonisolated struct ItemProviderReader {
 
     /// Reads one group of providers, such as one `NSExtensionItem` or one
     /// drop. `title` is a page title supplied alongside, if any.
-    func read(_ providers: [NSItemProvider], title: String? = nil) async -> Result {
+    public func read(_ providers: [NSItemProvider], title: String? = nil) async -> Result {
         var result = Result()
         var links: [(URL, String?)] = []
         var texts: [String] = []
@@ -151,7 +165,7 @@ nonisolated struct ItemProviderReader {
     }
 
     /// True when ImageIO can read an image from the file.
-    static func isReadableImage(_ url: URL) -> Bool {
+    public static func isReadableImage(_ url: URL) -> Bool {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               CGImageSourceGetType(source) != nil, CGImageSourceGetCount(source) > 0
         else { return false }
@@ -159,7 +173,7 @@ nonisolated struct ItemProviderReader {
     }
 
     /// A trimmed string that is exactly one http(s) link, if it is one.
-    static func singleWebURL(in text: String) -> URL? {
+    public static func singleWebURL(in text: String) -> URL? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.contains(where: \.isWhitespace),
               let url = URL(string: trimmed),
@@ -260,7 +274,7 @@ nonisolated struct ItemProviderReader {
                     continuation.resume(returning: data)
                 }
             }
-            guard let data, let png = NSBitmapImageRep(data: data)?.representation(using: .png, properties: [:]) else {
+            guard let data, let png = Self.png(from: data) else {
                 continue
             }
             let destination = uniqueDestination(extension: "png")
@@ -269,5 +283,14 @@ nonisolated struct ItemProviderReader {
             }
         }
         return nil
+    }
+
+    /// The image re-encoded as PNG, without loss.
+    private static func png(from data: Data) -> Data? {
+        #if canImport(AppKit)
+        NSBitmapImageRep(data: data)?.representation(using: .png, properties: [:])
+        #else
+        UIImage(data: data)?.pngData()
+        #endif
     }
 }

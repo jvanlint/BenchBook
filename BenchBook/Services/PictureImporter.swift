@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// Copies a picture the user chose, such as box art or a photo of a part,

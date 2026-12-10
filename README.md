@@ -50,13 +50,15 @@ Why macOS 15: everything used now (SwiftData, `VersionedSchema`, `ContentUnavail
 ```text
 BenchBook/
   App/        App entry point, menu commands, LibraryEnvironment (shared services)
-  Models/     SwiftData schemas (V1, the 1.0 baseline, to V7), migration plan, display helpers
+  Models/     SwiftData schemas (V1, the 1.0 baseline, to V8), migration plan, display helpers
   Services/   Store setup, Project/Reference services, import, file checks,
               asset library, thumbnails, Share inbox
   Views/      Sidebar, workspace, references gallery, editors,
               ImageViewer/ (viewer and comparison windows, zoomable canvas, notes panel),
               PDFViewer/ (viewer window, markup canvas and panel, export)
-Shared/       Code compiled into the app and both extensions (capture inbox, results, Safari messages)
+Packages/BenchBookKit/  Code shared with the extensions and a future iPhone and iPad app (#81), with no AppKit:
+              BenchBookCore holds the library and project file records, ZIP reading and writing,
+              the capture inbox, results and Safari messages, web page and video details, and logging
 BenchBookShare/  The Share extension (share sheet UI)
 BenchBookSafari/ The Safari extension's native part, which answers the web code's messages
 WebExtension/    The Safari extension's web code: menus, notice, toolbar panel, downloads
@@ -71,9 +73,10 @@ Rules:
 - Views edit a `ProjectDraft` and hand it to `ProjectService`. The service validates the draft, normalises blank optional text to `nil`, updates `updatedAt` and saves explicitly.
 - Every capture path goes through `ReferenceImporter`. It checks file contents (not names), copies the original byte-for-byte into the asset library, then saves the Reference. Within a Project, an identical file is reported as already saved instead of being added twice.
 - The Share and Safari extensions never write to the library. Each leaves an envelope (files plus JSON) in the App Group inbox, and `CaptureCoordinator` imports it when BenchBook is running. The extension starts BenchBook in the background after sending. For Safari envelopes, BenchBook writes a result to `Results/` in the App Group, which the Safari extension waits for (up to 5 seconds) to show in the page. The App Group also holds the Project list, the active Project and tag names.
-- `SafariCaptureService` (in `Shared/`) checks every message from the Safari extension before anything is written. Files arrive in base64 chunks into a staging folder, so large PDFs don't need one huge message.
-- Schemas are versioned (`BenchBookSchemaV1` to `BenchBookSchemaV7`, `BenchBookMigrationPlan`). `BenchBookSchemaV1` is the model 1.0 shipped with; `BenchBookSchemaV7` is the current one, which adds aftermarket materials (#50). Add a new schema and stage for each model change; never edit one that has shipped.
+- `SafariCaptureService` (in `BenchBookCore`) checks every message from the Safari extension before anything is written. Files arrive in base64 chunks into a staging folder, so large PDFs don't need one huge message.
+- Schemas are versioned (`BenchBookSchemaV1` to `BenchBookSchemaV8`, `BenchBookMigrationPlan`). `BenchBookSchemaV1` is the model 1.0 shipped with; `BenchBookSchemaV8` is the current one, which adds entry sheets (#56). Add a new schema and stage for each model change; never edit one that has shipped.
 - Image notes and PDF markups are both `Markup` records. An image's are notes only, with boxes in fractions of the image from its top-left corner; a PDF's are in page points from the bottom left.
+- Code in `Packages/BenchBookKit` builds for macOS and iOS, so it can't use AppKit; CI builds it for iOS on every push. Anything another module uses is `public`, including an explicit `public init` for structs, since Swift's own memberwise initialiser is never public.
 - If the store fails to open, the app shows an error and leaves the store alone. It never deletes or resets it.
 
 Storage, inside `~/Library/Containers/com.jasonvanlint.BenchBook/Data/Library/Application Support/`:
@@ -235,6 +238,12 @@ Paints → Export CSV… saves the whole catalogue (except mixes) in this format
 ```sh
 xcodebuild -project BenchBook.xcodeproj -scheme BenchBook -destination 'platform=macOS' test
 node --test WebExtensionTests
+```
+
+To check the shared package still builds for iPhone and iPad (CI does this too):
+
+```sh
+cd Packages/BenchBookKit && xcodebuild build -scheme BenchBookKit -destination 'generic/platform=iOS'
 ```
 
 To try the Safari extension from a Debug build, turn on Safari › Settings › Advanced › Show features for web developers, then Develop › Allow Unsigned Extensions (Safari turns this off again when it quits), and tick BenchBook in Safari › Settings › Extensions. Notarised release builds don't need this on Safari 18.4 or later.

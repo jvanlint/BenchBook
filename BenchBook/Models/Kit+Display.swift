@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// How far along one kit is. Stored as `Kit.statusRaw`.

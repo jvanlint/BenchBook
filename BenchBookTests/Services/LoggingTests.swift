@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 import OSLog
 import Testing

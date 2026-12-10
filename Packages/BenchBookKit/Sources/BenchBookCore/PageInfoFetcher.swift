@@ -3,43 +3,60 @@ import ImageIO
 import UniformTypeIdentifiers
 
 /// What a webpage says about itself for link previews. Any field can be missing.
-nonisolated struct PageInfo: Equatable, Sendable {
-    var title: String?
-    var siteName: String?
-    var description: String?
+public nonisolated struct PageInfo: Equatable, Sendable {
+    public var title: String?
+    public var siteName: String?
+    public var description: String?
     /// Preview images the page names (Open Graph, Twitter cards), best first.
-    var imageURLs: [URL] = []
+    public var imageURLs: [URL] = []
     /// The site's icons, best first. Used when there's no preview image.
-    var iconURLs: [URL] = []
+    public var iconURLs: [URL] = []
+
+    public init(title: String? = nil, siteName: String? = nil, description: String? = nil, imageURLs: [URL] = [], iconURLs: [URL] = []) {
+        self.title = title
+        self.siteName = siteName
+        self.description = description
+        self.imageURLs = imageURLs
+        self.iconURLs = iconURLs
+    }
 }
 
 /// A downloaded preview image, scaled down and ready to store.
-nonisolated struct PagePreviewImage: Equatable, Sendable {
-    var data: Data
+public nonisolated struct PagePreviewImage: Equatable, Sendable {
+    public var data: Data
     /// A site icon rather than a picture of the page's content.
-    var isIcon: Bool
+    public var isIcon: Bool
+
+    public init(data: Data, isIcon: Bool) {
+        self.data = data
+        self.isIcon = isIcon
+    }
 }
 
 /// Fetches a webpage's preview image, title, site name and description: the
 /// same details Messages and Safari use for link previews. Reads only the
 /// page's HTML header; never runs the page's scripts.
-nonisolated struct PageInfoFetcher: Sendable {
-    typealias Load = @Sendable (URLRequest, WebLoader.Rules) async throws -> (Data, URLResponse)
+public nonisolated struct PageInfoFetcher: Sendable {
+    public typealias Load = @Sendable (URLRequest, WebLoader.Rules) async throws -> (Data, URLResponse)
 
     /// Titles, site names and channel names are cut to this many characters.
-    static let maxTitleLength = 300
-    static let maxDescriptionLength = 2_000
+    public static let maxTitleLength = 300
+    public static let maxDescriptionLength = 2_000
     /// Preview images are stored no larger than this, on the longer side.
-    static let maxImagePixels = 960
-    static let maxIconPixels = 192
+    public static let maxImagePixels = 960
+    public static let maxIconPixels = 192
     /// Smaller images are usually tracking pixels or spacers.
-    static let minImagePixels = 100
+    public static let minImagePixels = 100
     /// Smaller icons look blurry scaled up in a tile.
-    static let minIconPixels = 64
+    public static let minIconPixels = 64
 
-    var load: Load = { request, rules in try await WebLoader().load(request, rules: rules) }
+    public var load: Load = { request, rules in try await WebLoader().load(request, rules: rules) }
 
-    func info(for url: URL) async throws -> PageInfo {
+    public init(load: @escaping Load = { request, rules in try await WebLoader().load(request, rules: rules) }) {
+        self.load = load
+    }
+
+    public func info(for url: URL) async throws -> PageInfo {
         let (data, response) = try await get(url, accept: "text/html,application/xhtml+xml,*/*;q=0.8", rules: .page)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 200
         switch status {
@@ -63,7 +80,7 @@ nonisolated struct PageInfoFetcher: Sendable {
     }
 
     /// The first preview image that downloads and decodes, else the first icon.
-    func previewImage(for info: PageInfo) async -> PagePreviewImage? {
+    public func previewImage(for info: PageInfo) async -> PagePreviewImage? {
         for url in info.imageURLs {
             if let data = await image(at: url, minPixels: Self.minImagePixels, maxPixels: Self.maxImagePixels) {
                 return PagePreviewImage(data: data, isIcon: false)
@@ -103,7 +120,7 @@ nonisolated struct PageInfoFetcher: Sendable {
     /// Decodes an image, picks its largest frame (icons often have several)
     /// and scales it down to `maxPixels`. JPEG, or PNG if it's transparent.
     /// Nil if it isn't an image or is smaller than `minPixels`.
-    static func scaledImage(_ data: Data, minPixels: Int, maxPixels: Int) -> Data? {
+    public static func scaledImage(_ data: Data, minPixels: Int, maxPixels: Int) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let count = CGImageSourceGetCount(source)
         guard count > 0 else { return nil }
@@ -135,7 +152,7 @@ nonisolated struct PageInfoFetcher: Sendable {
     // MARK: - Parsing
 
     /// Reads preview details from a page's HTML. Missing pieces stay nil.
-    static func parse(_ html: String, baseURL: URL) -> PageInfo {
+    public static func parse(_ html: String, baseURL: URL) -> PageInfo {
         // Everything needed is in the header; the body can hold misleading tags.
         let head = html.range(of: "</head>", options: .caseInsensitive).map { String(html[..<$0.lowerBound]) } ?? html
 
@@ -216,7 +233,7 @@ nonisolated struct PageInfoFetcher: Sendable {
     }
 
     /// Decodes named entities common in titles, plus numeric ones like &#8217;.
-    static func decodeEntities(_ text: String) -> String {
+    public static func decodeEntities(_ text: String) -> String {
         guard text.contains("&"), let regex = try? Regex(#"&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);"#) else { return text }
         let named: [String: String] = [
             "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " ",
@@ -239,7 +256,7 @@ nonisolated struct PageInfoFetcher: Sendable {
         text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
-    static func unique(_ urls: [URL]) -> [URL] {
+    public static func unique(_ urls: [URL]) -> [URL] {
         var seen = Set<URL>()
         return urls.filter { seen.insert($0).inserted }
     }

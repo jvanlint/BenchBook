@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookCore
 import Foundation
 import ImageIO
 import SwiftData

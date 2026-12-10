@@ -1,20 +1,26 @@
 import Foundation
 
 /// Recognises video links and their timestamps, and builds playback links.
-nonisolated enum VideoLink {
-    enum Provider: Equatable {
+public nonisolated enum VideoLink {
+    public enum Provider: Equatable, Sendable {
         case youtube
         case vimeo
     }
 
-    struct Parsed: Equatable {
-        var provider: Provider
-        var videoID: String
+    public struct Parsed: Equatable, Sendable {
+        public var provider: Provider
+        public var videoID: String
         /// Seconds from the start, when the link carries a timestamp.
-        var startSeconds: Double?
+        public var startSeconds: Double?
+
+        public init(provider: Provider, videoID: String, startSeconds: Double? = nil) {
+            self.provider = provider
+            self.videoID = videoID
+            self.startSeconds = startSeconds
+        }
     }
 
-    static func parse(_ url: URL) -> Parsed? {
+    public static func parse(_ url: URL) -> Parsed? {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let host = components.host?.lowercased()
         else { return nil }
@@ -49,7 +55,7 @@ nonisolated enum VideoLink {
     }
 
     /// Accepts "90", "90s", "1m30s", "1h2m3s" and "1:30" / "1:02:03".
-    static func parseTimestamp(_ value: String) -> Double? {
+    public static func parseTimestamp(_ value: String) -> Double? {
         let text = value.trimmingCharacters(in: .whitespaces).lowercased()
         guard !text.isEmpty else { return nil }
 
@@ -85,7 +91,7 @@ nonisolated enum VideoLink {
     }
 
     /// A link that opens the video at `seconds`. Unknown providers get the original link.
-    static func playbackURL(for sourceURL: URL, at seconds: Double) -> URL {
+    public static func playbackURL(for sourceURL: URL, at seconds: Double) -> URL {
         guard let parsed = parse(sourceURL) else { return sourceURL }
         let whole = max(0, Int(seconds.rounded(.down)))
         switch parsed.provider {
@@ -102,7 +108,7 @@ nonisolated enum VideoLink {
     }
 
     /// "0:45", "12:03" or "1:02:03".
-    static func format(seconds: Double) -> String {
+    public static func format(seconds: Double) -> String {
         let whole = max(0, Int(seconds.rounded(.down)))
         let hours = whole / 3600
         let minutes = (whole % 3600) / 60

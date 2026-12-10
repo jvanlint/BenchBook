@@ -2,22 +2,32 @@ import Foundation
 import ImageIO
 
 /// Public details about a video. Any field can be missing.
-nonisolated struct VideoInfo: Equatable, Sendable {
-    var title: String?
-    var channel: String?
-    var channelURL: URL?
-    var durationSeconds: Double?
-    var publishedAt: Date?
-    var description: String?
+public nonisolated struct VideoInfo: Equatable, Sendable {
+    public var title: String?
+    public var channel: String?
+    public var channelURL: URL?
+    public var durationSeconds: Double?
+    public var publishedAt: Date?
+    public var description: String?
     /// Poster images to try, best first.
-    var thumbnailURLs: [URL] = []
+    public var thumbnailURLs: [URL] = []
 
-    var isEmpty: Bool {
+    public init(title: String? = nil, channel: String? = nil, channelURL: URL? = nil, durationSeconds: Double? = nil, publishedAt: Date? = nil, description: String? = nil, thumbnailURLs: [URL] = []) {
+        self.title = title
+        self.channel = channel
+        self.channelURL = channelURL
+        self.durationSeconds = durationSeconds
+        self.publishedAt = publishedAt
+        self.description = description
+        self.thumbnailURLs = thumbnailURLs
+    }
+
+    public var isEmpty: Bool {
         title == nil && channel == nil && durationSeconds == nil && thumbnailURLs.isEmpty
     }
 }
 
-nonisolated enum LinkInfoError: Error, Equatable {
+public nonisolated enum LinkInfoError: Error, Equatable {
     /// The site says the video doesn't exist or is private. Not retried.
     case notFound
     /// Offline, timed out or a server error. Tried again later.
@@ -27,14 +37,18 @@ nonisolated enum LinkInfoError: Error, Equatable {
 /// Fetches a YouTube or Vimeo video's title, channel, poster image, length,
 /// publish date and description from the sites' public pages. No account
 /// or API key is needed. Never downloads the video itself.
-nonisolated struct VideoInfoFetcher: Sendable {
-    typealias Load = @Sendable (URLRequest, WebLoader.Rules) async throws -> (Data, URLResponse)
+public nonisolated struct VideoInfoFetcher: Sendable {
+    public typealias Load = @Sendable (URLRequest, WebLoader.Rules) async throws -> (Data, URLResponse)
 
-    static let maxDescriptionLength = 5_000
+    public static let maxDescriptionLength = 5_000
 
-    var load: Load = { request, rules in try await WebLoader().load(request, rules: rules) }
+    public var load: Load = { request, rules in try await WebLoader().load(request, rules: rules) }
 
-    func info(for video: VideoLink.Parsed) async throws -> VideoInfo {
+    public init(load: @escaping Load = { request, rules in try await WebLoader().load(request, rules: rules) }) {
+        self.load = load
+    }
+
+    public func info(for video: VideoLink.Parsed) async throws -> VideoInfo {
         switch video.provider {
         case .youtube: try await youTubeInfo(id: video.videoID)
         case .vimeo: try await vimeoInfo(id: video.videoID)
@@ -42,7 +56,7 @@ nonisolated struct VideoInfoFetcher: Sendable {
     }
 
     /// The first poster image that downloads and decodes.
-    func thumbnail(for info: VideoInfo) async -> Data? {
+    public func thumbnail(for info: VideoInfo) async -> Data? {
         for url in info.thumbnailURLs {
             guard let (data, status) = try? await get(url), status == 200,
                   let source = CGImageSourceCreateWithData(data as CFData, nil),
@@ -121,7 +135,7 @@ nonisolated struct VideoInfoFetcher: Sendable {
     // MARK: - Parsing
 
     /// Reads an oEmbed response (YouTube or Vimeo).
-    static func parseOEmbed(_ data: Data) -> VideoInfo? {
+    public static func parseOEmbed(_ data: Data) -> VideoInfo? {
         struct OEmbed: Decodable {
             var title: String?
             var author_name: String?
@@ -145,7 +159,7 @@ nonisolated struct VideoInfoFetcher: Sendable {
 
     /// Reads details from a YouTube watch page. Missing pieces stay nil, so
     /// a page layout change degrades quietly.
-    static func parseYouTubePage(_ html: String) -> VideoInfo {
+    public static func parseYouTubePage(_ html: String) -> VideoInfo {
         var info = VideoInfo()
         if let seconds = firstMatch(#""lengthSeconds":"(\d+)""#, in: html).flatMap(Double.init), seconds > 0 {
             info.durationSeconds = seconds
@@ -164,7 +178,7 @@ nonisolated struct VideoInfoFetcher: Sendable {
     }
 
     /// "PT3M34S", "PT1H2M3S" or "P0DT45S" as seconds.
-    static func parseISODuration(_ text: String) -> Double? {
+    public static func parseISODuration(_ text: String) -> Double? {
         guard text.hasPrefix("P") else { return nil }
         var total = 0.0
         var number = ""
@@ -186,7 +200,7 @@ nonisolated struct VideoInfoFetcher: Sendable {
     }
 
     /// ISO 8601 with time zone, a plain date, or Vimeo's "2013-10-15 14:08:29" (UTC).
-    static func parseDate(_ text: String) -> Date? {
+    public static func parseDate(_ text: String) -> Date? {
         let text = text.trimmingCharacters(in: .whitespaces)
         let full = ISO8601DateFormatter()
         if let date = full.date(from: text) { return date }

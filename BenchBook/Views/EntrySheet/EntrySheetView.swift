@@ -1,3 +1,4 @@
+import BenchBookCore
 import PDFKit
 import SwiftData
 import SwiftUI

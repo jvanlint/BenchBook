@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookCore
 import SwiftData
 import SwiftUI
 import TipKit

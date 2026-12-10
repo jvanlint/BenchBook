@@ -3,7 +3,7 @@ import OSLog
 
 /// A message from the Safari extension's JavaScript, checked before anything
 /// is written. Anything unexpected is refused rather than guessed at.
-nonisolated enum SafariRequest: Equatable, Sendable {
+public nonisolated enum SafariRequest: Equatable, Sendable {
     /// Projects, the last project used and tag names, for the panel.
     case state
     /// Starts a file upload, which then arrives in chunks.
@@ -14,14 +14,14 @@ nonisolated enum SafariRequest: Equatable, Sendable {
     case amend(referenceIDs: [UUID], projectID: UUID, tags: [String], note: String?)
     case cancel(upload: UUID)
 
-    static let maxChunkBytes = 8 * 1024 * 1024
-    static let maxTitleLength = 1_000
-    static let maxNoteLength = 10_000
-    static let maxTags = 50
-    static let maxTagLength = 100
-    static let maxReferenceIDs = 50
+    public static let maxChunkBytes = 8 * 1024 * 1024
+    public static let maxTitleLength = 1_000
+    public static let maxNoteLength = 10_000
+    public static let maxTags = 50
+    public static let maxTagLength = 100
+    public static let maxReferenceIDs = 50
 
-    init(message: Any?) throws {
+    public init(message: Any?) throws {
         guard let message = message as? [String: Any], let action = message["action"] as? String else {
             throw SafariRequestError.invalid
         }
@@ -54,19 +54,19 @@ nonisolated enum SafariRequest: Equatable, Sendable {
         }
     }
 
-    static func uuid(_ value: Any?) throws -> UUID {
+    public static func uuid(_ value: Any?) throws -> UUID {
         guard let text = value as? String, let id = UUID(uuidString: text) else { throw SafariRequestError.invalid }
         return id
     }
 
     /// Trimmed text, cut to `limit` characters; nil when absent or blank.
-    static func text(_ value: Any?, limit: Int) -> String? {
+    public static func text(_ value: Any?, limit: Int) -> String? {
         guard let text = value as? String else { return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : String(trimmed.prefix(limit))
     }
 
-    static func tags(_ value: Any?) throws -> [String] {
+    public static func tags(_ value: Any?) throws -> [String] {
         guard let value else { return [] }
         guard let raw = value as? [Any], raw.count <= maxTags else { throw SafariRequestError.invalid }
         return try raw.compactMap { item in
@@ -76,7 +76,7 @@ nonisolated enum SafariRequest: Equatable, Sendable {
     }
 
     /// Only web addresses: anything else (such as `file:` or `javascript:`) is refused.
-    static func webURL(_ value: Any?) -> URL? {
+    public static func webURL(_ value: Any?) -> URL? {
         guard let text = value as? String, text.count <= 8_192, let url = URL(string: text),
               let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host() != nil
         else { return nil }
@@ -85,28 +85,28 @@ nonisolated enum SafariRequest: Equatable, Sendable {
 }
 
 /// What to save from Safari.
-nonisolated struct SafariSave: Equatable, Sendable {
-    enum Item: Equatable, Sendable {
+public nonisolated struct SafariSave: Equatable, Sendable {
+    public enum Item: Equatable, Sendable {
         case page(url: URL, title: String?)
         case text(String, pageURL: URL?, title: String?)
         /// A file uploaded in chunks: an image, or a PDF open in Safari.
         case file(upload: UUID, filename: String, resourceURL: URL?, pageURL: URL?)
     }
 
-    var item: Item
+    public var item: Item
     /// Nil saves to the last project used.
-    var projectID: UUID?
-    var tags: [String] = []
-    var note: String?
+    public var projectID: UUID?
+    public var tags: [String] = []
+    public var note: String?
 
-    init(item: Item, projectID: UUID? = nil, tags: [String] = [], note: String? = nil) {
+    public init(item: Item, projectID: UUID? = nil, tags: [String] = [], note: String? = nil) {
         self.item = item
         self.projectID = projectID
         self.tags = tags
         self.note = note
     }
 
-    init(message: [String: Any]) throws {
+    public init(message: [String: Any]) throws {
         guard let item = message["item"] as? [String: Any], let kind = item["kind"] as? String else {
             throw SafariRequestError.invalid
         }
@@ -139,7 +139,7 @@ nonisolated struct SafariSave: Equatable, Sendable {
 
     /// A plain file name: no folders, no hidden files, nothing a file system
     /// would treat specially.
-    static func safeFilename(_ name: String?, fallback url: URL?) -> String {
+    public static func safeFilename(_ name: String?, fallback url: URL?) -> String {
         let candidate = name ?? url?.lastPathComponent ?? ""
         let cleaned = candidate
             .split(whereSeparator: { "/\\:".contains($0) }).last.map(String.init) ?? ""
@@ -149,14 +149,14 @@ nonisolated struct SafariSave: Equatable, Sendable {
     }
 }
 
-nonisolated enum SafariRequestError: LocalizedError, Equatable {
+public nonisolated enum SafariRequestError: LocalizedError, Equatable {
     case invalid
     case notAWebPage
     case noProjects
     case uploadMissing
     case tooLarge
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .invalid:
             String(localized: "BenchBook didn't understand the request from Safari.")
@@ -173,25 +173,34 @@ nonisolated enum SafariRequestError: LocalizedError, Equatable {
 }
 
 /// Limits shared by the app and the extensions.
-nonisolated enum ReferenceLimits {
-    static let maxTextLength = 100_000
+public nonisolated enum ReferenceLimits {
+    public static let maxTextLength = 100_000
 }
 
 /// Answers the Safari extension: hands captures to BenchBook through the App
 /// Group inbox, starts BenchBook if needed, and waits briefly for the result.
-nonisolated struct SafariCaptureService {
-    static let maxFileBytes: Int64 = 200 * 1024 * 1024
+public nonisolated struct SafariCaptureService {
+    public static let maxFileBytes: Int64 = 200 * 1024 * 1024
     private static let partName = "upload.part"
 
-    let inbox: CaptureInboxStore
-    let results: CaptureResultStore
-    let directory: ProjectDirectory?
-    var resultTimeout: Duration = .seconds(5)
+    public let inbox: CaptureInboxStore
+    public let results: CaptureResultStore
+    public let directory: ProjectDirectory?
+    public var resultTimeout: Duration = .seconds(5)
+
+    public init(inbox: CaptureInboxStore, results: CaptureResultStore, directory: ProjectDirectory?,
+                resultTimeout: Duration = .seconds(5), launchApp: @escaping @Sendable () -> Void = {}) {
+        self.inbox = inbox
+        self.results = results
+        self.directory = directory
+        self.resultTimeout = resultTimeout
+        self.launchApp = launchApp
+    }
     /// Starts BenchBook in the background, so it imports straight away.
-    var launchApp: @Sendable () -> Void = {}
+    public var launchApp: @Sendable () -> Void = {}
 
     /// The reply for the JavaScript: `ok` plus details, or `ok: false` and an `error`.
-    func respond(to message: Any?) async -> [String: Any] {
+    public func respond(to message: Any?) async -> [String: Any] {
         do {
             return try await handle(SafariRequest(message: message))
         } catch {
@@ -204,7 +213,7 @@ nonisolated struct SafariCaptureService {
         }
     }
 
-    func handle(_ request: SafariRequest) async throws -> [String: Any] {
+    public func handle(_ request: SafariRequest) async throws -> [String: Any] {
         switch request {
         case .state:
             let projects = directory?.load() ?? []

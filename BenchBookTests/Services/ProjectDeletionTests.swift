@@ -1,3 +1,4 @@
+import BenchBookCore
 import CoreGraphics
 import Foundation
 import SwiftData

@@ -12,6 +12,7 @@ playground.xcworkspace
 
 # Swift Package Manager, Carthage and fastlane
 .build/
+.swiftpm/
 Carthage/Build/
 fastlane/report.xml
 fastlane/Preview.html

@@ -8,14 +8,14 @@ import Foundation
 /// and HEIC files are compressed already. The reader also accepts Deflate,
 /// for a file someone has zipped again with another tool. Both use ZIP64
 /// when a file or the archive passes 4 GB, or there are over 65,535 entries.
-nonisolated enum ZipArchive {
-    enum ZipError: LocalizedError, Equatable {
+public nonisolated enum ZipArchive {
+    public enum ZipError: LocalizedError, Equatable {
         case notAZip
         case unsupported(String)
         case unsafeName(String)
         case damaged(String)
 
-        var errorDescription: String? {
+        public var errorDescription: String? {
             switch self {
             case .notAZip: String(localized: "The file isn't a ZIP archive.")
             case .unsupported(let name): String(localized: "“\(name)” is stored in a way BenchBook can't read.")
@@ -26,24 +26,33 @@ nonisolated enum ZipArchive {
     }
 
     /// An entry in the archive's central directory.
-    struct Entry: Equatable {
-        var name: String
-        var method: UInt16
-        var crc32: UInt32
-        var compressedSize: UInt64
-        var uncompressedSize: UInt64
-        var localHeaderOffset: UInt64
-        var isDirectory: Bool { name.hasSuffix("/") }
+    public struct Entry: Equatable, Sendable {
+        public var name: String
+        public var method: UInt16
+        public var crc32: UInt32
+        public var compressedSize: UInt64
+        public var uncompressedSize: UInt64
+        public var localHeaderOffset: UInt64
+
+        public init(name: String, method: UInt16, crc32: UInt32, compressedSize: UInt64, uncompressedSize: UInt64, localHeaderOffset: UInt64) {
+            self.name = name
+            self.method = method
+            self.crc32 = crc32
+            self.compressedSize = compressedSize
+            self.uncompressedSize = uncompressedSize
+            self.localHeaderOffset = localHeaderOffset
+        }
+        public var isDirectory: Bool { name.hasSuffix("/") }
     }
 
-    static let maxEntries = 200_000
+    public static let maxEntries = 200_000
     /// Deflate can't shrink data more than about 1,032 times, so an entry
     /// claiming more is damaged or a ZIP bomb.
-    static let maxDeflateRatio = 1_032
+    public static let maxDeflateRatio = 1_032
 
     /// Whether `name` is safe to extract: relative, `/`-separated, with no
     /// empty, `.` or `..` parts, backslashes, drive letters or control characters.
-    static func isSafeName(_ name: String) -> Bool {
+    public static func isSafeName(_ name: String) -> Bool {
         let trimmed = name.hasSuffix("/") ? String(name.dropLast()) : name
         guard !trimmed.isEmpty, !trimmed.hasPrefix("/"), !trimmed.contains("\\"), !trimmed.contains(":"),
               !trimmed.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F })
@@ -53,7 +62,7 @@ nonisolated enum ZipArchive {
     }
 
     /// Whether the file starts like a ZIP archive (`50 4B 03 04`, or an empty archive).
-    static func looksLikeZip(_ url: URL) -> Bool {
+    public static func looksLikeZip(_ url: URL) -> Bool {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
         defer { try? handle.close() }
         let start = (try? handle.read(upToCount: 4)) ?? Data()
@@ -63,7 +72,7 @@ nonisolated enum ZipArchive {
     // MARK: Writing
 
     /// Writes stored entries to a new file, in the order they're added.
-    final class Writer {
+    public final class Writer {
         private let handle: FileHandle
         private var offset: UInt64 = 0
         private var central = Data()
@@ -71,7 +80,7 @@ nonisolated enum ZipArchive {
         private let dosTime: UInt16
         private let dosDate: UInt16
 
-        init(creating url: URL, date: Date = .now) throws {
+        public init(creating url: URL, date: Date = .now) throws {
             guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
                 throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path])
             }
@@ -81,12 +90,12 @@ nonisolated enum ZipArchive {
 
         deinit { try? handle.close() }
 
-        func add(_ name: String, data: Data) throws {
+        public func add(_ name: String, data: Data) throws {
             try add(name, size: UInt64(data.count), crc: CRC32.checksum(data)) { write in try write(data) }
         }
 
         /// Copies a file in, reading it twice: once for its checksum, then to store it.
-        func add(_ name: String, contentsOf url: URL) throws {
+        public func add(_ name: String, contentsOf url: URL) throws {
             var crc = CRC32()
             var size: UInt64 = 0
             try Self.chunks(of: url) { chunk in
@@ -171,7 +180,7 @@ nonisolated enum ZipArchive {
         }
 
         /// Writes the central directory. The file is complete only after this.
-        func finish() throws {
+        public func finish() throws {
             let centralOffset = offset
             try write(central)
             let centralSize = UInt64(central.count)
@@ -214,7 +223,7 @@ nonisolated enum ZipArchive {
             offset += UInt64(data.count)
         }
 
-        static func chunks(of url: URL, _ body: (Data) throws -> Void) throws {
+        public static func chunks(of url: URL, _ body: (Data) throws -> Void) throws {
             let input = try FileHandle(forReadingFrom: url)
             defer { try? input.close() }
             while let chunk = try input.read(upToCount: 1 << 20), !chunk.isEmpty {
@@ -227,12 +236,12 @@ nonisolated enum ZipArchive {
 
     /// Reads an archive's entries and extracts them, checking each one's size
     /// and checksum.
-    final class Reader {
-        let entries: [Entry]
+    public final class Reader {
+        public let entries: [Entry]
         private let handle: FileHandle
         private let fileSize: UInt64
 
-        init(_ url: URL) throws {
+        public init(_ url: URL) throws {
             handle = try FileHandle(forReadingFrom: url)
             fileSize = try handle.seekToEnd()
             do {
@@ -247,7 +256,7 @@ nonisolated enum ZipArchive {
 
         /// Extracts every entry under `folder`. Refuses unsafe names, links,
         /// encryption and methods other than stored and Deflate.
-        func extractAll(to folder: URL) throws {
+        public func extractAll(to folder: URL) throws {
             let fileManager = FileManager.default
             for entry in entries {
                 let destination = folder.appending(path: entry.name)
@@ -265,7 +274,7 @@ nonisolated enum ZipArchive {
             }
         }
 
-        func extract(_ entry: Entry, to body: @escaping (Data) throws -> Void) throws {
+        public func extract(_ entry: Entry, to body: @escaping (Data) throws -> Void) throws {
             try handle.seek(toOffset: entry.localHeaderOffset)
             let header = try read(30, for: entry.name)
             guard header.le32(at: 0) == 0x0403_4B50 else { throw ZipError.damaged(entry.name) }
@@ -418,7 +427,7 @@ nonisolated enum ZipArchive {
     }
 
     /// MS-DOS local date and time, as ZIP stores them. Years before 1980 are 1980.
-    static func dosDateTime(_ date: Date) -> (time: UInt16, date: UInt16) {
+    public static func dosDateTime(_ date: Date) -> (time: UInt16, date: UInt16) {
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
         let year = max((parts.year ?? 1980) - 1980, 0)
         let time = UInt16((parts.hour ?? 0) << 11 | (parts.minute ?? 0) << 5 | (parts.second ?? 0) / 2)
@@ -428,16 +437,20 @@ nonisolated enum ZipArchive {
 }
 
 /// CRC-32 as ZIP uses it (IEEE 802.3, reflected, polynomial 0xEDB88320).
-nonisolated struct CRC32 {
+public nonisolated struct CRC32: Sendable {
     private static let table: [UInt32] = (0..<256).map { index in
         (0..<8).reduce(UInt32(index)) { crc, _ in crc & 1 == 1 ? 0xEDB8_8320 ^ (crc >> 1) : crc >> 1 }
     }
 
     private var crc: UInt32 = 0xFFFF_FFFF
 
-    var value: UInt32 { crc ^ 0xFFFF_FFFF }
+    public init(crc: UInt32 = 0xFFFF_FFFF) {
+        self.crc = crc
+    }
 
-    mutating func update(_ data: Data) {
+    public var value: UInt32 { crc ^ 0xFFFF_FFFF }
+
+    public mutating func update(_ data: Data) {
         var crc = self.crc
         data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
             for byte in bytes {
@@ -447,7 +460,7 @@ nonisolated struct CRC32 {
         self.crc = crc
     }
 
-    static func checksum(_ data: Data) -> UInt32 {
+    public static func checksum(_ data: Data) -> UInt32 {
         var crc = CRC32()
         crc.update(data)
         return crc.value

@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// The competition class an entry is in. Stored as `EntrySheet.entryClassRaw`.

@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 // What each import tells the user, kept apart from the screens that show it.

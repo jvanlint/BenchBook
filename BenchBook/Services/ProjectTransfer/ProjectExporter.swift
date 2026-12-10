@@ -1,3 +1,4 @@
+import BenchBookCore
 import CryptoKit
 import Foundation
 import OSLog

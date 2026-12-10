@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// Where a build stands. Stored as `Project.statusRaw`.

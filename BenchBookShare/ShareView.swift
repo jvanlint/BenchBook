@@ -1,3 +1,4 @@
+import BenchBookCore
 import SwiftUI
 
 struct ShareView: View {

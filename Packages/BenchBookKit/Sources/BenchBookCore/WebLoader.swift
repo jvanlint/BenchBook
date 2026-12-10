@@ -5,28 +5,37 @@ import Foundation
 /// redirects only to public web addresses, and refuses addresses a website
 /// gave (preview images, icons) unless they're public too. So a page can't
 /// make BenchBook fetch something on the local network, such as a router.
-nonisolated struct WebLoader: Sendable {
-    struct Rules: Sendable, Equatable {
+public nonisolated struct WebLoader: Sendable {
+    public struct Rules: Sendable, Equatable {
         /// Reading stops here; what was read so far is returned.
-        var maxBytes: Int
+        public var maxBytes: Int
         /// The address came from a website rather than the user.
-        var publicOnly: Bool
+        public var publicOnly: Bool
+
+        public init(maxBytes: Int, publicOnly: Bool) {
+            self.maxBytes = maxBytes
+            self.publicOnly = publicOnly
+        }
 
         /// A page the user saved. Only its header is read for previews.
-        static let page = Rules(maxBytes: 1_000_000, publicOnly: false)
+        public static let page = Rules(maxBytes: 1_000_000, publicOnly: false)
         /// An image or icon a page names.
-        static let pageImage = Rules(maxBytes: 10_000_000, publicOnly: true)
+        public static let pageImage = Rules(maxBytes: 10_000_000, publicOnly: true)
         /// YouTube and Vimeo pages and posters. Watch pages are large.
-        static let video = Rules(maxBytes: 5_000_000, publicOnly: true)
+        public static let video = Rules(maxBytes: 5_000_000, publicOnly: true)
     }
 
-    enum LoadError: Error, Equatable {
+    public enum LoadError: Error, Equatable {
         case notAllowed
     }
 
-    var session: URLSession = .shared
+    public var session: URLSession = .shared
 
-    func load(_ request: URLRequest, rules: Rules) async throws -> (Data, URLResponse) {
+    public init(session: URLSession = .shared) {
+        self.session = session
+    }
+
+    public func load(_ request: URLRequest, rules: Rules) async throws -> (Data, URLResponse) {
         guard let url = request.url, Self.isWebAddress(url),
               !rules.publicOnly || Self.isPublicWebAddress(url)
         else { throw LoadError.notAllowed }
@@ -46,14 +55,14 @@ nonisolated struct WebLoader: Sendable {
 
     // MARK: - Addresses
 
-    static func isWebAddress(_ url: URL) -> Bool {
+    public static func isWebAddress(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return false }
         return !(url.host(percentEncoded: false) ?? "").isEmpty
     }
 
     /// An http or https address on the public internet: not this Mac, not
     /// the local network, and not a name that only works there.
-    static func isPublicWebAddress(_ url: URL) -> Bool {
+    public static func isPublicWebAddress(_ url: URL) -> Bool {
         guard isWebAddress(url), var host = url.host(percentEncoded: false)?.lowercased() else { return false }
         if host.hasPrefix("["), host.hasSuffix("]") { host = String(host.dropFirst().dropLast()) }
         if host.hasSuffix(".") { host.removeLast() }
@@ -106,14 +115,14 @@ nonisolated struct WebLoader: Sendable {
 
 /// Follows a redirect only to a public web address. Otherwise the redirect
 /// response itself is returned, which callers treat as a failure.
-nonisolated final class RedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+public nonisolated final class RedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
     /// The request to follow a redirect with, or nil to stop there.
-    static func follow(_ request: URLRequest) -> URLRequest? {
+    public static func follow(_ request: URLRequest) -> URLRequest? {
         guard let url = request.url, WebLoader.isPublicWebAddress(url) else { return nil }
         return request
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+    public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
         completionHandler(Self.follow(request))
     }

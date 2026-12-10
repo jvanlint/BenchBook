@@ -1,7 +1,7 @@
 import Foundation
 
 /// One thing to save as a Reference, before it's validated and stored.
-nonisolated enum CapturedItem: Hashable, Sendable {
+public nonisolated enum CapturedItem: Hashable, Sendable {
     /// A local file to copy into the library. `originalFilename` is the name
     /// the user would recognise; `url` may point at a temporary copy.
     case file(url: URL, originalFilename: String?, resourceURL: URL?)
@@ -9,7 +9,7 @@ nonisolated enum CapturedItem: Hashable, Sendable {
     case text(String, sourceURL: URL?, title: String?)
 
     /// A short description for lists and error messages.
-    var summary: String {
+    public var summary: String {
         switch self {
         case .file(let url, let originalFilename, _):
             originalFilename ?? url.lastPathComponent
@@ -20,7 +20,7 @@ nonisolated enum CapturedItem: Hashable, Sendable {
         }
     }
 
-    var systemImage: String {
+    public var systemImage: String {
         switch self {
         case .file(let url, let originalFilename, _):
             switch (originalFilename.map { ($0 as NSString).pathExtension } ?? url.pathExtension).lowercased() {
@@ -45,43 +45,55 @@ nonisolated enum CapturedItem: Hashable, Sendable {
 ///
 /// Version 2 adds `source`, `pageURL` and `amends`. Each is optional, so
 /// version 1 envelopes still read.
-nonisolated struct CaptureEnvelope: Codable, Equatable, Sendable {
-    static let fileName = "envelope.json"
-    static let currentVersion = 2
+public nonisolated struct CaptureEnvelope: Codable, Equatable, Sendable {
+    public static let fileName = "envelope.json"
+    public static let currentVersion = 2
 
     /// Where a capture came from.
-    enum Source: String, Codable, Sendable {
+    public enum Source: String, Codable, Sendable {
         case shareMenu
         /// The Safari extension, which waits for a `CaptureResult`.
         case safari
     }
 
-    enum Item: Codable, Equatable, Sendable {
+    public enum Item: Codable, Equatable, Sendable {
         /// `name` is a file inside the envelope folder.
         case file(name: String, originalFilename: String?, resourceURL: URL?)
         case link(url: URL, title: String?)
         case text(String, sourceURL: URL?, title: String?)
     }
 
-    var version = CaptureEnvelope.currentVersion
-    var id: UUID
-    var createdAt: Date
-    var projectID: UUID
-    var tags: [String]
-    var note: String?
-    var items: [Item]
+    public var version = CaptureEnvelope.currentVersion
+    public var id: UUID
+    public var createdAt: Date
+    public var projectID: UUID
+    public var tags: [String]
+    public var note: String?
+    public var items: [Item]
     /// Nil for envelopes from before version 2, which came from the Share menu.
-    var source: Source? = nil
+    public var source: Source? = nil
     /// The page the files came from, such as the page an image was on.
-    var pageURL: URL? = nil
+    public var pageURL: URL? = nil
     /// Instead of adding items, moves these References to `projectID` and
     /// adds `tags` and `note` to them. Used by Change… after a Safari save.
-    var amends: [UUID]? = nil
+    public var amends: [UUID]? = nil
+
+    public init(id: UUID, createdAt: Date, projectID: UUID, tags: [String], note: String? = nil, items: [Item], source: Source? = nil, pageURL: URL? = nil, amends: [UUID]? = nil) {
+        self.id = id
+        self.createdAt = createdAt
+        self.projectID = projectID
+        self.tags = tags
+        self.note = note
+        self.items = items
+        self.source = source
+        self.pageURL = pageURL
+        self.amends = amends
+    }
 
     /// Converts envelope items back into captured items whose files live in `folder`.
     /// Returns nil for any file name that would escape the folder, and for a
     /// file that's a link to somewhere else.
-    func capturedItems(in folder: URL) -> [CapturedItem?] {
+    public func capturedItems(in folder: URL) -> [CapturedItem?] {
         items.map { item in
             switch item {
             case .file(let name, let originalFilename, let resourceURL):
@@ -99,29 +111,33 @@ nonisolated struct CaptureEnvelope: Codable, Equatable, Sendable {
 }
 
 /// Reads and writes envelopes in an inbox folder.
-nonisolated struct CaptureInboxStore: Sendable {
-    let inboxURL: URL
+public nonisolated struct CaptureInboxStore: Sendable {
+    public let inboxURL: URL
+
+    public init(inboxURL: URL) {
+        self.inboxURL = inboxURL
+    }
 
     /// Envelopes are a few kilobytes; anything bigger isn't one.
-    static let maxEnvelopeBytes = 1_000_000
+    public static let maxEnvelopeBytes = 1_000_000
 
     /// True for a symbolic link. The extensions only ever write real files
     /// and folders, so a link in the inbox wasn't put there by them.
-    static func isLink(_ url: URL) -> Bool {
+    public static func isLink(_ url: URL) -> Bool {
         (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true
     }
 
     private var stagingURL: URL { inboxURL.appending(path: ".staging", directoryHint: .isDirectory) }
 
     /// A fresh, empty folder to collect a capture's files in.
-    func makeStagingFolder() throws -> URL {
+    public func makeStagingFolder() throws -> URL {
         let folder = stagingURL.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }
 
     /// The staging folder for an upload that arrives in parts, named by its ID.
-    func stagingFolder(for uploadID: UUID, creating: Bool) throws -> URL {
+    public func stagingFolder(for uploadID: UUID, creating: Bool) throws -> URL {
         let folder = stagingURL.appending(path: uploadID.uuidString, directoryHint: .isDirectory)
         if creating {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -132,7 +148,7 @@ nonisolated struct CaptureInboxStore: Sendable {
     }
 
     /// Writes the envelope into the staging folder and moves the folder into the inbox.
-    func commit(_ envelope: CaptureEnvelope, stagingFolder: URL) throws {
+    public func commit(_ envelope: CaptureEnvelope, stagingFolder: URL) throws {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let data = try encoder.encode(envelope)
@@ -144,7 +160,7 @@ nonisolated struct CaptureInboxStore: Sendable {
     }
 
     /// Committed envelope folders, oldest first.
-    func pendingFolders() -> [URL] {
+    public func pendingFolders() -> [URL] {
         let contents = (try? FileManager.default.contentsOfDirectory(
             at: inboxURL,
             includingPropertiesForKeys: [.creationDateKey, .isDirectoryKey],
@@ -160,7 +176,7 @@ nonisolated struct CaptureInboxStore: Sendable {
             }
     }
 
-    func readEnvelope(in folder: URL) throws -> CaptureEnvelope {
+    public func readEnvelope(in folder: URL) throws -> CaptureEnvelope {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let url = folder.appending(path: CaptureEnvelope.fileName)
@@ -172,7 +188,7 @@ nonisolated struct CaptureInboxStore: Sendable {
     }
 
     /// Removes staging folders abandoned for more than a day.
-    func removeStaleStagingFolders(now: Date = .now) {
+    public func removeStaleStagingFolders(now: Date = .now) {
         let contents = (try? FileManager.default.contentsOfDirectory(
             at: stagingURL, includingPropertiesForKeys: [.creationDateKey]
         )) ?? []

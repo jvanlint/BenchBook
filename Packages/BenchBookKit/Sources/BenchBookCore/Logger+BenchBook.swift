@@ -9,37 +9,37 @@ import OSLog
 /// Personal details (paths, names, URLs, notes, error messages) are logged
 /// `.private`; counts, versions, durations and error codes are public.
 extension Logger {
-    nonisolated static let subsystem = Bundle.main.bundleIdentifier ?? "com.jasonvanlint.BenchBook"
+    public nonisolated static let subsystem = Bundle.main.bundleIdentifier ?? "com.jasonvanlint.BenchBook"
 
-    nonisolated static let backup = Logger(subsystem: subsystem, category: "backup")
-    nonisolated static let restore = Logger(subsystem: subsystem, category: "restore")
+    public nonisolated static let backup = Logger(subsystem: subsystem, category: "backup")
+    public nonisolated static let restore = Logger(subsystem: subsystem, category: "restore")
     /// Deleting the library, and the library failing to open.
-    nonisolated static let library = Logger(subsystem: subsystem, category: "library")
-    nonisolated static let migration = Logger(subsystem: subsystem, category: "migration")
+    public nonisolated static let library = Logger(subsystem: subsystem, category: "library")
+    public nonisolated static let migration = Logger(subsystem: subsystem, category: "migration")
     /// Project export and import.
-    nonisolated static let transfer = Logger(subsystem: subsystem, category: "transfer")
+    public nonisolated static let transfer = Logger(subsystem: subsystem, category: "transfer")
     /// CSV imports and paint lists.
-    nonisolated static let catalogueImport = Logger(subsystem: subsystem, category: "import")
+    public nonisolated static let catalogueImport = Logger(subsystem: subsystem, category: "import")
     /// Drops, pastes and the capture inbox.
-    nonisolated static let capture = Logger(subsystem: subsystem, category: "capture")
+    public nonisolated static let capture = Logger(subsystem: subsystem, category: "capture")
     /// The Share and Safari extensions.
-    nonisolated static let `extension` = Logger(subsystem: subsystem, category: "extension")
+    public nonisolated static let `extension` = Logger(subsystem: subsystem, category: "extension")
     /// Link previews and video details.
-    nonisolated static let network = Logger(subsystem: subsystem, category: "network")
-    nonisolated static let updates = Logger(subsystem: subsystem, category: "updates")
+    public nonisolated static let network = Logger(subsystem: subsystem, category: "network")
+    public nonisolated static let updates = Logger(subsystem: subsystem, category: "updates")
 }
 
 /// One operation in the log: started, then finished with how long it took,
 /// or failed with the error's domain and code. It's also a signpost
 /// interval, so Instruments can time it.
-nonisolated struct LoggedOperation {
-    let name: StaticString
-    let logger: Logger
+public nonisolated struct LoggedOperation {
+    public let name: StaticString
+    public let logger: Logger
     private let signposter: OSSignposter
     private let interval: OSSignpostIntervalState
     private let started = ContinuousClock.now
 
-    init(_ name: StaticString, _ logger: Logger) {
+    public init(_ name: StaticString, _ logger: Logger) {
         self.name = name
         self.logger = logger
         signposter = OSSignposter(logger: logger)
@@ -54,12 +54,12 @@ nonisolated struct LoggedOperation {
     }
 
     /// `details` is public, so give it counts and versions only.
-    func finish(_ details: String = "") {
+    public func finish(_ details: String = "") {
         signposter.endInterval(name, interval)
         logger.notice("\(name, privacy: .public): finished in \(elapsed, privacy: .public) s \(details, privacy: .public)")
     }
 
-    func fail(_ error: Error) {
+    public func fail(_ error: Error) {
         signposter.endInterval(name, interval)
         let nsError = error as NSError
         logger.error("""
@@ -71,7 +71,7 @@ nonisolated struct LoggedOperation {
 
     /// Runs `body`, logging its start, finish or failure.
     @discardableResult
-    static func run<T>(_ name: StaticString, _ logger: Logger, details: (T) -> String = { _ in "" },
+    public static func run<T>(_ name: StaticString, _ logger: Logger, details: (T) -> String = { _ in "" },
                        _ body: () throws -> T) rethrows -> T {
         let operation = LoggedOperation(name, logger)
         do {
@@ -85,7 +85,7 @@ nonisolated struct LoggedOperation {
     }
 
     @discardableResult
-    static func run<T>(_ name: StaticString, _ logger: Logger, details: (T) -> String = { _ in "" },
+    public static func run<T>(_ name: StaticString, _ logger: Logger, details: (T) -> String = { _ in "" },
                        _ body: () async throws -> T) async rethrows -> T {
         let operation = LoggedOperation(name, logger)
         do {

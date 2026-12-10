@@ -1,3 +1,4 @@
+import BenchBookCore
 import SwiftUI
 
 /// Five stars to set a rating from 1 to 5. Clicking a star sets the rating;
