@@ -1,3 +1,4 @@
+import BenchBookModel
 import SwiftUI
 
 /// The menu bar's commands. Each acts on a model the focused window

@@ -1,3 +1,4 @@
+import BenchBookModel
 import Foundation
 
 /// Writes paints as a CSV file that `PaintCSVImporter` reads back, so a

@@ -1,3 +1,4 @@
+import BenchBookModel
 import CoreTransferable
 import Foundation
 import SwiftData
@@ -46,7 +47,7 @@ struct TagServiceTests {
         // ...and toggling it again removes it from all.
         try service.toggle(cockpit, on: refs)
         #expect(service.state(of: cockpit, on: refs) == .none)
-        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == 2)  // the tag itself stays
+        #expect(try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>()) == 2)  // the tag itself stays
     }
 
     @Test func renamesAndMergesOnCollision() throws {
@@ -68,7 +69,7 @@ struct TagServiceTests {
         #expect(merged.usageCount == 3)
         #expect(merged.tagColor == .orange)
         #expect(refs.map(tagNames) == [["SEATBELTS"], ["SEATBELTS"], ["SEATBELTS"]])
-        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>()) == 1)
 
         #expect(throws: TagError.emptyName) { try service.rename(merged, to: " , ") }
     }
@@ -78,7 +79,7 @@ struct TagServiceTests {
         try service.addTags(named: "cockpit", to: [refs[0]])
         try service.addTags(named: "office", to: [refs[0], refs[1]])
         try service.addTags(named: "pit", to: [refs[2]])
-        let tags = try context.fetch(FetchDescriptor<BenchBook.Tag>())
+        let tags = try context.fetch(FetchDescriptor<BenchBookModel.Tag>())
         let cockpit = try #require(tags.first { $0.name == "cockpit" })
         try service.setColor(.blue, for: tags.filter { $0.name == "pit" })
 
@@ -86,7 +87,7 @@ struct TagServiceTests {
 
         #expect(cockpit.usageCount == 3)
         #expect(cockpit.tagColor == .blue)  // took a colour it lacked
-        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>()) == 1)
         #expect(try context.fetchCount(FetchDescriptor<ReferenceTag>()) == 3)
     }
 
@@ -101,7 +102,7 @@ struct TagServiceTests {
         #expect(try context.fetchCount(FetchDescriptor<Reference>()) == 2)
 
         #expect(try service.removeUnused() == 1)
-        #expect(try context.fetch(FetchDescriptor<BenchBook.Tag>()).map(\.name) == ["wheels"])
+        #expect(try context.fetch(FetchDescriptor<BenchBookModel.Tag>()).map(\.name) == ["wheels"])
     }
 
     @Test func ordersByUsage() throws {
@@ -109,7 +110,7 @@ struct TagServiceTests {
         try service.addTags(named: "b", to: refs)
         try service.addTags(named: "a", to: [refs[0]])
         try service.addTags(named: "c", to: [refs[0]])
-        let sorted = try context.fetch(FetchDescriptor<BenchBook.Tag>()).sorted(by: BenchBook.Tag.byUsage).map(\.name)
+        let sorted = try context.fetch(FetchDescriptor<BenchBookModel.Tag>()).sorted(by: BenchBookModel.Tag.byUsage).map(\.name)
         #expect(sorted == ["b", "a", "c"])
     }
 }

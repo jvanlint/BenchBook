@@ -1,3 +1,4 @@
+import BenchBookModel
 import Foundation
 
 /// One project's workspace: the section showing, the References filter and

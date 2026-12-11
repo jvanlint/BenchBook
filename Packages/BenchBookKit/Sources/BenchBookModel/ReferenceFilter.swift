@@ -4,16 +4,21 @@ import Foundation
 ///
 /// A Reference matches when it has the chosen type (if any) and every
 /// selected tag, so each extra tag narrows the results.
-struct ReferenceFilter: Equatable {
-    var kind: ReferenceKind?
+public struct ReferenceFilter: Equatable {
+    public var kind: ReferenceKind?
     /// Normalized tag names.
-    var tags: Set<String> = []
+    public var tags: Set<String> = []
 
-    var isActive: Bool {
+    public init(kind: ReferenceKind? = nil, tags: Set<String> = []) {
+        self.kind = kind
+        self.tags = tags
+    }
+
+    public var isActive: Bool {
         kind != nil || !tags.isEmpty
     }
 
-    func matches(_ reference: Reference) -> Bool {
+    public func matches(_ reference: Reference) -> Bool {
         if let kind, reference.kind != kind {
             return false
         }
@@ -22,7 +27,7 @@ struct ReferenceFilter: Equatable {
         return tags.isSubset(of: referenceTags)
     }
 
-    mutating func toggle(tag normalizedName: String) {
+    public mutating func toggle(tag normalizedName: String) {
         if tags.contains(normalizedName) {
             tags.remove(normalizedName)
         } else {
@@ -32,7 +37,7 @@ struct ReferenceFilter: Equatable {
 
     /// Drops selections that no longer exist in the Project, e.g. after a
     /// tag is removed from its last Reference.
-    mutating func prune(availableKinds: Set<ReferenceKind>, availableTags: Set<String>) {
+    public mutating func prune(availableKinds: Set<ReferenceKind>, availableTags: Set<String>) {
         if let kind, !availableKinds.contains(kind) {
             self.kind = nil
         }
@@ -41,16 +46,23 @@ struct ReferenceFilter: Equatable {
 }
 
 /// A tag used in a Project, with how many References carry it.
-struct TagUsage: Identifiable, Equatable {
-    var normalizedName: String
-    var name: String
-    var count: Int
-    var colorName: String? = nil
+public struct TagUsage: Identifiable, Equatable {
+    public var normalizedName: String
+    public var name: String
+    public var count: Int
+    public var colorName: String? = nil
 
-    var id: String { normalizedName }
+    public init(normalizedName: String, name: String, count: Int, colorName: String? = nil) {
+        self.normalizedName = normalizedName
+        self.name = name
+        self.count = count
+        self.colorName = colorName
+    }
+
+    public var id: String { normalizedName }
 
     /// Every tag on `references`, most used first, then by name.
-    static func summarize(_ references: [Reference]) -> [TagUsage] {
+    public static func summarize(_ references: [Reference]) -> [TagUsage] {
         var usage: [String: TagUsage] = [:]
         for reference in references {
             for tag in reference.tags {

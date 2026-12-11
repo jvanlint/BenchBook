@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import Foundation
 import SwiftData
 import Testing
@@ -106,7 +107,7 @@ struct ProjectTransferTests {
         _ = await BuildPhotoService(context: context, library: library).addPhotos([(url: photoFile, filename: "wip.jpg")], to: project)
         let photo = try #require(project.buildPhotos.first)
         project.projectPhotoID = photo.id
-        let tag = try #require(try context.fetch(FetchDescriptor<BenchBook.Tag>()).first)
+        let tag = try #require(try context.fetch(FetchDescriptor<BenchBookModel.Tag>()).first)
         context.insert(BuildPhotoTag(photo: photo, tag: tag))
         context.insert(Markup(buildPhoto: photo, pageIndex: 0, kindRaw: "note", colorName: "red",
                               x: 0.5, y: 0.5, width: 0.2, height: 0.1, text: "Fix seam"))
@@ -240,7 +241,7 @@ struct ProjectTransferTests {
         #expect(summary.paintsMatched == 1 && summary.paintsAdded == 2 && summary.tagsAdded == 0)
         #expect(mine.name == "My White")
         #expect(mine.projectSelections.count == 1)
-        #expect(try other.fetch(FetchDescriptor<BenchBook.Tag>()) == [tag])
+        #expect(try other.fetch(FetchDescriptor<BenchBookModel.Tag>()) == [tag])
         #expect(tag.referenceLinks.count == 1 && tag.buildPhotoLinks.count == 1)
     }
 

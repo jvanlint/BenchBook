@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookModel
 import SwiftUI
 
 /// One image in the comparison window, with a title bar.

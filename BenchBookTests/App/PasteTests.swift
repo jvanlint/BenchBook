@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookModel
 import Foundation
 import Testing
 import UniformTypeIdentifiers

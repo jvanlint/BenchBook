@@ -2,22 +2,22 @@ import BenchBookCore
 import Foundation
 
 /// Where a build photo was taken in the build. Stored as `BuildPhoto.stageRaw`.
-nonisolated enum BuildPhotoStage: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum BuildPhotoStage: String, CaseIterable, Identifiable, Sendable {
     /// Work in progress, on the bench.
     case wip
     /// The finished model.
     case completed
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .wip: String(localized: "WIP")
         case .completed: String(localized: "Completed")
         }
     }
 
-    var systemImage: String {
+    public var systemImage: String {
         switch self {
         case .wip: "hammer"
         case .completed: "checkmark.seal"
@@ -27,35 +27,35 @@ nonisolated enum BuildPhotoStage: String, CaseIterable, Identifiable, Sendable {
 
 extension BuildPhoto {
     /// Unknown values, e.g. from a newer version, read as WIP.
-    var stage: BuildPhotoStage {
+    public var stage: BuildPhotoStage {
         get { BuildPhotoStage(rawValue: stageRaw) ?? .wip }
         set { stageRaw = newValue.rawValue }
     }
 
-    var tags: [Tag] {
+    public var tags: [Tag] {
         tagLinks.compactMap(\.tag)
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     /// The first line of the notes, if there are any.
-    var caption: String? {
+    public var caption: String? {
         notes?.split(whereSeparator: \.isNewline).first.map { String($0).trimmingCharacters(in: .whitespaces) }
             .flatMap(\.trimmedOrNil)
     }
 
     /// The caption, or the date taken when there are no notes.
-    var displayTitle: String {
+    public var displayTitle: String {
         caption ?? takenAt.formatted(date: .abbreviated, time: .shortened)
     }
 
     /// Box notes in the order they were added, which is also their number.
-    var sortedImageNotes: [Markup] {
+    public var sortedImageNotes: [Markup] {
         markups.sorted { $0.createdAt < $1.createdAt }
     }
 
     /// The order photos are shown in: completed photos first, then newest
     /// taken first. Ties keep the order they were added.
-    static func galleryOrder(_ lhs: BuildPhoto, _ rhs: BuildPhoto) -> Bool {
+    public static func galleryOrder(_ lhs: BuildPhoto, _ rhs: BuildPhoto) -> Bool {
         if lhs.stage != rhs.stage { return lhs.stage == .completed }
         if lhs.takenAt != rhs.takenAt { return lhs.takenAt > rhs.takenAt }
         return lhs.createdAt > rhs.createdAt
@@ -64,15 +64,21 @@ extension BuildPhoto {
 
 /// One group in the Build Photos grid: every completed photo, or the work in
 /// progress from one day.
-struct BuildPhotoGroup: Identifiable {
+public struct BuildPhotoGroup: Identifiable {
     /// "completed", or the day as "2026-11-19".
-    let id: String
-    let title: String
-    let photos: [BuildPhoto]
+    public let id: String
+    public let title: String
+    public let photos: [BuildPhoto]
+
+    public init(id: String, title: String, photos: [BuildPhoto]) {
+        self.id = id
+        self.title = title
+        self.photos = photos
+    }
 
     /// Completed photos first, then work in progress grouped by the day it
     /// was taken, newest day first. Within a group, newest first.
-    static func groups(_ photos: [BuildPhoto], calendar: Calendar = .current) -> [BuildPhotoGroup] {
+    public static func groups(_ photos: [BuildPhoto], calendar: Calendar = .current) -> [BuildPhotoGroup] {
         let sorted = photos.sorted(by: BuildPhoto.galleryOrder)
         var groups: [BuildPhotoGroup] = []
         let completed = sorted.filter { $0.stage == .completed }
@@ -102,12 +108,12 @@ struct BuildPhotoGroup: Identifiable {
 
 extension Project {
     /// The project's build photos in gallery order.
-    var sortedBuildPhotos: [BuildPhoto] {
+    public var sortedBuildPhotos: [BuildPhoto] {
         buildPhotos.sorted(by: BuildPhoto.galleryOrder)
     }
 
     /// The photo chosen for the project's header, if it still exists.
-    var projectPhoto: BuildPhoto? {
+    public var projectPhoto: BuildPhoto? {
         guard let projectPhotoID else { return nil }
         return buildPhotos.first { $0.id == projectPhotoID }
     }

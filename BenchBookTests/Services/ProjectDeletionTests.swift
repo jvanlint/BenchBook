@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import CoreGraphics
 import Foundation
 import SwiftData
@@ -95,7 +96,7 @@ struct ProjectDeletionTests {
         #expect(try count(Paint.self) == 1)
         #expect(paint.ownership != nil)
         #expect(paint.projectSelections.map(\.project?.name) == ["Spitfire"])
-        #expect(try context.fetch(FetchDescriptor<BenchBook.Tag>()).map(\.name) == ["Cockpit"])
+        #expect(try context.fetch(FetchDescriptor<BenchBookModel.Tag>()).map(\.name) == ["Cockpit"])
 
         // Nothing is left for launch cleanup to find.
         let assetsBefore = try count(ManagedAsset.self)

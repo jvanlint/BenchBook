@@ -3,13 +3,13 @@ import Foundation
 
 /// What an aftermarket part is. Stored as `AftermarketItem.typeRaw`; what
 /// it's made of is `AftermarketMaterial`.
-nonisolated enum AftermarketType: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum AftermarketType: String, CaseIterable, Identifiable, Sendable {
     case decals, masks, wheels, tracks, guns, ordnance, interior, seats, engine, exhaust,
          undercarriage, figures, detailSet, conversion, other
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .decals: String(localized: "Decals")
         case .masks: String(localized: "Masks")
@@ -32,7 +32,7 @@ nonisolated enum AftermarketType: String, CaseIterable, Identifiable, Sendable {
     /// Before schema 7 (#50), a type could name a material instead. Those
     /// become part Other with that material; everything else is unchanged.
     /// Used by the upgrade and when reading project files from older apps.
-    static func normalised(type: String, material: String?) -> (type: String, material: String?) {
+    public static func normalised(type: String, material: String?) -> (type: String, material: String?) {
         guard material == nil, let old = AftermarketMaterial(oldType: type) else { return (type, material) }
         return (Self.other.rawValue, old.rawValue)
     }
@@ -40,12 +40,12 @@ nonisolated enum AftermarketType: String, CaseIterable, Identifiable, Sendable {
 
 /// What an aftermarket part is made of. Stored as
 /// `AftermarketItem.materialRaw`; nil for none, as for decals and masks.
-nonisolated enum AftermarketMaterial: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum AftermarketMaterial: String, CaseIterable, Identifiable, Sendable {
     case resin, photoEtch, printed3D, metal, brass, plastic, rubber, other
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .resin: String(localized: "Resin")
         case .photoEtch: String(localized: "Photo-etch")
@@ -59,7 +59,7 @@ nonisolated enum AftermarketMaterial: String, CaseIterable, Identifiable, Sendab
     }
 
     /// The material an old (schema 6) type named, if it named one.
-    init?(oldType: String) {
+    public init?(oldType: String) {
         switch oldType {
         case "resin": self = .resin
         case "photoEtch": self = .photoEtch
@@ -72,12 +72,12 @@ nonisolated enum AftermarketMaterial: String, CaseIterable, Identifiable, Sendab
 
 /// Where an aftermarket item stands for this build. Stored as
 /// `AftermarketItem.statusRaw`, in the order a part usually moves through.
-nonisolated enum AftermarketStatus: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum AftermarketStatus: String, CaseIterable, Identifiable, Sendable {
     case considering, ordered, inStash, using, used, notUsing
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .considering: String(localized: "Considering")
         case .ordered: String(localized: "Ordered")
@@ -88,7 +88,7 @@ nonisolated enum AftermarketStatus: String, CaseIterable, Identifiable, Sendable
         }
     }
 
-    var systemImage: String {
+    public var systemImage: String {
         switch self {
         case .considering: "lightbulb"
         case .ordered: "shippingbox"
@@ -100,41 +100,41 @@ nonisolated enum AftermarketStatus: String, CaseIterable, Identifiable, Sendable
     }
 
     /// For sorting: earlier in a build's life first.
-    var rank: Int { Self.allCases.firstIndex(of: self) ?? 0 }
+    public var rank: Int { Self.allCases.firstIndex(of: self) ?? 0 }
 }
 
 extension AftermarketItem {
     /// Nil if the store holds a type this version doesn't know about.
-    var type: AftermarketType? { AftermarketType(rawValue: typeRaw) }
+    public var type: AftermarketType? { AftermarketType(rawValue: typeRaw) }
     /// Nil for none, or a material this version doesn't know about.
-    var material: AftermarketMaterial? { materialRaw.flatMap(AftermarketMaterial.init(rawValue:)) }
-    var status: AftermarketStatus? { AftermarketStatus(rawValue: statusRaw) }
+    public var material: AftermarketMaterial? { materialRaw.flatMap(AftermarketMaterial.init(rawValue:)) }
+    public var status: AftermarketStatus? { AftermarketStatus(rawValue: statusRaw) }
 
     /// Unknown types, from a newer app, show as Other.
-    var typeName: String { (type ?? .other).displayName }
+    public var typeName: String { (type ?? .other).displayName }
     /// Empty for none. An unknown material shows as Other.
-    var materialName: String {
+    public var materialName: String {
         guard materialRaw != nil else { return "" }
         return (material ?? .other).displayName
     }
-    var statusName: String { status?.displayName ?? statusRaw }
+    public var statusName: String { status?.displayName ?? statusRaw }
     /// Unknown statuses sort last.
-    var statusRank: Int { status?.rank ?? AftermarketStatus.allCases.count }
+    public var statusRank: Int { status?.rank ?? AftermarketStatus.allCases.count }
 
     /// e.g. "Galaxy Models · G48-012".
-    var secondaryLine: String {
+    public var secondaryLine: String {
         [manufacturer, productNumber ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// e.g. "Galaxy Models 50th Anniversary 2015".
-    var displayName: String {
+    public var displayName: String {
         manufacturer.isEmpty ? productName : "\(manufacturer) \(productName)"
     }
 }
 
 extension Project {
     /// By status (considering first), then name.
-    var sortedAftermarketItems: [AftermarketItem] {
+    public var sortedAftermarketItems: [AftermarketItem] {
         aftermarketItems.sorted { lhs, rhs in
             lhs.statusRank != rhs.statusRank
                 ? lhs.statusRank < rhs.statusRank
@@ -145,26 +145,26 @@ extension Project {
 
 /// Editable copy of an aftermarket item's fields. The editor changes this,
 /// so nothing touches the store until the user saves.
-struct AftermarketDraft: Equatable {
-    var productName = ""
-    var manufacturer = ""
-    var productNumber = ""
-    var type = AftermarketType.decals
+public struct AftermarketDraft: Equatable {
+    public var productName = ""
+    public var manufacturer = ""
+    public var productNumber = ""
+    public var type = AftermarketType.decals
     /// Nil for none.
-    var material: AftermarketMaterial?
-    var status = AftermarketStatus.considering
-    var scaleCompatibility = ""
-    var productURL = ""
-    var notes = ""
+    public var material: AftermarketMaterial?
+    public var status = AftermarketStatus.considering
+    public var scaleCompatibility = ""
+    public var productURL = ""
+    public var notes = ""
 
-    init() {}
+    public init() {}
 
     /// A new item for `project`, starting with the scale of its first kit.
-    init(project: Project) {
+    public init(project: Project) {
         scaleCompatibility = project.sortedKits.lazy.compactMap(\.scale).first ?? ""
     }
 
-    init(item: AftermarketItem) {
+    public init(item: AftermarketItem) {
         productName = item.productName
         manufacturer = item.manufacturer
         productNumber = item.productNumber ?? ""
@@ -176,20 +176,20 @@ struct AftermarketDraft: Equatable {
         notes = item.notes ?? ""
     }
 
-    var hasValidName: Bool { productName.trimmedOrNil != nil }
+    public var hasValidName: Bool { productName.trimmedOrNil != nil }
 
     /// The product page, adding "https://" if it was left off. Nil when
     /// the field is empty or isn't a web address.
-    var parsedURL: URL? { WebAddress.parse(productURL) }
+    public var parsedURL: URL? { WebAddress.parse(productURL) }
 
-    var hasValidURL: Bool { productURL.trimmedOrNil == nil || parsedURL != nil }
+    public var hasValidURL: Bool { productURL.trimmedOrNil == nil || parsedURL != nil }
 }
 
 /// Web addresses the user types, such as a product page.
-nonisolated enum WebAddress {
+public nonisolated enum WebAddress {
     /// The address, adding "https://" if it was left off. Nil when the text
     /// is empty or isn't an http or https address with a domain.
-    static func parse(_ text: String) -> URL? {
+    public static func parse(_ text: String) -> URL? {
         guard var text = text.trimmedOrNil else { return nil }
         if !text.contains("://") { text = "https://" + text }
         guard let url = URL(string: text), let scheme = url.scheme?.lowercased(),

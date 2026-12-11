@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookModel
 import PDFKit
 
 /// A markup as drawn: a snapshot of the record plus its number.

@@ -1,3 +1,4 @@
+import BenchBookModel
 import Foundation
 import SwiftData
 import SwiftUI

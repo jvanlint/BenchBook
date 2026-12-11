@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import SwiftUI
 
 /// Chooses build photos or reference images to add to an entry sheet.

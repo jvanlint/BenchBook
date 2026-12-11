@@ -2,15 +2,15 @@ import BenchBookCore
 import Foundation
 
 /// Where a build stands. Stored as `Project.statusRaw`.
-nonisolated enum ProjectStatus: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum ProjectStatus: String, CaseIterable, Identifiable, Sendable {
     case researching
     case inProgress
     case paused
     case completed
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .researching: String(localized: "Researching")
         case .inProgress: String(localized: "In Progress")
@@ -19,7 +19,7 @@ nonisolated enum ProjectStatus: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var systemImage: String {
+    public var systemImage: String {
         switch self {
         case .researching: "magnifyingglass"
         case .inProgress: "hammer"
@@ -30,23 +30,23 @@ nonisolated enum ProjectStatus: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Which projects the sidebar lists: all of them, or one status.
-nonisolated enum ProjectStatusFilter: Hashable, Sendable {
+public nonisolated enum ProjectStatusFilter: Hashable, Sendable {
     case all
     case status(ProjectStatus)
 
     /// For `@AppStorage`: "all" or a status's raw value.
-    init(storageValue: String) {
+    public init(storageValue: String) {
         self = ProjectStatus(rawValue: storageValue).map(Self.status) ?? .all
     }
 
-    var storageValue: String {
+    public var storageValue: String {
         switch self {
         case .all: "all"
         case .status(let status): status.rawValue
         }
     }
 
-    func includes(_ status: ProjectStatus) -> Bool {
+    public func includes(_ status: ProjectStatus) -> Bool {
         switch self {
         case .all: true
         case .status(let wanted): status == wanted
@@ -58,7 +58,7 @@ extension Project {
     /// What deleting this project removes, for the confirmation, e.g.
     /// "12 references, 3 image notes, 8 paints from its paint list,
     /// 2 aftermarket parts and 5 build photos". Empty when the project holds nothing.
-    var deletionSummary: String {
+    public var deletionSummary: String {
         let noteCount = references.reduce(0) { $0 + $1.sortedImageNotes.count }
         let markupCount = references.reduce(0) { $0 + ($1.kind == .image ? 0 : $1.markups.count) }
         let parts = [
@@ -81,7 +81,7 @@ extension Project {
 
     /// A short line such as "Tamiya · 1:48 · F-16CJ Block 50" for a project
     /// with one kit, or "2 kits · F-16CJ Block 50", skipping blank fields.
-    var summary: String {
+    public var summary: String {
         let kitPart: [String] = switch kits.count {
         case 0: []
         case 1: [kits[0].brand, kits[0].scale ?? ""]
@@ -93,13 +93,13 @@ extension Project {
     }
 
     /// The project's kits in the order they were added.
-    var sortedKits: [Kit] {
+    public var sortedKits: [Kit] {
         kits.sorted { $0.createdAt == $1.createdAt ? $0.id.uuidString < $1.id.uuidString : $0.createdAt < $1.createdAt }
     }
 
     /// Projects without a stored status, such as those from before statuses
     /// existed, are Researching.
-    var status: ProjectStatus {
+    public var status: ProjectStatus {
         statusRaw.flatMap(ProjectStatus.init) ?? .researching
     }
 }

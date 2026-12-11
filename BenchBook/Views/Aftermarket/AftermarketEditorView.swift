@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers

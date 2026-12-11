@@ -16,13 +16,16 @@ public nonisolated struct ImageMetadata: Equatable, Sendable {
     public var lensModel: String?
     public var dateTaken: Date?
 
-    public init(pixelWidth: Int, pixelHeight: Int, colorModel: String? = nil, colorProfile: String? = nil, bitsPerComponent: Int? = nil, dpi: Int? = nil, cameraMake: String? = nil, cameraModel: String? = nil, lensModel: String? = nil, dateTaken: Date? = nil) {
+    public init(pixelWidth: Int, pixelHeight: Int, colorModel: String? = nil, colorProfile: String? = nil,
+                bitsPerComponent: Int? = nil, dpi: Int? = nil, hasAlpha: Bool = false, cameraMake: String? = nil,
+                cameraModel: String? = nil, lensModel: String? = nil, dateTaken: Date? = nil) {
         self.pixelWidth = pixelWidth
         self.pixelHeight = pixelHeight
         self.colorModel = colorModel
         self.colorProfile = colorProfile
         self.bitsPerComponent = bitsPerComponent
         self.dpi = dpi
+        self.hasAlpha = hasAlpha
         self.cameraMake = cameraMake
         self.cameraModel = cameraModel
         self.lensModel = lensModel

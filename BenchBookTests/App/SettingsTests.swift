@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import Foundation
 import SwiftData
 import Testing

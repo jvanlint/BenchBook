@@ -1,3 +1,4 @@
+import BenchBookModel
 import Foundation
 
 /// Preferences set in BenchBook › Settings.

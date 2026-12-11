@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import Foundation
 
 /// Paints to buy: not owned, and needed by a project that isn't Completed,

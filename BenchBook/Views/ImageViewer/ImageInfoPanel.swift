@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import SwiftUI
 
 /// The viewer's Info tab: facts about the original image and where it came from.

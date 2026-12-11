@@ -3,47 +3,58 @@ import Foundation
 /// A piece of text prepared for searching: folded to ignore case, accents
 /// and full-width forms, plus a compact form without spaces or punctuation
 /// so "f16" finds "F-16" and "36270" finds "FS 36270".
-nonisolated struct SearchField: Sendable {
-    let text: String
-    let folded: String
-    let compact: String
+public nonisolated struct SearchField: Sendable {
+    public let text: String
+    public let folded: String
+    public let compact: String
 
-    init(_ text: String) {
+    public init(_ text: String) {
         self.text = text
         folded = SearchField.fold(text)
         compact = SearchField.compact(folded)
     }
 
-    static func fold(_ text: String) -> String {
+    public static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
     }
 
-    static func compact(_ folded: String) -> String {
+    public static func compact(_ folded: String) -> String {
         String(folded.unicodeScalars.filter(CharacterSet.alphanumerics.contains).map(Character.init))
     }
 }
 
 /// A tag chosen as a token in the search field.
-struct SearchTagToken: Identifiable, Hashable {
-    let normalizedName: String
-    let name: String
-    var id: String { normalizedName }
+public struct SearchTagToken: Identifiable, Hashable {
+    public let normalizedName: String
+    public let name: String
+
+    public init(normalizedName: String, name: String) {
+        self.normalizedName = normalizedName
+        self.name = name
+    }
+    public var id: String { normalizedName }
 }
 
 /// What the user typed, split into words, plus any tag tokens. An item
 /// matches when every word is found in it and it has every tag.
-nonisolated struct SearchQuery: Equatable, Sendable {
-    struct Word: Equatable, Sendable {
-        let text: String
-        let folded: String
-        let compact: String
+public nonisolated struct SearchQuery: Equatable, Sendable {
+    public struct Word: Equatable, Sendable {
+        public let text: String
+        public let folded: String
+        public let compact: String
+
+        public init(text: String, folded: String, compact: String) {
+            self.text = text
+            self.folded = folded
+            self.compact = compact
+        }
     }
 
-    let words: [Word]
+    public let words: [Word]
     /// Normalized tag names, as `TagNames.normalize` makes them.
-    let tags: Set<String>
+    public let tags: Set<String>
 
-    init(text: String, tags: Set<String> = []) {
+    public init(text: String, tags: Set<String> = []) {
         words = text.split(whereSeparator: \.isWhitespace).map { piece in
             let folded = SearchField.fold(String(piece))
             return Word(text: String(piece), folded: folded, compact: SearchField.compact(folded))
@@ -51,28 +62,28 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         self.tags = tags
     }
 
-    var isEmpty: Bool { words.isEmpty && tags.isEmpty }
+    public var isEmpty: Bool { words.isEmpty && tags.isEmpty }
 
-    func word(_ word: Word, matches field: SearchField) -> Bool {
+    public func word(_ word: Word, matches field: SearchField) -> Bool {
         if field.folded.contains(word.folded) { return true }
         // Otherwise compare without spaces and punctuation: "xf54" finds "XF-54".
         return !word.compact.isEmpty && field.compact.contains(word.compact)
     }
 
     /// True when `field` contains at least one of the words.
-    func matchesAnyWord(_ field: SearchField) -> Bool {
+    public func matchesAnyWord(_ field: SearchField) -> Bool {
         words.contains { word($0, matches: field) }
     }
 
     /// True when every word is in at least one of `fields`.
-    func matchesEveryWord(in fields: [SearchField]) -> Bool {
+    public func matchesEveryWord(in fields: [SearchField]) -> Bool {
         words.allSatisfy { word in fields.contains { self.word(word, matches: $0) } }
     }
 }
 
 /// A short excerpt of `text` around the first match, with matches marked.
-nonisolated enum SearchSnippet {
-    static func excerpt(of text: String, for query: SearchQuery, radius: Int = 60) -> AttributedString {
+public nonisolated enum SearchSnippet {
+    public static func excerpt(of text: String, for query: SearchQuery, radius: Int = 60) -> AttributedString {
         let flat = text.split(whereSeparator: \.isNewline).joined(separator: " ")
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]
         let first = query.words.compactMap { flat.range(of: $0.text, options: options) }
@@ -94,7 +105,7 @@ nonisolated enum SearchSnippet {
     }
 
     /// `text` with every occurrence of the query's words in bold.
-    static func highlighted(_ text: String, for query: SearchQuery) -> AttributedString {
+    public static func highlighted(_ text: String, for query: SearchQuery) -> AttributedString {
         var result = AttributedString(text)
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]
         for word in query.words where !word.text.isEmpty {

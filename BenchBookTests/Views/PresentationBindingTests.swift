@@ -1,3 +1,4 @@
+import BenchBookModel
 import SwiftUI
 import Testing
 @testable import BenchBook

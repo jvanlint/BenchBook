@@ -50,7 +50,7 @@ Why macOS 15: everything used now (SwiftData, `VersionedSchema`, `ContentUnavail
 ```text
 BenchBook/
   App/        App entry point, menu commands, LibraryEnvironment (shared services)
-  Models/     SwiftData schemas (V1, the 1.0 baseline, to V8), migration plan, display helpers
+  Models/     AppKit drawing for model types (markup colours, swatch colours)
   Services/   Store setup, Project/Reference services, import, file checks,
               asset library, thumbnails, Share inbox
   Views/      Sidebar, workspace, references gallery, editors,
@@ -58,7 +58,9 @@ BenchBook/
               PDFViewer/ (viewer window, markup canvas and panel, export)
 Packages/BenchBookKit/  Code shared with the extensions and a future iPhone and iPad app (#81), with no AppKit:
               BenchBookCore holds the library and project file records, ZIP reading and writing,
-              the capture inbox, results and Safari messages, web page and video details, and logging
+              the capture inbox, results and Safari messages, web page and video details, and logging;
+              BenchBookModel holds the SwiftData schemas (V1, the 1.0 baseline, to V8), the migration
+              plan and the records' display helpers
 BenchBookShare/  The Share extension (share sheet UI)
 BenchBookSafari/ The Safari extension's native part, which answers the web code's messages
 WebExtension/    The Safari extension's web code: menus, notice, toolbar panel, downloads
@@ -243,7 +245,7 @@ node --test WebExtensionTests
 To check the shared package still builds for iPhone and iPad (CI does this too):
 
 ```sh
-cd Packages/BenchBookKit && xcodebuild build -scheme BenchBookKit -destination 'generic/platform=iOS'
+cd Packages/BenchBookKit && xcodebuild build -scheme BenchBookKit-Package -destination 'generic/platform=iOS'
 ```
 
 To try the Safari extension from a Debug build, turn on Safari › Settings › Advanced › Show features for web developers, then Develop › Allow Unsigned Extensions (Safari turns this off again when it quits), and tick BenchBook in Safari › Settings › Extensions. Notarised release builds don't need this on Safari 18.4 or later.

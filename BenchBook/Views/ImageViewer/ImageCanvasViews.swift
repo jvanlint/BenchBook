@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookModel
 
 /// Refits the image on resize while the controller is in fit mode. A mouse
 /// scroll wheel zooms and a middle-click zooms to fit; trackpad scrolling

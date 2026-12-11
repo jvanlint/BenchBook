@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import QuickLook
 import SwiftData
 import SwiftUI

@@ -1,3 +1,4 @@
+import BenchBookModel
 import CoreGraphics
 import Foundation
 import SwiftData
@@ -80,13 +81,4 @@ extension Markup {
 
     /// The reference image or build photo this note is on.
     var imageID: UUID? { reference?.id ?? buildPhoto?.id }
-}
-
-extension Reference {
-    /// An image's notes in the order they were added, which is also their
-    /// number. Empty for other kinds, whose markups aren't image notes.
-    var sortedImageNotes: [Markup] {
-        guard kind == .image else { return [] }
-        return markups.sorted { $0.createdAt < $1.createdAt }
-    }
 }

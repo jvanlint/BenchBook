@@ -1,3 +1,4 @@
+import BenchBookModel
 import SwiftUI
 
 /// The viewer's side panel: one numbered, editable row per box.

@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookModel
 import Foundation
 import SwiftData
 import Testing
@@ -57,7 +58,7 @@ struct ReferenceImportTests {
         _ = await importer.importItems([.text("one", sourceURL: nil, title: nil)], into: project, tags: ["Wheel Well"])
         _ = await importer.importItems([.text("two", sourceURL: nil, title: nil)], into: project, tags: ["wheel  well"])
 
-        let tags = try context.fetch(FetchDescriptor<BenchBook.Tag>())
+        let tags = try context.fetch(FetchDescriptor<BenchBookModel.Tag>())
         #expect(tags.count == 1)
         #expect(tags.first?.name == "Wheel Well")
         #expect(tags.first?.referenceLinks.count == 2)
@@ -147,7 +148,7 @@ struct ReferenceImportTests {
         #expect(try context.fetchCount(FetchDescriptor<ManagedAsset>()) == 0)
         #expect(originals().isEmpty)
         #expect(FileManager.default.fileExists(atPath: library.thumbnailURL(assetID: assetID).path) == false)
-        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>()) == 1)
     }
 
     @Test func reconcileRemovesOrphanedFilesOnly() async throws {

@@ -1,3 +1,4 @@
+import BenchBookModel
 import SwiftUI
 
 /// Tags as capsules tinted with each tag's colour, wrapping onto new

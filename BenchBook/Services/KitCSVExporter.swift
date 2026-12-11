@@ -1,3 +1,4 @@
+import BenchBookModel
 import Foundation
 
 /// Writes kits as a CSV file that `KitCSVImporter` reads back unchanged:

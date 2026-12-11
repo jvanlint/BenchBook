@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookModel
 import PDFKit
 import SwiftData
 import SwiftUI

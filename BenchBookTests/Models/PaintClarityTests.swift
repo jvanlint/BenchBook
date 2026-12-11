@@ -1,3 +1,4 @@
+import BenchBookModel
 import Testing
 @testable import BenchBook
 

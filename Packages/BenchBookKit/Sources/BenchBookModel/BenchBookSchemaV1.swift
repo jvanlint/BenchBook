@@ -1,17 +1,11 @@
 import Foundation
 import SwiftData
 
-/// Schema 2: schema 1 plus build photos, the user's own photos of a build
-/// (issue #43). SwiftData upgrades schema 1 libraries to this one itself, as
-/// it only adds records and relationships.
+/// Schema 1: the data model BenchBook 1.0 shipped with. Each later model
+/// change adds a new schema on top of this one, with a stage in
+/// `BenchBookMigrationPlan`; a schema that has shipped is never edited.
 ///
-/// Relationship rules (docs/data-model.md), as in schema 1, plus:
-/// - Deleting a Project deletes its BuildPhotos.
-/// - Deleting a BuildPhoto deletes its tag links and box notes, but never its
-///   ManagedAsset directly; `BuildPhotoService` removes unused assets.
-/// - Deleting a Tag deletes its build photo links, never the BuildPhotos.
-///
-/// Schema 1 rules:
+/// Relationship rules (docs/data-model.md):
 /// - Deleting a Project deletes its References.
 /// - Deleting a Reference deletes its tag links and video moments, but never
 ///   its ManagedAsset directly; `ReferenceService` removes unused assets.
@@ -24,51 +18,44 @@ import SwiftData
 /// - A Paint can't be deleted while a ProjectPaint uses it. PaintService
 ///   enforces this (SwiftData doesn't enforce a .deny rule); deleting a
 ///   Paint deletes its ownership record.
-enum BenchBookSchemaV2: VersionedSchema {
-    static let versionIdentifier = Schema.Version(2, 0, 0)
+public enum BenchBookSchemaV1: VersionedSchema {
+    public static let versionIdentifier = Schema.Version(1, 0, 0)
 
-    static var models: [any PersistentModel.Type] {
+    public static var models: [any PersistentModel.Type] {
         [
             Project.self, Reference.self, ManagedAsset.self, Tag.self, ReferenceTag.self, VideoMoment.self,
             Paint.self, OwnedPaint.self, ProjectPaint.self, AftermarketItem.self, Markup.self,
-            BuildPhoto.self, BuildPhotoTag.self,
         ]
     }
 
     @Model
-    final class Project {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class Project {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var name: String
-        var manufacturer: String
-        var subject: String
-        var scale: String
+        public var name: String
+        public var manufacturer: String
+        public var subject: String
+        public var scale: String
 
-        var kitNumber: String?
-        var markingsScheme: String?
-        var notes: String?
+        public var kitNumber: String?
+        public var markingsScheme: String?
+        public var notes: String?
         /// A `ProjectStatus` raw value. Nil, as in libraries from before
         /// schema 10, means Researching.
-        var statusRaw: String?
+        public var statusRaw: String?
 
         @Relationship(deleteRule: .cascade, inverse: \Reference.project)
-        var references: [Reference] = []
+        public var references: [Reference] = []
 
         @Relationship(deleteRule: .cascade, inverse: \ProjectPaint.project)
-        var paintRequirements: [ProjectPaint] = []
+        public var paintRequirements: [ProjectPaint] = []
 
         @Relationship(deleteRule: .cascade, inverse: \AftermarketItem.project)
-        var aftermarketItems: [AftermarketItem] = []
+        public var aftermarketItems: [AftermarketItem] = []
 
-        @Relationship(deleteRule: .cascade, inverse: \BuildPhoto.project)
-        var buildPhotos: [BuildPhoto] = []
-        /// The build photo shown in the project's header, usually the
-        /// completed model. Nil, or the ID of a deleted photo, shows none.
-        var projectPhotoID: UUID?
-
-        init(
+        public init(
             id: UUID = UUID(),
             name: String,
             manufacturer: String = "",
@@ -94,63 +81,63 @@ enum BenchBookSchemaV2: VersionedSchema {
 
     /// One saved object in a Project. See `ReferenceKind` for the kinds.
     @Model
-    final class Reference {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class Reference {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
         /// Required by the domain; optional only because SwiftData to-one
         /// relationships must be.
-        var project: Project?
-        var kindRaw: String
+        public var project: Project?
+        public var kindRaw: String
 
-        var title: String?
-        var note: String?
+        public var title: String?
+        public var note: String?
         /// The captured text, for text snippets only.
-        var text: String?
+        public var text: String?
 
         /// The page the item came from. Required for webpage and video links.
-        var sourcePageURL: URL?
+        public var sourcePageURL: URL?
         /// The direct image/PDF URL, when known.
-        var originalResourceURL: URL?
-        var capturedAt: Date
+        public var originalResourceURL: URL?
+        public var capturedAt: Date
 
         /// The stored original, for images, PDFs and Markdown files.
         @Relationship(deleteRule: .nullify, inverse: \ManagedAsset.references)
-        var asset: ManagedAsset?
+        public var asset: ManagedAsset?
 
         @Relationship(deleteRule: .cascade, inverse: \ReferenceTag.reference)
-        var tagLinks: [ReferenceTag] = []
+        public var tagLinks: [ReferenceTag] = []
 
         @Relationship(deleteRule: .cascade, inverse: \VideoMoment.reference)
-        var videoMoments: [VideoMoment] = []
+        public var videoMoments: [VideoMoment] = []
 
         /// Notes, highlights and arrows drawn on a PDF, or notes on an image.
         /// Empty for other kinds.
         @Relationship(deleteRule: .cascade, inverse: \Markup.reference)
-        var markups: [Markup] = []
+        public var markups: [Markup] = []
 
         // Video details, for video links. Fetched after saving; nil until
         // then, or when the site doesn't say. The poster image is stored in
         // the asset library's Posters folder, named by this Reference's id.
-        var videoChannel: String?
-        var videoChannelURL: URL?
-        var videoDurationSeconds: Double?
-        var videoPublishedAt: Date?
-        var videoDescription: String?
+        public var videoChannel: String?
+        public var videoChannelURL: URL?
+        public var videoDurationSeconds: Double?
+        public var videoPublishedAt: Date?
+        public var videoDescription: String?
         /// When details were last fetched. Nil means not yet, so they're
         /// fetched next time BenchBook can reach the site.
-        var videoInfoFetchedAt: Date?
+        public var videoInfoFetchedAt: Date?
 
         // Webpage preview details, for webpages. Fetched after saving; nil
         // until then, or when the page doesn't say. The preview image is
         // stored in the Posters folder, like a video's poster.
-        var linkSiteName: String?
-        var linkDescription: String?
+        public var linkSiteName: String?
+        public var linkDescription: String?
         /// When the preview was last fetched. Nil means not yet.
-        var linkPreviewFetchedAt: Date?
+        public var linkPreviewFetchedAt: Date?
 
-        init(
+        public init(
             id: UUID = UUID(),
             project: Project,
             kind: ReferenceKind,
@@ -178,27 +165,26 @@ enum BenchBookSchemaV2: VersionedSchema {
     /// Metadata for one app-managed original file. The bytes live on disk
     /// under the asset library's Originals folder, never in the store.
     @Model
-    final class ManagedAsset {
+    public final class ManagedAsset {
         /// Also the file name of the original, e.g. Originals/<id>.jpg.
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
         /// Relative to the asset library root. Never an absolute path.
-        var originalRelativePath: String
-        var originalFilename: String?
-        var mimeType: String
-        var byteCount: Int64
-        var sha256: String
-        var pixelWidth: Int?
-        var pixelHeight: Int?
+        public var originalRelativePath: String
+        public var originalFilename: String?
+        public var mimeType: String
+        public var byteCount: Int64
+        public var sha256: String
+        public var pixelWidth: Int?
+        public var pixelHeight: Int?
 
-        var references: [Reference] = []
+        public var references: [Reference] = []
         /// Aftermarket items using this file as their picture.
-        var aftermarketItems: [AftermarketItem] = []
-        var buildPhotos: [BuildPhoto] = []
+        public var aftermarketItems: [AftermarketItem] = []
 
-        init(
+        public init(
             id: UUID,
             originalRelativePath: String,
             originalFilename: String?,
@@ -224,25 +210,22 @@ enum BenchBookSchemaV2: VersionedSchema {
 
     /// A lightweight label shared across the library. Not a folder.
     @Model
-    final class Tag {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class Tag {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
         /// As the user first typed it, e.g. "Wheel Well".
-        var name: String
+        public var name: String
         /// Lowercased, single-spaced form used for duplicate checks.
-        var normalizedName: String
+        public var normalizedName: String
         /// A `TagColor` raw value such as "blue", or nil for the default tint.
-        var colorName: String?
+        public var colorName: String?
 
         @Relationship(deleteRule: .cascade, inverse: \ReferenceTag.tag)
-        var referenceLinks: [ReferenceTag] = []
+        public var referenceLinks: [ReferenceTag] = []
 
-        @Relationship(deleteRule: .cascade, inverse: \BuildPhotoTag.tag)
-        var buildPhotoLinks: [BuildPhotoTag] = []
-
-        init(id: UUID = UUID(), name: String, normalizedName: String, createdAt: Date = .now) {
+        public init(id: UUID = UUID(), name: String, normalizedName: String, createdAt: Date = .now) {
             self.id = id
             self.createdAt = createdAt
             self.updatedAt = createdAt
@@ -253,15 +236,15 @@ enum BenchBookSchemaV2: VersionedSchema {
 
     /// One Reference–Tag link.
     @Model
-    final class ReferenceTag {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class ReferenceTag {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var reference: Reference?
-        var tag: Tag?
+        public var reference: Reference?
+        public var tag: Tag?
 
-        init(id: UUID = UUID(), reference: Reference, tag: Tag, createdAt: Date = .now) {
+        public init(id: UUID = UUID(), reference: Reference, tag: Tag, createdAt: Date = .now) {
             self.id = id
             self.createdAt = createdAt
             self.updatedAt = createdAt
@@ -272,17 +255,17 @@ enum BenchBookSchemaV2: VersionedSchema {
 
     /// A point of interest in a linked video, in seconds from the start.
     @Model
-    final class VideoMoment {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class VideoMoment {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var reference: Reference?
-        var offsetSeconds: Double
-        var title: String?
-        var note: String?
+        public var reference: Reference?
+        public var offsetSeconds: Double
+        public var title: String?
+        public var note: String?
 
-        init(
+        public init(
             id: UUID = UUID(),
             reference: Reference,
             offsetSeconds: Double,
@@ -303,35 +286,35 @@ enum BenchBookSchemaV2: VersionedSchema {
     /// A commercial paint, e.g. Tamiya XF-54 Dark Sea Grey. Not a real-world
     /// colour standard such as FS 36270; those are modelled separately later.
     @Model
-    final class Paint {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class Paint {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var brand: String
-        var range: String
-        var code: String
-        var name: String
-        var notes: String?
+        public var brand: String
+        public var range: String
+        public var code: String
+        public var name: String
+        public var notes: String?
         /// Approximate on-screen colour as "#RRGGBB" (sRGB), for recognition only.
-        var swatchHex: String?
+        public var swatchHex: String?
         /// Colour standard(s) the paint matches, as the user writes them, e.g.
         /// "FS 36270" or "RLM 76" or "FS 36375 / BS 637". Empty if unknown.
-        var standardCode: String = ""
+        public var standardCode: String = ""
 
         /// Normalized brand, range and code, for duplicate checks. One per library.
-        var identityKey: String
+        public var identityKey: String
 
         /// Present when the user owns this paint.
         @Relationship(deleteRule: .cascade, inverse: \OwnedPaint.paint)
-        var ownership: OwnedPaint?
+        public var ownership: OwnedPaint?
 
         /// Projects that use this paint. While any exist, PaintService refuses
         /// to delete the paint.
         @Relationship(deleteRule: .nullify, inverse: \ProjectPaint.selectedPaint)
-        var projectSelections: [ProjectPaint] = []
+        public var projectSelections: [ProjectPaint] = []
 
-        init(
+        public init(
             id: UUID = UUID(),
             brand: String,
             range: String = "",
@@ -357,14 +340,14 @@ enum BenchBookSchemaV2: VersionedSchema {
 
     /// The user owns a Paint. Removing ownership deletes only this record.
     @Model
-    final class OwnedPaint {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class OwnedPaint {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var paint: Paint?
+        public var paint: Paint?
 
-        init(id: UUID = UUID(), paint: Paint, createdAt: Date = .now) {
+        public init(id: UUID = UUID(), paint: Paint, createdAt: Date = .now) {
             self.id = id
             self.createdAt = createdAt
             self.updatedAt = createdAt
@@ -376,21 +359,21 @@ enum BenchBookSchemaV2: VersionedSchema {
     /// whether it's owned. Either can be missing: a colour with no paint
     /// chosen yet, or a paint with no standard (e.g. Flat Black).
     @Model
-    final class ProjectPaint {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class ProjectPaint {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var project: Project?
-        var selectedPaint: Paint?
+        public var project: Project?
+        public var selectedPaint: Paint?
         /// The colour standard from the painting guide, e.g. "FS 36270".
         /// Nil for rows from before schema 11.
-        var standard: String?
+        public var standard: String?
         /// e.g. "Upper surfaces, pylons".
-        var usedFor: String?
-        var notes: String?
+        public var usedFor: String?
+        public var notes: String?
 
-        init(
+        public init(
             id: UUID = UUID(),
             project: Project,
             paint: Paint? = nil,
@@ -412,33 +395,33 @@ enum BenchBookSchemaV2: VersionedSchema {
     /// cockpit or a 3D-printed FOD cover. Decals are a type, not a separate
     /// kind of record.
     @Model
-    final class AftermarketItem {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class AftermarketItem {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        var project: Project?
+        public var project: Project?
 
         /// e.g. "50th Anniversary 2015". Required.
-        var productName: String
+        public var productName: String
         /// e.g. "Galaxy Models". Empty if unknown.
-        var manufacturer: String
+        public var manufacturer: String
         /// The maker's catalogue number, e.g. "G48-012".
-        var productNumber: String?
+        public var productNumber: String?
         /// Stored as `AftermarketType.rawValue`.
-        var typeRaw: String
+        public var typeRaw: String
         /// Stored as `AftermarketStatus.rawValue`.
-        var statusRaw: String
+        public var statusRaw: String
         /// Scale or the kit it fits, e.g. "1:48, Tamiya F-16C".
-        var scaleCompatibility: String?
-        var productURL: URL?
-        var notes: String?
+        public var scaleCompatibility: String?
+        public var productURL: URL?
+        public var notes: String?
 
         /// An optional picture of the part. Not a Reference.
         @Relationship(deleteRule: .nullify, inverse: \ManagedAsset.aftermarketItems)
-        var imageAsset: ManagedAsset?
+        public var imageAsset: ManagedAsset?
 
-        init(
+        public init(
             id: UUID = UUID(),
             project: Project,
             productName: String,
@@ -459,45 +442,40 @@ enum BenchBookSchemaV2: VersionedSchema {
     }
 
     /// A note, highlight or arrow drawn on a PDF page, or a note box drawn
-    /// on an image or a build photo. The file itself is never changed;
-    /// markups are drawn over it.
+    /// on an image. The file itself is never changed; markups are drawn over it.
     ///
     /// Positions depend on the Reference's kind, so they hold at any zoom:
     /// - PDF: the page's own coordinates (points, origin at the bottom left).
     /// - Image: fractions (0...1) of the image's width and height, from its
     ///   top-left corner. Images only have notes, all on page 0.
     @Model
-    final class Markup {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
+    public final class Markup {
+        public var id: UUID
+        public var createdAt: Date
+        public var updatedAt: Date
 
-        /// Set for markups on a Reference; nil for notes on a build photo.
-        var reference: Reference?
-        /// Set for box notes on a build photo; nil for markups on a Reference.
-        var buildPhoto: BuildPhoto?
+        public var reference: Reference?
         /// Zero-based page index.
-        var pageIndex: Int
+        public var pageIndex: Int
         /// A `MarkupKind` raw value: "note", "highlight" or "arrow".
-        var kindRaw: String
+        public var kindRaw: String
         /// A `MarkupColor` raw value.
-        var colorName: String
+        public var colorName: String
 
         /// The area it covers.
-        var x: Double
-        var y: Double
-        var width: Double
-        var height: Double
+        public var x: Double
+        public var y: Double
+        public var width: Double
+        public var height: Double
         /// Stroke points as x, y pairs: the path of a highlight, or the
         /// start and end of an arrow. Empty for notes.
-        var points: [Double] = []
+        public var points: [Double] = []
 
-        var text: String
+        public var text: String
 
-        init(
+        public init(
             id: UUID = UUID(),
-            reference: Reference? = nil,
-            buildPhoto: BuildPhoto? = nil,
+            reference: Reference,
             pageIndex: Int,
             kindRaw: String,
             colorName: String,
@@ -513,7 +491,6 @@ enum BenchBookSchemaV2: VersionedSchema {
             self.createdAt = createdAt
             self.updatedAt = createdAt
             self.reference = reference
-            self.buildPhoto = buildPhoto
             self.pageIndex = pageIndex
             self.kindRaw = kindRaw
             self.colorName = colorName
@@ -523,73 +500,6 @@ enum BenchBookSchemaV2: VersionedSchema {
             self.height = height
             self.points = points
             self.text = text
-        }
-    }
-
-    /// One of the user's own photos of a build: work in progress, or the
-    /// completed model. Kept apart from References, which hold research.
-    @Model
-    final class BuildPhoto {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
-
-        /// Required by the domain; optional only because SwiftData to-one
-        /// relationships must be.
-        var project: Project?
-        /// The stored original, kept byte for byte.
-        @Relationship(deleteRule: .nullify, inverse: \ManagedAsset.buildPhotos)
-        var asset: ManagedAsset?
-
-        /// Optional. The first line shows under the photo.
-        var notes: String?
-        /// From the photo's EXIF date, or when it was added if it has none.
-        /// The user can change it.
-        var takenAt: Date
-        /// A `BuildPhotoStage` raw value: "wip" or "completed".
-        var stageRaw: String
-
-        @Relationship(deleteRule: .cascade, inverse: \BuildPhotoTag.photo)
-        var tagLinks: [BuildPhotoTag] = []
-
-        /// Note boxes drawn on the photo, as on reference images.
-        @Relationship(deleteRule: .cascade, inverse: \Markup.buildPhoto)
-        var markups: [Markup] = []
-
-        init(
-            id: UUID = UUID(),
-            project: Project,
-            notes: String? = nil,
-            takenAt: Date,
-            stageRaw: String,
-            createdAt: Date = .now
-        ) {
-            self.id = id
-            self.createdAt = createdAt
-            self.updatedAt = createdAt
-            self.project = project
-            self.notes = notes
-            self.takenAt = takenAt
-            self.stageRaw = stageRaw
-        }
-    }
-
-    /// One BuildPhoto–Tag link.
-    @Model
-    final class BuildPhotoTag {
-        var id: UUID
-        var createdAt: Date
-        var updatedAt: Date
-
-        var photo: BuildPhoto?
-        var tag: Tag?
-
-        init(id: UUID = UUID(), photo: BuildPhoto, tag: Tag, createdAt: Date = .now) {
-            self.id = id
-            self.createdAt = createdAt
-            self.updatedAt = createdAt
-            self.photo = photo
-            self.tag = tag
         }
     }
 }

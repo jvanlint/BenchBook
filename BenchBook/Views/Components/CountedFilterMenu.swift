@@ -1,3 +1,4 @@
+import BenchBookModel
 import SwiftUI
 
 /// A toolbar menu choosing one value to filter by, such as a brand, with

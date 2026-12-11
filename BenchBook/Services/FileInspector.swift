@@ -1,3 +1,4 @@
+import BenchBookModel
 import CryptoKit
 import Foundation
 import ImageIO

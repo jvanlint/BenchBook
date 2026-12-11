@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import CryptoKit
 import Foundation
 import SwiftData

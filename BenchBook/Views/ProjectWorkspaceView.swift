@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookModel
 import PhotosUI
 import SwiftData
 import SwiftUI

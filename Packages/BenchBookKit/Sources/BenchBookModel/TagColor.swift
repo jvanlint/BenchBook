@@ -4,12 +4,12 @@ import SwiftUI
 
 /// The colours a tag can have. Stored by name, so they follow the system's
 /// light and dark appearance.
-nonisolated enum TagColor: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum TagColor: String, CaseIterable, Identifiable, Sendable {
     case red, orange, yellow, green, mint, teal, blue, indigo, purple, pink, brown, gray
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var color: Color {
+    public var color: Color {
         switch self {
         case .red: .red
         case .orange: .orange
@@ -26,7 +26,7 @@ nonisolated enum TagColor: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .red: String(localized: "Red")
         case .orange: String(localized: "Orange")
@@ -45,33 +45,33 @@ nonisolated enum TagColor: String, CaseIterable, Identifiable, Sendable {
 }
 
 extension Tag {
-    var tagColor: TagColor? {
+    public var tagColor: TagColor? {
         colorName.flatMap(TagColor.init(rawValue:))
     }
 
     /// The tag's colour, or the app's accent colour when it has none.
-    var displayColor: Color {
+    public var displayColor: Color {
         tagColor?.color ?? .accentColor
     }
 
     /// How many References and build photos carry this tag.
-    var usageCount: Int { referenceLinks.count + buildPhotoLinks.count }
+    public var usageCount: Int { referenceLinks.count + buildPhotoLinks.count }
 
     /// No Reference or build photo carries this tag.
-    var isUnused: Bool { referenceLinks.isEmpty && buildPhotoLinks.isEmpty }
+    public var isUnused: Bool { referenceLinks.isEmpty && buildPhotoLinks.isEmpty }
 
-    var references: [Reference] { referenceLinks.compactMap(\.reference) }
+    public var references: [Reference] { referenceLinks.compactMap(\.reference) }
 
-    var buildPhotos: [BuildPhoto] { buildPhotoLinks.compactMap(\.photo) }
+    public var buildPhotos: [BuildPhoto] { buildPhotoLinks.compactMap(\.photo) }
 
     /// Projects with a Reference or build photo carrying this tag, sorted.
-    var projectNames: [String] {
+    public var projectNames: [String] {
         Set(references.compactMap { $0.project?.name } + buildPhotos.compactMap { $0.project?.name })
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     /// e.g. "12 references, 4 build photos", leaving out counts of zero.
-    var usageSummary: String {
+    public var usageSummary: String {
         let parts = [
             referenceLinks.isEmpty ? nil : String(AttributedString(
                 localized: "^[\(referenceLinks.count) reference](inflect: true)").inflected().characters),
@@ -82,7 +82,7 @@ extension Tag {
     }
 
     /// Most used first, then by name.
-    static func byUsage(_ lhs: Tag, _ rhs: Tag) -> Bool {
+    public static func byUsage(_ lhs: Tag, _ rhs: Tag) -> Bool {
         lhs.usageCount != rhs.usageCount
             ? lhs.usageCount > rhs.usageCount
             : lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending

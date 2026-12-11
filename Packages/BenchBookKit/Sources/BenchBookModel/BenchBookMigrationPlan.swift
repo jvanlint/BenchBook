@@ -21,14 +21,14 @@ import SwiftData
 /// mixes, which only adds, so it's lightweight. Schema 7 adds an aftermarket
 /// item's material and moves material-style types into it. Schema 8 adds
 /// entry sheets, which only adds, so it's lightweight.
-enum BenchBookMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] {
+public enum BenchBookMigrationPlan: SchemaMigrationPlan {
+    public static var schemas: [any VersionedSchema.Type] {
         [BenchBookSchemaV1.self, BenchBookSchemaV2.self, BenchBookSchemaV3.self, BenchBookSchemaV4.self,
          BenchBookSchemaV5.self, BenchBookSchemaV6.self, BenchBookSchemaV7.self,
          BenchBookSchemaV8.self]
     }
 
-    static var stages: [MigrationStage] {
+    public static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: BenchBookSchemaV1.self, toVersion: BenchBookSchemaV2.self),
             .lightweight(fromVersion: BenchBookSchemaV2.self, toVersion: BenchBookSchemaV3.self),
@@ -140,9 +140,9 @@ extension BenchBookMigrationPlan {
 
 /// The line the 4.0.0 upgrade adds to a project's notes, e.g.
 /// "Kit: Italeri · 1234 · 1:72".
-nonisolated enum KitDetailsNote {
+public nonisolated enum KitDetailsNote {
     /// Nil when manufacturer, number and scale are all empty.
-    static func line(manufacturer: String, number: String?, scale: String) -> String? {
+    public static func line(manufacturer: String, number: String?, scale: String) -> String? {
         let parts = [manufacturer, number ?? "", scale]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -152,7 +152,7 @@ nonisolated enum KitDetailsNote {
 
     /// `notes` with `line` on its own at the end, after a blank line, unless
     /// it's already the last line.
-    static func notes(_ notes: String?, adding line: String?) -> String? {
+    public static func notes(_ notes: String?, adding line: String?) -> String? {
         guard let line else { return notes }
         let existing = (notes ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if existing.isEmpty { return line }
@@ -162,21 +162,21 @@ nonisolated enum KitDetailsNote {
 }
 
 /// The current version of each model. Update these when a new schema ships.
-typealias CurrentSchema = BenchBookSchemaV8
-typealias Project = CurrentSchema.Project
-typealias Reference = CurrentSchema.Reference
-typealias ManagedAsset = CurrentSchema.ManagedAsset
-typealias Tag = CurrentSchema.Tag
-typealias ReferenceTag = CurrentSchema.ReferenceTag
-typealias VideoMoment = CurrentSchema.VideoMoment
-typealias Paint = CurrentSchema.Paint
-typealias OwnedPaint = CurrentSchema.OwnedPaint
-typealias ProjectPaint = CurrentSchema.ProjectPaint
-typealias AftermarketItem = CurrentSchema.AftermarketItem
-typealias Markup = CurrentSchema.Markup
-typealias BuildPhoto = CurrentSchema.BuildPhoto
-typealias BuildPhotoTag = CurrentSchema.BuildPhotoTag
-typealias Kit = CurrentSchema.Kit
-typealias PaintMixPart = CurrentSchema.PaintMixPart
-typealias EntrySheet = CurrentSchema.EntrySheet
-typealias EntrySheetItem = CurrentSchema.EntrySheetItem
+public typealias CurrentSchema = BenchBookSchemaV8
+public typealias Project = CurrentSchema.Project
+public typealias Reference = CurrentSchema.Reference
+public typealias ManagedAsset = CurrentSchema.ManagedAsset
+public typealias Tag = CurrentSchema.Tag
+public typealias ReferenceTag = CurrentSchema.ReferenceTag
+public typealias VideoMoment = CurrentSchema.VideoMoment
+public typealias Paint = CurrentSchema.Paint
+public typealias OwnedPaint = CurrentSchema.OwnedPaint
+public typealias ProjectPaint = CurrentSchema.ProjectPaint
+public typealias AftermarketItem = CurrentSchema.AftermarketItem
+public typealias Markup = CurrentSchema.Markup
+public typealias BuildPhoto = CurrentSchema.BuildPhoto
+public typealias BuildPhotoTag = CurrentSchema.BuildPhotoTag
+public typealias Kit = CurrentSchema.Kit
+public typealias PaintMixPart = CurrentSchema.PaintMixPart
+public typealias EntrySheet = CurrentSchema.EntrySheet
+public typealias EntrySheetItem = CurrentSchema.EntrySheetItem

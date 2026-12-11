@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookModel
 import SwiftUI
 
 /// A build photo's thumbnail, for small rows.

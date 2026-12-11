@@ -3,7 +3,7 @@ import Foundation
 /// The colour standard a paint, or a colour in a painting guide, follows.
 /// Stored as the raw value, so the wording can change. `spec/behaviour.md`
 /// lists the same values for Windows.
-nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendable {
     case fs595
     case ral
     case rlm
@@ -19,10 +19,10 @@ nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendab
     case multiple
     case custom
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
     /// The menu name, e.g. "FS 595".
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .fs595: "FS 595"
         case .ral: "RAL"
@@ -42,7 +42,7 @@ nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendab
     }
 
     /// Written to the CSV, whatever the Mac's language.
-    var englishName: String {
+    public var englishName: String {
         switch self {
         case .multiple: "Multiple"
         case .custom: "Custom"
@@ -51,7 +51,7 @@ nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendab
     }
 
     /// The menu item's hint: the reference system and what it's used for.
-    var subjects: String {
+    public var subjects: String {
         switch self {
         case .fs595: String(localized: "FS 595 / AMS-STD-595: modern military aviation")
         case .ral: String(localized: "RAL Classic: German armour and military vehicles")
@@ -74,7 +74,7 @@ nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendab
     /// "FS 36270". Nil where the code says it all, such as IJN / IJA "J3"
     /// or SHIPS-2 "5-N", and for Multiple and Custom, whose text is complete.
     /// Not localized: these are the systems' own names.
-    var codePrefix: String? {
+    public var codePrefix: String? {
         switch self {
         case .fs595: "FS"
         case .ral: "RAL"
@@ -90,7 +90,7 @@ nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendab
     }
 
     /// The prompt for the code field.
-    var codePrompt: String {
+    public var codePrompt: String {
         switch self {
         case .fs595: String(localized: "e.g. 36270")
         case .ral: String(localized: "e.g. 7021")
@@ -111,25 +111,25 @@ nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable, Sendab
 }
 
 /// A colour standard: a system and its code. Shown as "FS 36270".
-nonisolated struct PaintStandard: Equatable, Sendable {
-    var system: PaintStandardSystem
-    var code: String
+public nonisolated struct PaintStandard: Equatable, Sendable {
+    public var system: PaintStandardSystem
+    public var code: String
 
     /// Nil for no system. An unknown stored system reads as Custom, so the
     /// code still shows.
-    init?(systemRaw: String, code: String) {
+    public init?(systemRaw: String, code: String) {
         guard !systemRaw.isEmpty else { return nil }
         self.init(system: PaintStandardSystem(rawValue: systemRaw) ?? .custom, code: code)
     }
 
-    init(system: PaintStandardSystem, code: String) {
+    public init(system: PaintStandardSystem, code: String) {
         self.system = system
         self.code = code
     }
 
     /// e.g. "FS 36270", "RLM 76", "J3" or "FS 36375 / BS 637". A system
     /// with no code shows its name, e.g. "RLM".
-    var displayText: String {
+    public var displayText: String {
         let code = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !code.isEmpty else { return system.displayName }
         guard let prefix = system.codePrefix else { return code }
@@ -138,7 +138,7 @@ nonisolated struct PaintStandard: Equatable, Sendable {
 
     /// For matching a paint to a guide colour, whatever the spelling:
     /// "FS 36270", "FS36270" and "fs-36270" are the same.
-    var matchKey: String {
+    public var matchKey: String {
         let folded = String(displayText.lowercased().filter { $0.isLetter || $0.isNumber })
         // Multiple and Custom are matched on their text alone, so a Custom
         // "FS 36270" still finds FS 595 36270.
@@ -152,7 +152,7 @@ nonisolated struct PaintStandard: Equatable, Sendable {
 /// Splits free text such as "FS 36270" into a system and a code, for the
 /// 5.0.0 upgrade, CSV import and the old one-column standard. No text is
 /// ever lost: anything not recognised is kept whole as Multiple or Custom.
-nonisolated enum PaintStandardParser {
+public nonisolated enum PaintStandardParser {
     /// Recognised prefixes, longest first so "FS 595" wins over "FS".
     /// Each must be followed by something other than a letter or digit.
     private static let prefixes: [(pattern: String, system: PaintStandardSystem)] = [
@@ -165,7 +165,7 @@ nonisolated enum PaintStandardParser {
     ]
 
     /// Nil for empty text.
-    static func parse(_ text: String) -> PaintStandard? {
+    public static func parse(_ text: String) -> PaintStandard? {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
         if isSeveral(text) { return PaintStandard(system: .multiple, code: text) }
@@ -199,15 +199,15 @@ nonisolated enum PaintStandardParser {
 }
 
 /// How closely a paint matches its standard. Only set when it has one.
-nonisolated enum PaintMatch: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum PaintMatch: String, CaseIterable, Identifiable, Sendable {
     /// Stored as "none".
     case noMatch = "none"
     case closest
     case exact
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .noMatch: String(localized: "No Match")
         case .closest: String(localized: "Closest Match")
@@ -216,7 +216,7 @@ nonisolated enum PaintMatch: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// For the CSV: accepts the display names and raw values, ignoring case.
-    init?(text: String) {
+    public init?(text: String) {
         let key = text.trimmingCharacters(in: .whitespaces).lowercased()
         let found = Self.allCases.first {
             [$0.rawValue, $0.displayName.lowercased(), $0.englishName.lowercased()].contains(key)
@@ -226,7 +226,7 @@ nonisolated enum PaintMatch: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Written to the CSV, whatever the Mac's language.
-    var englishName: String {
+    public var englishName: String {
         switch self {
         case .noMatch: "No match"
         case .closest: "Closest match"
@@ -237,7 +237,7 @@ nonisolated enum PaintMatch: String, CaseIterable, Identifiable, Sendable {
 
 /// What a paint is made with, so thinners and mixes aren't mixed up.
 /// Set by the user; BenchBook never guesses it from the brand.
-nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable {
     case waterAcrylic
     case alcoholAcrylic
     case lacquer
@@ -250,9 +250,9 @@ nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable {
     case marker
     case other
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .waterAcrylic: String(localized: "Water-Based Acrylic")
         case .alcoholAcrylic: String(localized: "Alcohol-Compatible Acrylic")
@@ -269,7 +269,7 @@ nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// The menu item's hint: what it's like, and examples.
-    var hint: String {
+    public var hint: String {
         switch self {
         case .waterAcrylic:
             String(localized: "Low odour, fast drying, easy to brush, water cleanup. E.g. Vallejo Model Color, AK 3rd Gen, Ammo MIG, Citadel, Mr. Hobby Acrysion.")
@@ -297,7 +297,7 @@ nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Written to the CSV, whatever the Mac's language.
-    var englishName: String {
+    public var englishName: String {
         switch self {
         case .waterAcrylic: "Water-based acrylic"
         case .alcoholAcrylic: "Alcohol-compatible acrylic"
@@ -314,7 +314,7 @@ nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// For the CSV: accepts the display names and raw values, ignoring case.
-    init?(text: String) {
+    public init?(text: String) {
         let key = text.trimmingCharacters(in: .whitespaces).lowercased()
         let found = Self.allCases.first {
             [$0.rawValue.lowercased(), $0.displayName.lowercased(), $0.englishName.lowercased()].contains(key)

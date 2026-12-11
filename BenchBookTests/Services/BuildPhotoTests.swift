@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookModel
 import Foundation
 import ImageIO
 import SwiftData
@@ -254,7 +255,7 @@ struct BuildPhotoTests {
 
         #expect(try context.fetchCount(FetchDescriptor<Markup>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<BuildPhotoTag>()) == 0)
-        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>()) == 1)
     }
 
     @Test func deletingAProjectDeletesItsPhotosAndFiles() async throws {
@@ -396,7 +397,7 @@ struct BuildPhotoTests {
         try service.setProjectPhoto(photo, for: project)
         let asset = try #require(photo.asset)
         let photoID = photo.id, takenAt = photo.takenAt, createdAt = photo.createdAt
-        let tagCount = try context.fetchCount(FetchDescriptor<BenchBook.Tag>())
+        let tagCount = try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>())
 
         let result = try service.moveToReferences([photo])
         let reference = try #require(result.references.first)
@@ -406,7 +407,7 @@ struct BuildPhotoTests {
         #expect(reference.title == "Intake colour" && reference.note == "Match the FOD cover")
         #expect(reference.capturedAt == takenAt && reference.createdAt == createdAt)
         #expect(Set(reference.tags.map(\.name)) == ["Intake", "Weathering"])
-        #expect(try context.fetchCount(FetchDescriptor<BenchBook.Tag>()) == tagCount)
+        #expect(try context.fetchCount(FetchDescriptor<BenchBookModel.Tag>()) == tagCount)
         // The same box note, now on the reference.
         #expect(reference.markups.map(\.id) == [note.id])
         #expect(note.reference?.id == reference.id && note.buildPhoto == nil)
@@ -521,7 +522,7 @@ struct BuildPhotoMigrationTests {
         #expect(project.buildPhotos.isEmpty)
         #expect(project.projectPhotoID == nil)
 
-        let tag = try #require(try context.fetch(FetchDescriptor<BenchBook.Tag>()).first)
+        let tag = try #require(try context.fetch(FetchDescriptor<BenchBookModel.Tag>()).first)
         #expect(tag.usageCount == 1)
         #expect(tag.buildPhotoLinks.isEmpty)
     }

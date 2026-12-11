@@ -62,7 +62,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -scheme BenchBookKit \
+            -scheme BenchBookKit-Package \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             | grep -E ':[0-9]+:[0-9]+: error:|^xcodebuild: error:|\*\* BUILD (SUCCEEDED|FAILED)'

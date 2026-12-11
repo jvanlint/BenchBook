@@ -2,7 +2,7 @@ import BenchBookCore
 import Foundation
 
 /// How far along one kit is. Stored as `Kit.statusRaw`.
-nonisolated enum KitStatus: String, CaseIterable, Identifiable, Sendable {
+public nonisolated enum KitStatus: String, CaseIterable, Identifiable, Sendable {
     /// Brand new in box: still sealed or untouched.
     case bnib
     case opened
@@ -10,9 +10,9 @@ nonisolated enum KitStatus: String, CaseIterable, Identifiable, Sendable {
     case wip
     case built
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .bnib: String(localized: "BNIB")
         case .opened: String(localized: "Opened")
@@ -22,7 +22,7 @@ nonisolated enum KitStatus: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// What BNIB stands for, for help tags and VoiceOver.
-    var longName: String {
+    public var longName: String {
         switch self {
         case .bnib: String(localized: "Brand New in Box")
         case .opened: String(localized: "Opened")
@@ -35,25 +35,25 @@ nonisolated enum KitStatus: String, CaseIterable, Identifiable, Sendable {
 extension Kit {
     /// Unknown values, e.g. from a newer version, read as BNIB. Reading never
     /// changes the stored value; only setting a status does.
-    var status: KitStatus {
+    public var status: KitStatus {
         get { KitStatus(rawValue: statusRaw) ?? .bnib }
         set { statusRaw = newValue.rawValue }
     }
 
     /// The rating as stars, 1 to 5, or nil. Out-of-range stored values,
     /// e.g. from a newer version, read as no rating.
-    var stars: Int? {
+    public var stars: Int? {
         get { rating.flatMap { Self.ratingRange.contains($0) ? $0 : nil } }
         set { rating = newValue.flatMap { Self.ratingRange.contains($0) ? $0 : nil } }
     }
 
-    static let ratingRange = 1...5
+    public static let ratingRange = 1...5
 
     /// Moves an owned kit forward to match its project: In Progress makes a
     /// BNIB or Opened kit WIP, and Completed makes it Built. It never moves a
     /// kit back, and leaves an unknown stored status alone. True if it changed.
     @discardableResult
-    func follow(_ projectStatus: ProjectStatus, now: Date = .now) -> Bool {
+    public func follow(_ projectStatus: ProjectStatus, now: Date = .now) -> Bool {
         guard isOwned else { return false }
         let target: KitStatus
         switch projectStatus {
@@ -74,38 +74,38 @@ extension Kit {
 
 extension Kit {
     /// e.g. "Italeri 1:72 Super Cobra (1234)".
-    var displayName: String {
+    public var displayName: String {
         [brand, scale, name].compactMap { $0?.trimmedOrNil }.joined(separator: " ")
             + (number?.trimmedOrNil.map { " (\($0))" } ?? "")
     }
 
     // Sort keys for the table. Optional values sort after filled ones.
 
-    var scaleSortKey: String { scale ?? "" }
-    var numberSortKey: String { number ?? "" }
+    public var scaleSortKey: String { scale ?? "" }
+    public var numberSortKey: String { number ?? "" }
     /// BNIB, Opened, WIP, Built, then kits that aren't owned.
-    var statusSortKey: Int { isOwned ? (KitStatus.allCases.firstIndex(of: status) ?? 0) : KitStatus.allCases.count }
+    public var statusSortKey: Int { isOwned ? (KitStatus.allCases.firstIndex(of: status) ?? 0) : KitStatus.allCases.count }
     /// Highest rating first, unrated last.
-    var ratingSortKey: Int { 6 - (stars ?? 0) }
-    var pricePaidSortKey: Decimal { pricePaid ?? .greatestFiniteMagnitude }
-    var salePriceSortKey: Decimal { salePrice ?? .greatestFiniteMagnitude }
-    var forSaleSortKey: Int { isForSale ? 0 : 1 }
+    public var ratingSortKey: Int { 6 - (stars ?? 0) }
+    public var pricePaidSortKey: Decimal { pricePaid ?? .greatestFiniteMagnitude }
+    public var salePriceSortKey: Decimal { salePrice ?? .greatestFiniteMagnitude }
+    public var forSaleSortKey: Int { isForSale ? 0 : 1 }
     /// Kits in a project first, by project name.
-    var projectSortKey: String { project.map { "0" + $0.name } ?? "1" }
+    public var projectSortKey: String { project.map { "0" + $0.name } ?? "1" }
 
     /// Still to buy for a build: not owned, and in a project that isn't Completed.
-    var isNeeded: Bool {
+    public var isNeeded: Bool {
         guard !isOwned, let project else { return false }
         return project.status != .completed
     }
 }
 
 /// When two kit entries are copies of the same kit.
-nonisolated enum KitIdentity {
+public nonisolated enum KitIdentity {
     /// Two entries are the same kit when they have the same Scalemates
     /// address, or the same brand, number and scale. Without a number,
     /// brand and scale alone are too loose, so only the address counts.
-    static func isSameKit(
+    public static func isSameKit(
         brand: String, number: String?, scale: String?, link: URL?,
         as other: (brand: String, number: String?, scale: String?, link: URL?)
     ) -> Bool {
@@ -116,7 +116,7 @@ nonisolated enum KitIdentity {
 
     /// A Scalemates page address without "www.", query or trailing slash,
     /// in lower case. Nil for other sites.
-    static func scalematesKey(_ url: URL?) -> String? {
+    public static func scalematesKey(_ url: URL?) -> String? {
         guard let url, var host = url.host()?.lowercased() else { return nil }
         if host.hasPrefix("www.") { host.removeFirst(4) }
         guard host == "scalemates.com" || host.hasSuffix(".scalemates.com") else { return nil }
@@ -126,20 +126,20 @@ nonisolated enum KitIdentity {
     }
 
     /// Lower case, without spaces.
-    static func fold(_ text: String?) -> String? {
+    public static func fold(_ text: String?) -> String? {
         text.map { $0.lowercased().filter { !$0.isWhitespace } }
     }
 }
 
 extension Kit {
-    func isSameKit(as other: Kit) -> Bool {
+    public func isSameKit(as other: Kit) -> Bool {
         KitIdentity.isSameKit(brand: brand, number: number, scale: scale, link: link,
                               as: (other.brand, other.number, other.scale, other.link))
     }
 }
 
 /// Amounts of money typed by the user or read from a file.
-nonisolated enum KitPrice {
+public nonisolated enum KitPrice {
     /// Reads "25", "25.00", "25,00", "$18.50", "1,250.00" or "1.250,00".
     /// Nil for empty, negative or unreadable text.
     ///
@@ -147,7 +147,7 @@ nonisolated enum KitPrice {
     /// - One separator used more than once groups thousands: "1,250,000".
     /// - One separator used once is the decimal point, unless it has one to
     ///   three digits before it and exactly three after: "1,250" is 1250.
-    static func parse(_ text: String) -> Decimal? {
+    public static func parse(_ text: String) -> Decimal? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.contains("-") else { return nil }
         // Leaves out currency symbols and codes, and spaces grouping thousands.
@@ -176,34 +176,34 @@ nonisolated enum KitPrice {
 
     /// A plain number with a full stop and two decimals, e.g. "25.00", for
     /// files and backups.
-    static func plain(_ amount: Decimal) -> String {
+    public static func plain(_ amount: Decimal) -> String {
         amount.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
     }
 
     /// In the Mac's currency and format, e.g. "$18.50".
-    static func display(_ amount: Decimal, locale: Locale = .current) -> String {
+    public static func display(_ amount: Decimal, locale: Locale = .current) -> String {
         amount.formatted(.currency(code: locale.currency?.identifier ?? "USD").locale(locale))
     }
 }
 
 /// The kit editor's fields, as typed. Nothing is saved until Save.
-struct KitDraft: Equatable {
-    var brand = ""
-    var name = ""
-    var scale = ""
-    var number = ""
-    var isOwned = true
-    var status = KitStatus.bnib
-    var stars: Int?
-    var link = ""
-    var pricePaid = ""
-    var isForSale = false
-    var salePrice = ""
-    var notes = ""
+public struct KitDraft: Equatable {
+    public var brand = ""
+    public var name = ""
+    public var scale = ""
+    public var number = ""
+    public var isOwned = true
+    public var status = KitStatus.bnib
+    public var stars: Int?
+    public var link = ""
+    public var pricePaid = ""
+    public var isForSale = false
+    public var salePrice = ""
+    public var notes = ""
 
-    init() {}
+    public init() {}
 
-    init(kit: Kit) {
+    public init(kit: Kit) {
         brand = kit.brand
         name = kit.name
         scale = kit.scale ?? ""
@@ -218,25 +218,25 @@ struct KitDraft: Equatable {
         notes = kit.notes ?? ""
     }
 
-    var hasValidBrand: Bool { brand.trimmedOrNil != nil }
-    var hasValidName: Bool { name.trimmedOrNil != nil }
-    var parsedLink: URL? { WebAddress.parse(link) }
-    var hasValidLink: Bool { link.trimmedOrNil == nil || parsedLink != nil }
-    var hasValidPricePaid: Bool { pricePaid.trimmedOrNil == nil || KitPrice.parse(pricePaid) != nil }
-    var hasValidSalePrice: Bool { salePrice.trimmedOrNil == nil || KitPrice.parse(salePrice) != nil }
+    public var hasValidBrand: Bool { brand.trimmedOrNil != nil }
+    public var hasValidName: Bool { name.trimmedOrNil != nil }
+    public var parsedLink: URL? { WebAddress.parse(link) }
+    public var hasValidLink: Bool { link.trimmedOrNil == nil || parsedLink != nil }
+    public var hasValidPricePaid: Bool { pricePaid.trimmedOrNil == nil || KitPrice.parse(pricePaid) != nil }
+    public var hasValidSalePrice: Bool { salePrice.trimmedOrNil == nil || KitPrice.parse(salePrice) != nil }
 
-    var isValid: Bool {
+    public var isValid: Bool {
         hasValidBrand && hasValidName && hasValidLink && hasValidPricePaid && hasValidSalePrice
     }
 }
 
 /// Which kits the Kits screen shows.
-struct KitFilter: Equatable {
-    enum Ownership: String, CaseIterable, Identifiable {
+public struct KitFilter: Equatable {
+    public enum Ownership: String, CaseIterable, Identifiable {
         case all, owned, notOwned, forSale, unallocated, needed
-        var id: String { rawValue }
+        public var id: String { rawValue }
 
-        var displayName: String {
+        public var displayName: String {
             switch self {
             case .all: String(localized: "All Kits")
             case .owned: String(localized: "Owned")
@@ -249,16 +249,24 @@ struct KitFilter: Equatable {
     }
 
     /// A `PaintFilterOption.key`; nil shows every brand.
-    var brand: String?
+    public var brand: String?
     /// A `PaintFilterOption.key`; nil shows every scale.
-    var scale: String?
+    public var scale: String?
     /// Only owned kits have a status, so choosing one shows owned kits only.
-    var status: KitStatus?
-    var ownership = Ownership.all
+    public var status: KitStatus?
 
-    var isActive: Bool { brand != nil || scale != nil || status != nil || ownership != .all }
+    public var ownership = Ownership.all
 
-    func includes(_ kit: Kit) -> Bool {
+    public init(brand: String? = nil, scale: String? = nil, status: KitStatus? = nil, ownership: Ownership = .all) {
+        self.brand = brand
+        self.scale = scale
+        self.status = status
+        self.ownership = ownership
+    }
+
+    public var isActive: Bool { brand != nil || scale != nil || status != nil || ownership != .all }
+
+    public func includes(_ kit: Kit) -> Bool {
         (brand == nil || PaintIdentity.words(kit.brand) == brand)
             && (scale == nil || PaintIdentity.words(kit.scale ?? "") == scale)
             && (status == nil || (kit.isOwned && kit.status == status))

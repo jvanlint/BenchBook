@@ -1,3 +1,4 @@
+import BenchBookModel
 import SwiftUI
 
 /// Type menu and tag toggles shown above the References grid.

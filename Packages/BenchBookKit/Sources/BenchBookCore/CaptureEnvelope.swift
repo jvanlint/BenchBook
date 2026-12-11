@@ -78,7 +78,9 @@ public nonisolated struct CaptureEnvelope: Codable, Equatable, Sendable {
     /// adds `tags` and `note` to them. Used by Change… after a Safari save.
     public var amends: [UUID]? = nil
 
-    public init(id: UUID, createdAt: Date, projectID: UUID, tags: [String], note: String? = nil, items: [Item], source: Source? = nil, pageURL: URL? = nil, amends: [UUID]? = nil) {
+    public init(version: Int = CaptureEnvelope.currentVersion, id: UUID, createdAt: Date, projectID: UUID, tags: [String],
+                note: String? = nil, items: [Item], source: Source? = nil, pageURL: URL? = nil, amends: [UUID]? = nil) {
+        self.version = version
         self.id = id
         self.createdAt = createdAt
         self.projectID = projectID

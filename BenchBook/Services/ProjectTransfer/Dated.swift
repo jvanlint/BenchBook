@@ -1,3 +1,4 @@
+import BenchBookModel
 import Foundation
 
 /// Records with a creation date, for a stable export order.

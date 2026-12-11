@@ -18,10 +18,14 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v26)],
     products: [
         .library(name: "BenchBookCore", targets: ["BenchBookCore"]),
+        .library(name: "BenchBookModel", targets: ["BenchBookModel"]),
     ],
     targets: [
         /// File formats, the capture hand-off between the extensions and the
         /// app, web page and video details, and logging. No SwiftData models.
         .target(name: "BenchBookCore", swiftSettings: settings),
+        /// The SwiftData schemas, every one that shipped, the migration plan
+        /// between them, and the rules and labels that go with the records.
+        .target(name: "BenchBookModel", dependencies: ["BenchBookCore"], swiftSettings: settings),
     ]
 )
