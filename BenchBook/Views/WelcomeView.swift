@@ -162,7 +162,7 @@ struct WelcomeView: View {
                     primary("Adding Paints…") {}
                         .disabled(true)
                 } else {
-                    primary(paintChoice.addTitle) { addPaints() }
+                    primary(Text(paintChoice.addTitle)) { addPaints() }
                         .disabled(paintChoice.chosenRanges.isEmpty)
                 }
             case .scalemates:
@@ -175,8 +175,13 @@ struct WelcomeView: View {
         .padding(.top, 20)
     }
 
-    private func primary(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
+    private func primary(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        primary(Text(title), action: action)
+    }
+
+    /// For a title that's already localised, such as "Add 12 Paints".
+    private func primary(_ title: Text, action: @escaping () -> Void) -> some View {
+        Button(action: action) { title }
             .keyboardShortcut(.defaultAction)
     }
 
@@ -232,11 +237,12 @@ struct WelcomeView: View {
         let kits = (try? modelContext.fetchCount(FetchDescriptor<Kit>())) ?? 0
         var counts: [String] = []
         if !paints.isEmpty {
-            let total = String(AttributedString(localized: "^[\(paints.count) paint](inflect: true)").inflected().characters)
-            counts.append(owned > 0 ? String(localized: "\(total), \(owned) owned") : total)
+            counts.append(owned > 0
+                ? String(localized: "\(paints.count) paints, \(owned) owned")
+                : String(localized: "\(paints.count) paints"))
         }
         if kits > 0 {
-            counts.append(String(AttributedString(localized: "^[\(kits) kit](inflect: true)").inflected().characters))
+            counts.append(String(localized: "\(kits) kits"))
         }
         return counts
     }

@@ -8,7 +8,7 @@ import Foundation
 private func problemLines(_ problems: [String]) -> [String] {
     var lines = Array(problems.prefix(10))
     if problems.count > 10 {
-        lines.append(String(localized: "…and \(problems.count - 10) more problems."))
+        lines.append(String(localized: "…and \(problems.count - 10) more problems.", bundle: #bundle))
     }
     return lines
 }
@@ -16,12 +16,11 @@ private func problemLines(_ problems: [String]) -> [String] {
 extension KitCSVImporter.Summary {
     /// e.g. "Added 3 Kits and Updated 1".
     public var title: String {
-        let addedKits = String(AttributedString(localized: "^[\(added) Kit](inflect: true)").inflected().characters)
         switch (added, updated) {
-        case (0, 0): return String(localized: "No Kits Added")
-        case (_, 0): return String(localized: "Added \(addedKits)")
-        case (0, let updated): return String(AttributedString(localized: "Updated ^[\(updated) Kit](inflect: true)").inflected().characters)
-        default: return String(localized: "Added \(addedKits) and Updated \(updated)")
+        case (0, 0): return String(localized: "No Kits Added", bundle: #bundle)
+        case (_, 0): return String(localized: "Added \(added) Kits", bundle: #bundle)
+        case (0, let updated): return String(localized: "Updated \(updated) Kits", bundle: #bundle)
+        default: return String(localized: "Added \(added) Kits and Updated \(updated)", bundle: #bundle)
         }
     }
 
@@ -29,11 +28,11 @@ extension KitCSVImporter.Summary {
     public var message: String {
         var lines: [String] = []
         if unchanged > 0 {
-            lines.append(String(localized: "Already in your catalogue: \(unchanged)."))
+            lines.append(String(localized: "Already in your catalogue: \(unchanged).", bundle: #bundle))
         }
         if skippedCount > 0 {
             let types = skipped.map { "\($0.type) \($0.count)" }.formatted(.list(type: .and, width: .narrow))
-            lines.append(String(AttributedString(localized: "Skipped ^[\(skippedCount) row](inflect: true) for things other than kits: \(types).").inflected().characters))
+            lines.append(String(localized: "Skipped \(skippedCount) rows for things other than kits: \(types).", bundle: #bundle))
         }
         lines += problemLines(problems)
         return lines.joined(separator: "\n")
@@ -43,14 +42,14 @@ extension KitCSVImporter.Summary {
 extension PaintCSVImporter.Summary {
     public var message: String {
         var lines = [
-            String(inflecting: "^[\(added) new paint](inflect: true) added."),
-            String(inflecting: "^[\(updated) paint](inflect: true) in your catalogue updated."),
+            String(localized: "\(added) new paints added.", bundle: #bundle),
+            String(localized: "\(updated) paints in your catalogue updated.", bundle: #bundle),
         ]
         if unchanged > 0 {
-            lines.append(String(inflecting: "^[\(unchanged) paint](inflect: true) already up to date."))
+            lines.append(String(localized: "\(unchanged) paints already up to date.", bundle: #bundle))
         }
         if repeated > 0 {
-            lines.append(String(inflecting: "^[\(repeated) row](inflect: true) repeated a paint earlier in the file and skipped."))
+            lines.append(String(localized: "\(repeated) rows repeated a paint earlier in the file and skipped.", bundle: #bundle))
         }
         lines += problemLines(problems)
         return lines.joined(separator: "\n")
@@ -60,24 +59,25 @@ extension PaintCSVImporter.Summary {
 extension ScalematesPaintImporter.Summary {
     /// e.g. "12 Paints Marked Owned, 3 Added".
     public var title: String {
-        let owned = String(AttributedString(localized: "^[\(markedOwned + added) Paint](inflect: true) Marked Owned").inflected().characters)
-        return added > 0 ? String(localized: "\(owned), \(added) Added") : owned
+        added > 0
+            ? String(localized: "\(markedOwned + added) Paints Marked Owned, \(added) Added", bundle: #bundle)
+            : String(localized: "\(markedOwned) Paints Marked Owned", bundle: #bundle)
     }
 
     public var message: String {
         var lines = [
-            String(inflecting: "^[\(markedOwned) paint](inflect: true) marked owned."),
-            String(inflecting: "^[\(added) new paint](inflect: true) added, marked owned."),
+            String(localized: "\(markedOwned) paints marked owned.", bundle: #bundle),
+            String(localized: "\(added) new paints added, marked owned.", bundle: #bundle),
         ]
         if alreadyOwned > 0 {
-            lines.append(String(inflecting: "^[\(alreadyOwned) paint](inflect: true) already owned."))
+            lines.append(String(localized: "\(alreadyOwned) paints already owned.", bundle: #bundle))
         }
         if sameRows > 0 {
-            lines.append(String(inflecting: "^[\(sameRows) row](inflect: true) repeated a paint earlier in the file."))
+            lines.append(String(localized: "\(sameRows) rows repeated a paint earlier in the file.", bundle: #bundle))
         }
         if !unknownCompanies.isEmpty {
             let names = unknownCompanies.formatted(.list(type: .and))
-            lines.append(String(localized: "BenchBook doesn't know how to split \(names) into brand and range, so the whole name is the brand."))
+            lines.append(String(localized: "BenchBook doesn't know how to split \(names) into brand and range, so the whole name is the brand.", bundle: #bundle))
         }
         lines += problemLines(problems)
         return lines.joined(separator: "\n")
@@ -88,14 +88,14 @@ extension Collection<Kit> {
     /// The warning before deleting these kits, naming the projects using them.
     public var deletionMessage: String {
         let removes = count == 1
-            ? String(localized: "This removes the kit and its picture from BenchBook. This can't be undone.")
-            : String(localized: "This removes the kits and their pictures from BenchBook. This can't be undone.")
+            ? String(localized: "This removes the kit and its picture from BenchBook. This can't be undone.", bundle: #bundle)
+            : String(localized: "This removes the kits and their pictures from BenchBook. This can't be undone.", bundle: #bundle)
         var names: [String] = []
         for name in compactMap(\.project?.name) where !names.contains(name) { names.append(name) }
         guard !names.isEmpty else { return removes }
         let used = names.count == 1
-            ? String(localized: "It's used by the project “\(names[0])”.")
-            : String(localized: "They're used by the projects \(names.map { "“\($0)”" }.formatted(.list(type: .and))).")
+            ? String(localized: "It's used by the project “\(names[0])”.", bundle: #bundle)
+            : String(localized: "They're used by the projects \(names.map { "“\($0)”" }.formatted(.list(type: .and))).", bundle: #bundle)
         return used + " " + removes
     }
 }

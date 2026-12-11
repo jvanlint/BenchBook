@@ -97,6 +97,6 @@ public enum NoteError: LocalizedError, Equatable {
     case empty
 
     public var errorDescription: String? {
-        String(localized: "Write a title or some text for the note.")
+        String(localized: "Write a title or some text for the note.", bundle: #bundle)
     }
 }

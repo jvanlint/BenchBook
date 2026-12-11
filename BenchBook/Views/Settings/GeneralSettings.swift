@@ -34,7 +34,7 @@ struct GeneralSettings: View {
                 } header: {
                     Text("Apple Intelligence")
                 } footer: {
-                    Text(reason ?? "Describes each new image on this Mac and fills in a title or note you haven't written. Images never leave your Mac. Suggestions can be wrong, so check details such as the variant or serial. In an image's details, Suggest Title and Note works whether this is on or off.")
+                    Text(reason ?? String(localized: "Describes each new image on this Mac and fills in a title or note you haven't written. Images never leave your Mac. Suggestions can be wrong, so check details such as the variant or serial. In an image's details, Suggest Title and Note works whether this is on or off."))
                         .foregroundStyle(.secondary)
                 }
             }

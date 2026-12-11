@@ -140,8 +140,10 @@ public nonisolated struct PaintShoppingList: Equatable, Sendable {
         let usedFor = usedFor?.trimmedOrNil
         guard let mix else { return usedFor }
         let name = mix.name.trimmedOrNil ?? mix.displayName
-        let forMix = String(localized: "for \(name)")
-        return [usedFor, forMix].compactMap { $0 }.joined(separator: ", ")
+        guard let usedFor else {
+            return String(localized: "for \(name)", bundle: #bundle, comment: "What a paint is for in a shopping list: mixing the named paint. Lower case, as it follows the paint.")
+        }
+        return String(localized: "\(usedFor), for \(name)", bundle: #bundle, comment: "What a paint is for in a shopping list: where it's used, as the user typed it, then the mix it goes into.")
     }
 
     public var items: [Item] { groups.flatMap(\.items) }
@@ -152,24 +154,20 @@ public nonisolated struct PaintShoppingList: Equatable, Sendable {
     public var summary: String {
         var parts: [String] = []
         if !items.isEmpty {
-            parts.append(String(AttributedString(
-                localized: "^[\(items.count) paint](inflect: true) for ^[\(projectCount) project](inflect: true)"
-            ).inflected().characters))
+            parts.append(String(localized: "\(items.count) paints for \(projectCount) projects", bundle: #bundle))
         }
         if !unchosen.isEmpty {
-            parts.append(String(AttributedString(
-                localized: "^[\(unchosen.count) colour](inflect: true) without paint"
-            ).inflected().characters))
+            parts.append(String(localized: "\(unchosen.count) colours without paint", bundle: #bundle))
         }
         return parts.joined(separator: " · ")
     }
 
     /// The heading for colours with no paint chosen.
-    public static var unchosenHeading: String { String(localized: "No Paint Chosen") }
+    public static var unchosenHeading: String { String(localized: "No Paint Chosen", bundle: #bundle) }
 
     /// e.g. "Paint Shopping List 2026-11-09" (the Save dialog adds .txt).
     public static func filename(on date: Date = .now) -> String {
-        String(localized: "Paint Shopping List \(date.formatted(.iso8601.year().month().day()))")
+        String(localized: "Paint Shopping List \(date.formatted(.iso8601.year().month().day()))", bundle: #bundle)
     }
 
     /// A kit on the shopping list, as text.
@@ -196,16 +194,16 @@ public nonisolated struct PaintShoppingList: Equatable, Sendable {
     public func text(on date: Date = .now, kits: [KitLine] = []) -> String {
         var summaries: [String] = []
         if !kits.isEmpty {
-            summaries.append(String(AttributedString(localized: "^[\(kits.count) kit](inflect: true)").inflected().characters))
+            summaries.append(String(localized: "\(kits.count) kits", bundle: #bundle))
         }
         if !isEmpty { summaries.append(summary) }
         var lines = [
-            kits.isEmpty ? String(localized: "Paint Shopping List") : String(localized: "Shopping List"),
+            kits.isEmpty ? String(localized: "Paint Shopping List", bundle: #bundle) : String(localized: "Shopping List", bundle: #bundle),
             "\(date.formatted(date: .long, time: .omitted)) · \(summaries.joined(separator: " · "))",
         ]
         if !kits.isEmpty {
             lines.append("")
-            lines.append(String(localized: "Kits"))
+            lines.append(String(localized: "Kits", bundle: #bundle))
             for kit in kits {
                 lines.append("☐ \(kit.title)")
                 lines.append("    \(kit.project)")

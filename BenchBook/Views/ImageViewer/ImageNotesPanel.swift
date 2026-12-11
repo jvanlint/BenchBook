@@ -51,7 +51,7 @@ struct ImageNotesPanel: View {
 
     private func row(_ note: Markup, number: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("\(number)")
+            Text(number, format: .number)
                 .font(.caption.weight(.bold))
                 .monospacedDigit()
                 .frame(minWidth: 20, minHeight: 20)

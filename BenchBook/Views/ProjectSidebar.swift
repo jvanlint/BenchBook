@@ -110,7 +110,7 @@ struct ProjectSidebar: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityValue(itemsToBuy > 0 ? Text("\(itemsToBuy) to buy") : Text(""))
+                .accessibilityValue(itemsToBuy > 0 ? Text("\(itemsToBuy) to buy") : Text(verbatim: ""))
                 .tag(SidebarItem.shoppingList)
                 Label("Tags", systemImage: "tag")
                     .tag(SidebarItem.tags)

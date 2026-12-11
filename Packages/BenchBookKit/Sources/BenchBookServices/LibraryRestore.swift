@@ -60,7 +60,7 @@ public enum LibraryRestore {
             if manifest.appVersion.compare(Bundle.main.shortVersion, options: .numeric) == .orderedDescending {
                 throw LibraryBackupError.newerFormat
             }
-            throw RestoreError(message: String(localized: "BenchBook couldn't open the backup's database: \(error.localizedDescription)"))
+            throw RestoreError(message: String(localized: "BenchBook couldn't open the backup's database: \(error.localizedDescription)", bundle: #bundle))
         }
     }
 
@@ -101,7 +101,7 @@ public enum LibraryRestore {
         let operation = LoggedOperation("Finish restore", .restore)
         guard waitForExit(of: pending.processID) else {
             operation.fail(RestoreError(message: "Process \(pending.processID) is still running"))
-            return .failed(String(localized: "Another BenchBook was still open, so the backup hasn't been restored yet. Quit BenchBook and open it again to finish."))
+            return .failed(String(localized: "Another BenchBook was still open, so the backup hasn't been restored yet. Quit BenchBook and open it again to finish.", bundle: #bundle))
         }
         defer { try? fileManager.removeItem(at: staging) }
         let previous = previousLibraryURL(for: location, on: .now)
@@ -115,7 +115,7 @@ public enum LibraryRestore {
             if (try? fileManager.contentsOfDirectory(atPath: previous.path))?.isEmpty == true {
                 try? fileManager.removeItem(at: previous)
             }
-            return .failed(String(localized: "The backup couldn't be restored, so your library hasn't been changed. \(error.localizedDescription)"))
+            return .failed(String(localized: "The backup couldn't be restored, so your library hasn't been changed. \(error.localizedDescription)", bundle: #bundle))
         }
     }
 

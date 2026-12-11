@@ -85,7 +85,7 @@ struct SafariExtensionTip: Tip {
     }
     var image: Image? { Image(systemName: "safari") }
     var actions: [Action] {
-        Action(id: Self.openSettingsAction, title: "Open Safari Settings")
+        Action(id: Self.openSettingsAction) { Text("Open Safari Settings") }
     }
     var rules: [Rule] {
         #Rule(ReferenceTipState.$referenceCount) { $0 >= 1 }
@@ -127,7 +127,7 @@ struct PaintListsTip: Tip {
     }
     var image: Image? { Image(systemName: "paintpalette") }
     var actions: [Action] {
-        Action(id: Self.addAction, title: "Add Paint Lists…")
+        Action(id: Self.addAction) { Text("Add Paint Lists…") }
     }
 }
 

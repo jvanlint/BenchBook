@@ -131,7 +131,7 @@ struct PaintCatalogueView: View {
                         Toggle("Include whether you own each paint", isOn: options.includesOwnership)
                         Toggle("Include notes", isOn: options.includesNotes)
                     } footer: {
-                        Text("^[\(paints.count { !$0.isMix }) paint](inflect: true) will be saved, with brand, range, code, name, standard, match, type and colour, in a CSV file another BenchBook can import. Mixes aren't included. Leave ownership and notes out when sharing.")
+                        Text("\(paints.count { !$0.isMix }) paints will be saved, with brand, range, code, name, standard, match, type and colour, in a CSV file another BenchBook can import. Mixes aren't included. Leave ownership and notes out when sharing.")
                     } onExport: { options in
                         let csv = PaintCSVExporter.csv(PaintCSVExporter.rows(for: paints), options: options)
                         pendingExport = TextFileDocument(text: csv)
@@ -308,8 +308,8 @@ struct PaintCatalogueView: View {
 
     private func subtitle(visibleCount: Int) -> String {
         let owned = paints.count(where: \.isOwned)
-        guard filter.isActive else { return String(AttributedString(localized: "^[\(paints.count) paint](inflect: true) · \(owned) owned").inflected().characters) }
-        return String(AttributedString(localized: "\(visibleCount) of ^[\(paints.count) paint](inflect: true) · \(owned) owned").inflected().characters)
+        guard filter.isActive else { return String(localized: "\(paints.count) paints · \(owned) owned") }
+        return String(localized: "\(visibleCount) of \(paints.count) paints · \(owned) owned")
     }
 
     // MARK: Filters

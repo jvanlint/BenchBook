@@ -36,8 +36,8 @@ public nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable,
         case .tavola10: "Tavola 10"
         case .raafK3: "RAAF K3"
         case .ships2: "SHIPS-2"
-        case .multiple: String(localized: "Multiple")
-        case .custom: String(localized: "Custom")
+        case .multiple: String(localized: "Multiple", bundle: #bundle)
+        case .custom: String(localized: "Custom", bundle: #bundle)
         }
     }
 
@@ -53,20 +53,20 @@ public nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable,
     /// The menu item's hint: the reference system and what it's used for.
     public var subjects: String {
         switch self {
-        case .fs595: String(localized: "FS 595 / AMS-STD-595: modern military aviation")
-        case .ral: String(localized: "RAL Classic: German armour and military vehicles")
-        case .rlm: String(localized: "RLM: WWII Luftwaffe")
-        case .bs381c: String(localized: "BS 381C: British military aircraft")
-        case .ana: String(localized: "ANA: WWII US aviation")
-        case .map: String(localized: "MAP: WWII RAF and Fleet Air Arm")
-        case .bulletin41: String(localized: "USAAF Bulletin 41: WWII US Army aircraft")
-        case .amt: String(localized: "AMT / AII / A-series: Soviet WWII aviation")
-        case .ijn: String(localized: "IJN / IJA: Japanese WWII aviation")
-        case .tavola10: String(localized: "Tavola 10: Italian WWII aviation")
-        case .raafK3: String(localized: "RAAF K3: Australian WWII aircraft")
-        case .ships2: String(localized: "US Navy SHIPS-2: WWII American warships")
-        case .multiple: String(localized: "More than one standard, written out, e.g. FS 36375 / BS 637")
-        case .custom: String(localized: "Any other standard, written out")
+        case .fs595: String(localized: "FS 595 / AMS-STD-595: modern military aviation", bundle: #bundle)
+        case .ral: String(localized: "RAL Classic: German armour and military vehicles", bundle: #bundle)
+        case .rlm: String(localized: "RLM: WWII Luftwaffe", bundle: #bundle)
+        case .bs381c: String(localized: "BS 381C: British military aircraft", bundle: #bundle)
+        case .ana: String(localized: "ANA: WWII US aviation", bundle: #bundle)
+        case .map: String(localized: "MAP: WWII RAF and Fleet Air Arm", bundle: #bundle)
+        case .bulletin41: String(localized: "USAAF Bulletin 41: WWII US Army aircraft", bundle: #bundle)
+        case .amt: String(localized: "AMT / AII / A-series: Soviet WWII aviation", bundle: #bundle)
+        case .ijn: String(localized: "IJN / IJA: Japanese WWII aviation", bundle: #bundle)
+        case .tavola10: String(localized: "Tavola 10: Italian WWII aviation", bundle: #bundle)
+        case .raafK3: String(localized: "RAAF K3: Australian WWII aircraft", bundle: #bundle)
+        case .ships2: String(localized: "US Navy SHIPS-2: WWII American warships", bundle: #bundle)
+        case .multiple: String(localized: "More than one standard, written out, e.g. FS 36375 / BS 637", bundle: #bundle)
+        case .custom: String(localized: "Any other standard, written out", bundle: #bundle)
         }
     }
 
@@ -92,20 +92,20 @@ public nonisolated enum PaintStandardSystem: String, CaseIterable, Identifiable,
     /// The prompt for the code field.
     public var codePrompt: String {
         switch self {
-        case .fs595: String(localized: "e.g. 36270")
-        case .ral: String(localized: "e.g. 7021")
-        case .rlm: String(localized: "e.g. 76")
-        case .bs381c: String(localized: "e.g. 637")
-        case .ana: String(localized: "e.g. 613")
-        case .map: String(localized: "e.g. Sky")
-        case .bulletin41: String(localized: "e.g. 41")
-        case .amt: String(localized: "e.g. AMT-4")
-        case .ijn: String(localized: "e.g. IJN J3")
-        case .tavola10: String(localized: "e.g. Verde Mimetico 2")
-        case .raafK3: String(localized: "e.g. 195")
-        case .ships2: String(localized: "e.g. 5-N")
-        case .multiple: String(localized: "e.g. FS 36375 / BS 637")
-        case .custom: String(localized: "e.g. Humbrol 28")
+        case .fs595: String(localized: "e.g. 36270", bundle: #bundle)
+        case .ral: String(localized: "e.g. 7021", bundle: #bundle)
+        case .rlm: String(localized: "e.g. 76", bundle: #bundle)
+        case .bs381c: String(localized: "e.g. 637", bundle: #bundle)
+        case .ana: String(localized: "e.g. 613", bundle: #bundle)
+        case .map: String(localized: "e.g. Sky", bundle: #bundle)
+        case .bulletin41: String(localized: "e.g. 41", bundle: #bundle)
+        case .amt: String(localized: "e.g. AMT-4", bundle: #bundle)
+        case .ijn: String(localized: "e.g. IJN J3", bundle: #bundle)
+        case .tavola10: String(localized: "e.g. Verde Mimetico 2", bundle: #bundle)
+        case .raafK3: String(localized: "e.g. 195", bundle: #bundle)
+        case .ships2: String(localized: "e.g. 5-N", bundle: #bundle)
+        case .multiple: String(localized: "e.g. FS 36375 / BS 637", bundle: #bundle)
+        case .custom: String(localized: "e.g. Humbrol 28", bundle: #bundle)
         }
     }
 }
@@ -209,9 +209,9 @@ public nonisolated enum PaintMatch: String, CaseIterable, Identifiable, Sendable
 
     public var displayName: String {
         switch self {
-        case .noMatch: String(localized: "No Match")
-        case .closest: String(localized: "Closest Match")
-        case .exact: String(localized: "Exact Match")
+        case .noMatch: String(localized: "No Match", bundle: #bundle)
+        case .closest: String(localized: "Closest Match", bundle: #bundle)
+        case .exact: String(localized: "Exact Match", bundle: #bundle)
         }
     }
 
@@ -254,17 +254,17 @@ public nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable 
 
     public var displayName: String {
         switch self {
-        case .waterAcrylic: String(localized: "Water-Based Acrylic")
-        case .alcoholAcrylic: String(localized: "Alcohol-Compatible Acrylic")
-        case .lacquer: String(localized: "Lacquer")
-        case .enamel: String(localized: "Enamel")
-        case .oil: String(localized: "Oil Paint")
-        case .polyurethane: String(localized: "Polyurethane-Based Paint")
-        case .acrylicWash: String(localized: "Acrylic Wash")
-        case .enamelWash: String(localized: "Enamel Wash")
-        case .pigment: String(localized: "Pigment")
-        case .marker: String(localized: "Marker")
-        case .other: String(localized: "Other")
+        case .waterAcrylic: String(localized: "Water-Based Acrylic", bundle: #bundle)
+        case .alcoholAcrylic: String(localized: "Alcohol-Compatible Acrylic", bundle: #bundle)
+        case .lacquer: String(localized: "Lacquer", bundle: #bundle)
+        case .enamel: String(localized: "Enamel", bundle: #bundle)
+        case .oil: String(localized: "Oil Paint", bundle: #bundle)
+        case .polyurethane: String(localized: "Polyurethane-Based Paint", bundle: #bundle)
+        case .acrylicWash: String(localized: "Acrylic Wash", bundle: #bundle)
+        case .enamelWash: String(localized: "Enamel Wash", bundle: #bundle)
+        case .pigment: String(localized: "Pigment", bundle: #bundle)
+        case .marker: String(localized: "Marker", bundle: #bundle)
+        case .other: String(localized: "Other", bundle: #bundle)
         }
     }
 
@@ -272,27 +272,27 @@ public nonisolated enum PaintType: String, CaseIterable, Identifiable, Sendable 
     public var hint: String {
         switch self {
         case .waterAcrylic:
-            String(localized: "Low odour, fast drying, easy to brush, water cleanup. E.g. Vallejo Model Color, AK 3rd Gen, Ammo MIG, Citadel, Mr. Hobby Acrysion.")
+            String(localized: "Low odour, fast drying, easy to brush, water cleanup. E.g. Vallejo Model Color, AK 3rd Gen, Ammo MIG, Citadel, Mr. Hobby Acrysion.", bundle: #bundle)
         case .alcoholAcrylic:
-            String(localized: "Fast drying, excellent for airbrushing, thinned with specialist thinners. E.g. Tamiya X/XF, Mr. Hobby Aqueous.")
+            String(localized: "Fast drying, excellent for airbrushing, thinned with specialist thinners. E.g. Tamiya X/XF, Mr. Hobby Aqueous.", bundle: #bundle)
         case .lacquer:
-            String(localized: "Solvent-based, excellent adhesion, fast drying, hard finish, good for airbrushing. E.g. Mr. Color, Tamiya LP, MRP, AK Real Colors.")
+            String(localized: "Solvent-based, excellent adhesion, fast drying, hard finish, good for airbrushing. E.g. Mr. Color, Tamiya LP, MRP, AK Real Colors.", bundle: #bundle)
         case .enamel:
-            String(localized: "Solvent-based, slower drying, good levelling and brush painting. E.g. Humbrol Enamel, Tamiya Enamel, Revell Email Color.")
+            String(localized: "Solvent-based, slower drying, good levelling and brush painting. E.g. Humbrol Enamel, Tamiya Enamel, Revell Email Color.", bundle: #bundle)
         case .oil:
-            String(localized: "Very slow drying, excellent blending, mostly for weathering. E.g. Abteilung 502, Winsor & Newton.")
+            String(localized: "Very slow drying, excellent blending, mostly for weathering. E.g. Abteilung 502, Winsor & Newton.", bundle: #bundle)
         case .polyurethane:
-            String(localized: "Durable primers and coatings; depends on the formulation. E.g. Vallejo Surface Primer.")
+            String(localized: "Durable primers and coatings; depends on the formulation. E.g. Vallejo Surface Primer.", bundle: #bundle)
         case .acrylicWash:
-            String(localized: "Thin, water-based, for panel lines and shading; water cleanup. E.g. Vallejo Model Wash, Citadel Shade, AK Acrylic Wash.")
+            String(localized: "Thin, water-based, for panel lines and shading; water cleanup. E.g. Vallejo Model Wash, Citadel Shade, AK Acrylic Wash.", bundle: #bundle)
         case .enamelWash:
-            String(localized: "Thin, solvent-based, for panel lines and filters; the excess is wiped off with enamel thinner. E.g. Ammo MIG Panel Line Wash, AK Interactive washes, Tamiya Panel Line Accent Color.")
+            String(localized: "Thin, solvent-based, for panel lines and filters; the excess is wiped off with enamel thinner. E.g. Ammo MIG Panel Line Wash, AK Interactive washes, Tamiya Panel Line Accent Color.", bundle: #bundle)
         case .pigment:
-            String(localized: "Dry powders for dust, mud and rust, set with a fixer or thinner. E.g. MIG Productions, AK Interactive Pigments, Vallejo Pigments.")
+            String(localized: "Dry powders for dust, mud and rust, set with a fixer or thinner. E.g. MIG Productions, AK Interactive Pigments, Vallejo Pigments.", bundle: #bundle)
         case .marker:
-            String(localized: "Paint or ink in a pen, for small details and touch-ups. E.g. Gundam Marker, Molotow Liquid Chrome, Tamiya Paint Marker.")
+            String(localized: "Paint or ink in a pen, for small details and touch-ups. E.g. Gundam Marker, Molotow Liquid Chrome, Tamiya Paint Marker.", bundle: #bundle)
         case .other:
-            String(localized: "Anything else, such as inks and metal waxes.")
+            String(localized: "Anything else, such as inks and metal waxes.", bundle: #bundle)
         }
     }
 

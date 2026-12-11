@@ -132,16 +132,16 @@ final class ProjectTransferModel {
 
     static func message(for summary: ProjectImporter.Summary, counts: ProjectFileManifest.Counts) -> String {
         var lines = [
-            String(inflecting: "“\(summary.projectName)” has ^[\(counts.references) reference](inflect: true), ^[\(counts.buildPhotos) build photo](inflect: true) and ^[\(counts.aftermarketItems) aftermarket part](inflect: true)."),
+            String(localized: "“\(summary.projectName)” has \(counts.references) references, \(counts.buildPhotos) build photos and \(counts.aftermarketItems) aftermarket parts."),
         ]
         if summary.paintsAdded + summary.paintsMatched > 0 {
-            lines.append(String(inflecting: "Paints: ^[\(summary.paintsAdded) added](inflect: true) to your catalogue, \(summary.paintsMatched) already there."))
+            lines.append(String(localized: "Paints: \(summary.paintsAdded) added to your catalogue, \(summary.paintsMatched) already there."))
         }
         if summary.tagsAdded > 0 {
-            lines.append(String(inflecting: "^[\(summary.tagsAdded) new tag](inflect: true)."))
+            lines.append(String(localized: "\(summary.tagsAdded) new tags."))
         }
         if summary.kitsAdded + summary.kitsMatched > 0 {
-            lines.append(String(inflecting: "Kits: ^[\(summary.kitsAdded) added](inflect: true) to your catalogue, \(summary.kitsMatched) already there."))
+            lines.append(String(localized: "Kits: \(summary.kitsAdded) added to your catalogue, \(summary.kitsMatched) already there."))
         }
         if !summary.kitsInOtherProjects.isEmpty {
             let names = summary.kitsInOtherProjects.formatted(.list(type: .and))

@@ -82,7 +82,7 @@ Rules:
 - `SafariCaptureService` (in `BenchBookCore`) checks every message from the Safari extension before anything is written. Files arrive in base64 chunks into a staging folder, so large PDFs don't need one huge message.
 - Schemas are versioned (`BenchBookSchemaV1` to `BenchBookSchemaV8`, `BenchBookMigrationPlan`). `BenchBookSchemaV1` is the model 1.0 shipped with; `BenchBookSchemaV8` is the current one, which adds entry sheets (#56). Add a new schema and stage for each model change; never edit one that has shipped.
 - Image notes and PDF markups are both `Markup` records. An image's are notes only, with boxes in fractions of the image from its top-left corner; a PDF's are in page points from the bottom left.
-- Code in `Packages/BenchBookKit` builds for macOS and iOS, so it can't use AppKit; CI builds it for iOS on every push. Anything another module uses is `public`, including an explicit `public init` for structs, since Swift's own memberwise initialiser is never public, and `Sendable` on value types, which public types don't get on their own.
+- Code in `Packages/BenchBookKit` builds for macOS and iOS, so it can't use AppKit; CI builds it for iOS on every push. Anything another module uses is `public`, including an explicit `public init` for structs, since Swift's own memberwise initialiser is never public, and `Sendable` on value types, which public types don't get on their own. Its text is looked up in its own module, with `bundle: #bundle` on every `String(localized:)`.
 - If the store fails to open, the app shows an error and leaves the store alone. It never deletes or resets it.
 
 Storage, inside `~/Library/Containers/com.jasonvanlint.BenchBook/Data/Library/Application Support/`:
@@ -238,6 +238,21 @@ Gunze,Aqueous,H-417,RLM76 Light Blue,RLM,76,,,,
 ```
 
 Paints → Export CSV… saves the whole catalogue (except mixes) in this format, sorted by brand, range and code, so another BenchBook can import it. Ownership and notes are personal, so they're only included if you tick them in the export sheet.
+
+## Translation
+
+BenchBook is in English and French. The French follows Apple's conventions: « » quotes, a non-breaking space before ? ! : ; and %, and the same names for things throughout (maquette for kit, photo de montage for build photo, accessoires for aftermarket parts, fiche d'inscription for entry sheet). To try it, choose French as the app's language in the scheme's Run options, or launch with `-AppleLanguages '(fr)'`. The app, both extensions and each module of the shared package have a String Catalog (`Localizable.xcstrings`) listing every string the user sees, which Xcode keeps up to date as you build. If it doesn't, or after editing outside Xcode, build the BenchBook scheme and run:
+
+```sh
+.github/scripts/sync-string-catalogs.sh
+```
+
+CI fails if a catalog is out of date. When writing text:
+
+- Write whole sentences, with the numbers and names inside them, rather than joining pieces, so a translator can reorder them. Join lists with `.formatted(.list(type: .and))`.
+- Write a count as its plural, such as `"\(count) paints"`, and give the catalog entry English forms for one and other (Vary by Plural in Xcode). Many languages have more forms; translators add them. A singular that reads differently, such as "Delete Paint…" for one and "Delete 3 Paints…" for more, can stay a choice in code.
+- Add a `comment:` where a translator couldn't tell what a string or its placeholders mean, or write it in the catalog for SwiftUI labels that can't take one. Turn off Xcode's automatic comment generation: its guesses are often wrong, and CI fails on them.
+- Text that's stored in the library or written to files the Windows app reads, such as the kit line added to notes and the CSV columns, isn't localised at all, and neither is punctuation shown on its own (`Text(verbatim:)`).
 
 ## Testing
 

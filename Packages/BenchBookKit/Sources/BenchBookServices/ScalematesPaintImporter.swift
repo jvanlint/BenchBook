@@ -90,8 +90,8 @@ public struct ScalematesPaintImporter {
 
         public var errorDescription: String? {
             switch self {
-            case .notScalemates: String(localized: "This isn't a Scalemates paint stash export.")
-            case .empty: String(localized: "The file has no paints to import.")
+            case .notScalemates: String(localized: "This isn't a Scalemates paint stash export.", bundle: #bundle)
+            case .empty: String(localized: "The file has no paints to import.", bundle: #bundle)
             }
         }
     }
@@ -129,7 +129,7 @@ public struct ScalematesPaintImporter {
             let companyName = value(companyColumn)
             let code = value(numberColumn)
             guard !companyName.isEmpty, !code.isEmpty else {
-                summary.problems.append(String(localized: "Line \(row.line): a paint needs a company and a number, so it was skipped."))
+                summary.problems.append(String(localized: "Line \(row.line): a paint needs a company and a number, so it was skipped.", bundle: #bundle))
                 continue
             }
             let (company, isKnown) = ScalematesCompany.named(companyName)
@@ -144,7 +144,7 @@ public struct ScalematesPaintImporter {
             if let found = byBrandAndCode[key], !found.isEmpty {
                 guard let paint = Self.pick(from: found, range: company.range) else {
                     let names = found.map(\.displayName).formatted(.list(type: .and))
-                    summary.problems.append(String(localized: "Line \(row.line): \(companyName) \(code) matches \(names), so none of them was marked owned."))
+                    summary.problems.append(String(localized: "Line \(row.line): \(companyName) \(code) matches \(names), so none of them was marked owned.", bundle: #bundle))
                     continue
                 }
                 if paint.isOwned {
@@ -172,7 +172,7 @@ public struct ScalematesPaintImporter {
             case .some(.some(let hex)): draft.swatchHex = hex
             case .some(.none): break
             case .none:
-                summary.problems.append(String(localized: "Line \(row.line): “\(preview)” isn't a colour like 168;181;155, so no swatch was set."))
+                summary.problems.append(String(localized: "Line \(row.line): “\(preview)” isn't a colour like 168;181;155, so no swatch was set.", bundle: #bundle))
             }
             let paint = Paint(brand: "", code: "", identityKey: draft.identityKey)
             context.insert(paint)

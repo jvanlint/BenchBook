@@ -266,7 +266,7 @@ struct ImageComparisonWindow: View {
     /// e.g. "Comparing 3 images" or, for one image, its project.
     private func subtitle(_ shownImages: [ViewerImage], active: ViewerImage) -> String {
         guard shownImages.count > 1 else { return active.project?.name ?? "" }
-        return String(AttributedString(localized: "Comparing ^[\(shownImages.count) image](inflect: true)").inflected().characters)
+        return String(localized: "Comparing \(shownImages.count) images")
     }
 
     private func arrangement(for count: Int) -> ImageComparison.Arrangement {

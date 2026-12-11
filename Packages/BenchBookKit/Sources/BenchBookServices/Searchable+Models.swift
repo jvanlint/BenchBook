@@ -7,8 +7,8 @@ import SwiftData
 // `SearchIndex.kinds`; each has a row in `SearchResultsView`.
 
 extension Project: Searchable {
-    public static var searchSectionTitle: String { String(localized: "Projects") }
-    public static func searchCount(_ count: Int) -> String { String(inflecting: "^[\(count) project](inflect: true)") }
+    public static var searchSectionTitle: String { String(localized: "Projects", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String { String(localized: "\(count) projects", bundle: #bundle) }
 
     public static func searchOrder(_ lhs: Project, _ rhs: Project) -> Bool {
         lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
@@ -34,8 +34,8 @@ extension Project: Searchable {
 }
 
 extension Kit: Searchable {
-    public static var searchSectionTitle: String { String(localized: "Kits") }
-    public static func searchCount(_ count: Int) -> String { String(inflecting: "^[\(count) kit](inflect: true)") }
+    public static var searchSectionTitle: String { String(localized: "Kits", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String { String(localized: "\(count) kits", bundle: #bundle) }
 
     /// By brand, name and number. Copies of a kit are each listed, oldest first.
     public static func searchOrder(_ lhs: Kit, _ rhs: Kit) -> Bool {
@@ -57,8 +57,8 @@ extension Kit: Searchable {
 }
 
 extension Paint: Searchable {
-    public static var searchSectionTitle: String { String(localized: "Paints") }
-    public static func searchCount(_ count: Int) -> String { String(inflecting: "^[\(count) paint](inflect: true)") }
+    public static var searchSectionTitle: String { String(localized: "Paints", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String { String(localized: "\(count) paints", bundle: #bundle) }
 
     public static func searchOrder(_ lhs: Paint, _ rhs: Paint) -> Bool {
         let brand = lhs.brand.localizedStandardCompare(rhs.brand)
@@ -76,8 +76,8 @@ extension Paint: Searchable {
 }
 
 extension AftermarketItem: Searchable {
-    public static var searchSectionTitle: String { String(localized: "Aftermarket") }
-    public static func searchCount(_ count: Int) -> String { String(inflecting: "^[\(count) part](inflect: true)") }
+    public static var searchSectionTitle: String { String(localized: "Aftermarket", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String { String(localized: "\(count) parts", bundle: #bundle) }
 
     public static func searchOrder(_ lhs: AftermarketItem, _ rhs: AftermarketItem) -> Bool {
         lhs.displayName.localizedStandardCompare(rhs.displayName) == .orderedAscending
@@ -94,8 +94,8 @@ extension AftermarketItem: Searchable {
 }
 
 extension Reference: Searchable {
-    public static var searchSectionTitle: String { String(localized: "References") }
-    public static func searchCount(_ count: Int) -> String { String(inflecting: "^[\(count) reference](inflect: true)") }
+    public static var searchSectionTitle: String { String(localized: "References", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String { String(localized: "\(count) references", bundle: #bundle) }
 
     /// Title matches first, then newest first, as in the gallery.
     public static var ranksTitleMatchesFirst: Bool { true }
@@ -151,8 +151,8 @@ extension Reference: Searchable {
 }
 
 extension BuildPhoto: Searchable {
-    public static var searchSectionTitle: String { String(localized: "Build Photos") }
-    public static func searchCount(_ count: Int) -> String { String(inflecting: "^[\(count) build photo](inflect: true)") }
+    public static var searchSectionTitle: String { String(localized: "Build Photos", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String { String(localized: "\(count) build photos", bundle: #bundle) }
 
     public static var isListedUnderProject: Bool { true }
 
@@ -174,7 +174,7 @@ extension BuildPhoto: Searchable {
         document.project = project
         document.tags = Set(tags.map(\.normalizedName))
         document.add(.title, caption)
-        document.add(.type, String(localized: "Build Photo"))
+        document.add(.type, String(localized: "Build Photo", bundle: #bundle))
         document.add(.type, stage.displayName)
         for link in tagLinks {
             document.sources.insert(link.persistentModelID)

@@ -76,12 +76,12 @@ struct ReferenceTile: View {
         case .image:
             let count = reference.markups.count
             if count > 0 {
-                return "\(kindName) · " + String(AttributedString(localized: "^[\(count) note](inflect: true)").inflected().characters)
+                return String(localized: "\(kindName) · \(count) notes", comment: "Under a reference: its kind, such as Image, then how many notes it has.")
             }
         case .pdf:
             let count = reference.markups.count
             if count > 0 {
-                return "\(kindName) · " + String(AttributedString(localized: "^[\(count) markup](inflect: true)").inflected().characters)
+                return String(localized: "\(kindName) · \(count) markups", comment: "Under a reference: its kind, such as PDF, then how many markups it has.")
             }
         case .videoLink:
             if let channel = reference.videoChannel {

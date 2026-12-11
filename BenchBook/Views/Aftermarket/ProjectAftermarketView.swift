@@ -77,11 +77,11 @@ struct ProjectAftermarketView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text("^[\(project.aftermarketItems.count) part](inflect: true)")
+            Text("\(project.aftermarketItems.count) parts")
             ForEach(statusCounts, id: \.status) { entry in
-                Text("·")
+                Text(verbatim: "·")
                     .foregroundStyle(.secondary)
-                Label("\(entry.count) \(entry.status.displayName.lowercased())", systemImage: entry.status.systemImage)
+                Label(Self.countLabel(entry.count, entry.status), systemImage: entry.status.systemImage)
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -95,6 +95,18 @@ struct ProjectAftermarketView: View {
     }
 
     /// Parts still to sort out: considering and ordered.
+    /// e.g. "2 ordered", as a whole phrase for each status so it translates.
+    private static func countLabel(_ count: Int, _ status: AftermarketStatus) -> String {
+        switch status {
+        case .considering: String(localized: "\(count) considering", comment: "Aftermarket parts being considered for this build.")
+        case .ordered: String(localized: "\(count) ordered", comment: "Aftermarket parts ordered for this build.")
+        case .inStash: String(localized: "\(count) in stash", comment: "Aftermarket parts in the user's stash for this build.")
+        case .using: String(localized: "\(count) using", comment: "Aftermarket parts being used in this build.")
+        case .used: String(localized: "\(count) used", comment: "Aftermarket parts already used in this build.")
+        case .notUsing: String(localized: "\(count) not using", comment: "Aftermarket parts the user decided not to use in this build.")
+        }
+    }
+
     private var statusCounts: [(status: AftermarketStatus, count: Int)] {
         [AftermarketStatus.considering, .ordered].compactMap { status in
             let count = project.aftermarketItems.filter { $0.status == status }.count

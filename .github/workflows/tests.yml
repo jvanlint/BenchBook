@@ -55,6 +55,11 @@ jobs:
             | grep -E '^(􀢄|✘)|Test run with|:[0-9]+:[0-9]+: error:|^xcodebuild: error:|\*\* (TEST|BUILD) (SUCCEEDED|FAILED)'
           # The full log is kept as an artefact when tests fail.
 
+      - name: Check the String Catalogs are up to date
+        # Every string the user sees is listed for translation (#82). This
+        # reads the strings the build above found in the code.
+        run: .github/scripts/sync-string-catalogs.sh --check
+
       - name: Test the shared package
         # The package's tests run outside the app (#81). The app's scheme
         # can't run them, so they have a step of their own.

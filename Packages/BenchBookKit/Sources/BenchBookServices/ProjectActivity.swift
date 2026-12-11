@@ -58,9 +58,9 @@ public nonisolated enum ProjectSort: String, CaseIterable, Identifiable, Sendabl
 
     public var displayName: String {
         switch self {
-        case .name: String(localized: "Name")
-        case .dateCreated: String(localized: "Date Created")
-        case .lastUpdated: String(localized: "Last Updated")
+        case .name: String(localized: "Name", bundle: #bundle)
+        case .dateCreated: String(localized: "Date Created", bundle: #bundle)
+        case .lastUpdated: String(localized: "Last Updated", bundle: #bundle)
         }
     }
 

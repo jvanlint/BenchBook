@@ -90,15 +90,15 @@ public nonisolated enum LibraryBackupError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .snapshotFailed(let detail):
-            String(localized: "BenchBook couldn't copy its database (\(detail)).")
+            String(localized: "BenchBook couldn't copy its database (\(detail)).", bundle: #bundle)
         case .archiveFailed:
-            String(localized: "The backup file couldn't be written. Check there's enough space where you're saving it.")
+            String(localized: "The backup file couldn't be written. Check there's enough space where you're saving it.", bundle: #bundle)
         case .notABackup:
-            String(localized: "This isn't a BenchBook backup, or it's damaged.")
+            String(localized: "This isn't a BenchBook backup, or it's damaged.", bundle: #bundle)
         case .newerFormat:
-            String(localized: "This backup was made by a newer version of BenchBook. Update BenchBook, then restore it.")
+            String(localized: "This backup was made by a newer version of BenchBook. Update BenchBook, then restore it.", bundle: #bundle)
         case .damaged(let path):
-            String(localized: "This backup is damaged: “\(path)” doesn't match what was backed up. Your library hasn't been changed.")
+            String(localized: "This backup is damaged: “\(path)” doesn't match what was backed up. Your library hasn't been changed.", bundle: #bundle)
         }
     }
 }

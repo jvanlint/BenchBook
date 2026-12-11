@@ -16,18 +16,18 @@ public enum SearchMatchKind: Equatable {
     /// Shown before the excerpt, e.g. "Box 2" or "Description".
     public var label: String {
         switch self {
-        case .title: String(localized: "Title")
-        case .fileName: String(localized: "File Name")
-        case .type: String(localized: "Type")
-        case .tag: String(localized: "Tag")
-        case .link: String(localized: "Link")
-        case .text: String(localized: "Text")
-        case .note: String(localized: "Note")
-        case .channel: String(localized: "Channel")
-        case .site: String(localized: "Site")
-        case .description: String(localized: "Description")
-        case .imageNote(_, let number): String(localized: "Box \(number)")
-        case .markup(_, let number, let kind): "\(kind.displayName) \(number)"
+        case .title: String(localized: "Title", bundle: #bundle)
+        case .fileName: String(localized: "File Name", bundle: #bundle)
+        case .type: String(localized: "Type", bundle: #bundle)
+        case .tag: String(localized: "Tag", bundle: #bundle)
+        case .link: String(localized: "Link", bundle: #bundle)
+        case .text: String(localized: "Text", bundle: #bundle)
+        case .note: String(localized: "Note", bundle: #bundle)
+        case .channel: String(localized: "Channel", bundle: #bundle)
+        case .site: String(localized: "Site", bundle: #bundle)
+        case .description: String(localized: "Description", bundle: #bundle)
+        case .imageNote(_, let number): String(localized: "Box \(number)", bundle: #bundle)
+        case .markup(_, let number, let kind): String(localized: "\(kind.displayName) \(number)", bundle: #bundle, comment: "A PDF markup: its kind, such as Arrow or Note, then its number on the page.")
         case .moment(let seconds): VideoLink.format(seconds: seconds)
         }
     }

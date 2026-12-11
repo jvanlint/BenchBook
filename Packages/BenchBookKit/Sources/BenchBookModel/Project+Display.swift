@@ -12,10 +12,10 @@ public nonisolated enum ProjectStatus: String, CaseIterable, Identifiable, Senda
 
     public var displayName: String {
         switch self {
-        case .researching: String(localized: "Researching")
-        case .inProgress: String(localized: "In Progress")
-        case .paused: String(localized: "Paused")
-        case .completed: String(localized: "Completed")
+        case .researching: String(localized: "Researching", bundle: #bundle)
+        case .inProgress: String(localized: "In Progress", bundle: #bundle)
+        case .paused: String(localized: "Paused", bundle: #bundle)
+        case .completed: String(localized: "Completed", bundle: #bundle)
         }
     }
 
@@ -62,21 +62,14 @@ extension Project {
         let noteCount = references.reduce(0) { $0 + $1.sortedImageNotes.count }
         let markupCount = references.reduce(0) { $0 + ($1.kind == .image ? 0 : $1.markups.count) }
         let parts = [
-            references.isEmpty ? nil : Self.counted(AttributedString(localized: "^[\(references.count) reference](inflect: true)")),
-            noteCount == 0 ? nil : Self.counted(AttributedString(localized: "^[\(noteCount) image note](inflect: true)")),
-            markupCount == 0 ? nil : Self.counted(AttributedString(localized: "^[\(markupCount) PDF markup](inflect: true)")),
-            paintRequirements.isEmpty ? nil : Self.counted(AttributedString(
-                localized: "^[\(paintRequirements.count) paint](inflect: true) from its paint list")),
-            aftermarketItems.isEmpty ? nil : Self.counted(AttributedString(
-                localized: "^[\(aftermarketItems.count) aftermarket part](inflect: true)")),
-            buildPhotos.isEmpty ? nil : Self.counted(AttributedString(
-                localized: "^[\(buildPhotos.count) build photo](inflect: true)")),
+            references.isEmpty ? nil : String(localized: "\(references.count) references", bundle: #bundle),
+            noteCount == 0 ? nil : String(localized: "\(noteCount) image notes", bundle: #bundle),
+            markupCount == 0 ? nil : String(localized: "\(markupCount) PDF markups", bundle: #bundle),
+            paintRequirements.isEmpty ? nil : String(localized: "\(paintRequirements.count) paints from its paint list", bundle: #bundle),
+            aftermarketItems.isEmpty ? nil : String(localized: "\(aftermarketItems.count) aftermarket parts", bundle: #bundle),
+            buildPhotos.isEmpty ? nil : String(localized: "\(buildPhotos.count) build photos", bundle: #bundle),
         ].compactMap { $0 }
         return parts.formatted(.list(type: .and))
-    }
-
-    private static func counted(_ text: AttributedString) -> String {
-        String(text.inflected().characters)
     }
 
     /// A short line such as "Tamiya · 1:48 · F-16CJ Block 50" for a project
@@ -85,7 +78,7 @@ extension Project {
         let kitPart: [String] = switch kits.count {
         case 0: []
         case 1: [kits[0].brand, kits[0].scale ?? ""]
-        default: [Self.counted(AttributedString(localized: "^[\(kits.count) kit](inflect: true)"))]
+        default: [String(localized: "\(kits.count) kits", bundle: #bundle)]
         }
         return (kitPart + [subject])
             .filter { !$0.isEmpty }

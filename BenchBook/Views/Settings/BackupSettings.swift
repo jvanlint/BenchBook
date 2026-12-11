@@ -112,7 +112,7 @@ enum BackupPanels {
     static func chooseDestination() -> URL? {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.benchBookBackup]
-        panel.nameFieldStringValue = "BenchBook Backup \(Date.now.formatted(.iso8601.year().month().day()))"
+        panel.nameFieldStringValue = String(localized: "BenchBook Backup \(Date.now.formatted(.iso8601.year().month().day()))", comment: "Suggested file name for a backup. The argument is today's date.")
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK else { return nil }
         return panel.url

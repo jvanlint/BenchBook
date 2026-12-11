@@ -75,7 +75,7 @@ final class LibraryMaintenanceModel {
             let removed = try AssetCleanup(context: context, library: library).reconcileLibrary()
             maintenanceStatus = removed == 0
                 ? String(localized: "Nothing to clean up.")
-                : String(AttributedString(localized: "Removed ^[\(removed) unused item](inflect: true).").inflected().characters)
+                : String(localized: "Removed \(removed) unused items.")
         } catch {
             maintenanceStatus = error.localizedDescription
         }
@@ -142,10 +142,10 @@ final class LibraryMaintenanceModel {
 
     /// e.g. "12 projects, 340 references and 1.2 GB of files".
     static func summary(_ manifest: BackupManifest) -> String {
-        let projects = AttributedString(localized: "^[\(manifest.counts.projects) project](inflect: true)").inflected()
-        let references = AttributedString(localized: "^[\(manifest.counts.references) reference](inflect: true)").inflected()
+        let projects = String(localized: "\(manifest.counts.projects) projects")
+        let references = String(localized: "\(manifest.counts.references) references")
         let size = manifest.totalSize.formatted(.byteCount(style: .file))
-        return String(localized: "\(String(projects.characters)), \(String(references.characters)) and \(size) of files")
+        return String(localized: "\(projects), \(references) and \(size) of files")
     }
 
     // MARK: Restore
@@ -170,7 +170,7 @@ final class LibraryMaintenanceModel {
 
     func restoreMessage(for manifest: BackupManifest) -> String {
         let now = counts
-        let current = String(AttributedString(localized: "^[\(now.projects) project](inflect: true) and ^[\(now.references) reference](inflect: true)").inflected().characters)
+        let current = String(localized: "\(now.projects) projects and \(now.references) references")
         return String(localized: "It has \(Self.summary(manifest)). It replaces your library now, with \(current); BenchBook keeps that in a folder beside it and lists it here. BenchBook will quit and reopen to finish.")
     }
 
@@ -217,17 +217,14 @@ final class LibraryMaintenanceModel {
         func count<T: PersistentModel>(_ type: T.Type) -> Int {
             (try? context.fetchCount(FetchDescriptor<T>())) ?? 0
         }
-        func phrase(_ resource: LocalizedStringResource) -> String {
-            String(AttributedString(localized: resource).inflected().characters)
-        }
         var parts: [String] = []
         let projects = count(Project.self), references = count(Reference.self), kits = count(Kit.self),
             paints = count(Paint.self), tags = count(Tag.self)
-        if projects > 0 { parts.append(phrase("^[\(projects) project](inflect: true)")) }
-        if references > 0 { parts.append(phrase("^[\(references) reference](inflect: true)")) }
-        if kits > 0 { parts.append(phrase("^[\(kits) kit](inflect: true)")) }
-        if paints > 0 { parts.append(phrase("^[\(paints) paint](inflect: true)")) }
-        if tags > 0 { parts.append(phrase("^[\(tags) tag](inflect: true)")) }
+        if projects > 0 { parts.append(String(localized: "\(projects) projects")) }
+        if references > 0 { parts.append(String(localized: "\(references) references")) }
+        if kits > 0 { parts.append(String(localized: "\(kits) kits")) }
+        if paints > 0 { parts.append(String(localized: "\(paints) paints")) }
+        if tags > 0 { parts.append(String(localized: "\(tags) tags")) }
         if let usage, usage.total > 0 {
             parts.append(String(localized: "\(usage.total.formatted(.byteCount(style: .file))) of saved files"))
         }

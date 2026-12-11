@@ -12,9 +12,9 @@ public nonisolated enum MarkupKind: String, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .note: String(localized: "Note")
-        case .highlight: String(localized: "Highlight")
-        case .arrow: String(localized: "Arrow")
+        case .note: String(localized: "Note", bundle: #bundle)
+        case .highlight: String(localized: "Highlight", bundle: #bundle)
+        case .arrow: String(localized: "Arrow", bundle: #bundle)
         }
     }
 
@@ -43,12 +43,12 @@ public nonisolated enum MarkupColor: String, CaseIterable, Identifiable, Sendabl
 
     public var displayName: String {
         switch self {
-        case .yellow: String(localized: "Yellow")
-        case .orange: String(localized: "Orange")
-        case .red: String(localized: "Red")
-        case .pink: String(localized: "Pink")
-        case .green: String(localized: "Green")
-        case .blue: String(localized: "Blue")
+        case .yellow: String(localized: "Yellow", bundle: #bundle)
+        case .orange: String(localized: "Orange", bundle: #bundle)
+        case .red: String(localized: "Red", bundle: #bundle)
+        case .pink: String(localized: "Pink", bundle: #bundle)
+        case .green: String(localized: "Green", bundle: #bundle)
+        case .blue: String(localized: "Blue", bundle: #bundle)
         }
     }
 }

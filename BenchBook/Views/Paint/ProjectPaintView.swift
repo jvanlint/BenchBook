@@ -59,18 +59,18 @@ struct ProjectPaintView: View {
             // A mix's paints you don't own count, not the mix.
             let toBuy = Set(rows.compactMap(\.selectedPaint).flatMap(\.shoppingPaints).filter { !$0.isOwned }.map(\.id)).count
             let unchosen = rows.count - paints
-            Text("^[\(paints) paint](inflect: true)")
+            Text("\(paints) paints")
             if toBuy > 0 {
-                Text("·")
+                Text(verbatim: "·")
                     .foregroundStyle(.secondary)
                 Label("\(toBuy) to buy", systemImage: "cart")
                     .foregroundStyle(.orange)
                     .popoverTip(ShoppingListTip(), arrowEdge: .bottom)
             }
             if unchosen > 0 {
-                Text("·")
+                Text(verbatim: "·")
                     .foregroundStyle(.secondary)
-                Label("^[\(unchosen) colour](inflect: true) without paint", systemImage: "circle.dashed")
+                Label("\(unchosen) colours without paint", systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             }
             Spacer()

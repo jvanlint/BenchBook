@@ -81,7 +81,7 @@ public nonisolated enum PaintCSVExporter {
 
     /// e.g. "BenchBook Paints 2026-11-09" (the Save dialog adds .csv).
     public static func filename(on date: Date = .now) -> String {
-        String(localized: "BenchBook Paints \(date.formatted(.iso8601.year().month().day()))")
+        String(localized: "BenchBook Paints \(date.formatted(.iso8601.year().month().day()))", bundle: #bundle)
     }
 
     /// Quotes fields with commas, quotes, line breaks or edge spaces.

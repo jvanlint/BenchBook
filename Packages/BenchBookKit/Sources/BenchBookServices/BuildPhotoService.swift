@@ -20,9 +20,9 @@ public nonisolated enum BuildPhotoError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notAPhoto(let name):
-            String(localized: "“\(name)” isn't a photo. Build photos can be JPEG, PNG, WebP or HEIC images.")
+            String(localized: "“\(name)” isn't a photo. Build photos can be JPEG, PNG, WebP or HEIC images.", bundle: #bundle)
         case .exportFailed(let name):
-            String(localized: "“\(name)” couldn't be exported.")
+            String(localized: "“\(name)” couldn't be exported.", bundle: #bundle)
         }
     }
 }

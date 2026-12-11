@@ -102,9 +102,9 @@ public struct PaintCSVImporter {
         public var errorDescription: String? {
             switch self {
             case .empty:
-                String(localized: "The file has no rows to import.")
+                String(localized: "The file has no rows to import.", bundle: #bundle)
             case .missingColumns(let names):
-                String(localized: "The file's first row must name the columns. Missing: \(names.formatted(.list(type: .and))).")
+                String(localized: "The file's first row must name the columns. Missing: \(names.formatted(.list(type: .and))).", bundle: #bundle)
             }
         }
     }
@@ -198,7 +198,7 @@ public struct PaintCSVImporter {
             identity.code = value(.code)
             if let ranges = options.ranges, !ranges.contains(PaintIdentity.words(identity.range)) { continue }
             if identity.missingRequiredField {
-                summary.problems.append(String(localized: "Line \(row.line): a paint needs a brand and a code."))
+                summary.problems.append(String(localized: "Line \(row.line): a paint needs a brand and a code.", bundle: #bundle))
                 continue
             }
             let key = identity.identityKey
@@ -235,14 +235,14 @@ public struct PaintCSVImporter {
                 if let match = PaintMatch(text: text) {
                     draft.match = match
                 } else {
-                    summary.problems.append(String(localized: "Line \(row.line): “\(text)” isn't No match, Closest match or Exact match, so no match was set."))
+                    summary.problems.append(String(localized: "Line \(row.line): “\(text)” isn't No match, Closest match or Exact match, so no match was set.", bundle: #bundle, comment: "An import problem. No match, Closest match and Exact match are the values the CSV file's Match column takes; keep them in English."))
                 }
             }
             if let text = value(.type).trimmedOrNil {
                 if let type = PaintType(text: text) {
                     draft.type = type
                 } else {
-                    summary.problems.append(String(localized: "Line \(row.line): “\(text)” isn't a paint type BenchBook knows, so no type was set."))
+                    summary.problems.append(String(localized: "Line \(row.line): “\(text)” isn't a paint type BenchBook knows, so no type was set.", bundle: #bundle))
                 }
             }
             if let owned = value(.owned).trimmedOrNil?.lowercased() {
@@ -251,7 +251,7 @@ public struct PaintCSVImporter {
                 } else if Self.ownedNo.contains(owned) {
                     draft.isOwned = false
                 } else {
-                    summary.problems.append(String(localized: "Line \(row.line): “\(value(.owned))” isn't yes or no, so ownership wasn't changed."))
+                    summary.problems.append(String(localized: "Line \(row.line): “\(value(.owned))” isn't yes or no, so ownership wasn't changed.", bundle: #bundle, comment: "An import problem. yes and no are the values the CSV file's Owned column takes; keep them in English."))
                 }
             }
 
@@ -260,7 +260,7 @@ public struct PaintCSVImporter {
                 if let hex = SwatchColor.normalized(swatch) {
                     draft.swatchHex = hex
                 } else {
-                    summary.problems.append(String(localized: "Line \(row.line): “\(swatch)” isn't a colour like #4A5A6B, so no swatch was set."))
+                    summary.problems.append(String(localized: "Line \(row.line): “\(swatch)” isn't a colour like #4A5A6B, so no swatch was set.", bundle: #bundle))
                 }
             }
 

@@ -64,10 +64,10 @@ struct ProjectKitsView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text(Self.counted(AttributedString(localized: "^[\(project.kits.count) kit](inflect: true)")))
+            Text(String(localized: "\(project.kits.count) kits"))
             let notOwned = project.kits.filter { !$0.isOwned }.count
             if notOwned > 0 {
-                Text("·")
+                Text(verbatim: "·")
                     .foregroundStyle(.secondary)
                 Text("\(notOwned) not owned")
                     .foregroundStyle(.secondary)
@@ -82,10 +82,6 @@ struct ProjectKitsView: View {
         .controlSize(.small)
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
-    }
-
-    private static func counted(_ text: AttributedString) -> String {
-        String(text.inflected().characters)
     }
 
     // MARK: Table

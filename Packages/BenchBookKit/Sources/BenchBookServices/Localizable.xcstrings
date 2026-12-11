@@ -1,0 +1,2386 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %lld" : {
+      "comment" : "A PDF markup: its kind, such as Arrow or Note, then its number on the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %lld"
+          }
+        }
+      }
+    },
+    "%@ Copy" : {
+      "comment" : "Name of an imported project kept alongside one with the same name. The argument is the name.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ copie"
+          }
+        }
+      }
+    },
+    "%@, for %@" : {
+      "comment" : "What a paint is for in a shopping list: where it's used, as the user typed it, then the mix it goes into.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, for %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, pour %2$@"
+          }
+        }
+      }
+    },
+    "%lld Items Couldn't Be Added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter %lld éléments"
+          }
+        }
+      }
+    },
+    "%lld Paints Marked Owned" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Paint Marked Owned"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Paints Marked Owned"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture marquée comme possédée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures marquées comme possédées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Paints Marked Owned, %lld Added" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@paints@ Marked Owned, %2$lld Added"
+          },
+          "substitutions" : {
+            "paints" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Paint"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Paints"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@paints@, %#@added@"
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ajoutée"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ajoutées"
+                    }
+                  }
+                }
+              }
+            },
+            "paints" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg peinture marquée comme possédée"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg peintures marquées comme possédées"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld build photos" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld build photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld build photos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo de montage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos de montage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld colours without paint" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld colour without paint"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld colours without paint"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld couleur sans peinture"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld couleurs sans peinture"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld kits" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kits"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquette"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquettes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld new paints added, marked owned." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new paint added, marked owned."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new paints added, marked owned."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nouvelle peinture ajoutée, marquée comme possédée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nouvelles peintures ajoutées, marquées comme possédées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld new paints added." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new paint added."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new paints added."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nouvelle peinture ajoutée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nouvelles peintures ajoutées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paint"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paints"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints already owned." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paint already owned."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paints already owned."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture déjà possédée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures déjà possédées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints already up to date." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paint already up to date."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paints already up to date."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture déjà à jour."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures déjà à jour."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints for %lld projects" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@paints@ for %#@projects@"
+          },
+          "substitutions" : {
+            "paints" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg paint"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg paints"
+                    }
+                  }
+                }
+              }
+            },
+            "projects" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg project"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg projects"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@paints@ pour %#@projects@"
+          },
+          "substitutions" : {
+            "paints" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg peinture"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg peintures"
+                    }
+                  }
+                }
+              }
+            },
+            "projects" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg projet"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg projets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints in your catalogue updated." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paint in your catalogue updated."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paints in your catalogue updated."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture de votre catalogue mise à jour."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures de votre catalogue mises à jour."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints marked owned." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paint marked owned."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paints marked owned."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture marquée comme possédée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures marquées comme possédées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld parts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pièce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pièces"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld projects" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld project"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld projects"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld projet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld projets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld references" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reference"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld references"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld référence"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld références"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rows repeated a paint earlier in the file and skipped." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row repeated a paint earlier in the file and skipped."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows repeated a paint earlier in the file and skipped."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ligne répétait une peinture déjà présente plus haut dans le fichier et a été ignorée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lignes répétaient une peinture déjà présente plus haut dans le fichier et ont été ignorées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rows repeated a paint earlier in the file." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row repeated a paint earlier in the file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows repeated a paint earlier in the file."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ligne répétait une peinture déjà présente plus haut dans le fichier."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lignes répétaient une peinture déjà présente plus haut dans le fichier."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A kit needs a brand." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une maquette doit avoir une marque."
+          }
+        }
+      }
+    },
+    "A kit needs a name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une maquette doit avoir un nom."
+          }
+        }
+      }
+    },
+    "A library deleted earlier is still in “%@” beside this one, so this one hasn't been deleted. Move that folder somewhere else, or to the Trash, and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une bibliothèque supprimée précédemment se trouve encore dans « %@ », à côté de celle-ci ; celle-ci n’a donc pas été supprimée. Déplacez ce dossier ailleurs ou dans la corbeille, puis réessayez."
+          }
+        }
+      }
+    },
+    "A mix needs a brand and a name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mélange doit avoir une marque et un nom."
+          }
+        }
+      }
+    },
+    "A paint list is larger than BenchBook expects, so it wasn't loaded." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une liste de peintures est plus volumineuse que prévu ; elle n’a pas été chargée."
+          }
+        }
+      }
+    },
+    "A paint needs a brand and a code." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une peinture doit avoir une marque et un code."
+          }
+        }
+      }
+    },
+    "A part needs a name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pièce doit avoir un nom."
+          }
+        }
+      }
+    },
+    "A recipe can only use paints from your catalogue that aren't mixes, each once." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une recette ne peut utiliser que des peintures de votre catalogue qui ne sont pas des mélanges, chacune une seule fois."
+          }
+        }
+      }
+    },
+    "A tag needs a name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tag doit avoir un nom."
+          }
+        }
+      }
+    },
+    "Added %lld Kits" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld Kit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld Kits"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquette ajoutée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquettes ajoutées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Added %lld Kits and Updated %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added %#@kits@ and Updated %2$lld"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Kit"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Kits"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ et %#@updated@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg maquette ajoutée"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg maquettes ajoutées"
+                    }
+                  }
+                }
+              }
+            },
+            "updated" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mise à jour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mises à jour"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Aftermarket" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessoires"
+          }
+        }
+      }
+    },
+    "Already Saved to This Project" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà enregistré dans ce projet"
+          }
+        }
+      }
+    },
+    "Already in your catalogue: %lld." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà dans votre catalogue : %lld."
+          }
+        }
+      }
+    },
+    "An Item Couldn't Be Added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter un élément"
+          }
+        }
+      }
+    },
+    "Another BenchBook was still open, so the backup hasn't been restored yet. Quit BenchBook and open it again to finish." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre instance de BenchBook était encore ouverte ; la sauvegarde n’a donc pas encore été restaurée. Quittez BenchBook et rouvrez-le pour terminer."
+          }
+        }
+      }
+    },
+    "Another BenchBook was still open, so your library hasn't been deleted yet. Quit BenchBook and open it again to finish." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre instance de BenchBook était encore ouverte ; votre bibliothèque n’a donc pas encore été supprimée. Quittez BenchBook et rouvrez-le pour terminer."
+          }
+        }
+      }
+    },
+    "Apple Intelligence couldn't suggest details for this image." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’a pas pu suggérer de détails pour cette image."
+          }
+        }
+      }
+    },
+    "Apple Intelligence doesn't support your language yet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ne prend pas encore en charge votre langue."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready. Try again later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence est encore en cours de préparation. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Apple Intelligence isn't available right now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’est pas disponible pour le moment."
+          }
+        }
+      }
+    },
+    "Apple Intelligence wouldn't describe this image." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’a pas voulu décrire cette image."
+          }
+        }
+      }
+    },
+    "BenchBook Kits %@" : {
+      "comment" : "File name for exported kits. The argument is today's date.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maquettes BenchBook %@"
+          }
+        }
+      }
+    },
+    "BenchBook Paints %@" : {
+      "comment" : "File name for exported paints. The argument is today's date.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peintures BenchBook %@"
+          }
+        }
+      }
+    },
+    "BenchBook couldn't copy its database (%@)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas pu copier sa base de données (%@)."
+          }
+        }
+      }
+    },
+    "BenchBook couldn't make a copy of your library before upgrading it, so it hasn't been upgraded." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas pu faire une copie de votre bibliothèque avant de la mettre à niveau ; elle n’a donc pas été mise à niveau."
+          }
+        }
+      }
+    },
+    "BenchBook couldn't open the backup's database: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas pu ouvrir la base de données de la sauvegarde : %@"
+          }
+        }
+      }
+    },
+    "BenchBook doesn't know how to split %@ into brand and range, so the whole name is the brand." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook ne sait pas comment séparer %@ en marque et gamme ; le nom complet sert donc de marque."
+          }
+        }
+      }
+    },
+    "Box %lld" : {
+      "comment" : "A numbered note box drawn on an image.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadre %lld"
+          }
+        }
+      }
+    },
+    "Build Photo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo de montage"
+          }
+        }
+      }
+    },
+    "Build Photos" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos de montage"
+          }
+        }
+      }
+    },
+    "Channel" : {
+      "comment" : "The YouTube or Vimeo channel a video comes from.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaîne"
+          }
+        }
+      }
+    },
+    "Couldn't Import Kits" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’importer les maquettes"
+          }
+        }
+      }
+    },
+    "Couldn't Import Paints" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’importer les peintures"
+          }
+        }
+      }
+    },
+    "Date Created" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date de création"
+          }
+        }
+      }
+    },
+    "Description" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        }
+      }
+    },
+    "Each paint in a recipe needs a number of parts more than zero." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque peinture d’une recette doit avoir un nombre de parts supérieur à zéro."
+          }
+        }
+      }
+    },
+    "Enter prices as numbers, such as 18.50." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez les prix sous forme de nombres, comme 18.50."
+          }
+        }
+      }
+    },
+    "File Name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du fichier"
+          }
+        }
+      }
+    },
+    "Imported Paints" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peintures importées"
+          }
+        }
+      }
+    },
+    "Imported Your Scalemates Stash" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre stock Scalemates a été importé"
+          }
+        }
+      }
+    },
+    "It's used by the project “%@”." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est utilisé par le projet « %@ »."
+          }
+        }
+      }
+    },
+    "Kits" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maquettes"
+          }
+        }
+      }
+    },
+    "Last Updated" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière mise à jour"
+          }
+        }
+      }
+    },
+    "Line %lld: %@ %@ matches %@, so none of them was marked owned." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: %2$@ %3$@ matches %4$@, so none of them was marked owned."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : %2$@ %3$@ correspond à %4$@ ; aucune n’a donc été marquée comme possédée."
+          }
+        }
+      }
+    },
+    "Line %lld: a kit needs a brand and a name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %lld : une maquette doit avoir une marque et un nom."
+          }
+        }
+      }
+    },
+    "Line %lld: a paint needs a brand and a code." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %lld : une peinture doit avoir une marque et un code."
+          }
+        }
+      }
+    },
+    "Line %lld: a paint needs a company and a number, so it was skipped." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %lld : une peinture doit avoir un fabricant et un numéro ; elle a été ignorée."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't No match, Closest match or Exact match, so no match was set." : {
+      "comment" : "An import problem. No match, Closest match and Exact match are the values the CSV file's Match column takes; keep them in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't No match, Closest match or Exact match, so no match was set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas No match, Closest match ou Exact match ; aucune correspondance n’a été définie."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a colour like #4A5A6B, so no swatch was set." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a colour like #4A5A6B, so no swatch was set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas une couleur comme #4A5A6B ; aucun échantillon n’a été défini."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a colour like 168;181;155, so no swatch was set." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a colour like 168;181;155, so no swatch was set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas une couleur comme 168;181;155 ; aucun échantillon n’a été défini."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a paint type BenchBook knows, so no type was set." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a paint type BenchBook knows, so no type was set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas un type de peinture connu de BenchBook ; aucun type n’a été défini."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a price, so it was left out." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a price, so it was left out."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas un prix ; il a été omis."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a rating from 1 to 5." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a rating from 1 to 5."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas une note de 1 à 5."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a status. Use BNIB, Opened, WIP or Built." : {
+      "comment" : "An import problem. BNIB, Opened, WIP and Built are the values the CSV file's Status column takes; keep them in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a status. Use BNIB, Opened, WIP or Built."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas un état. Utilisez BNIB, Opened, WIP ou Built."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a web address, so the link was left out." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't a web address, so the link was left out."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas une adresse web ; le lien a été omis."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't yes or no, so ownership wasn't changed." : {
+      "comment" : "An import problem. yes and no are the values the CSV file's Owned column takes; keep them in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: “%2$@” isn't yes or no, so ownership wasn't changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : « %2$@ » n’est pas yes ou no ; la possession n’a pas été modifiée."
+          }
+        }
+      }
+    },
+    "Link" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "No Kits Added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune maquette ajoutée"
+          }
+        }
+      }
+    },
+    "No Paint Chosen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune peinture choisie"
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "Paint Shopping List" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste d’achats de peintures"
+          }
+        }
+      }
+    },
+    "Paint Shopping List %@" : {
+      "comment" : "File name for the exported shopping list. The argument is today's date.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste d’achats de peintures %@"
+          }
+        }
+      }
+    },
+    "Paints" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peintures"
+          }
+        }
+      }
+    },
+    "Project" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet"
+          }
+        }
+      }
+    },
+    "Projects" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projets"
+          }
+        }
+      }
+    },
+    "References" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Références"
+          }
+        }
+      }
+    },
+    "Shopping List" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste d’achats"
+          }
+        }
+      }
+    },
+    "Site" : {
+      "comment" : "The website a webpage reference comes from.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site"
+          }
+        }
+      }
+    },
+    "Skipped %lld rows for things other than kits: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped %#@rows@ for things other than kits: %2$@."
+          },
+          "substitutions" : {
+            "rows" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg row"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@rows@ ignorées pour des éléments autres que des maquettes : %2$@."
+          },
+          "substitutions" : {
+            "rows" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ligne"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg lignes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Suggestions are only available for images." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les suggestions ne sont disponibles que pour les images."
+          }
+        }
+      }
+    },
+    "Tag" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "comment" : "A text snippet saved as a reference, or the text of one.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
+    "The backup couldn't be restored, so your library hasn't been changed. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde n’a pas pu être restaurée ; votre bibliothèque n’a donc pas été modifiée. %@"
+          }
+        }
+      }
+    },
+    "The backup file couldn't be written. Check there's enough space where you're saving it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier de sauvegarde n’a pas pu être écrit. Vérifiez qu’il y a assez d’espace là où vous l’enregistrez."
+          }
+        }
+      }
+    },
+    "The file has no paints to import." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne contient aucune peinture à importer."
+          }
+        }
+      }
+    },
+    "The file has no rows to import." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne contient aucune ligne à importer."
+          }
+        }
+      }
+    },
+    "The file's first row must name the columns. Missing: %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La première ligne du fichier doit nommer les colonnes. Manquantes : %@."
+          }
+        }
+      }
+    },
+    "The link isn't a web address." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien n’est pas une adresse web."
+          }
+        }
+      }
+    },
+    "The paint lists couldn't be read." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les listes de peintures n’ont pas pu être lues."
+          }
+        }
+      }
+    },
+    "The product page doesn't offer a picture BenchBook can use." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page produit ne propose pas d’image utilisable par BenchBook."
+          }
+        }
+      }
+    },
+    "The product page isn't a web address." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page produit n’est pas une adresse web."
+          }
+        }
+      }
+    },
+    "The project these items were sent to no longer exists." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet auquel ces éléments ont été envoyés n’existe plus."
+          }
+        }
+      }
+    },
+    "The shared text was empty." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte partagé était vide."
+          }
+        }
+      }
+    },
+    "The website answered with error %lld." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le site web a répondu avec l’erreur %lld."
+          }
+        }
+      }
+    },
+    "There was nothing to save." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y avait rien à enregistrer."
+          }
+        }
+      }
+    },
+    "These paint lists need a newer version of BenchBook." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces listes de peintures nécessitent une version plus récente de BenchBook."
+          }
+        }
+      }
+    },
+    "They're used by the projects %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils sont utilisés par les projets %@."
+          }
+        }
+      }
+    },
+    "This Mac doesn't support Apple Intelligence." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac ne prend pas en charge Apple Intelligence."
+          }
+        }
+      }
+    },
+    "This Mac's Apple Intelligence model can't describe images." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle Apple Intelligence de ce Mac ne peut pas décrire les images."
+          }
+        }
+      }
+    },
+    "This backup is damaged: “%@” doesn't match what was backed up. Your library hasn't been changed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde est endommagée : « %@ » ne correspond pas à ce qui a été sauvegardé. Votre bibliothèque n’a pas été modifiée."
+          }
+        }
+      }
+    },
+    "This backup was made by a newer version of BenchBook. Update BenchBook, then restore it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde a été créée par une version plus récente de BenchBook. Mettez BenchBook à jour, puis restaurez-la."
+          }
+        }
+      }
+    },
+    "This isn't a BenchBook backup, or it's damaged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas une sauvegarde BenchBook, ou elle est endommagée."
+          }
+        }
+      }
+    },
+    "This isn't a BenchBook project file, or it's damaged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas un fichier de projet BenchBook, ou il est endommagé."
+          }
+        }
+      }
+    },
+    "This isn't a Scalemates paint stash export." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas un export de stock de peintures Scalemates."
+          }
+        }
+      }
+    },
+    "This project file is damaged: “%@” doesn't match what was exported. Nothing was imported." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier de projet est endommagé : « %@ » ne correspond pas à ce qui a été exporté. Rien n’a été importé."
+          }
+        }
+      }
+    },
+    "This project was exported by a newer version of BenchBook. Update BenchBook, then import it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet a été exporté par une version plus récente de BenchBook. Mettez BenchBook à jour, puis importez-le."
+          }
+        }
+      }
+    },
+    "This removes the kit and its picture from BenchBook. This can't be undone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action supprime la maquette et son image de BenchBook. Elle est irréversible."
+          }
+        }
+      }
+    },
+    "This removes the kits and their pictures from BenchBook. This can't be undone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action supprime les maquettes et leurs images de BenchBook. Elle est irréversible."
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titre"
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in System Settings to get suggestions." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez Apple Intelligence dans Réglages Système pour obtenir des suggestions."
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "Updated %lld Kits" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Updated %lld Kit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Updated %lld Kits"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquette mise à jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquettes mises à jour"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "What was saved is no longer in BenchBook." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui avait été enregistré n’est plus dans BenchBook."
+          }
+        }
+      }
+    },
+    "Write a title or some text for the note." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un titre ou du texte pour la note."
+          }
+        }
+      }
+    },
+    "Your library couldn't be deleted, so it hasn't been changed. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bibliothèque n’a pas pu être supprimée ; elle n’a donc pas été modifiée. %@"
+          }
+        }
+      }
+    },
+    "for %@" : {
+      "comment" : "What a paint is for in a shopping list: mixing the named paint. Lower case, as it follows the paint.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pour %@"
+          }
+        }
+      }
+    },
+    "“%@” couldn't be exported." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’a pas pu être exporté."
+          }
+        }
+      }
+    },
+    "“%@” couldn't be read. It may be damaged or empty." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’a pas pu être lu. Il est peut-être endommagé ou vide."
+          }
+        }
+      }
+    },
+    "“%@” has too many pixels. Images can be up to 300 megapixels." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » contient trop de pixels. Les images peuvent atteindre 300 mégapixels."
+          }
+        }
+      }
+    },
+    "“%@” is already in your catalogue." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est déjà dans votre catalogue."
+          }
+        }
+      }
+    },
+    "“%@” is already saved to this project." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est déjà enregistré dans ce projet."
+          }
+        }
+      }
+    },
+    "“%@” is in the recipe for %@. Take it out of those mixes first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” is in the recipe for %2$@. Take it out of those mixes first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » est dans la recette de %2$@. Retirez-la d’abord de ces mélanges."
+          }
+        }
+      }
+    },
+    "“%@” is missing from your library, so the project couldn't be exported." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est absent de votre bibliothèque ; le projet n’a donc pas pu être exporté."
+          }
+        }
+      }
+    },
+    "“%@” is too large. Files can be up to 200 MB, and Markdown files up to 5 MB." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est trop volumineux. Les fichiers peuvent atteindre 200 Mo, et les fichiers Markdown 5 Mo."
+          }
+        }
+      }
+    },
+    "“%@” is used in %@. Remove it from those projects first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” is used in %2$@. Remove it from those projects first."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » est utilisée dans %2$@. Retirez-la d’abord de ces projets."
+          }
+        }
+      }
+    },
+    "“%@” isn't a photo. Build photos can be JPEG, PNG, WebP or HEIC images." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas une photo. Les photos de montage peuvent être des images JPEG, PNG, WebP ou HEIC."
+          }
+        }
+      }
+    },
+    "“%@” isn't a supported file. BenchBook accepts JPEG, PNG, WebP and HEIC images, PDFs and Markdown files." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas un fichier pris en charge. BenchBook accepte les images JPEG, PNG, WebP et HEIC, les PDF et les fichiers Markdown."
+          }
+        }
+      }
+    },
+    "“%@” isn't a type BenchBook can save." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas d’un type que BenchBook peut enregistrer."
+          }
+        }
+      }
+    },
+    "“%@” isn't a web link BenchBook can save." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas un lien web que BenchBook peut enregistrer."
+          }
+        }
+      }
+    },
+    "“%@” isn't an image BenchBook can use." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas une image utilisable par BenchBook."
+          }
+        }
+      }
+    },
+    "…and %lld more problems." : {
+      "localizations" : {
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "…et %lld autre problème."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "…et %lld autres problèmes."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

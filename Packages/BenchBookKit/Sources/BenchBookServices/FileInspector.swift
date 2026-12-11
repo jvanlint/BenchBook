@@ -159,23 +159,23 @@ public nonisolated enum CaptureError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .unsupportedFile(let name):
-            String(localized: "“\(name)” isn't a supported file. BenchBook accepts JPEG, PNG, WebP and HEIC images, PDFs and Markdown files.")
+            String(localized: "“\(name)” isn't a supported file. BenchBook accepts JPEG, PNG, WebP and HEIC images, PDFs and Markdown files.", bundle: #bundle)
         case .unreadableFile(let name):
-            String(localized: "“\(name)” couldn't be read. It may be damaged or empty.")
+            String(localized: "“\(name)” couldn't be read. It may be damaged or empty.", bundle: #bundle)
         case .fileTooLarge(let name):
-            String(localized: "“\(name)” is too large. Files can be up to 200 MB, and Markdown files up to 5 MB.")
+            String(localized: "“\(name)” is too large. Files can be up to 200 MB, and Markdown files up to 5 MB.", bundle: #bundle)
         case .imageTooLarge(let name):
-            String(localized: "“\(name)” has too many pixels. Images can be up to 300 megapixels.")
+            String(localized: "“\(name)” has too many pixels. Images can be up to 300 megapixels.", bundle: #bundle)
         case .invalidLink(let link):
-            String(localized: "“\(link)” isn't a web link BenchBook can save.")
+            String(localized: "“\(link)” isn't a web link BenchBook can save.", bundle: #bundle)
         case .emptyText:
-            String(localized: "The shared text was empty.")
+            String(localized: "The shared text was empty.", bundle: #bundle)
         case .projectNotFound:
-            String(localized: "The project these items were sent to no longer exists.")
+            String(localized: "The project these items were sent to no longer exists.", bundle: #bundle)
         case .referenceNotFound:
-            String(localized: "What was saved is no longer in BenchBook.")
+            String(localized: "What was saved is no longer in BenchBook.", bundle: #bundle)
         case .nothingToSave:
-            String(localized: "There was nothing to save.")
+            String(localized: "There was nothing to save.", bundle: #bundle)
         }
     }
 }

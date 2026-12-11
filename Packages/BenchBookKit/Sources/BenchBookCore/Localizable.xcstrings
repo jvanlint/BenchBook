@@ -1,0 +1,126 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "BenchBook didn't understand the request from Safari." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas compris la requête de Safari."
+          }
+        }
+      }
+    },
+    "Image" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        }
+      }
+    },
+    "Only web pages can be saved." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules les pages web peuvent être enregistrées."
+          }
+        }
+      }
+    },
+    "The archive has an entry BenchBook won't open: “%@”." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’archive contient un élément que BenchBook n’ouvrira pas : « %@ »."
+          }
+        }
+      }
+    },
+    "The archive is damaged at “%@”." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’archive est endommagée à « %@ »."
+          }
+        }
+      }
+    },
+    "The download didn't reach BenchBook. Try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le téléchargement n’est pas parvenu à BenchBook. Réessayez."
+          }
+        }
+      }
+    },
+    "The file is too large to save. Files can be up to 200 MB." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier est trop volumineux pour être enregistré. Les fichiers peuvent atteindre 200 Mo."
+          }
+        }
+      }
+    },
+    "The file isn't a ZIP archive." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’est pas une archive ZIP."
+          }
+        }
+      }
+    },
+    "There are no projects yet. Open BenchBook, make a project, then try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a encore aucun projet. Ouvrez BenchBook, créez un projet, puis réessayez."
+          }
+        }
+      }
+    },
+    "This image couldn't be opened. The saved copy may be damaged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette image n’a pas pu être ouverte. La copie enregistrée est peut-être endommagée."
+          }
+        }
+      }
+    },
+    "Unsupported item" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élément non pris en charge"
+          }
+        }
+      }
+    },
+    "“%@” is stored in a way BenchBook can't read." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est stocké dans un format que BenchBook ne peut pas lire."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

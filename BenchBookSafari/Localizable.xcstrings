@@ -1,0 +1,16 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "BenchBook's shared folder isn't available. Open BenchBook once, then try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier partagé de BenchBook n’est pas disponible. Ouvrez BenchBook une fois, puis réessayez."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

@@ -46,7 +46,7 @@ public final class ImageSuggestionService {
     public func suggestion(for reference: Reference) async throws -> ImageSuggestion {
         if let reason = availability().reason { throw ImageSuggestionError(message: reason) }
         guard let suggester, reference.kind == .image, let asset = reference.asset else {
-            throw ImageSuggestionError(message: String(localized: "Suggestions are only available for images."))
+            throw ImageSuggestionError(message: String(localized: "Suggestions are only available for images.", bundle: #bundle))
         }
         let id = reference.id
         inProgress.insert(id)

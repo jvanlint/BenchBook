@@ -253,7 +253,7 @@ public final class CaptureCoordinator {
         imageSuggestions?.suggestForNewImages(added)
 
         var duplicates: [String] = []
-        var failures: [String] = skipped.map { String(localized: "“\($0)” isn't a type BenchBook can save.") }
+        var failures: [String] = skipped.map { String(localized: "“\($0)” isn't a type BenchBook can save.", bundle: #bundle) }
         for outcome in outcomes {
             switch outcome {
             case .added: break
@@ -265,14 +265,14 @@ public final class CaptureCoordinator {
         if !failures.isEmpty {
             report = AlertMessage(
                 title: failures.count == 1
-                    ? String(localized: "An Item Couldn't Be Added")
-                    : String(localized: "\(failures.count) Items Couldn't Be Added"),
-                message: (failures + duplicates.map { String(localized: "“\($0)” is already saved to this project.") })
+                    ? String(localized: "An Item Couldn't Be Added", bundle: #bundle)
+                    : String(localized: "\(failures.count) Items Couldn't Be Added", bundle: #bundle),
+                message: (failures + duplicates.map { String(localized: "“\($0)” is already saved to this project.", bundle: #bundle) })
                     .joined(separator: "\n")
             )
         } else if !duplicates.isEmpty {
             report = AlertMessage(
-                title: String(localized: "Already Saved to This Project"),
+                title: String(localized: "Already Saved to This Project", bundle: #bundle),
                 message: duplicates.map { "“\($0)”" }.joined(separator: "\n")
             )
         }

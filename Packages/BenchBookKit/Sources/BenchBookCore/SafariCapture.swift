@@ -159,15 +159,15 @@ public nonisolated enum SafariRequestError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalid:
-            String(localized: "BenchBook didn't understand the request from Safari.")
+            String(localized: "BenchBook didn't understand the request from Safari.", bundle: #bundle)
         case .notAWebPage:
-            String(localized: "Only web pages can be saved.")
+            String(localized: "Only web pages can be saved.", bundle: #bundle)
         case .noProjects:
-            String(localized: "There are no projects yet. Open BenchBook, make a project, then try again.")
+            String(localized: "There are no projects yet. Open BenchBook, make a project, then try again.", bundle: #bundle)
         case .uploadMissing:
-            String(localized: "The download didn't reach BenchBook. Try again.")
+            String(localized: "The download didn't reach BenchBook. Try again.", bundle: #bundle)
         case .tooLarge:
-            String(localized: "The file is too large to save. Files can be up to 200 MB.")
+            String(localized: "The file is too large to save. Files can be up to 200 MB.", bundle: #bundle)
         }
     }
 }

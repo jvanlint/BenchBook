@@ -16,7 +16,7 @@ public struct PictureImporter {
 
         public var errorDescription: String? {
             switch self {
-            case .notAnImage(let name): String(localized: "“\(name)” isn't an image BenchBook can use.")
+            case .notAnImage(let name): String(localized: "“\(name)” isn't an image BenchBook can use.", bundle: #bundle)
             }
         }
     }

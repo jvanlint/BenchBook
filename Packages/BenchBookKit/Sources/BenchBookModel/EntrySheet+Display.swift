@@ -12,8 +12,8 @@ public nonisolated enum EntryClass: String, CaseIterable, Identifiable, Sendable
 
     public var displayName: String {
         switch self {
-        case .open: String(localized: "Open")
-        case .outOfBox: String(localized: "Out of Box")
+        case .open: String(localized: "Open", bundle: #bundle)
+        case .outOfBox: String(localized: "Out of Box", bundle: #bundle)
         }
     }
 }
@@ -67,7 +67,7 @@ public enum EntrySheetRules {
         var lines: [String] = []
         let kits = project.sortedKits
         if kits.count > 1 {
-            lines += kits.map { String(localized: "Parts from \($0.displayName)") }
+            lines += kits.map { String(localized: "Parts from \($0.displayName)", bundle: #bundle) }
         }
         for item in project.sortedAftermarketItems where item.status == .using || item.status == .used {
             var line = item.displayName

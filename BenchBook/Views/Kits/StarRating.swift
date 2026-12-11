@@ -69,7 +69,7 @@ struct StarRatingLabel: View {
     /// e.g. "3 stars", or "No rating".
     static func spokenText(_ stars: Int?) -> String {
         guard let stars else { return String(localized: "No rating") }
-        return String(AttributedString(localized: "^[\(stars) star](inflect: true)").inflected().characters)
+        return String(localized: "\(stars) stars")
     }
 }
 

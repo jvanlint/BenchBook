@@ -91,19 +91,19 @@ public enum PaintServiceError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .missingBrandOrCode:
-            String(localized: "A paint needs a brand and a code.")
+            String(localized: "A paint needs a brand and a code.", bundle: #bundle)
         case .missingBrandOrName:
-            String(localized: "A mix needs a brand and a name.")
+            String(localized: "A mix needs a brand and a name.", bundle: #bundle)
         case .badParts:
-            String(localized: "Each paint in a recipe needs a number of parts more than zero.")
+            String(localized: "Each paint in a recipe needs a number of parts more than zero.", bundle: #bundle)
         case .badRecipePaint:
-            String(localized: "A recipe can only use paints from your catalogue that aren't mixes, each once.")
+            String(localized: "A recipe can only use paints from your catalogue that aren't mixes, each once.", bundle: #bundle)
         case .duplicate(let name):
-            String(localized: "“\(name)” is already in your catalogue.")
+            String(localized: "“\(name)” is already in your catalogue.", bundle: #bundle)
         case .inUse(let paint, let projects):
-            String(localized: "“\(paint)” is used in \(projects.formatted(.list(type: .and))). Remove it from those projects first.")
+            String(localized: "“\(paint)” is used in \(projects.formatted(.list(type: .and))). Remove it from those projects first.", bundle: #bundle)
         case .inRecipe(let paint, let mixes):
-            String(localized: "“\(paint)” is in the recipe for \(mixes.formatted(.list(type: .and))). Take it out of those mixes first.")
+            String(localized: "“\(paint)” is in the recipe for \(mixes.formatted(.list(type: .and))). Take it out of those mixes first.", bundle: #bundle)
         }
     }
 }

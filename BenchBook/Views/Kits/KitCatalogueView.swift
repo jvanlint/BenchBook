@@ -104,7 +104,7 @@ struct KitCatalogueView: View {
                     ExportOptionsSheet(String(localized: "Export Kits"), options: KitCSVExporter.Options()) { options in
                         Toggle("Include notes", isOn: options.includesNotes)
                     } footer: {
-                        Text("^[\(kits.count) kit](inflect: true) will be saved, one row per kit, with details, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them.")
+                        Text("\(kits.count) kits will be saved, one row per kit, with details, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them.")
                     } onExport: { options in
                         pendingExport = TextFileDocument(text: KitCSVExporter.csv(KitCSVExporter.rows(for: kits), options: options))
                     }
@@ -385,9 +385,12 @@ struct KitCatalogueView: View {
     /// e.g. "116 kits · 4 not owned", or "12 of 116 kits · 4 not owned".
     private func subtitle(visibleCount: Int) -> String {
         let notOwned = kits.count { !$0.isOwned }
-        let total = String(AttributedString(localized: "^[\(kits.count) kit](inflect: true)").inflected().characters)
-        let counted = filter.isActive ? String(localized: "\(visibleCount) of \(total)") : total
-        return notOwned == 0 ? counted : String(localized: "\(counted) · \(notOwned) not owned")
+        switch (filter.isActive, notOwned) {
+        case (false, 0): return String(localized: "\(kits.count) kits")
+        case (false, _): return String(localized: "\(kits.count) kits · \(notOwned) not owned")
+        case (true, 0): return String(localized: "\(visibleCount) of \(kits.count) kits")
+        case (true, _): return String(localized: "\(visibleCount) of \(kits.count) kits · \(notOwned) not owned")
+        }
     }
 
     // MARK: Filters

@@ -10,15 +10,15 @@ extension ImageSuggestionAvailability {
         case .available:
             return model.capabilities.contains(.vision)
                 ? .available
-                : .unavailable(String(localized: "This Mac's Apple Intelligence model can't describe images."))
+                : .unavailable(String(localized: "This Mac's Apple Intelligence model can't describe images.", bundle: #bundle))
         case .unavailable(.appleIntelligenceNotEnabled):
-            return .unavailable(String(localized: "Turn on Apple Intelligence in System Settings to get suggestions."))
+            return .unavailable(String(localized: "Turn on Apple Intelligence in System Settings to get suggestions.", bundle: #bundle))
         case .unavailable(.modelNotReady):
-            return .unavailable(String(localized: "Apple Intelligence is still getting ready. Try again later."))
+            return .unavailable(String(localized: "Apple Intelligence is still getting ready. Try again later.", bundle: #bundle))
         case .unavailable(.deviceNotEligible):
-            return .unavailable(String(localized: "This Mac doesn't support Apple Intelligence."))
+            return .unavailable(String(localized: "This Mac doesn't support Apple Intelligence.", bundle: #bundle))
         case .unavailable:
-            return .unavailable(String(localized: "Apple Intelligence isn't available right now."))
+            return .unavailable(String(localized: "Apple Intelligence isn't available right now.", bundle: #bundle))
         }
     }
 }
@@ -69,13 +69,13 @@ public nonisolated struct ImageSuggestionError: LocalizedError, Equatable, Senda
     public init(_ error: LanguageModelSession.GenerationError) {
         switch error {
         case .guardrailViolation:
-            errorDescription = String(localized: "Apple Intelligence wouldn't describe this image.")
+            errorDescription = String(localized: "Apple Intelligence wouldn't describe this image.", bundle: #bundle)
         case .unsupportedLanguageOrLocale:
-            errorDescription = String(localized: "Apple Intelligence doesn't support your language yet.")
+            errorDescription = String(localized: "Apple Intelligence doesn't support your language yet.", bundle: #bundle)
         case .assetsUnavailable:
-            errorDescription = String(localized: "Apple Intelligence is still getting ready. Try again later.")
+            errorDescription = String(localized: "Apple Intelligence is still getting ready. Try again later.", bundle: #bundle)
         default:
-            errorDescription = String(localized: "Apple Intelligence couldn't suggest details for this image.")
+            errorDescription = String(localized: "Apple Intelligence couldn't suggest details for this image.", bundle: #bundle)
         }
     }
 }

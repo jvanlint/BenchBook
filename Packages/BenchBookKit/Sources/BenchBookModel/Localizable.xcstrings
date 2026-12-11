@@ -1,0 +1,1628 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ parts %@" : {
+      "comment" : "A line of a mix recipe: the number of parts, which can be a fraction such as 1.5, then the paint.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ parts %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ parts de %2$@"
+          }
+        }
+      }
+    },
+    "%lld PDF markups" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld PDF markup"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld PDF markups"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld annotation PDF"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld annotations PDF"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld aftermarket parts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aftermarket part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aftermarket parts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accessoire"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accessoires"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld build photos" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld build photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld build photos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo de montage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos de montage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld image notes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld image note"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld image notes"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note d’image"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes d’image"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld kits" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kits"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquette"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maquettes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paints from its paint list" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paint from its paint list"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paints from its paint list"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peinture de sa liste de peintures"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld peintures de sa liste de peintures"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld references" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reference"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld references"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld référence"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld références"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 part %@" : {
+      "comment" : "A line of a mix recipe: one part of the named paint.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 part de %@"
+          }
+        }
+      }
+    },
+    "3D printed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imprimé en 3D"
+          }
+        }
+      }
+    },
+    "AMT / AII / A-series: Soviet WWII aviation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AMT / AII / série A : aviation soviétique de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "ANA: WWII US aviation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ANA : aviation américaine de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "Acrylic Wash" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavis acrylique"
+          }
+        }
+      }
+    },
+    "Add a recipe to this mix. It's owned when you own every paint in it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une recette à ce mélange. Il est possédé quand vous possédez toutes ses peintures."
+          }
+        }
+      }
+    },
+    "Alcohol-Compatible Acrylic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrylique compatible alcool"
+          }
+        }
+      }
+    },
+    "All Kits" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les maquettes"
+          }
+        }
+      }
+    },
+    "Any other standard, written out" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute autre norme, écrite en toutes lettres"
+          }
+        }
+      }
+    },
+    "Anything else, such as inks and metal waxes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le reste, comme les encres et les cires métalliques."
+          }
+        }
+      }
+    },
+    "Arrow" : {
+      "comment" : "A kind of markup drawn on a PDF or image.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flèche"
+          }
+        }
+      }
+    },
+    "BNIB" : {
+      "comment" : "Kit status: brand new in box, still sealed. Modelling slang; keep it short.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuve"
+          }
+        }
+      }
+    },
+    "BS 381C: British military aircraft" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BS 381C : aviation militaire britannique"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu"
+          }
+        }
+      }
+    },
+    "Brand New in Box" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuve en boîte"
+          }
+        }
+      }
+    },
+    "Brass" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laiton"
+          }
+        }
+      }
+    },
+    "Brown" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marron"
+          }
+        }
+      }
+    },
+    "Built" : {
+      "comment" : "Kit status: the model has been built.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montée"
+          }
+        }
+      }
+    },
+    "Closest Match" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correspondance proche"
+          }
+        }
+      }
+    },
+    "Cockpit and interior" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cockpit et intérieur"
+          }
+        }
+      }
+    },
+    "Completed" : {
+      "comment" : "Project status: the build is finished.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "Considering" : {
+      "comment" : "Aftermarket status: the user is thinking about getting this part.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envisagé"
+          }
+        }
+      }
+    },
+    "Conversion" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversion"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "comment" : "Paint colour standard: a colour of the user's own, not from a published standard.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisée"
+          }
+        }
+      }
+    },
+    "Decals" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décalcomanies"
+          }
+        }
+      }
+    },
+    "Detail set" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set de détails"
+          }
+        }
+      }
+    },
+    "Dry powders for dust, mud and rust, set with a fixer or thinner. E.g. MIG Productions, AK Interactive Pigments, Vallejo Pigments." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poudres sèches pour la poussière, la boue et la rouille, fixées avec un fixateur ou un diluant. Par ex. MIG Productions, AK Interactive Pigments, Vallejo Pigments."
+          }
+        }
+      }
+    },
+    "Durable primers and coatings; depends on the formulation. E.g. Vallejo Surface Primer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprêts et revêtements résistants ; selon la formulation. Par ex. Vallejo Surface Primer."
+          }
+        }
+      }
+    },
+    "Enamel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Émail"
+          }
+        }
+      }
+    },
+    "Enamel Wash" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavis émail"
+          }
+        }
+      }
+    },
+    "Engine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteur"
+          }
+        }
+      }
+    },
+    "Exact Match" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correspondance exacte"
+          }
+        }
+      }
+    },
+    "Exhaust" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échappement"
+          }
+        }
+      }
+    },
+    "FS 595 / AMS-STD-595: modern military aviation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FS 595 / AMS-STD-595 : aviation militaire moderne"
+          }
+        }
+      }
+    },
+    "Fast drying, excellent for airbrushing, thinned with specialist thinners. E.g. Tamiya X/XF, Mr. Hobby Aqueous." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séchage rapide, excellente à l’aérographe, diluée avec des diluants spécifiques. Par ex. Tamiya X/XF, Mr. Hobby Aqueous."
+          }
+        }
+      }
+    },
+    "Figures" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figurines"
+          }
+        }
+      }
+    },
+    "For Sale" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vendre"
+          }
+        }
+      }
+    },
+    "Gray" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gris"
+          }
+        }
+      }
+    },
+    "Green" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vert"
+          }
+        }
+      }
+    },
+    "Guns and barrels" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canons et fûts"
+          }
+        }
+      }
+    },
+    "Highlight" : {
+      "comment" : "A kind of markup drawn on a PDF: a highlighted area.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surlignage"
+          }
+        }
+      }
+    },
+    "IJN / IJA: Japanese WWII aviation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IJN / IJA : aviation japonaise de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "Image" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        }
+      }
+    },
+    "In Progress" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        }
+      }
+    },
+    "In stash" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En stock"
+          }
+        }
+      }
+    },
+    "Indigo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        }
+      }
+    },
+    "Lacquer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laque"
+          }
+        }
+      }
+    },
+    "Low odour, fast drying, easy to brush, water cleanup. E.g. Vallejo Model Color, AK 3rd Gen, Ammo MIG, Citadel, Mr. Hobby Acrysion." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peu d’odeur, séchage rapide, facile au pinceau, nettoyage à l’eau. Par ex. Vallejo Model Color, AK 3rd Gen, Ammo MIG, Citadel, Mr. Hobby Acrysion."
+          }
+        }
+      }
+    },
+    "MAP: WWII RAF and Fleet Air Arm" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAP : RAF et Fleet Air Arm de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "Markdown" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown"
+          }
+        }
+      }
+    },
+    "Marker" : {
+      "comment" : "Paint type: a paint marker pen.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marqueur"
+          }
+        }
+      }
+    },
+    "Masks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masques"
+          }
+        }
+      }
+    },
+    "Metal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Métal"
+          }
+        }
+      }
+    },
+    "Mint" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menthe"
+          }
+        }
+      }
+    },
+    "Mix" : {
+      "comment" : "A paint mixed from other paints.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mélange"
+          }
+        }
+      }
+    },
+    "Mix: %@" : {
+      "comment" : "A mixed paint's recipe, such as “3 parts XF-2, 1 part XF-19”.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mélange : %@"
+          }
+        }
+      }
+    },
+    "More than one standard, written out, e.g. FS 36375 / BS 637" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs normes, écrites en toutes lettres, par ex. FS 36375 / BS 637"
+          }
+        }
+      }
+    },
+    "Multiple" : {
+      "comment" : "Paint colour standard: the paint matches more than one standard.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs"
+          }
+        }
+      }
+    },
+    "Needed" : {
+      "comment" : "Kit status in a project: the kit is needed but not yet owned.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessaire"
+          }
+        }
+      }
+    },
+    "No Match" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune correspondance"
+          }
+        }
+      }
+    },
+    "Not Owned" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non possédée"
+          }
+        }
+      }
+    },
+    "Not in a Project" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans aucun projet"
+          }
+        }
+      }
+    },
+    "Not owned yet: %@" : {
+      "comment" : "The paints in a mix recipe the user doesn't own. The argument is a list of paint names.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore possédées : %@"
+          }
+        }
+      }
+    },
+    "Not used" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inutilisé"
+          }
+        }
+      }
+    },
+    "Not using" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non utilisé"
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "Oil Paint" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peinture à l’huile"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "comment" : "Button that opens the item. Also an entry sheet class: open to any build, rather than out of box.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        }
+      }
+    },
+    "Opened" : {
+      "comment" : "Kit status: the box has been opened but building hasn't started.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouverte"
+          }
+        }
+      }
+    },
+    "Orange" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        }
+      }
+    },
+    "Ordered" : {
+      "comment" : "Aftermarket status: the part has been ordered.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandé"
+          }
+        }
+      }
+    },
+    "Ordnance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armement"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "comment" : "Something that isn't in the other categories.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        }
+      }
+    },
+    "Out of Box" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boîte d’origine"
+          }
+        }
+      }
+    },
+    "Owned" : {
+      "comment" : "Whether the user owns the paint or kit.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possédée"
+          }
+        }
+      }
+    },
+    "PDF" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        }
+      }
+    },
+    "Paint or ink in a pen, for small details and touch-ups. E.g. Gundam Marker, Molotow Liquid Chrome, Tamiya Paint Marker." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peinture ou encre dans un stylo, pour les petits détails et les retouches. Par ex. Gundam Marker, Molotow Liquid Chrome, Tamiya Paint Marker."
+          }
+        }
+      }
+    },
+    "Parts from %@" : {
+      "comment" : "Entry sheet line naming the kit a model was built from.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pièces de %@"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "comment" : "Project status: work on the build is paused.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause"
+          }
+        }
+      }
+    },
+    "Photo-etch" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photodécoupe"
+          }
+        }
+      }
+    },
+    "Pigment" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pigment"
+          }
+        }
+      }
+    },
+    "Pink" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose"
+          }
+        }
+      }
+    },
+    "Plastic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plastique"
+          }
+        }
+      }
+    },
+    "Polyurethane-Based Paint" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peinture polyuréthane"
+          }
+        }
+      }
+    },
+    "Purple" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
+          }
+        }
+      }
+    },
+    "RAAF K3: Australian WWII aircraft" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAAF K3 : aviation australienne de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "RAL Classic: German armour and military vehicles" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAL Classic : blindés et véhicules militaires allemands"
+          }
+        }
+      }
+    },
+    "RLM: WWII Luftwaffe" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RLM : Luftwaffe de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "Red" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouge"
+          }
+        }
+      }
+    },
+    "Reference" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Référence"
+          }
+        }
+      }
+    },
+    "Researching" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentation"
+          }
+        }
+      }
+    },
+    "Resin" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résine"
+          }
+        }
+      }
+    },
+    "Rubber or vinyl" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caoutchouc ou vinyle"
+          }
+        }
+      }
+    },
+    "Seats" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sièges"
+          }
+        }
+      }
+    },
+    "Solvent-based, excellent adhesion, fast drying, hard finish, good for airbrushing. E.g. Mr. Color, Tamiya LP, MRP, AK Real Colors." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À base de solvant, excellente adhérence, séchage rapide, finition dure, idéale à l’aérographe. Par ex. Mr. Color, Tamiya LP, MRP, AK Real Colors."
+          }
+        }
+      }
+    },
+    "Solvent-based, slower drying, good levelling and brush painting. E.g. Humbrol Enamel, Tamiya Enamel, Revell Email Color." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À base de solvant, séchage plus lent, bon tendu et application au pinceau. Par ex. Humbrol Enamel, Tamiya Enamel, Revell Email Color."
+          }
+        }
+      }
+    },
+    "Tavola 10: Italian WWII aviation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavola 10 : aviation italienne de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "Teal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu canard"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "comment" : "A text snippet saved as a reference, or the text of one.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
+    "Thin, solvent-based, for panel lines and filters; the excess is wiped off with enamel thinner. E.g. Ammo MIG Panel Line Wash, AK Interactive washes, Tamiya Panel Line Accent Color." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluide, à base de solvant, pour les lignes de panneaux et les filtres ; l’excédent s’essuie avec du diluant émail. Par ex. Ammo MIG Panel Line Wash, lavis AK Interactive, Tamiya Panel Line Accent Color."
+          }
+        }
+      }
+    },
+    "Thin, water-based, for panel lines and shading; water cleanup. E.g. Vallejo Model Wash, Citadel Shade, AK Acrylic Wash." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluide, à base d’eau, pour les lignes de panneaux et les ombrages ; nettoyage à l’eau. Par ex. Vallejo Model Wash, Citadel Shade, AK Acrylic Wash."
+          }
+        }
+      }
+    },
+    "Tracks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chenilles"
+          }
+        }
+      }
+    },
+    "US Navy SHIPS-2: WWII American warships" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Navy SHIPS-2 : navires de guerre américains de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "USAAF Bulletin 41: WWII US Army aircraft" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USAAF Bulletin 41 : avions de l’US Army de la Seconde Guerre mondiale"
+          }
+        }
+      }
+    },
+    "Undercarriage" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train d’atterrissage"
+          }
+        }
+      }
+    },
+    "Used" : {
+      "comment" : "Aftermarket status: the part has been used in the build.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé"
+          }
+        }
+      }
+    },
+    "Using" : {
+      "comment" : "Aftermarket status: the part is being used in the build.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours d’utilisation"
+          }
+        }
+      }
+    },
+    "Very slow drying, excellent blending, mostly for weathering. E.g. Abteilung 502, Winsor & Newton." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séchage très lent, excellent fondu, surtout pour le vieillissement. Par ex. Abteilung 502, Winsor & Newton."
+          }
+        }
+      }
+    },
+    "Video" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidéo"
+          }
+        }
+      }
+    },
+    "WIP" : {
+      "comment" : "Status: work in progress. Modelling slang; keep it short.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        }
+      }
+    },
+    "Water-Based Acrylic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrylique à l’eau"
+          }
+        }
+      }
+    },
+    "Webpage" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page web"
+          }
+        }
+      }
+    },
+    "Wheels" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roues"
+          }
+        }
+      }
+    },
+    "Work in Progress" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaune"
+          }
+        }
+      }
+    },
+    "You own every paint in this mix" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous possédez toutes les peintures de ce mélange"
+          }
+        }
+      }
+    },
+    "e.g. 195" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 195"
+          }
+        }
+      }
+    },
+    "e.g. 36270" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 36270"
+          }
+        }
+      }
+    },
+    "e.g. 41" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 41"
+          }
+        }
+      }
+    },
+    "e.g. 5-N" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 5-N"
+          }
+        }
+      }
+    },
+    "e.g. 613" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 613"
+          }
+        }
+      }
+    },
+    "e.g. 637" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 637"
+          }
+        }
+      }
+    },
+    "e.g. 7021" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 7021"
+          }
+        }
+      }
+    },
+    "e.g. 76" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 76"
+          }
+        }
+      }
+    },
+    "e.g. AMT-4" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. AMT-4"
+          }
+        }
+      }
+    },
+    "e.g. FS 36375 / BS 637" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. FS 36375 / BS 637"
+          }
+        }
+      }
+    },
+    "e.g. Humbrol 28" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. Humbrol 28"
+          }
+        }
+      }
+    },
+    "e.g. IJN J3" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. IJN J3"
+          }
+        }
+      }
+    },
+    "e.g. Sky" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. Sky"
+          }
+        }
+      }
+    },
+    "e.g. Verde Mimetico 2" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. Verde Mimetico 2"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

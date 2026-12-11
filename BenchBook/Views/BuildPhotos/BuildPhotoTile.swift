@@ -83,7 +83,7 @@ struct BuildPhotoTile: View {
         }
         let count = photo.markups.count
         if count > 0 {
-            parts.append(String(AttributedString(localized: "^[\(count) note](inflect: true)").inflected().characters))
+            parts.append(String(localized: "\(count) notes"))
         }
         return parts.joined(separator: " · ")
     }

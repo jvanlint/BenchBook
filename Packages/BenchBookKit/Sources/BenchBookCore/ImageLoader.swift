@@ -113,7 +113,7 @@ public nonisolated enum ImageLoader {
         case unreadable
 
         public var errorDescription: String? {
-            String(localized: "This image couldn't be opened. The saved copy may be damaged.")
+            String(localized: "This image couldn't be opened. The saved copy may be damaged.", bundle: #bundle)
         }
     }
 

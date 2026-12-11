@@ -13,13 +13,13 @@ public nonisolated enum ReferenceKind: String, CaseIterable, Codable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .image: String(localized: "Image")
-        case .pdf: String(localized: "PDF")
-        case .markdown: String(localized: "Markdown")
-        case .webpage: String(localized: "Webpage")
-        case .videoLink: String(localized: "Video")
-        case .textSnippet: String(localized: "Text")
-        case .note: String(localized: "Note")
+        case .image: String(localized: "Image", bundle: #bundle)
+        case .pdf: String(localized: "PDF", bundle: #bundle)
+        case .markdown: String(localized: "Markdown", bundle: #bundle)
+        case .webpage: String(localized: "Webpage", bundle: #bundle)
+        case .videoLink: String(localized: "Video", bundle: #bundle)
+        case .textSnippet: String(localized: "Text", bundle: #bundle)
+        case .note: String(localized: "Note", bundle: #bundle)
         }
     }
 
@@ -61,6 +61,6 @@ extension Reference {
             return String(text.split(whereSeparator: \.isNewline).first ?? "").prefix(120).description
         }
         if let host = sourcePageURL?.host() { return host }
-        return kind?.displayName ?? String(localized: "Reference")
+        return kind?.displayName ?? String(localized: "Reference", bundle: #bundle)
     }
 }

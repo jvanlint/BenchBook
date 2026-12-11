@@ -177,7 +177,7 @@ struct BuildPhotosView: View {
 
     private func dragPreview(for photo: BuildPhoto, count: Int) -> some View {
         Label(
-            count == 1 ? photo.displayTitle : String(AttributedString(localized: "^[\(count) build photo](inflect: true)").inflected().characters),
+            count == 1 ? photo.displayTitle : String(localized: "\(count) build photos"),
             systemImage: count == 1 ? "camera" : "square.stack"
         )
         .padding(.horizontal, 10)

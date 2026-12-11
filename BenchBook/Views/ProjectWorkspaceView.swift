@@ -257,8 +257,7 @@ struct ProjectWorkspaceView: View {
         let outcomes = await service.addPhotos(files.map { (url: $0.0, filename: $0.1) }, to: project)
         var failures = skipped.map { String(localized: "“\($0)” isn't a photo.") }
         if unreadable > 0 {
-            failures.append(String(AttributedString(
-                localized: "^[\(unreadable) photo](inflect: true) couldn't be read from Photos.").inflected().characters))
+            failures.append(String(localized: "\(unreadable) photos couldn't be read from Photos."))
         }
         var duplicates: [String] = []
         for outcome in outcomes {

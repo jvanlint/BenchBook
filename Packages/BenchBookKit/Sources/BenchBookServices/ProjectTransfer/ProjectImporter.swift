@@ -298,7 +298,7 @@ private final class ImportRun {
 
     private func makeProject() {
         let source = records.projects[0]
-        let name = mode == .keepBoth ? String(localized: "\(source.name) Copy") : source.name
+        let name = mode == .keepBoth ? String(localized: "\(source.name) Copy", bundle: #bundle) : source.name
         project = Project(id: newID(source.id), name: name, subject: source.subject,
                           markingsScheme: source.markingsScheme, notes: source.notes, createdAt: source.createdAt)
         project.statusRaw = source.status

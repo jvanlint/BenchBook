@@ -216,7 +216,9 @@ struct PaintEditorView: View {
                             .multilineTextAlignment(.trailing)
                             .frame(width: 56)
                             .accessibilityLabel("Parts of \(paint.displayName)")
-                        Text(line.parts == 1 ? "part" : "parts")
+                        Text(line.parts == 1
+                             ? String(localized: "part", comment: "After the number of parts of a paint in a mix recipe, when it's 1.")
+                             : String(localized: "parts", comment: "After the number of parts of a paint in a mix recipe, which can be a fraction such as 1.5."))
                             .foregroundStyle(.secondary)
                         Button {
                             draft.moveRecipePaint(line.paintID, by: -1)

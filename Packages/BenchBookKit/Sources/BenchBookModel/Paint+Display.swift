@@ -282,23 +282,23 @@ public nonisolated enum MixAmount {
     /// "1 part XF-19" or "3 parts XF-2".
     public static func line(parts: Double, paint: String) -> String {
         parts == 1
-            ? String(localized: "1 part \(paint)")
-            : String(localized: "\(text(parts)) parts \(paint)")
+            ? String(localized: "1 part \(paint)", bundle: #bundle, comment: "A line of a mix recipe: one part of the named paint.")
+            : String(localized: "\(text(parts)) parts \(paint)", bundle: #bundle, comment: "A line of a mix recipe: the number of parts, which can be a fraction such as 1.5, then the paint.")
     }
 
     /// "Mix: 3 parts XF-2, 1 part XF-19", or "Mix" with no recipe yet.
     public static func recipeLine(_ summary: String) -> String {
-        summary.isEmpty ? String(localized: "Mix") : String(localized: "Mix: \(summary)")
+        summary.isEmpty ? String(localized: "Mix", bundle: #bundle) : String(localized: "Mix: \(summary)", bundle: #bundle)
     }
 }
 
 /// The Owned tick box's help for a mix, which can't be ticked.
 public enum MixOwnership {
     public static func help(for mix: Paint) -> String {
-        if mix.recipe.isEmpty { return String(localized: "Add a recipe to this mix. It's owned when you own every paint in it.") }
+        if mix.recipe.isEmpty { return String(localized: "Add a recipe to this mix. It's owned when you own every paint in it.", bundle: #bundle) }
         let missing = mix.missingRecipePaints.map(\.displayName)
-        if missing.isEmpty { return String(localized: "You own every paint in this mix") }
-        return String(localized: "Not owned yet: \(missing.formatted(.list(type: .and)))")
+        if missing.isEmpty { return String(localized: "You own every paint in this mix", bundle: #bundle) }
+        return String(localized: "Not owned yet: \(missing.formatted(.list(type: .and)))", bundle: #bundle)
     }
 }
 

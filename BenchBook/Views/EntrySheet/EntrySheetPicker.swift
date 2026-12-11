@@ -55,7 +55,7 @@ struct EntrySheetPicker: View {
             .frame(minHeight: 320)
             Divider()
             HStack {
-                Text(selection.isEmpty ? "Choose one or more." : "^[\(selection.count) chosen](inflect: true)")
+                Text(selection.isEmpty ? "Choose one or more." : "\(selection.count) chosen")
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
@@ -97,7 +97,7 @@ struct EntrySheetPicker: View {
         }
         .buttonStyle(.plain)
         .disabled(choice.isOnSheet)
-        .help(choice.isOnSheet ? "Already on the entry sheet" : choice.title)
+        .help(choice.isOnSheet ? String(localized: "Already on the entry sheet") : choice.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

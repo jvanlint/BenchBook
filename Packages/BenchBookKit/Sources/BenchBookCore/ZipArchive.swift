@@ -17,10 +17,10 @@ public nonisolated enum ZipArchive {
 
         public var errorDescription: String? {
             switch self {
-            case .notAZip: String(localized: "The file isn't a ZIP archive.")
-            case .unsupported(let name): String(localized: "“\(name)” is stored in a way BenchBook can't read.")
-            case .unsafeName(let name): String(localized: "The archive has an entry BenchBook won't open: “\(name)”.")
-            case .damaged(let name): String(localized: "The archive is damaged at “\(name)”.")
+            case .notAZip: String(localized: "The file isn't a ZIP archive.", bundle: #bundle)
+            case .unsupported(let name): String(localized: "“\(name)” is stored in a way BenchBook can't read.", bundle: #bundle)
+            case .unsafeName(let name): String(localized: "The archive has an entry BenchBook won't open: “\(name)”.", bundle: #bundle)
+            case .damaged(let name): String(localized: "The archive is damaged at “\(name)”.", bundle: #bundle)
             }
         }
     }

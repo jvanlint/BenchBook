@@ -28,18 +28,18 @@ public nonisolated enum TagColor: String, CaseIterable, Identifiable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .red: String(localized: "Red")
-        case .orange: String(localized: "Orange")
-        case .yellow: String(localized: "Yellow")
-        case .green: String(localized: "Green")
-        case .mint: String(localized: "Mint")
-        case .teal: String(localized: "Teal")
-        case .blue: String(localized: "Blue")
-        case .indigo: String(localized: "Indigo")
-        case .purple: String(localized: "Purple")
-        case .pink: String(localized: "Pink")
-        case .brown: String(localized: "Brown")
-        case .gray: String(localized: "Gray")
+        case .red: String(localized: "Red", bundle: #bundle)
+        case .orange: String(localized: "Orange", bundle: #bundle)
+        case .yellow: String(localized: "Yellow", bundle: #bundle)
+        case .green: String(localized: "Green", bundle: #bundle)
+        case .mint: String(localized: "Mint", bundle: #bundle)
+        case .teal: String(localized: "Teal", bundle: #bundle)
+        case .blue: String(localized: "Blue", bundle: #bundle)
+        case .indigo: String(localized: "Indigo", bundle: #bundle)
+        case .purple: String(localized: "Purple", bundle: #bundle)
+        case .pink: String(localized: "Pink", bundle: #bundle)
+        case .brown: String(localized: "Brown", bundle: #bundle)
+        case .gray: String(localized: "Gray", bundle: #bundle)
         }
     }
 }
@@ -73,12 +73,10 @@ extension Tag {
     /// e.g. "12 references, 4 build photos", leaving out counts of zero.
     public var usageSummary: String {
         let parts = [
-            referenceLinks.isEmpty ? nil : String(AttributedString(
-                localized: "^[\(referenceLinks.count) reference](inflect: true)").inflected().characters),
-            buildPhotoLinks.isEmpty ? nil : String(AttributedString(
-                localized: "^[\(buildPhotoLinks.count) build photo](inflect: true)").inflected().characters),
+            referenceLinks.isEmpty ? nil : String(localized: "\(referenceLinks.count) references", bundle: #bundle),
+            buildPhotoLinks.isEmpty ? nil : String(localized: "\(buildPhotoLinks.count) build photos", bundle: #bundle),
         ].compactMap { $0 }
-        return parts.isEmpty ? String(localized: "Not used") : parts.joined(separator: ", ")
+        return parts.isEmpty ? String(localized: "Not used", bundle: #bundle) : parts.formatted(.list(type: .and, width: .narrow))
     }
 
     /// Most used first, then by name.

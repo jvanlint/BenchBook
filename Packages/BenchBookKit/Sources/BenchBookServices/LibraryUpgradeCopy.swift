@@ -11,7 +11,7 @@ public nonisolated enum LibraryUpgradeCopy {
         case failed(underlying: Error)
 
         public var errorDescription: String? {
-            String(localized: "BenchBook couldn't make a copy of your library before upgrading it, so it hasn't been upgraded.")
+            String(localized: "BenchBook couldn't make a copy of your library before upgrading it, so it hasn't been upgraded.", bundle: #bundle)
         }
 
         public var failureReason: String? {

@@ -128,7 +128,7 @@ struct ShoppingListView: View {
     /// e.g. "2 kits · 9 paints for 3 projects".
     static func summary(kits: Int, paints: PaintShoppingList) -> String {
         var parts: [String] = []
-        if kits > 0 { parts.append(String(AttributedString(localized: "^[\(kits) kit](inflect: true)").inflected().characters)) }
+        if kits > 0 { parts.append(String(localized: "\(kits) kits")) }
         if !paints.isEmpty { parts.append(paints.summary) }
         return parts.joined(separator: " · ")
     }

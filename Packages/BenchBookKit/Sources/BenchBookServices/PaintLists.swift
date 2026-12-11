@@ -68,10 +68,10 @@ public nonisolated enum PaintLists {
 
         public var errorDescription: String? {
             switch self {
-            case .newerFormat: String(localized: "These paint lists need a newer version of BenchBook.")
-            case .notAManifest: String(localized: "The paint lists couldn't be read.")
-            case .tooLarge: String(localized: "A paint list is larger than BenchBook expects, so it wasn't loaded.")
-            case .unavailable(let status): String(localized: "The website answered with error \(status).")
+            case .newerFormat: String(localized: "These paint lists need a newer version of BenchBook.", bundle: #bundle)
+            case .notAManifest: String(localized: "The paint lists couldn't be read.", bundle: #bundle)
+            case .tooLarge: String(localized: "A paint list is larger than BenchBook expects, so it wasn't loaded.", bundle: #bundle)
+            case .unavailable(let status): String(localized: "The website answered with error \(status).", bundle: #bundle)
             }
         }
     }

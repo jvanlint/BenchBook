@@ -48,7 +48,7 @@ public enum LibraryDeletion {
         // Never move the library from under a BenchBook that still has it open.
         guard waitForExit(pending.processID) else {
             operation.fail(RestoreError(message: "Process \(pending.processID) is still running"))
-            return .deleteFailed(String(localized: "Another BenchBook was still open, so your library hasn't been deleted yet. Quit BenchBook and open it again to finish."))
+            return .deleteFailed(String(localized: "Another BenchBook was still open, so your library hasn't been deleted yet. Quit BenchBook and open it again to finish.", bundle: #bundle))
         }
         try? fileManager.removeItem(at: pendingURL)
 
@@ -57,7 +57,7 @@ public enum LibraryDeletion {
         // it may be the only copy.
         guard !fileManager.fileExists(atPath: aside.path) else {
             operation.fail(RestoreError(message: "A library deleted earlier is still aside"))
-            return .deleteFailed(String(localized: "A library deleted earlier is still in “\(aside.lastPathComponent)” beside this one, so this one hasn't been deleted. Move that folder somewhere else, or to the Trash, and try again."))
+            return .deleteFailed(String(localized: "A library deleted earlier is still in “\(aside.lastPathComponent)” beside this one, so this one hasn't been deleted. Move that folder somewhere else, or to the Trash, and try again.", bundle: #bundle))
         }
         // The new, empty store is made complete off to the side first, then
         // swapped in, so nothing that opens the library meanwhile (such as
@@ -94,7 +94,7 @@ public enum LibraryDeletion {
             if (try? fileManager.contentsOfDirectory(atPath: aside.path))?.isEmpty == true {
                 try? fileManager.removeItem(at: aside)
             }
-            return .deleteFailed(String(localized: "Your library couldn't be deleted, so it hasn't been changed. \(error.localizedDescription)"))
+            return .deleteFailed(String(localized: "Your library couldn't be deleted, so it hasn't been changed. \(error.localizedDescription)", bundle: #bundle))
         }
     }
 

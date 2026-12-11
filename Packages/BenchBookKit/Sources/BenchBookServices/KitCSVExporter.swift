@@ -89,7 +89,7 @@ public nonisolated enum KitCSVExporter {
 
     /// e.g. "BenchBook Kits 2026-11-19" (the Save dialog adds .csv).
     public static func filename(on date: Date = .now) -> String {
-        String(localized: "BenchBook Kits \(date.formatted(.iso8601.year().month().day()))")
+        String(localized: "BenchBook Kits \(date.formatted(.iso8601.year().month().day()))", bundle: #bundle)
     }
 
     /// BNIB, Opened, WIP or Built. An unknown stored status is written as

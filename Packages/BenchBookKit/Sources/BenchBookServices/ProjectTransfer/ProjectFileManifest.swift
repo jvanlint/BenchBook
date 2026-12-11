@@ -69,13 +69,13 @@ public nonisolated enum ProjectFileError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notAProjectFile:
-            String(localized: "This isn't a BenchBook project file, or it's damaged.")
+            String(localized: "This isn't a BenchBook project file, or it's damaged.", bundle: #bundle)
         case .newerFormat:
-            String(localized: "This project was exported by a newer version of BenchBook. Update BenchBook, then import it.")
+            String(localized: "This project was exported by a newer version of BenchBook. Update BenchBook, then import it.", bundle: #bundle)
         case .damaged(let path):
-            String(localized: "This project file is damaged: “\(path)” doesn't match what was exported. Nothing was imported.")
+            String(localized: "This project file is damaged: “\(path)” doesn't match what was exported. Nothing was imported.", bundle: #bundle)
         case .missingFile(let name):
-            String(localized: "“\(name)” is missing from your library, so the project couldn't be exported.")
+            String(localized: "“\(name)” is missing from your library, so the project couldn't be exported.", bundle: #bundle)
         }
     }
 }

@@ -93,7 +93,7 @@ struct ShareView: View {
     }
 
     private var unsupportedDescription: String {
-        let names = model.skipped.joined(separator: ", ")
+        let names = model.skipped.formatted(.list(type: .and))
         return names.isEmpty
             ? String(localized: "BenchBook can save images, PDFs, Markdown files, web links and text.")
             : String(localized: "Can't add: \(names). BenchBook can save images, PDFs, Markdown files, web links and text.")

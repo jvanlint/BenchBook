@@ -11,10 +11,10 @@ public enum KitError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .blankBrand: String(localized: "A kit needs a brand.")
-        case .blankName: String(localized: "A kit needs a name.")
-        case .invalidLink: String(localized: "The link isn't a web address.")
-        case .invalidPrice: String(localized: "Enter prices as numbers, such as 18.50.")
+        case .blankBrand: String(localized: "A kit needs a brand.", bundle: #bundle)
+        case .blankName: String(localized: "A kit needs a name.", bundle: #bundle)
+        case .invalidLink: String(localized: "The link isn't a web address.", bundle: #bundle)
+        case .invalidPrice: String(localized: "Enter prices as numbers, such as 18.50.", bundle: #bundle)
         }
     }
 }

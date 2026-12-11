@@ -29,7 +29,7 @@ struct ImageInfoPanel: View {
             if let metadata = loaded?.metadata {
                 Section("Image") {
                     LabeledContent("Dimensions", value: Self.dimensions(metadata.pixelWidth, metadata.pixelHeight))
-                    LabeledContent("Megapixels", value: metadata.megapixels.formatted(.number.precision(.fractionLength(1))) + " MP")
+                    LabeledContent("Megapixels", value: String(localized: "\(metadata.megapixels.formatted(.number.precision(.fractionLength(1)))) MP", comment: "Megapixels, e.g. 12.2 MP."))
                     if let profile = metadata.colorProfile ?? metadata.colorModel {
                         LabeledContent("Colour", value: profile)
                     }

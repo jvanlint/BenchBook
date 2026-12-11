@@ -144,7 +144,7 @@ struct ReferenceDetailsView: View {
                 Button("Suggest Title and Note", systemImage: "sparkles", action: suggest)
                     .controlSize(.small)
                     .disabled(reason != nil)
-                    .help(reason ?? "Describe this image with Apple Intelligence, on this Mac")
+                    .help(reason ?? String(localized: "Describe this image with Apple Intelligence, on this Mac"))
             }
         }
     }

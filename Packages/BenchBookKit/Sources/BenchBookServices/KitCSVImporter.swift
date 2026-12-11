@@ -46,9 +46,9 @@ public struct KitCSVImporter {
         public var errorDescription: String? {
             switch self {
             case .empty:
-                String(localized: "The file has no rows to import.")
+                String(localized: "The file has no rows to import.", bundle: #bundle)
             case .missingColumns(let names):
-                String(localized: "The file's first row must name the columns. Missing: \(names.formatted(.list(type: .and))).")
+                String(localized: "The file's first row must name the columns. Missing: \(names.formatted(.list(type: .and))).", bundle: #bundle)
             }
         }
     }
@@ -137,7 +137,7 @@ public struct KitCSVImporter {
                 continue
             }
             guard let brand = value(.brand)?.trimmedOrNil, let name = value(.name)?.trimmedOrNil else {
-                summary.problems.append(String(localized: "Line \(line): a kit needs a brand and a name."))
+                summary.problems.append(String(localized: "Line \(line): a kit needs a brand and a name.", bundle: #bundle))
                 continue
             }
             var row = Row(line: line, brand: brand, name: name,
@@ -148,7 +148,7 @@ public struct KitCSVImporter {
                 if let url = WebAddress.parse(text) {
                     row.link = url
                 } else {
-                    summary.problems.append(String(localized: "Line \(line): “\(text)” isn't a web address, so the link was left out."))
+                    summary.problems.append(String(localized: "Line \(line): “\(text)” isn't a web address, so the link was left out.", bundle: #bundle))
                 }
             }
             row.price = price(value(.price), line: line, zeroIsBlank: !isBenchBookFile, problems: &summary.problems)
@@ -163,7 +163,7 @@ public struct KitCSVImporter {
                     if let status = KitStatus(rawValue: text.lowercased()) {
                         row.status = status
                     } else {
-                        summary.problems.append(String(localized: "Line \(line): “\(text)” isn't a status. Use BNIB, Opened, WIP or Built."))
+                        summary.problems.append(String(localized: "Line \(line): “\(text)” isn't a status. Use BNIB, Opened, WIP or Built.", bundle: #bundle, comment: "An import problem. BNIB, Opened, WIP and Built are the values the CSV file's Status column takes; keep them in English."))
                     }
                 }
                 if let text = value(.rating) {
@@ -172,7 +172,7 @@ public struct KitCSVImporter {
                     } else if let stars = Int(text), Kit.ratingRange.contains(stars) {
                         row.rating = .some(stars)
                     } else {
-                        summary.problems.append(String(localized: "Line \(line): “\(text)” isn't a rating from 1 to 5."))
+                        summary.problems.append(String(localized: "Line \(line): “\(text)” isn't a rating from 1 to 5.", bundle: #bundle))
                     }
                 }
             }
@@ -347,7 +347,7 @@ public struct KitCSVImporter {
     private func price(_ text: String?, line: Int, zeroIsBlank: Bool, problems: inout [String]) -> Decimal? {
         guard let text = text?.trimmedOrNil else { return nil }
         guard let price = KitPrice.parse(text) else {
-            problems.append(String(localized: "Line \(line): “\(text)” isn't a price, so it was left out."))
+            problems.append(String(localized: "Line \(line): “\(text)” isn't a price, so it was left out.", bundle: #bundle))
             return nil
         }
         return zeroIsBlank && price == 0 ? nil : price

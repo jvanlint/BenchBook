@@ -12,8 +12,8 @@ public nonisolated enum BuildPhotoStage: String, CaseIterable, Identifiable, Sen
 
     public var displayName: String {
         switch self {
-        case .wip: String(localized: "WIP")
-        case .completed: String(localized: "Completed")
+        case .wip: String(localized: "WIP", bundle: #bundle)
+        case .completed: String(localized: "Completed", bundle: #bundle)
         }
     }
 

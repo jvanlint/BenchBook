@@ -12,9 +12,11 @@ let settings: [SwiftSetting] = [
 ]
 
 /// Code the Mac app, its extensions and a future iPhone and iPad app share.
-/// No AppKit: anything that needs it stays in the app.
+/// No AppKit: anything that needs it stays in the app. Each module has its
+/// own String Catalog, so its text is looked up with `bundle: #bundle`.
 let package = Package(
     name: "BenchBookKit",
+    defaultLocalization: "en",
     platforms: [.macOS(.v15), .iOS(.v26)],
     products: [
         .library(name: "BenchBookCore", targets: ["BenchBookCore"]),
@@ -24,14 +26,24 @@ let package = Package(
     targets: [
         /// File formats, the capture hand-off between the extensions and the
         /// app, web page and video details, and logging. No SwiftData models.
-        .target(name: "BenchBookCore", swiftSettings: settings),
+        .target(name: "BenchBookCore", resources: [.process("Localizable.xcstrings")], swiftSettings: settings),
         /// The SwiftData schemas, every one that shipped, the migration plan
         /// between them, and the rules and labels that go with the records.
-        .target(name: "BenchBookModel", dependencies: ["BenchBookCore"], swiftSettings: settings),
+        .target(
+            name: "BenchBookModel",
+            dependencies: ["BenchBookCore"],
+            resources: [.process("Localizable.xcstrings")],
+            swiftSettings: settings
+        ),
         /// Everything that reads and changes the library: adding, editing and
         /// deleting records, search, imports and exports, project files,
         /// backup and restore, and opening and upgrading the store.
-        .target(name: "BenchBookServices", dependencies: ["BenchBookCore", "BenchBookModel"], swiftSettings: settings),
+        .target(
+            name: "BenchBookServices",
+            dependencies: ["BenchBookCore", "BenchBookModel"],
+            resources: [.process("Localizable.xcstrings")],
+            swiftSettings: settings
+        ),
         /// Tests of the shared code. They run outside the app and its
         /// sandbox; the stores that shipped releases made are in Fixtures.
         .testTarget(

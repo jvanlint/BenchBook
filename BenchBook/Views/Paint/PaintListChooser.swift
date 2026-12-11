@@ -54,9 +54,9 @@ final class PaintListChoice {
     }
 
     static func message(for summary: PaintLists.Summary) -> String {
-        var lines = [String(inflecting: "^[\(summary.added) paint](inflect: true) added.")]
+        var lines = [String(localized: "\(summary.added) paints added.")]
         if summary.alreadyThere > 0 {
-            lines.append(String(inflecting: "^[\(summary.alreadyThere) paint](inflect: true) already in your catalogue."))
+            lines.append(String(localized: "\(summary.alreadyThere) paints already in your catalogue."))
         }
         lines += summary.problems.prefix(10)
         return lines.joined(separator: "\n")
@@ -66,7 +66,7 @@ final class PaintListChoice {
     var addTitle: String {
         chosenPaints == 0
             ? String(localized: "Add Paints")
-            : String(AttributedString(localized: "Add ^[\(chosenPaints) Paint](inflect: true)").inflected().characters)
+            : String(localized: "Add \(chosenPaints) Paints")
     }
 }
 
@@ -115,8 +115,7 @@ struct PaintListChooser: View {
     private var footer: String {
         let ranges = choice.chosenRanges.count
         guard ranges > 0 else { return String(localized: "Tick the ranges you use.") }
-        let paints = String(AttributedString(localized: "^[\(choice.chosenPaints) paint](inflect: true)").inflected().characters)
-        return String(AttributedString(localized: "\(paints) in ^[\(ranges) range](inflect: true)").inflected().characters)
+        return String(localized: "\(choice.chosenPaints) paints in \(ranges) ranges")
     }
 
     private func binding(_ range: PaintListRange) -> Binding<Bool> {
@@ -135,7 +134,7 @@ struct PaintListChooser: View {
             }
             .toggleStyle(.checkbox)
             Spacer()
-            Text("^[\(brand.paints) paint](inflect: true)")
+            Text("\(brand.paints) paints")
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }
@@ -157,14 +156,14 @@ struct PaintListChooser: View {
             .toggleStyle(.checkbox)
             Spacer()
             SwatchStrip(swatches: range.swatches)
-            Text("\(range.paints)")
+            Text(range.paints, format: .number)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
                 .frame(minWidth: 32, alignment: .trailing)
         }
         .padding(.leading, 22)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text("^[\(range.paints) paint](inflect: true)"))
+        .accessibilityValue(Text("\(range.paints) paints"))
     }
 }
 

@@ -14,7 +14,7 @@ public enum TagError: LocalizedError, Equatable {
     case emptyName
 
     public var errorDescription: String? {
-        String(localized: "A tag needs a name.")
+        String(localized: "A tag needs a name.", bundle: #bundle)
     }
 }
 

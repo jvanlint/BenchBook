@@ -48,23 +48,23 @@ public struct CatalogueImport {
             let summary = try kits(from: url)
             return AlertMessage(title: summary.title, message: summary.message)
         } catch {
-            return AlertMessage(title: String(localized: "Couldn't Import Kits"), message: error.localizedDescription)
+            return AlertMessage(title: String(localized: "Couldn't Import Kits", bundle: #bundle), message: error.localizedDescription)
         }
     }
 
     public func paintsReport(from url: URL) -> AlertMessage {
         do {
-            return AlertMessage(title: String(localized: "Imported Paints"), message: try paints(from: url).message)
+            return AlertMessage(title: String(localized: "Imported Paints", bundle: #bundle), message: try paints(from: url).message)
         } catch {
-            return AlertMessage(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
+            return AlertMessage(title: String(localized: "Couldn't Import Paints", bundle: #bundle), message: error.localizedDescription)
         }
     }
 
     public func scalematesPaintsReport(from url: URL) -> AlertMessage {
         do {
-            return AlertMessage(title: String(localized: "Imported Your Scalemates Stash"), message: try scalematesPaints(from: url).message)
+            return AlertMessage(title: String(localized: "Imported Your Scalemates Stash", bundle: #bundle), message: try scalematesPaints(from: url).message)
         } catch {
-            return AlertMessage(title: String(localized: "Couldn't Import Paints"), message: error.localizedDescription)
+            return AlertMessage(title: String(localized: "Couldn't Import Paints", bundle: #bundle), message: error.localizedDescription)
         }
     }
 

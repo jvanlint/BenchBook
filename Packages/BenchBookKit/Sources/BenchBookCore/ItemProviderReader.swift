@@ -118,7 +118,7 @@ public nonisolated struct ItemProviderReader {
                     } else if let webURL {
                         links.append((webURL, name))
                     } else {
-                        result.skipped.append(name ?? String(localized: "Image"))
+                        result.skipped.append(name ?? String(localized: "Image", bundle: #bundle))
                     }
                 }
             } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier),
@@ -141,7 +141,7 @@ public nonisolated struct ItemProviderReader {
                 }
             } else {
                 Logger.capture.error("Skipped item offering: \(provider.registeredTypeIdentifiers, privacy: .public)")
-                result.skipped.append(provider.suggestedName ?? String(localized: "Unsupported item"))
+                result.skipped.append(provider.suggestedName ?? String(localized: "Unsupported item", bundle: #bundle))
             }
         }
 

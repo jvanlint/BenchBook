@@ -85,7 +85,7 @@ public struct ProjectExporter {
     public static func suggestedFilename(for project: Project) -> String {
         let cleaned = project.name.map { "/\\:*?\"<>|".contains($0) || $0.isNewline ? "-" : $0 }
         let name = String(cleaned).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
-        return name.isEmpty ? String(localized: "Project") : name
+        return name.isEmpty ? String(localized: "Project", bundle: #bundle) : name
     }
 
     /// Oldest first, then by id, so the same project always writes the same file.

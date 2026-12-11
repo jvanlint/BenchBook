@@ -11,10 +11,10 @@ public enum AftermarketError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .blankName: String(localized: "A part needs a name.")
-        case .invalidURL: String(localized: "The product page isn't a web address.")
-        case .notAnImage(let name): String(localized: "“\(name)” isn't an image BenchBook can use.")
-        case .noPageImage: String(localized: "The product page doesn't offer a picture BenchBook can use.")
+        case .blankName: String(localized: "A part needs a name.", bundle: #bundle)
+        case .invalidURL: String(localized: "The product page isn't a web address.", bundle: #bundle)
+        case .notAnImage(let name): String(localized: "“\(name)” isn't an image BenchBook can use.", bundle: #bundle)
+        case .noPageImage: String(localized: "The product page doesn't offer a picture BenchBook can use.", bundle: #bundle)
         }
     }
 }

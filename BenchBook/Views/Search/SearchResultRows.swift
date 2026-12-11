@@ -162,7 +162,7 @@ extension SearchResultsView {
 
     /// e.g. "3 references, 2 build photos".
     static func groupSummary(_ group: ProjectSearchGroup) -> String {
-        group.sections.map { $0.kind.searchCount($0.hits.count) }.joined(separator: ", ")
+        group.sections.map { $0.kind.searchCount($0.hits.count) }.formatted(.list(type: .and, width: .narrow))
     }
 
     /// A matching box or moment, indented under its reference.

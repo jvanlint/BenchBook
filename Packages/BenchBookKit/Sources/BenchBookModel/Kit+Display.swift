@@ -14,20 +14,20 @@ public nonisolated enum KitStatus: String, CaseIterable, Identifiable, Sendable 
 
     public var displayName: String {
         switch self {
-        case .bnib: String(localized: "BNIB")
-        case .opened: String(localized: "Opened")
-        case .wip: String(localized: "WIP")
-        case .built: String(localized: "Built")
+        case .bnib: String(localized: "BNIB", bundle: #bundle)
+        case .opened: String(localized: "Opened", bundle: #bundle)
+        case .wip: String(localized: "WIP", bundle: #bundle)
+        case .built: String(localized: "Built", bundle: #bundle)
         }
     }
 
     /// What BNIB stands for, for help tags and VoiceOver.
     public var longName: String {
         switch self {
-        case .bnib: String(localized: "Brand New in Box")
-        case .opened: String(localized: "Opened")
-        case .wip: String(localized: "Work in Progress")
-        case .built: String(localized: "Built")
+        case .bnib: String(localized: "Brand New in Box", bundle: #bundle)
+        case .opened: String(localized: "Opened", bundle: #bundle)
+        case .wip: String(localized: "Work in Progress", bundle: #bundle)
+        case .built: String(localized: "Built", bundle: #bundle)
         }
     }
 }
@@ -238,12 +238,12 @@ public struct KitFilter: Equatable {
 
         public var displayName: String {
             switch self {
-            case .all: String(localized: "All Kits")
-            case .owned: String(localized: "Owned")
-            case .notOwned: String(localized: "Not Owned")
-            case .forSale: String(localized: "For Sale")
-            case .unallocated: String(localized: "Not in a Project")
-            case .needed: String(localized: "Needed")
+            case .all: String(localized: "All Kits", bundle: #bundle)
+            case .owned: String(localized: "Owned", bundle: #bundle)
+            case .notOwned: String(localized: "Not Owned", bundle: #bundle)
+            case .forSale: String(localized: "For Sale", bundle: #bundle)
+            case .unallocated: String(localized: "Not in a Project", bundle: #bundle)
+            case .needed: String(localized: "Needed", bundle: #bundle)
             }
         }
     }

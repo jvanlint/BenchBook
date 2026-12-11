@@ -11,21 +11,21 @@ public nonisolated enum AftermarketType: String, CaseIterable, Identifiable, Sen
 
     public var displayName: String {
         switch self {
-        case .decals: String(localized: "Decals")
-        case .masks: String(localized: "Masks")
-        case .wheels: String(localized: "Wheels")
-        case .tracks: String(localized: "Tracks")
-        case .guns: String(localized: "Guns and barrels")
-        case .ordnance: String(localized: "Ordnance")
-        case .interior: String(localized: "Cockpit and interior")
-        case .seats: String(localized: "Seats")
-        case .engine: String(localized: "Engine")
-        case .exhaust: String(localized: "Exhaust")
-        case .undercarriage: String(localized: "Undercarriage")
-        case .figures: String(localized: "Figures")
-        case .detailSet: String(localized: "Detail set")
-        case .conversion: String(localized: "Conversion")
-        case .other: String(localized: "Other")
+        case .decals: String(localized: "Decals", bundle: #bundle)
+        case .masks: String(localized: "Masks", bundle: #bundle)
+        case .wheels: String(localized: "Wheels", bundle: #bundle)
+        case .tracks: String(localized: "Tracks", bundle: #bundle)
+        case .guns: String(localized: "Guns and barrels", bundle: #bundle)
+        case .ordnance: String(localized: "Ordnance", bundle: #bundle)
+        case .interior: String(localized: "Cockpit and interior", bundle: #bundle)
+        case .seats: String(localized: "Seats", bundle: #bundle)
+        case .engine: String(localized: "Engine", bundle: #bundle)
+        case .exhaust: String(localized: "Exhaust", bundle: #bundle)
+        case .undercarriage: String(localized: "Undercarriage", bundle: #bundle)
+        case .figures: String(localized: "Figures", bundle: #bundle)
+        case .detailSet: String(localized: "Detail set", bundle: #bundle)
+        case .conversion: String(localized: "Conversion", bundle: #bundle)
+        case .other: String(localized: "Other", bundle: #bundle)
         }
     }
 
@@ -47,14 +47,14 @@ public nonisolated enum AftermarketMaterial: String, CaseIterable, Identifiable,
 
     public var displayName: String {
         switch self {
-        case .resin: String(localized: "Resin")
-        case .photoEtch: String(localized: "Photo-etch")
-        case .printed3D: String(localized: "3D printed")
-        case .metal: String(localized: "Metal")
-        case .brass: String(localized: "Brass")
-        case .plastic: String(localized: "Plastic")
-        case .rubber: String(localized: "Rubber or vinyl")
-        case .other: String(localized: "Other")
+        case .resin: String(localized: "Resin", bundle: #bundle)
+        case .photoEtch: String(localized: "Photo-etch", bundle: #bundle)
+        case .printed3D: String(localized: "3D printed", bundle: #bundle)
+        case .metal: String(localized: "Metal", bundle: #bundle)
+        case .brass: String(localized: "Brass", bundle: #bundle)
+        case .plastic: String(localized: "Plastic", bundle: #bundle)
+        case .rubber: String(localized: "Rubber or vinyl", bundle: #bundle)
+        case .other: String(localized: "Other", bundle: #bundle)
         }
     }
 
@@ -79,12 +79,12 @@ public nonisolated enum AftermarketStatus: String, CaseIterable, Identifiable, S
 
     public var displayName: String {
         switch self {
-        case .considering: String(localized: "Considering")
-        case .ordered: String(localized: "Ordered")
-        case .inStash: String(localized: "In stash")
-        case .using: String(localized: "Using")
-        case .used: String(localized: "Used")
-        case .notUsing: String(localized: "Not using")
+        case .considering: String(localized: "Considering", bundle: #bundle)
+        case .ordered: String(localized: "Ordered", bundle: #bundle)
+        case .inStash: String(localized: "In stash", bundle: #bundle)
+        case .using: String(localized: "Using", bundle: #bundle)
+        case .used: String(localized: "Used", bundle: #bundle)
+        case .notUsing: String(localized: "Not using", bundle: #bundle)
         }
     }
 
