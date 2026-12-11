@@ -67,7 +67,8 @@ Packages/BenchBookKit/  Code shared with the extensions and a future iPhone and 
 BenchBookShare/  The Share extension (share sheet UI)
 BenchBookSafari/ The Safari extension's native part, which answers the web code's messages
 WebExtension/    The Safari extension's web code: menus, notice, toolbar panel, downloads
-BenchBookTests/  Swift Testing unit tests
+BenchBookTests/  Swift Testing tests of the app: views, windows, AppKit and anything
+                 else that needs it (the shared code's are in Packages/BenchBookKit/Tests)
 WebExtensionTests/ Node tests for the web code (not in any target)
 spec/            The shared spec for the Mac and Windows apps: behaviour, screens,
                  library format, fixtures, and changes for Windows to catch up on
@@ -242,8 +243,11 @@ Paints → Export CSV… saves the whole catalogue (except mixes) in this format
 
 ```sh
 xcodebuild -project BenchBook.xcodeproj -scheme BenchBook -destination 'platform=macOS' test
+cd Packages/BenchBookKit && xcodebuild -scheme BenchBookKit-Package -destination 'platform=macOS' test
 node --test WebExtensionTests
 ```
+
+The first runs the app's tests, inside the app. The second runs the shared package's tests, which are most of them: the data model, the services, file formats and capture. They run outside the app and its sandbox, so they must never touch real user folders. `PersistenceController` keeps the store in memory while tests run, and every test that writes uses its own temporary folder. In Xcode, choose the BenchBookKit-Package scheme to run them.
 
 To check the shared package still builds for iPhone and iPad (CI does this too):
 

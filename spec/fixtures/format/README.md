@@ -56,16 +56,18 @@ upgrade.
 Each schema change adds a new folder in the same commit as the change. Never
 change a set once it's committed.
 
-On the Mac, the generator is a test that only runs when asked. The app
-sandbox stops tests writing outside their container, so build without
-signing:
+On the Mac, the generator is a test in the shared package that only runs
+when asked:
 
 ```sh
+cd Packages/BenchBookKit
 TEST_RUNNER_BENCHBOOK_FORMAT_FIXTURES=/path/to/output \
-  xcodebuild test -scheme BenchBook -destination 'platform=macOS' \
-  CODE_SIGNING_ALLOWED=NO \
-  -only-testing:'BenchBookTests/FormatFixtureTests/writeAFixtureSet()'
+  xcodebuild test -scheme BenchBookKit-Package -destination 'platform=macOS' \
+  -only-testing:'BenchBookKitTests/FormatFixtureTests/writeAFixtureSet()'
 ```
+
+Ids and dates are new each time, so a set made twice isn't byte-for-byte
+the same; its tables, fields and counts are.
 
 It writes `/path/to/output/<schemaVersion>/`. Check the new tables and fields
 are filled in (add them to `SampleLibrary` in `FormatFixtureTests.swift` if

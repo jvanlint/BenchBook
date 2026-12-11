@@ -32,5 +32,13 @@ let package = Package(
         /// deleting records, search, imports and exports, project files,
         /// backup and restore, and opening and upgrading the store.
         .target(name: "BenchBookServices", dependencies: ["BenchBookCore", "BenchBookModel"], swiftSettings: settings),
+        /// Tests of the shared code. They run outside the app and its
+        /// sandbox; the stores that shipped releases made are in Fixtures.
+        .testTarget(
+            name: "BenchBookKitTests",
+            dependencies: ["BenchBookCore", "BenchBookModel", "BenchBookServices"],
+            exclude: ["Fixtures"],
+            swiftSettings: settings
+        ),
     ]
 )

@@ -74,10 +74,14 @@ public enum PersistenceController {
         return ModelConfiguration(storeOverride ?? defaultStoreName, schema: schema)
     }
 
-    /// While unit tests run inside the app, the app's own store is kept in memory.
+    /// While tests run, the store is kept in memory and files go to a
+    /// temporary folder: the app's tests run inside the app, and the
+    /// package's run outside any sandbox, where Application Support is the
+    /// real one. Xcode sets the variable; `swift test` runs its own helper.
     private static var isRunningTests: Bool {
         #if DEBUG
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || ["xctest", "swiftpm-testing-helper"].contains(ProcessInfo.processInfo.processName)
         #else
         false
         #endif

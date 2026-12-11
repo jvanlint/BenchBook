@@ -9,7 +9,7 @@ import SwiftData
 /// 3. Add a fixture set for the new version to spec/fixtures/format (see
 ///    its README); `FormatFixtureTests` fails until there is one.
 /// 4. Once a release ships it, add a store made by that release and the
-///    schema's hash (see BenchBookTests/Fixtures/Stores/README.md).
+///    schema's hash (see Packages/BenchBookKit/Tests/BenchBookKitTests/Fixtures/Stores/README.md).
 ///    `ShippedStoreUpgradeTests` fails if a shipped schema changes.
 ///
 /// Schema 1 is the 1.0 baseline. Libraries from the 0.9 betas still open,

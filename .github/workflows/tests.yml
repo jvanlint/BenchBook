@@ -55,6 +55,21 @@ jobs:
             | grep -E '^(􀢄|✘)|Test run with|:[0-9]+:[0-9]+: error:|^xcodebuild: error:|\*\* (TEST|BUILD) (SUCCEEDED|FAILED)'
           # The full log is kept as an artefact when tests fail.
 
+      - name: Test the shared package
+        # The package's tests run outside the app (#81). The app's scheme
+        # can't run them, so they have a step of their own.
+        working-directory: Packages/BenchBookKit
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -scheme BenchBookKit-Package \
+            -destination 'platform=macOS' \
+            -resultBundlePath PackageResults.xcresult \
+            -enableCodeCoverage YES \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild.log \
+            | grep -E '^(􀢄|✘)|Test run with|:[0-9]+:[0-9]+: error:|^xcodebuild: error:|\*\* (TEST|BUILD) (SUCCEEDED|FAILED)'
+
       - name: Build the shared package for iOS
         # BenchBookKit is shared with a future iPhone and iPad app (#81), so
         # it mustn't use AppKit. Building it for iOS checks that on every push.
@@ -83,6 +98,14 @@ jobs:
             xcrun xccov view --report --files-for-target BenchBook.app TestResults.xcresult
             echo '```'
             echo '</details>'
+            if [ -f Packages/BenchBookKit/PackageResults.xcresult/Info.plist ]; then
+              echo
+              echo '## Code coverage (shared package)'
+              echo
+              echo '```'
+              xcrun xccov view --report --only-targets Packages/BenchBookKit/PackageResults.xcresult
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the results when tests fail
@@ -93,4 +116,6 @@ jobs:
           path: |
             TestResults.xcresult
             xcodebuild.log
+            Packages/BenchBookKit/PackageResults.xcresult
+            Packages/BenchBookKit/xcodebuild.log
           retention-days: 14

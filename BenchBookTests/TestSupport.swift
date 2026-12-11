@@ -6,6 +6,9 @@ import SwiftData
 import Testing
 @testable import BenchBook
 
+// Helpers for the app's tests. The shared package's tests have their own
+// copy in Packages/BenchBookKit/Tests/BenchBookKitTests/TestSupport.swift.
+
 /// A temporary folder removed when the value is released.
 final class TemporaryFolder {
     let url: URL
@@ -62,11 +65,6 @@ func eventually(timeout: Duration = .seconds(10), _ condition: () -> Bool) async
 }
 
 enum Fixtures {
-    /// The repository's spec/fixtures folder, shared with the Windows app.
-    /// Found from this file, which sits at the top of the test folder.
-    nonisolated static let specFixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        .appending(path: "spec/fixtures", directoryHint: .isDirectory)
-
     static func makeInMemoryContainer() throws -> ModelContainer {
         try PersistenceController.makeContainer(
             configuration: ModelConfiguration(schema: PersistenceController.schema, isStoredInMemoryOnly: true)
@@ -126,26 +124,9 @@ enum Fixtures {
     }
 }
 
-extension PaintDraft {
-    /// Sets the standard from text such as "FS 36270", as the upgrade reads it.
-    mutating func setStandard(_ text: String) {
-        let standard = PaintStandardParser.parse(text)
-        standardSystem = standard?.system
-        standardCode = standard?.code ?? ""
-    }
-}
-
-extension PaintStandard {
-    static func fs(_ code: String) -> PaintStandard { PaintStandard(system: .fs595, code: code) }
-}
-
 extension Testing.Tag {
-    /// The networking layer, with canned responses rather than the internet.
-    @Tag static var networking: Self
     /// Opens AppKit windows or views.
     @Tag static var appKit: Self
-    /// Takes noticeably longer than the rest, at 0.2 s or more.
-    @Tag static var slow: Self
 }
 
 extension Trait where Self == Bug {
