@@ -264,6 +264,14 @@ node --test WebExtensionTests
 
 The first runs the app's tests, inside the app. The second runs the shared package's tests, which are most of them: the data model, the services, file formats and capture. They run outside the app and its sandbox, so they must never touch real user folders. `PersistenceController` keeps the store in memory while tests run, and every test that writes uses its own temporary folder. In Xcode, choose the BenchBookKit-Package scheme to run them.
 
+The package's performance tests (tagged `performance`) build a large made-up library in a temporary folder: 50 projects, 5,000 references, 1,000 build photos, 2,000 paints and 300 kits, with small real files. They time search, the paint catalogue, the shopping list, imports, backup, project transfer and an upgrade from 1.0, and fail only if one becomes about ten times slower than on an Apple silicon Mac. Each time is printed and attached to the test results. To open that library in the app, for Instruments, write it out:
+
+```sh
+cd Packages/BenchBookKit && TEST_RUNNER_BENCHBOOK_LARGE_LIBRARY=~/Desktop/Large xcodebuild test -scheme BenchBookKit-Package -destination 'platform=macOS' -only-testing:BenchBookKitTests/LargeLibraryExport
+```
+
+Copy `Large.store` and `Large Library` into BenchBook's Application Support folder (`~/Library/Containers/com.jasonvanlint.BenchBook/Data/Library/Application Support`), then launch a Debug build with `-BenchBookStoreName Large`.
+
 To check the shared package still builds for iPhone and iPad (CI does this too):
 
 ```sh
