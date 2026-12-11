@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookServices
 
 /// Lets SwiftUI controls drive the canvas (zoom, draw mode) and shows the zoom level.
 @Observable

@@ -51,8 +51,8 @@ Why macOS 15: everything used now (SwiftData, `VersionedSchema`, `ContentUnavail
 BenchBook/
   App/        App entry point, menu commands, LibraryEnvironment (shared services)
   Models/     AppKit drawing for model types (markup colours, swatch colours)
-  Services/   Store setup, Project/Reference services, import, file checks,
-              asset library, thumbnails, Share inbox
+  Services/   The Mac-only parts of services: thumbnails, the entry sheet PDF,
+              relaunching to finish a restore
   Views/      Sidebar, workspace, references gallery, editors,
               ImageViewer/ (viewer and comparison windows, zoomable canvas, notes panel),
               PDFViewer/ (viewer window, markup canvas and panel, export)
@@ -60,7 +60,10 @@ Packages/BenchBookKit/  Code shared with the extensions and a future iPhone and 
               BenchBookCore holds the library and project file records, ZIP reading and writing,
               the capture inbox, results and Safari messages, web page and video details, and logging;
               BenchBookModel holds the SwiftData schemas (V1, the 1.0 baseline, to V8), the migration
-              plan and the records' display helpers
+              plan and the records' display helpers;
+              BenchBookServices holds everything that reads and changes the library: the record
+              services, search, imports and exports, project files, backup and restore, store setup,
+              capture imports, link previews, image suggestions and settings
 BenchBookShare/  The Share extension (share sheet UI)
 BenchBookSafari/ The Safari extension's native part, which answers the web code's messages
 WebExtension/    The Safari extension's web code: menus, notice, toolbar panel, downloads
@@ -78,7 +81,7 @@ Rules:
 - `SafariCaptureService` (in `BenchBookCore`) checks every message from the Safari extension before anything is written. Files arrive in base64 chunks into a staging folder, so large PDFs don't need one huge message.
 - Schemas are versioned (`BenchBookSchemaV1` to `BenchBookSchemaV8`, `BenchBookMigrationPlan`). `BenchBookSchemaV1` is the model 1.0 shipped with; `BenchBookSchemaV8` is the current one, which adds entry sheets (#56). Add a new schema and stage for each model change; never edit one that has shipped.
 - Image notes and PDF markups are both `Markup` records. An image's are notes only, with boxes in fractions of the image from its top-left corner; a PDF's are in page points from the bottom left.
-- Code in `Packages/BenchBookKit` builds for macOS and iOS, so it can't use AppKit; CI builds it for iOS on every push. Anything another module uses is `public`, including an explicit `public init` for structs, since Swift's own memberwise initialiser is never public.
+- Code in `Packages/BenchBookKit` builds for macOS and iOS, so it can't use AppKit; CI builds it for iOS on every push. Anything another module uses is `public`, including an explicit `public init` for structs, since Swift's own memberwise initialiser is never public, and `Sendable` on value types, which public types don't get on their own.
 - If the store fails to open, the app shows an error and leaves the store alone. It never deletes or resets it.
 
 Storage, inside `~/Library/Containers/com.jasonvanlint.BenchBook/Data/Library/Application Support/`:

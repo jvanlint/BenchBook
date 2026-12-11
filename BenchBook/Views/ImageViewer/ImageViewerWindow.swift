@@ -1,5 +1,6 @@
 import BenchBookCore
 import BenchBookModel
+import BenchBookServices
 import SwiftData
 import SwiftUI
 import TipKit

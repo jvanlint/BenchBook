@@ -1,5 +1,6 @@
 import BenchBookCore
 import BenchBookModel
+import BenchBookServices
 import SwiftUI
 
 /// How a gallery tile shows that it's selected, as in Finder: every

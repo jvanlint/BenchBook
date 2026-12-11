@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookServices
 import Foundation
 import QuickLookThumbnailing
 

@@ -19,6 +19,7 @@ let package = Package(
     products: [
         .library(name: "BenchBookCore", targets: ["BenchBookCore"]),
         .library(name: "BenchBookModel", targets: ["BenchBookModel"]),
+        .library(name: "BenchBookServices", targets: ["BenchBookServices"]),
     ],
     targets: [
         /// File formats, the capture hand-off between the extensions and the
@@ -27,5 +28,9 @@ let package = Package(
         /// The SwiftData schemas, every one that shipped, the migration plan
         /// between them, and the rules and labels that go with the records.
         .target(name: "BenchBookModel", dependencies: ["BenchBookCore"], swiftSettings: settings),
+        /// Everything that reads and changes the library: adding, editing and
+        /// deleting records, search, imports and exports, project files,
+        /// backup and restore, and opening and upgrading the store.
+        .target(name: "BenchBookServices", dependencies: ["BenchBookCore", "BenchBookModel"], swiftSettings: settings),
     ]
 )

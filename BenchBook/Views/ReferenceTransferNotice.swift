@@ -1,4 +1,5 @@
 import BenchBookModel
+import BenchBookServices
 import SwiftUI
 
 /// What a move or copy did, shown briefly at the bottom of the window.

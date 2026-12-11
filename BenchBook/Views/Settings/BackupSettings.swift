@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookServices
 import SwiftUI
 
 /// Settings › Backup: back up the library to one file, and restore one.

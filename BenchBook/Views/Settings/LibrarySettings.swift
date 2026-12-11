@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookServices
 import SwiftUI
 
 /// Settings › Library: where the library is, the space it uses, clean-up,

@@ -1,6 +1,7 @@
 import AppKit
 import BenchBookCore
 import BenchBookModel
+import BenchBookServices
 import Foundation
 import ImageIO
 import SwiftData
