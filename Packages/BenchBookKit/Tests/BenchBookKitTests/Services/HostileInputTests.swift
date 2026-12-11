@@ -71,8 +71,12 @@ enum Mutator {
 /// Files and pages made by someone else must give a result or an error,
 /// never a crash, a hang or unbounded memory. The limits these tests rely
 /// on are in spec/library-format.md, under "Limits".
+///
+/// The time limit catches a hang, not slowness. The package's tests share
+/// the main actor, and a test's clock starts while it waits its turn, so
+/// on a slow CI runner the whole run can pass a minute before these finish.
 @MainActor
-@Suite(.tags(.slow), .timeLimit(.minutes(1)))
+@Suite(.tags(.slow), .timeLimit(.minutes(5)))
 struct HostileInputTests {
     let folder: TemporaryFolder
 
