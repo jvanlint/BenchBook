@@ -1,6 +1,6 @@
 // The extension's text: every message the code uses is in each language,
 // and the translations keep their placeholders and French typography.
-// Run with: node --test WebExtensionTests
+// Run with: node --test 'WebExtensionTests/*.test.js'
 "use strict";
 
 const test = require("node:test");

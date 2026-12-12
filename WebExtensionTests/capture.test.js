@@ -1,4 +1,4 @@
-// Tests for WebExtension/capture.js. Run with: node --test WebExtensionTests
+// Tests for WebExtension/capture.js. Run with: node --test 'WebExtensionTests/*.test.js'
 "use strict";
 
 const test = require("node:test");

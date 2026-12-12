@@ -261,7 +261,7 @@ BenchBook is in English and French. The French follows Apple's conventions: Â« Â
 
 CI fails if a catalog is out of date.
 
-The Safari extension's web code can't use String Catalogs. Its text is in `WebExtension/_locales/<language>/messages.json`, read with `text("name")` in the scripts (`browser.i18n.getMessage`) and `__MSG_name__` in the manifest; each message has a description for translators. The project copies `_locales` as a folder (Apply Once to Folder), so the languages' files don't collide. `node --test WebExtensionTests` checks that every message the code uses is in each language, that each language has the same ones with the same placeholders, and the French punctuation. Browsers have no plural rules, so write those messages to read correctly for any count.
+The Safari extension's web code can't use String Catalogs. Its text is in `WebExtension/_locales/<language>/messages.json`, read with `text("name")` in the scripts (`browser.i18n.getMessage`) and `__MSG_name__` in the manifest; each message has a description for translators. The project copies `_locales` as a folder (Apply Once to Folder), so the languages' files don't collide. `node --test 'WebExtensionTests/*.test.js'` checks that every message the code uses is in each language, that each language has the same ones with the same placeholders, and the French punctuation. Browsers have no plural rules, so write those messages to read correctly for any count.
 
 When writing text:
 
@@ -275,7 +275,7 @@ When writing text:
 ```sh
 xcodebuild -project BenchBook.xcodeproj -scheme BenchBook -destination 'platform=macOS' test
 cd Packages/BenchBookKit && xcodebuild -scheme BenchBookKit-Package -destination 'platform=macOS' test
-node --test WebExtensionTests
+node --test 'WebExtensionTests/*.test.js'
 ```
 
 The first runs the app's tests, inside the app. The second runs the shared package's tests, which are most of them: the data model, the services, file formats and capture. They run outside the app and its sandbox, so they must never touch real user folders. `PersistenceController` keeps the store in memory while tests run, and every test that writes uses its own temporary folder. In Xcode, choose the BenchBookKit-Package scheme to run them.

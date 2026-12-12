@@ -63,7 +63,7 @@ jobs:
       - name: Test the Safari extension's web code
         # Node comes with the runner image. These include checking that every
         # message the extension shows is in English and French (#86).
-        run: node --test WebExtensionTests
+        run: node --test 'WebExtensionTests/*.test.js'
 
       - name: Test the shared package
         # The package's tests run outside the app (#81). The app's scheme
