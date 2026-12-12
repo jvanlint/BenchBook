@@ -57,6 +57,34 @@ struct SearchIndexTests {
         #expect(index.search(SearchQuery(text: "cobra", tags: ["cockpit"])).records(Kit.self).isEmpty)
     }
 
+    /// Searching off the main actor, with the index prepared in steps,
+    /// finds what searching at once does (#87).
+    @Test func searchingInStepsFindsTheSame() async throws {
+        let spitfire = Fixtures.makeProject("Spitfire Mk IX", in: context)
+        let f16 = Fixtures.makeProject("F-16CJ", in: context)
+        for n in 1...30 {
+            _ = try reference(.note, in: n.isMultiple(of: 2) ? spitfire : f16, title: "Seat \(n)", text: "Belts")
+        }
+        _ = try reference(.note, in: f16, title: "Intake")
+        let query = SearchQuery(text: "seat belts")
+
+        let stepped = try await SearchIndex(context: context).results(for: query)
+        let atOnce = SearchIndex(context: context).search(query)
+        #expect(stepped.projectGroups.map(\.project.name) == ["F-16CJ", "Spitfire Mk IX"])
+        #expect(stepped.records(Reference.self).count == 30)
+        #expect(Set(stepped.records(Reference.self).map(\.id)) == Set(atOnce.records(Reference.self).map(\.id)))
+    }
+
+    /// The next keystroke cancels a search; the index carries on for the next.
+    @Test func aCancelledSearchStops() async throws {
+        _ = try reference(.note, in: Fixtures.makeProject("Spitfire", in: context), title: "Seat")
+        let index = SearchIndex(context: context)
+        let search = Task { try await index.results(for: SearchQuery(text: "seat")) }
+        search.cancel()
+        await #expect(throws: CancellationError.self) { try await search.value }
+        #expect(try await index.results(for: SearchQuery(text: "seat")).records(Reference.self).count == 1)
+    }
+
     private func reference(_ kind: ReferenceKind, in project: Project, title: String? = nil, text: String? = nil,
                            tags: [String] = []) throws -> Reference {
         let reference = Reference(project: project, kind: kind, title: title, text: text)

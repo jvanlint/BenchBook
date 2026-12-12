@@ -35,12 +35,37 @@ struct LargeLibraryPerformanceTests {
             index.search(SearchQuery(text: "cockpit"))
         }
         #expect(!first.projectGroups.isEmpty)
-        Timing.measure("Search, one word", budget: .milliseconds(1500)) { index.search(SearchQuery(text: "intake")) }
-        Timing.measure("Search, three words", budget: .milliseconds(1500)) { index.search(SearchQuery(text: "faded grey panel")) }
+        Timing.measure("Search, one word", budget: .seconds(1)) { index.search(SearchQuery(text: "intake")) }
+        Timing.measure("Search, three words", budget: .seconds(1)) { index.search(SearchQuery(text: "faded grey panel")) }
         let tag = try? context.fetch(FetchDescriptor<BenchBookModel.Tag>()).first?.normalizedName
         Timing.measure("Search, tag and word", budget: .milliseconds(500)) {
             index.search(SearchQuery(text: "wing", tags: Set([tag].compactMap { $0 })))
         }
+    }
+
+    /// Searching as the window does (#87): the first search prepares the
+    /// index a few milliseconds at a time, and matching runs off the main
+    /// actor, so the main actor is never held for long.
+    @Test func searchKeepsTheMainActorFree() async throws {
+        let index = SearchIndex(context: context)
+        let gauge = MainActorGauge()
+        gauge.start()
+        let clock = ContinuousClock()
+        let start = clock.now
+        let first = try await index.results(for: SearchQuery(text: "cockpit"))
+        let firstTime = clock.now - start
+        let next = clock.now
+        _ = try await index.results(for: SearchQuery(text: "faded grey panel"))
+        let nextTime = clock.now - next
+        let longest = gauge.stop()
+
+        #expect(!first.projectGroups.isEmpty)
+        Timing.note("Search in steps, first", firstTime, budget: .seconds(20))
+        Timing.note("Search in steps, three words", nextTime, budget: .seconds(1))
+        Timing.note("Search in steps, longest hold on the main actor", longest, budget: .milliseconds(100))
+        #expect(firstTime <= .seconds(20))
+        #expect(nextTime <= .seconds(1))
+        #expect(longest <= .milliseconds(100), "Search held the main actor for \(longest.seconds)")
     }
 
     /// What the paint catalogue works out each time it's drawn: the
@@ -258,7 +283,7 @@ nonisolated struct LargeLibraryTrait: SuiteTrait, TestScoping {
         let start = clock.now
         let library = try await MainActor.run { try LargeLibrary() }
         try await LargeLibraryScope.$buildTime.withValue(clock.now - start) {
-            try await LargeLibraryScope.$current.withValue(library, operation: function)
+            try await LargeLibraryScope.$current.withValue(library) { try await function() }
         }
     }
 }
@@ -297,6 +322,33 @@ enum Timing {
         let line = "⏱ \(name): \(time.seconds)" + (budget.map { " (budget \($0.seconds))" } ?? "")
         print(line)
         Attachment.record(line, named: name)
+    }
+}
+
+/// Measures the longest the main actor goes without getting round to a
+/// task that's waiting for it, as the window would wait to handle a key.
+@MainActor
+final class MainActorGauge {
+    private var ticker: Task<Void, Never>?
+    private var longest = Duration.zero
+
+    func start() {
+        let clock = ContinuousClock()
+        ticker = Task {
+            var last = clock.now
+            while !Task.isCancelled {
+                await Task.yield()
+                let now = clock.now
+                longest = max(longest, now - last)
+                last = now
+            }
+        }
+    }
+
+    func stop() -> Duration {
+        ticker?.cancel()
+        ticker = nil
+        return longest
     }
 }
 

@@ -28,14 +28,23 @@ struct SearchResultsView: View {
     @State private var aftermarketEditor: AftermarketEditorView.Request?
     @State private var detailsPhoto: BuildPhoto?
     @State private var errorMessage: String?
+    /// The latest results, kept on screen while the next search runs.
+    @State private var shown: SearchResults?
+
+    /// Searched again when the query changes and after every save.
+    private struct SearchRequest: Equatable {
+        let query: SearchQuery
+        let generation: Int
+    }
 
     var body: some View {
-        // Reading the generation refreshes results after any save.
-        let _ = searchIndex?.generation
-        let results = searchIndex?.search(query) ?? SearchResults()
+        // Records deleted since the search are left out until it runs again.
+        let results = shown?.removingDeleted() ?? SearchResults()
 
         Group {
-            if results.isEmpty, query.words.isEmpty {
+            if shown == nil {
+                SearchProgressView()
+            } else if results.isEmpty, query.words.isEmpty {
                 ContentUnavailableView(
                     "No References",
                     systemImage: "tag",
@@ -49,6 +58,11 @@ struct SearchResultsView: View {
         }
         .navigationTitle(title)
         .navigationSubtitle(results.summary)
+        // Off the main actor; the next keystroke cancels it (#87).
+        .task(id: SearchRequest(query: query, generation: searchIndex?.generation ?? 0)) {
+            guard let searchIndex else { return }
+            if let found = try? await searchIndex.results(for: query) { shown = found }
+        }
         .quickLookPreview($quickLookURL)
         .sheet(item: $detailsReference) { reference in
             if reference.kind == .note {
@@ -248,5 +262,21 @@ struct SearchResultsView: View {
 
     private func reference(_ id: UUID, in results: SearchResults) -> Reference? {
         results.records(Reference.self).first { $0.id == id }
+    }
+}
+
+/// Shown only if the first search takes a while, as when it prepares the
+/// index after launch.
+private struct SearchProgressView: View {
+    @State private var isShown = false
+
+    var body: some View {
+        ProgressView()
+            .opacity(isShown ? 1 : 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task {
+                try? await Task.sleep(for: .milliseconds(400))
+                isShown = true
+            }
     }
 }

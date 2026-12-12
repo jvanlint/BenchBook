@@ -341,7 +341,7 @@ Each project's Aftermarket tab (⌘3) lists the parts for that build: name, manu
 
 The search field in the main window's toolbar (Edit › Find…, ⌘F) searches every project at once: project details, paints (including their colour standards), aftermarket parts, and references' titles, text, notes, tags, file names, links, video channels, descriptions and moments, the notes on boxes drawn on images, and the text of PDF markups. Every word must match, ignoring case, accents and punctuation ("f16" finds "F-16"). Typing part of a tag name suggests it as a token, which limits results to references with that tag. Results are grouped by project; a matching image box, PDF markup or video moment has its own row that opens the image zoomed to the box, the PDF at the markup, or the video at that time. Right-click for Show in Project or Show in Paints.
 
-Searchable text is prepared in memory (`SearchIndex`) and rebuilt after each save. Text inside PDFs and Markdown files, and text in images, isn't searched yet.
+Searchable text is prepared in memory (`SearchIndex`), and after each save only the records it changed are prepared again. Records can only be read on the main actor, so the first search prepares them a few milliseconds at a time and the window keeps responding. Matching and sorting work on plain values off the main actor, and each keystroke cancels the search before it; the last results stay on screen until the new ones are ready. Text inside PDFs and Markdown files, and text in images, isn't searched yet.
 
 ## Webpage previews
 

@@ -10,9 +10,7 @@ extension Project: Searchable {
     public static var searchSectionTitle: String { String(localized: "Projects", bundle: #bundle) }
     public static func searchCount(_ count: Int) -> String { String(localized: "\(count) projects", bundle: #bundle) }
 
-    public static func searchOrder(_ lhs: Project, _ rhs: Project) -> Bool {
-        lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
-    }
+    public var searchSortKey: SearchSortKey { SearchSortKey(texts: [name]) }
 
     /// A project's kits are found through it, as its references are.
     public static func searchRecords(relatedTo model: any PersistentModel) -> [Project] {
@@ -38,12 +36,8 @@ extension Kit: Searchable {
     public static func searchCount(_ count: Int) -> String { String(localized: "\(count) kits", bundle: #bundle) }
 
     /// By brand, name and number. Copies of a kit are each listed, oldest first.
-    public static func searchOrder(_ lhs: Kit, _ rhs: Kit) -> Bool {
-        for (a, b) in [(lhs.brand, rhs.brand), (lhs.name, rhs.name), (lhs.number ?? "", rhs.number ?? "")] {
-            let result = a.localizedStandardCompare(b)
-            if result != .orderedSame { return result == .orderedAscending }
-        }
-        return lhs.createdAt < rhs.createdAt
+    public var searchSortKey: SearchSortKey {
+        SearchSortKey(texts: [brand, name, number ?? ""], dates: [createdAt])
     }
 
     public var searchDocument: SearchDocument {
@@ -60,11 +54,7 @@ extension Paint: Searchable {
     public static var searchSectionTitle: String { String(localized: "Paints", bundle: #bundle) }
     public static func searchCount(_ count: Int) -> String { String(localized: "\(count) paints", bundle: #bundle) }
 
-    public static func searchOrder(_ lhs: Paint, _ rhs: Paint) -> Bool {
-        let brand = lhs.brand.localizedStandardCompare(rhs.brand)
-        if brand != .orderedSame { return brand == .orderedAscending }
-        return lhs.code.localizedStandardCompare(rhs.code) == .orderedAscending
-    }
+    public var searchSortKey: SearchSortKey { SearchSortKey(texts: [brand, code]) }
 
     public var searchDocument: SearchDocument {
         var document = SearchDocument()
@@ -79,9 +69,7 @@ extension AftermarketItem: Searchable {
     public static var searchSectionTitle: String { String(localized: "Aftermarket", bundle: #bundle) }
     public static func searchCount(_ count: Int) -> String { String(localized: "\(count) parts", bundle: #bundle) }
 
-    public static func searchOrder(_ lhs: AftermarketItem, _ rhs: AftermarketItem) -> Bool {
-        lhs.displayName.localizedStandardCompare(rhs.displayName) == .orderedAscending
-    }
+    public var searchSortKey: SearchSortKey { SearchSortKey(texts: [displayName]) }
 
     public var searchDocument: SearchDocument {
         var document = SearchDocument()
@@ -101,9 +89,7 @@ extension Reference: Searchable {
     public static var ranksTitleMatchesFirst: Bool { true }
     public static var isListedUnderProject: Bool { true }
 
-    public static func searchOrder(_ lhs: Reference, _ rhs: Reference) -> Bool {
-        lhs.capturedAt > rhs.capturedAt
-    }
+    public var searchSortKey: SearchSortKey { SearchSortKey(dates: [capturedAt], newestFirst: true) }
 
     public static func searchRecords(relatedTo model: any PersistentModel) -> [Reference] {
         switch model {
@@ -117,7 +103,7 @@ extension Reference: Searchable {
 
     public var searchDocument: SearchDocument {
         var document = SearchDocument()
-        document.project = project
+        document.projectID = project?.persistentModelID
         document.tags = Set(tags.map(\.normalizedName))
         document.add(.title, displayTitle)
         document.add(.type, kind?.displayName)
@@ -156,8 +142,9 @@ extension BuildPhoto: Searchable {
 
     public static var isListedUnderProject: Bool { true }
 
-    public static func searchOrder(_ lhs: BuildPhoto, _ rhs: BuildPhoto) -> Bool {
-        galleryOrder(lhs, rhs)
+    /// As the gallery lists them: completed first, then newest first.
+    public var searchSortKey: SearchSortKey {
+        SearchSortKey(rank: stage == .completed ? 0 : 1, dates: [takenAt, createdAt], newestFirst: true)
     }
 
     public static func searchRecords(relatedTo model: any PersistentModel) -> [BuildPhoto] {
@@ -171,7 +158,7 @@ extension BuildPhoto: Searchable {
 
     public var searchDocument: SearchDocument {
         var document = SearchDocument()
-        document.project = project
+        document.projectID = project?.persistentModelID
         document.tags = Set(tags.map(\.normalizedName))
         document.add(.title, caption)
         document.add(.type, String(localized: "Build Photo", bundle: #bundle))

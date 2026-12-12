@@ -4,7 +4,7 @@ import Foundation
 import SwiftData
 
 /// Where in a Reference a search matched.
-public enum SearchMatchKind: Equatable {
+public nonisolated enum SearchMatchKind: Equatable, Sendable {
     case title, fileName, type, tag, link, text, note, channel, site, description
     /// The text of a box drawn on an image.
     case imageNote(id: UUID, number: Int)
@@ -14,7 +14,7 @@ public enum SearchMatchKind: Equatable {
     case moment(seconds: Double)
 
     /// Shown before the excerpt, e.g. "Box 2" or "Description".
-    public var label: String {
+    @MainActor public var label: String {
         switch self {
         case .title: String(localized: "Title", bundle: #bundle)
         case .fileName: String(localized: "File Name", bundle: #bundle)
@@ -41,7 +41,7 @@ public enum SearchMatchKind: Equatable {
     }
 }
 
-public struct SearchMatch: Sendable {
+public nonisolated struct SearchMatch: Sendable {
     public let kind: SearchMatchKind
     public let text: String
 
@@ -104,6 +104,26 @@ public struct SearchResults: Sendable {
     }
 
     public var isEmpty: Bool { sections.isEmpty && projectGroups.isEmpty }
+
+    /// Without records deleted since the search, which can't be shown.
+    public func removingDeleted() -> SearchResults {
+        func live(_ sections: [SearchSection]) -> [SearchSection] {
+            sections.compactMap { section in
+                var section = section
+                section.hits.removeAll { $0.record.isDeleted || $0.record.modelContext == nil }
+                return section.hits.isEmpty ? nil : section
+            }
+        }
+        var results = self
+        results.sections = live(sections)
+        results.projectGroups = projectGroups.compactMap { group in
+            guard !group.project.isDeleted, group.project.modelContext != nil else { return nil }
+            var group = group
+            group.sections = live(group.sections)
+            return group.sections.isEmpty ? nil : group
+        }
+        return results
+    }
 
     /// How many records of a kind were found, in sections and projects.
     public func count(of kind: any Searchable.Type) -> Int {
