@@ -20,7 +20,7 @@ import SwiftData
 /// Schema 5 splits paint standards into a system and a code. Schema 6 adds
 /// mixes, which only adds, so it's lightweight. Schema 7 adds an aftermarket
 /// item's material and moves material-style types into it. Schema 8 adds
-/// entry sheets, which only adds, so it's lightweight.
+/// entry sheets and two indexes, which only adds, so it's lightweight.
 public enum BenchBookMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
         [BenchBookSchemaV1.self, BenchBookSchemaV2.self, BenchBookSchemaV3.self, BenchBookSchemaV4.self,

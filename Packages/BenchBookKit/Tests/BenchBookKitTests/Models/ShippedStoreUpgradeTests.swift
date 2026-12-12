@@ -3,6 +3,7 @@ import BenchBookServices
 import CoreData
 import CryptoKit
 import Foundation
+import SQLite3
 import SwiftData
 import Testing
 
@@ -118,6 +119,31 @@ struct ShippedStoreUpgradeTests {
         try checkKitsPhotosAndPaints(context)
         let frame = try fetch(AftermarketItem.self, 70, in: context)
         #expect(frame.typeRaw == "detailSet" && frame.materialRaw == "photoEtch")
+    }
+
+    /// A 1.5 library gains schema 8's indexes as it upgrades (#74).
+    @Test(.issue(74)) func upgradingAddsTheIndexes() throws {
+        let context = try open("Schema7", shippedIn: BenchBookSchemaV7.self, projects: BenchBookSchemaV7.Project.self)
+        try context.save()
+        let indexes = try Self.indexedColumns(in: folder.file("BenchBook.store"))
+        #expect(indexes.contains("ZPAINT.ZIDENTITYKEY"))
+        #expect(indexes.contains("ZREFERENCE.ZKINDRAW"))
+    }
+
+    /// "TABLE.COLUMN" for each column an index of the store starts with.
+    private static func indexedColumns(in store: URL) throws -> Set<String> {
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        try #require(sqlite3_open_v2(store.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        var statement: OpaquePointer?
+        defer { sqlite3_finalize(statement) }
+        let query = "SELECT m.tbl_name, i.name FROM sqlite_master m, pragma_index_info(m.name) i WHERE m.type = 'index' AND i.seqno = 0"
+        try #require(sqlite3_prepare_v2(db, query, -1, &statement, nil) == SQLITE_OK)
+        var columns = Set<String>()
+        while sqlite3_step(statement) == SQLITE_ROW {
+            columns.insert(String(cString: sqlite3_column_text(statement, 0)) + "." + String(cString: sqlite3_column_text(statement, 1)))
+        }
+        return columns
     }
 
     /// What the schema 6 and 7 stores have in common.

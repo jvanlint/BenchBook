@@ -6,6 +6,11 @@ import SwiftData
 /// with the build photos and reference images chosen for it, each with a
 /// position and caption. The upgrade only adds, so it's lightweight.
 ///
+/// Schema 8 also indexes `Paint.identityKey`, which every paint, Scalemates
+/// and project import looks up once per paint, and `Reference.kindRaw`,
+/// which finds links still missing their details at launch (#74). Indexes
+/// don't change the library format.
+///
 /// Schema 8 rules (entry sheets, #56):
 /// - Deleting a Project deletes its EntrySheet, and deleting a sheet
 ///   deletes its items, never the photos or references they show.
@@ -138,6 +143,8 @@ public enum BenchBookSchemaV8: VersionedSchema {
     /// One saved object in a Project. See `ReferenceKind` for the kinds.
     @Model
     public final class Reference {
+        #Index<Reference>([\.kindRaw])
+
         public var id: UUID
         public var createdAt: Date
         public var updatedAt: Date
@@ -353,6 +360,8 @@ public enum BenchBookSchemaV8: VersionedSchema {
     /// colour standard such as FS 36270; those are modelled separately later.
     @Model
     public final class Paint {
+        #Index<Paint>([\.identityKey])
+
         public var id: UUID
         public var createdAt: Date
         public var updatedAt: Date
