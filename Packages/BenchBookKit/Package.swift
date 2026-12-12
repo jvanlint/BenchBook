@@ -13,7 +13,8 @@ let settings: [SwiftSetting] = [
 
 /// Code the Mac app, its extensions and a future iPhone and iPad app share.
 /// No AppKit: anything that needs it stays in the app. Each module has its
-/// own String Catalog, so its text is looked up with `bundle: #bundle`.
+/// own String Catalog, so its text is looked up with `bundle: #bundle`, and
+/// its own privacy manifest, for the APIs Apple asks apps to give reasons for.
 let package = Package(
     name: "BenchBookKit",
     defaultLocalization: "en",
@@ -26,13 +27,17 @@ let package = Package(
     targets: [
         /// File formats, the capture hand-off between the extensions and the
         /// app, web page and video details, and logging. No SwiftData models.
-        .target(name: "BenchBookCore", resources: [.process("Localizable.xcstrings")], swiftSettings: settings),
+        .target(
+            name: "BenchBookCore",
+            resources: [.process("Localizable.xcstrings"), .copy("PrivacyInfo.xcprivacy")],
+            swiftSettings: settings
+        ),
         /// The SwiftData schemas, every one that shipped, the migration plan
         /// between them, and the rules and labels that go with the records.
         .target(
             name: "BenchBookModel",
             dependencies: ["BenchBookCore"],
-            resources: [.process("Localizable.xcstrings")],
+            resources: [.process("Localizable.xcstrings"), .copy("PrivacyInfo.xcprivacy")],
             swiftSettings: settings
         ),
         /// Everything that reads and changes the library: adding, editing and
@@ -41,7 +46,7 @@ let package = Package(
         .target(
             name: "BenchBookServices",
             dependencies: ["BenchBookCore", "BenchBookModel"],
-            resources: [.process("Localizable.xcstrings")],
+            resources: [.process("Localizable.xcstrings"), .copy("PrivacyInfo.xcprivacy")],
             swiftSettings: settings
         ),
         /// Tests of the shared code. They run outside the app and its

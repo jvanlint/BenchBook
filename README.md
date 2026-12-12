@@ -106,7 +106,19 @@ Every part is sandboxed and asks only for what it uses:
 | `files.user-selected.read-write` | ✓ | | | Files you open or drop, importing and exporting CSV, and backups. |
 | `temporary-exception.mach-lookup.global-name` | ✓ | | | Only `…BenchBook-spks` and `…BenchBook-spki`: Sparkle's installer helper, which replaces the app outside the sandbox. |
 
-Nothing else: no camera or microphone (the iPhone camera comes through Continuity Camera), no contacts, location, Apple Events or downloads folder.
+Nothing else: no camera or microphone (the iPhone camera comes through Continuity Camera), no contacts, location, Apple Events or downloads folder. The hardened runtime is on with no exceptions. Sparkle's `-spks` service also needs `SUEnableInstallerLauncherService` in the app's Info.plist; the `-spki` one is how the installer reports progress back to the app. To see what a build actually has: `codesign -d --entitlements - BenchBook.app` (and each `.appex` in `Contents/PlugIns`); a debug build also shows `get-task-allow`, which lets Xcode attach its debugger.
+
+### Privacy manifests
+
+The app, both extensions and each module of the shared package have a `PrivacyInfo.xcprivacy`. None tracks or collects anything: the library stays on the Mac. They declare the APIs Apple asks for a reason for:
+
+| API | Reason | Where | Why |
+|---|---|---|---|
+| User defaults | `CA92.1` | App, BenchBookServices | Settings and window positions, read only by the app. |
+| User defaults | `1C8F.1` | App, extensions, BenchBookCore | The App Group's defaults: the Project list and tag names the extensions show. |
+| File timestamps | `C617.1` | App, extensions, BenchBookCore | Ordering captures in the App Group's inbox and clearing old ones, and old results for Safari. |
+
+The extensions and the app declare what the package code linked into them uses, as well as their own. A new use of one of [these APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api) needs a line in the manifests of the module and of every target that links it. Sparkle has no manifest of its own; it isn't needed outside the App Store and won't be in the iPhone and iPad app. To check: Product › Archive, then Generate Privacy Report in the Organizer.
 
 ### Safety rules
 

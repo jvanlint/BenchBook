@@ -168,7 +168,7 @@ final class CameraReceiverView: NSView, NSServicesMenuRequestor {
         menu.addItem(item)
         guard let event = NSEvent.mouseEvent(
             with: .rightMouseDown, location: location, modifierFlags: [],
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            timestamp: NSApp.currentEvent?.timestamp ?? 0, windowNumber: window.windowNumber,
             context: nil, eventNumber: 0, clickCount: 1, pressure: 1
         ) else { return }
         NSMenu.popUpContextMenu(menu, with: event, for: receiver)
