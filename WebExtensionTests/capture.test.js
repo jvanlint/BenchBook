@@ -4,6 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const capture = require("../WebExtension/capture.js");
+require("./i18n.js").install("en");
 
 test("names downloads from the server, then the address", () => {
   assert.equal(capture.filenameFor("https://x.com/a/gear.jpg", null, "image/jpeg"), "gear.jpg");
@@ -86,4 +87,15 @@ test("passes on BenchBook's error, and copes when it can't be reached", async ()
   const result = await missing.save({ kind: "page", url: "https://x.com/" });
   assert.equal(result.status, "failed");
   assert.match(result.message, /couldn't reach BenchBook/);
+});
+
+test("explains failures in the browser's language", async () => {
+  require("./i18n.js").install("fr");
+  try {
+    globalThis.fetch = async () => new Response("no", { status: 403 });
+    const result = await capture.create(async () => ({ ok: true })).save({ kind: "image", url: "https://cdn.x.com/a.jpg" });
+    assert.equal(result.message, "Le site web n’a pas autorisé le téléchargement du fichier (erreur 403).");
+  } finally {
+    require("./i18n.js").install("en");
+  }
 });

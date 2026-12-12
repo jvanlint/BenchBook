@@ -16,6 +16,12 @@
     return node;
   }
 
+  // The text for `name` in the browser's language, from _locales.
+  function text(name, ...substitutions) {
+    const i18n = (globalThis.browser || globalThis.chrome || {}).i18n;
+    return (i18n && i18n.getMessage(name, substitutions.map(String))) || name;
+  }
+
   let counter = 0;
 
   // state: { projects: [{ id, name, detail }], activeProjectID, tags: [names] }
@@ -34,7 +40,7 @@
       id: `${id}-tags`,
       className: "bb-input",
       type: "text",
-      placeholder: "Optional, separated by commas",
+      placeholder: text("tagsPlaceholder"),
       autocomplete: "off",
       spellcheck: false,
     });
@@ -53,14 +59,14 @@
       );
     });
 
-    const note = el("textarea", { id: `${id}-note`, className: "bb-input", rows: 3, placeholder: "Optional" });
+    const note = el("textarea", { id: `${id}-note`, className: "bb-input", rows: 3, placeholder: text("optional") });
 
     const row = (label, field) => el("div", { className: "bb-row" }, [el("label", { htmlFor: field.id, text: label }), field]);
     const element = el("div", { className: "bb-form" }, [
-      row("Project", project),
-      row("Tags", tags),
+      row(text("project"), project),
+      row(text("tags"), tags),
       suggestions,
-      row("Note", note),
+      row(text("note"), note),
     ]);
 
     return {
@@ -113,5 +119,5 @@
     --bb-surface: rgba(40, 40, 42, 0.98);
   `;
 
-  globalThis.BenchBookForm = { build, el, css, colors, darkColors };
+  globalThis.BenchBookForm = { build, el, text, css, colors, darkColors };
 })();

@@ -3,14 +3,15 @@
 "use strict";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
+const { text } = BenchBookCapture;
 const capture = BenchBookCapture.create((message) =>
   browserAPI.runtime.sendNativeMessage("com.jasonvanlint.BenchBook", message)
 );
 
 const MENUS = [
-  { id: "benchbook-save-page", title: "Save Page to BenchBook", contexts: ["page"] },
-  { id: "benchbook-save-image", title: "Save Image to BenchBook", contexts: ["image"] },
-  { id: "benchbook-save-selection", title: "Save Selection to BenchBook", contexts: ["selection"] },
+  { id: "benchbook-save-page", title: text("menuSavePage"), contexts: ["page"] },
+  { id: "benchbook-save-image", title: text("menuSaveImage"), contexts: ["image"] },
+  { id: "benchbook-save-selection", title: text("menuSaveSelection"), contexts: ["selection"] },
 ];
 
 async function createMenus() {
@@ -73,23 +74,23 @@ async function showNotice(tabId, notice) {
 
 const BADGES = { saving: "…", saved: "✓", sent: "✓", duplicate: "=", failed: "!" };
 const BADGE_TITLES = {
-  saving: "Saving to BenchBook…",
-  saved: "Saved to BenchBook",
-  sent: "Sent to BenchBook",
-  duplicate: "Already in this project",
-  failed: "Couldn't save to BenchBook",
+  saving: text("savingToBenchBook"),
+  saved: text("savedToBenchBook"),
+  sent: text("sentToBenchBook"),
+  duplicate: text("alreadyInThisProject"),
+  failed: text("couldNotSaveToBenchBook"),
 };
 let badgeTimer;
 
 function showBadge(tabId, notice) {
-  const title = notice.status === "failed" && notice.message ? `${BADGE_TITLES.failed}: ${notice.message}` : BADGE_TITLES[notice.status];
+  const title = notice.status === "failed" && notice.message ? text("couldNotSaveBecause", notice.message) : BADGE_TITLES[notice.status];
   browserAPI.action.setBadgeText({ tabId, text: BADGES[notice.status] || "" }).catch(() => {});
-  browserAPI.action.setTitle({ tabId, title: title || "Save to BenchBook" }).catch(() => {});
+  browserAPI.action.setTitle({ tabId, title: title || text("saveToBenchBook") }).catch(() => {});
   clearTimeout(badgeTimer);
   if (notice.status !== "saving") {
     badgeTimer = setTimeout(() => {
       browserAPI.action.setBadgeText({ tabId, text: "" }).catch(() => {});
-      browserAPI.action.setTitle({ tabId, title: "Save to BenchBook" }).catch(() => {});
+      browserAPI.action.setTitle({ tabId, title: text("saveToBenchBook") }).catch(() => {});
     }, notice.status === "failed" ? 15000 : 5000);
   }
 }
@@ -116,6 +117,6 @@ async function handle(message, sender) {
       return result;
     }
     default:
-      return { ok: false, error: "Unknown request." };
+      return { ok: false, error: text("unknownRequest") };
   }
 }

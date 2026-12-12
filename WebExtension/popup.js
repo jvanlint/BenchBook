@@ -3,16 +3,19 @@
 "use strict";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
-const { el } = BenchBookForm;
+const { el, text } = BenchBookForm;
 const app = document.getElementById("app");
 document.head.append(el("style", { text: BenchBookForm.css }));
+document.documentElement.lang = browserAPI.i18n.getUILanguage();
+document.title = text("saveToBenchBook");
+app.querySelector(".message").textContent = text("loading");
 
 function show(...children) {
   app.replaceChildren(...children);
 }
 
-function message(text) {
-  show(el("h1", { text: "Save to BenchBook" }), el("p", { className: "message", text }));
+function message(content) {
+  show(el("h1", { text: text("saveToBenchBook") }), el("p", { className: "message", text: content }));
 }
 
 function isWebPage(address) {
@@ -26,7 +29,7 @@ function isWebPage(address) {
 async function start() {
   const [tab] = await browserAPI.tabs.query({ active: true, currentWindow: true });
   if (!tab || !isWebPage(tab.url)) {
-    message("Open a web page to save it to BenchBook.");
+    message(text("openAWebPage"));
     return;
   }
 
@@ -37,11 +40,11 @@ async function start() {
     state = null;
   }
   if (!state || state.ok !== true) {
-    message((state && state.error) || "Safari couldn't reach BenchBook. Check that BenchBook is in your Applications folder, then try again.");
+    message((state && state.error) || text("safariCouldNotReach"));
     return;
   }
   if (!state.projects.length) {
-    message("There are no projects yet. Open BenchBook, make a project, then try again.");
+    message(text("noProjects"));
     return;
   }
 
@@ -49,12 +52,12 @@ async function start() {
   const host = new URL(tab.url).hostname;
   const form = BenchBookForm.build(state);
   const status = el("div", { className: "status", role: "status" });
-  const save = el("button", { className: "bb-button bb-primary", type: "submit", text: "Save" });
+  const save = el("button", { className: "bb-button bb-primary", type: "submit", text: text("save") });
 
   const page = el("form", {}, [
     el("div", { className: "preview" }, [
       el("div", { className: "title", text: tab.title || host, title: tab.url }),
-      el("div", { className: "where", text: kind && kind.pdf ? `PDF · ${host}` : `Web page · ${host}` }),
+      el("div", { className: "where", text: text(kind && kind.pdf ? "pdfFrom" : "webPageFrom", host) }),
     ]),
     form.element,
     el("div", { className: "footer" }, [status, save]),
@@ -65,30 +68,30 @@ async function start() {
     event.preventDefault();
     save.disabled = true;
     status.className = "status";
-    status.textContent = "Saving…";
+    status.textContent = text("saving");
     const result = await browserAPI.runtime.sendMessage({
       type: "save",
       tabId: tab.id,
       item: { kind: "page", url: tab.url, title: tab.title },
       options: form.values(),
-    }).catch(() => ({ status: "failed", message: "Something went wrong. Try again." }));
+    }).catch(() => ({ status: "failed", message: text("somethingWentWrong") }));
 
     switch (result.status) {
       case "saved":
-        status.textContent = `Saved to ${result.projectName || "BenchBook"}.`;
+        status.textContent = result.projectName ? text("savedTo", result.projectName) : text("savedToBenchBook");
         setTimeout(() => window.close(), 900);
         break;
       case "sent":
-        status.textContent = "Sent to BenchBook.";
+        status.textContent = text("sentToBenchBook");
         setTimeout(() => window.close(), 1200);
         break;
       case "duplicate":
-        status.textContent = `Already in ${result.projectName || "this project"}.`;
+        status.textContent = result.projectName ? text("alreadyIn", result.projectName) : text("alreadyInThisProject");
         save.disabled = false;
         break;
       default:
         status.className = "status failed";
-        status.textContent = result.message || "Couldn't save. Try again.";
+        status.textContent = result.message || text("couldNotSaveTryAgain");
         save.disabled = false;
     }
   });
@@ -96,8 +99,8 @@ async function start() {
     if (event.key === "Enter" && event.metaKey) page.requestSubmit();
   });
 
-  show(el("h1", { text: "Save to BenchBook" }), page);
+  show(el("h1", { text: text("saveToBenchBook") }), page);
   form.focus();
 }
 
-start().catch(() => message("Something went wrong. Close this and try again."));
+start().catch(() => message(text("closeAndTryAgain")));

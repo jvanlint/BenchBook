@@ -7,7 +7,7 @@
   if (globalThis.BenchBookNotice) return;
 
   const browserAPI = globalThis.browser || globalThis.chrome;
-  const { el } = BenchBookForm;
+  const { el, text } = BenchBookForm;
 
   const SYMBOLS = { saving: "…", saved: "✓", sent: "✓", duplicate: "=", failed: "!" };
 
@@ -38,26 +38,26 @@
       try { return new URL(address).hostname; } catch { return ""; }
     };
     switch (item.kind) {
-      case "image": return `Image from ${hostname(item.pageURL || item.url)}`;
-      case "text": return `“${item.text.trim().slice(0, 80)}${item.text.trim().length > 80 ? "…" : ""}”`;
+      case "image": return text("imageFrom", hostname(item.pageURL || item.url));
+      case "text": return text("quotedText", item.text.trim().slice(0, 80) + (item.text.trim().length > 80 ? "…" : ""));
       default: return item.title || hostname(item.url);
     }
   }
 
   function headline(notice) {
     switch (notice.status) {
-      case "saving": return "Saving to BenchBook…";
-      case "saved": return notice.projectName ? `Saved to ${notice.projectName}` : "Saved to BenchBook";
-      case "duplicate": return notice.projectName ? `Already in ${notice.projectName}` : "Already in this project";
-      case "sent": return "Sent to BenchBook";
-      default: return "Couldn't save";
+      case "saving": return text("savingToBenchBook");
+      case "saved": return notice.projectName ? text("savedTo", notice.projectName) : text("savedToBenchBook");
+      case "duplicate": return notice.projectName ? text("alreadyIn", notice.projectName) : text("alreadyInThisProject");
+      case "sent": return text("sentToBenchBook");
+      default: return text("couldNotSave");
     }
   }
 
   function detail(notice) {
     switch (notice.status) {
-      case "sent": return "BenchBook will show what happened when it has saved it.";
-      case "failed": return notice.message || "Something went wrong. Try again.";
+      case "sent": return text("sentDetail");
+      case "failed": return notice.message || text("somethingWentWrong");
       default: return summary(notice.item);
     }
   }
@@ -69,17 +69,17 @@
     clearTimeout(hideTimer);
 
     const canChange = (notice.status === "saved" && (notice.referenceIDs || []).length > 0) || notice.status === "duplicate";
-    const close = el("button", { className: "close", type: "button", text: "×", title: "Close" });
-    close.setAttribute("aria-label", "Close");
+    const close = el("button", { className: "close", type: "button", text: "×", title: text("close") });
+    close.setAttribute("aria-label", text("close"));
     close.addEventListener("click", hide);
 
-    const text = el("div", { className: "text" }, [
+    const words = el("div", { className: "text" }, [
       el("div", { className: "headline", text: headline(notice) }),
       el("div", { className: "detail", text: detail(notice) }),
     ]);
     const row = el("div", { className: "row" }, [
       el("div", { className: `symbol ${notice.status}`, text: SYMBOLS[notice.status] || "!", ariaHidden: "true" }),
-      text,
+      words,
       canChange ? changeButton() : null,
       close,
     ]);
@@ -88,7 +88,7 @@
   }
 
   function changeButton() {
-    const button = el("button", { className: "bb-button", type: "button", text: "Change…" });
+    const button = el("button", { className: "bb-button", type: "button", text: text("change") });
     button.addEventListener("click", openPanel);
     return button;
   }
@@ -103,16 +103,16 @@
       state = null;
     }
     if (!state || state.ok !== true) {
-      render({ status: "failed", message: (state && state.error) || "BenchBook couldn't be reached. Try again.", item: notice.item });
+      render({ status: "failed", message: (state && state.error) || text("couldNotBeReached"), item: notice.item });
       return;
     }
     form = BenchBookForm.build(state);
-    const cancel = el("button", { className: "bb-button", type: "button", text: "Cancel" });
-    const save = el("button", { className: "bb-button bb-primary", type: "submit", text: "Save" });
+    const cancel = el("button", { className: "bb-button", type: "button", text: text("cancel") });
+    const save = el("button", { className: "bb-button bb-primary", type: "submit", text: text("save") });
     cancel.addEventListener("click", () => render(notice));
 
     const panel = el("form", { className: "panel" }, [
-      el("div", { className: "headline", text: notice.status === "saved" ? "Change where it's saved" : "Save to another project" }),
+      el("div", { className: "headline", text: text(notice.status === "saved" ? "changeWhereSaved" : "saveToAnotherProject") }),
       el("div", { className: "detail", text: summary(notice.item) }),
       form.element,
       el("div", { className: "buttons" }, [cancel, save]),
@@ -135,7 +135,7 @@
       ? { type: "amend", referenceIDs: notice.referenceIDs, options, item: notice.item }
       : { type: "save", item: notice.item, options };
     browserAPI.runtime.sendMessage(message).catch(() => {
-      render({ status: "failed", message: "BenchBook couldn't be reached. Try again.", item: notice.item });
+      render({ status: "failed", message: text("couldNotBeReached"), item: notice.item });
     });
   }
 

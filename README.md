@@ -69,7 +69,7 @@ BenchBookSafari/ The Safari extension's native part, which answers the web code'
 WebExtension/    The Safari extension's web code: menus, notice, toolbar panel, downloads
 BenchBookTests/  Swift Testing tests of the app: views, windows, AppKit and anything
                  else that needs it (the shared code's are in Packages/BenchBookKit/Tests)
-WebExtensionTests/ Node tests for the web code (not in any target)
+WebExtensionTests/ Node tests for the web code and its translations (not in any target)
 spec/            The shared spec for the Mac and Windows apps: behaviour, screens,
                  library format, fixtures, and changes for Windows to catch up on
 ```
@@ -259,7 +259,11 @@ BenchBook is in English and French. The French follows Apple's conventions: « �
 .github/scripts/sync-string-catalogs.sh
 ```
 
-CI fails if a catalog is out of date. When writing text:
+CI fails if a catalog is out of date.
+
+The Safari extension's web code can't use String Catalogs. Its text is in `WebExtension/_locales/<language>/messages.json`, read with `text("name")` in the scripts (`browser.i18n.getMessage`) and `__MSG_name__` in the manifest; each message has a description for translators. The project copies `_locales` as a folder (Apply Once to Folder), so the languages' files don't collide. `node --test WebExtensionTests` checks that every message the code uses is in each language, that each language has the same ones with the same placeholders, and the French punctuation. Browsers have no plural rules, so write those messages to read correctly for any count.
+
+When writing text:
 
 - Write whole sentences, with the numbers and names inside them, rather than joining pieces, so a translator can reorder them. Join lists with `.formatted(.list(type: .and))`.
 - Write a count as its plural, such as `"\(count) paints"`, and give the catalog entry English forms for one and other (Vary by Plural in Xcode). Many languages have more forms; translators add them. A singular that reads differently, such as "Delete Paint…" for one and "Delete 3 Paints…" for more, can stay a choice in code.

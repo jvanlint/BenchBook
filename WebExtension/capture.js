@@ -21,6 +21,13 @@
 
   class CaptureError extends Error {}
 
+  // The text for `name` in the browser's language, from _locales. Every
+  // script reads its text this way; the names are checked by the tests.
+  function text(name, ...substitutions) {
+    const i18n = (globalThis.browser || globalThis.chrome || {}).i18n;
+    return (i18n && i18n.getMessage(name, substitutions.map(String))) || name;
+  }
+
   function isWebURL(text) {
     try {
       const url = new URL(text);
@@ -83,10 +90,10 @@
       try {
         reply = await send(message);
       } catch {
-        throw new CaptureError("Safari couldn't reach BenchBook. Check that BenchBook is in your Applications folder, then try again.");
+        throw new CaptureError(text("safariCouldNotReach"));
       }
       if (!reply || reply.ok !== true) {
-        throw new CaptureError((reply && reply.error) || "BenchBook didn't answer. Try again.");
+        throw new CaptureError((reply && reply.error) || text("noAnswer"));
       }
       return reply;
     }
@@ -113,16 +120,16 @@
       try {
         response = await fetch(address, { credentials: "include" });
       } catch {
-        throw new CaptureError("The file couldn't be downloaded. If this keeps happening, check that BenchBook is allowed on this website in Safari › Settings › Extensions.");
+        throw new CaptureError(text("downloadFailed"));
       }
       if (!response.ok) {
-        throw new CaptureError(`The website didn't allow the file to be downloaded (error ${response.status}).`);
+        throw new CaptureError(text("downloadRefused", response.status));
       }
       const declared = Number(response.headers.get("content-length") || 0);
-      if (declared > MAX_FILE_BYTES) throw new CaptureError("The file is too large to save. Files can be up to 200 MB.");
+      if (declared > MAX_FILE_BYTES) throw new CaptureError(text("fileTooLarge"));
       const blob = await response.blob();
-      if (blob.size === 0) throw new CaptureError("The file was empty.");
-      if (blob.size > MAX_FILE_BYTES) throw new CaptureError("The file is too large to save. Files can be up to 200 MB.");
+      if (blob.size === 0) throw new CaptureError(text("fileEmpty"));
+      if (blob.size > MAX_FILE_BYTES) throw new CaptureError(text("fileTooLarge"));
 
       const filename = filenameFor(address, response.headers.get("content-disposition"), blob.type || response.headers.get("content-type"));
       const { upload: id } = await native({ action: "begin" });
@@ -164,16 +171,16 @@
             pageURL: kind === "pdf" ? item.url : item.pageURL,
           };
         } else if (kind === "page") {
-          if (!isWebURL(item.url)) throw new CaptureError("Only web pages can be saved.");
+          if (!isWebURL(item.url)) throw new CaptureError(text("onlyWebPages"));
           message.item = { kind: "page", url: item.url, title: item.title };
         } else if (kind === "text") {
           message.item = { kind: "text", text: item.text, pageURL: item.pageURL, title: item.title };
         } else {
-          throw new CaptureError("BenchBook can't save this.");
+          throw new CaptureError(text("cannotSaveThis"));
         }
         return await native(message);
       } catch (error) {
-        return { status: "failed", message: error instanceof CaptureError ? error.message : "Something went wrong. Try again." };
+        return { status: "failed", message: error instanceof CaptureError ? error.message : text("somethingWentWrong") };
       }
     }
 
@@ -199,7 +206,7 @@
     return { save, amend, state, looksLikePDF };
   }
 
-  const api = { create, filenameFor, hasPDFPath, isWebURL, base64, MAX_FILE_BYTES };
+  const api = { create, text, filenameFor, hasPDFPath, isWebURL, base64, MAX_FILE_BYTES };
   if (typeof module === "object" && module.exports) module.exports = api;
   else globalThis.BenchBookCapture = api;
 })();

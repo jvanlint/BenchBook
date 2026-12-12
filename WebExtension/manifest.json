@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "BenchBook",
-  "description": "Save pages, images, PDFs and highlighted text to a BenchBook project.",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
   "version": "1.0",
   "icons": {
     "48": "icon-48.png",
@@ -16,7 +17,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Save to BenchBook",
+    "default_title": "__MSG_saveToBenchBook__",
     "default_icon": {
       "16": "toolbar-16.png",
       "19": "toolbar-19.png",

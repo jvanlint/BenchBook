@@ -60,6 +60,11 @@ jobs:
         # reads the strings the build above found in the code.
         run: .github/scripts/sync-string-catalogs.sh --check
 
+      - name: Test the Safari extension's web code
+        # Node comes with the runner image. These include checking that every
+        # message the extension shows is in English and French (#86).
+        run: node --test WebExtensionTests
+
       - name: Test the shared package
         # The package's tests run outside the app (#81). The app's scheme
         # can't run them, so they have a step of their own.
