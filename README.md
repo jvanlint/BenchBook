@@ -253,7 +253,7 @@ Paints → Export CSV… saves the whole catalogue (except mixes) in this format
 
 ## Translation
 
-BenchBook is in English and French. The French follows Apple's conventions: « » quotes, a non-breaking space before ? ! : ; and %, and the same names for things throughout (maquette for kit, photo de montage for build photo, accessoires for aftermarket parts, fiche d'inscription for entry sheet). To try it, choose French as the app's language in the scheme's Run options, or launch with `-AppleLanguages '(fr)'`. The app, both extensions and each module of the shared package have a String Catalog (`Localizable.xcstrings`) listing every string the user sees, which Xcode keeps up to date as you build. If it doesn't, or after editing outside Xcode, build the BenchBook scheme and run:
+BenchBook is in English, French, German, Italian, Japanese, Simplified Chinese and Spanish. The French follows Apple's conventions: « » quotes, a non-breaking space before ? ! : ; and %, and the same names for things throughout (maquette for kit, photo de montage for build photo, accessoires for aftermarket parts, fiche d'inscription for entry sheet). The other five were translated with the French as a reference and haven't yet been read by a native speaker (#88); each follows Apple's style for its language (du in German, tu in Italian and Spanish, “ ” quotes and full-width punctuation in Japanese and Chinese, „ “ in German). To try a language, choose it as the app's language in the scheme's Run options, or launch with, for example, `-AppleLanguages '(de)'`. The app, both extensions and each module of the shared package have a String Catalog (`Localizable.xcstrings`) listing every string the user sees, which Xcode keeps up to date as you build. If it doesn't, or after editing outside Xcode, build the BenchBook scheme and run:
 
 ```sh
 .github/scripts/sync-string-catalogs.sh
@@ -261,7 +261,7 @@ BenchBook is in English and French. The French follows Apple's conventions: « �
 
 CI fails if a catalog is out of date.
 
-The Safari extension's web code can't use String Catalogs. Its text is in `WebExtension/_locales/<language>/messages.json`, read with `text("name")` in the scripts (`browser.i18n.getMessage`) and `__MSG_name__` in the manifest; each message has a description for translators. The project copies `_locales` as a folder (Apply Once to Folder), so the languages' files don't collide. `node --test 'WebExtensionTests/*.test.js'` checks that every message the code uses is in each language, that each language has the same ones with the same placeholders, and the French punctuation. Browsers have no plural rules, so write those messages to read correctly for any count.
+The Safari extension's web code can't use String Catalogs. Its text is in `WebExtension/_locales/<language>/messages.json`, read with `text("name")` in the scripts (`browser.i18n.getMessage`) and `__MSG_name__` in the manifest; each message has a description for translators. The project copies `_locales` as a folder (Apply Once to Folder), so the languages' files don't collide. Simplified Chinese is `zh_CN` there, as web extensions name their folders. `node --test 'WebExtensionTests/*.test.js'` checks that every message the code uses is in each language, that each language has the same ones with the same placeholders, and each language's quotation marks and punctuation. Browsers have no plural rules, so write those messages to read correctly for any count.
 
 When writing text:
 

@@ -241,7 +241,7 @@ struct ImageComparisonWindow: View {
             }
             .disabled(pane.image == nil)
 
-            Text("\(controller.zoomPercent)%")
+            Text(controller.zoomPercent, format: .percent)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 44)

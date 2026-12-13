@@ -262,7 +262,7 @@ struct ImageViewer: View {
             }
             .disabled(image == nil)
 
-            Text("\(controller.zoomPercent)%")
+            Text(controller.zoomPercent, format: .percent)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 44)

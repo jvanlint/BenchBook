@@ -1,0 +1,238 @@
+{
+  "extensionDescription": {
+    "message": "Guarda páginas, imágenes, PDF y texto resaltado en un proyecto de BenchBook.",
+    "description": "The extension's description in Safari › Settings › Extensions."
+  },
+  "saveToBenchBook": {
+    "message": "Guardar en BenchBook",
+    "description": "The toolbar button's name, and the heading of its panel."
+  },
+  "menuSavePage": {
+    "message": "Guardar página en BenchBook",
+    "description": "Right-click menu item on a page."
+  },
+  "menuSaveImage": {
+    "message": "Guardar imagen en BenchBook",
+    "description": "Right-click menu item on an image."
+  },
+  "menuSaveSelection": {
+    "message": "Guardar selección en BenchBook",
+    "description": "Right-click menu item on selected text."
+  },
+  "loading": {
+    "message": "Cargando…",
+    "description": "Shown in the toolbar panel while it opens."
+  },
+  "openAWebPage": {
+    "message": "Abre una página web para guardarla en BenchBook.",
+    "description": "Toolbar panel, when the tab isn't a web page."
+  },
+  "noProjects": {
+    "message": "Todavía no hay proyectos. Abre BenchBook, crea un proyecto y vuelve a intentarlo.",
+    "description": "Toolbar panel, when the library has no projects."
+  },
+  "safariCouldNotReach": {
+    "message": "Safari no ha podido conectarse con BenchBook. Comprueba que BenchBook está en la carpeta Aplicaciones y vuelve a intentarlo.",
+    "description": "When the extension can't talk to the BenchBook app."
+  },
+  "couldNotBeReached": {
+    "message": "No se ha podido conectar con BenchBook. Vuelve a intentarlo.",
+    "description": "When the notice in the page can't reach the extension."
+  },
+  "noAnswer": {
+    "message": "BenchBook no ha respondido. Vuelve a intentarlo.",
+    "description": "When the BenchBook app gives no usable reply."
+  },
+  "unknownRequest": {
+    "message": "BenchBook no ha entendido la solicitud.",
+    "description": "An internal error between parts of the extension."
+  },
+  "somethingWentWrong": {
+    "message": "Se ha producido un error. Vuelve a intentarlo.",
+    "description": "An unexpected error."
+  },
+  "closeAndTryAgain": {
+    "message": "Se ha producido un error. Cierra este panel y vuelve a intentarlo.",
+    "description": "An unexpected error in the toolbar panel."
+  },
+  "save": {
+    "message": "Guardar",
+    "description": "Button."
+  },
+  "cancel": {
+    "message": "Cancelar",
+    "description": "Button."
+  },
+  "close": {
+    "message": "Cerrar",
+    "description": "The notice's close button."
+  },
+  "change": {
+    "message": "Cambiar…",
+    "description": "Button on the notice after a save: change its project, tags or note."
+  },
+  "project": {
+    "message": "Proyecto",
+    "description": "Form label."
+  },
+  "tags": {
+    "message": "Etiquetas",
+    "description": "Form label."
+  },
+  "note": {
+    "message": "Nota",
+    "description": "Form label."
+  },
+  "optional": {
+    "message": "Opcional",
+    "description": "Placeholder in the note field."
+  },
+  "tagsPlaceholder": {
+    "message": "Opcional, separadas por comas",
+    "description": "Placeholder in the tags field."
+  },
+  "webPageFrom": {
+    "message": "Página web · $HOST$",
+    "description": "What the toolbar panel will save.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "pdfFrom": {
+    "message": "PDF · $HOST$",
+    "description": "What the toolbar panel will save.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "imageFrom": {
+    "message": "Imagen de $HOST$",
+    "description": "What was saved, in the notice.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "quotedText": {
+    "message": "“$TEXT$”",
+    "description": "Saved text, quoted, in the notice.",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Seat belts are Sutton harness"
+      }
+    }
+  },
+  "saving": {
+    "message": "Guardando…",
+    "description": "Status while saving."
+  },
+  "savingToBenchBook": {
+    "message": "Guardando en BenchBook…",
+    "description": "Status while saving."
+  },
+  "savedTo": {
+    "message": "Guardado en $PROJECT$",
+    "description": "After a save.",
+    "placeholders": {
+      "project": {
+        "content": "$1",
+        "example": "F-16CJ Viper"
+      }
+    }
+  },
+  "savedToBenchBook": {
+    "message": "Guardado en BenchBook",
+    "description": "After a save."
+  },
+  "sentToBenchBook": {
+    "message": "Enviado a BenchBook",
+    "description": "When BenchBook will finish saving later."
+  },
+  "sentDetail": {
+    "message": "BenchBook mostrará el resultado cuando termine de guardarlo.",
+    "description": "Below “Sent to BenchBook”."
+  },
+  "alreadyIn": {
+    "message": "Ya está en $PROJECT$",
+    "description": "When it was saved before.",
+    "placeholders": {
+      "project": {
+        "content": "$1",
+        "example": "F-16CJ Viper"
+      }
+    }
+  },
+  "alreadyInThisProject": {
+    "message": "Ya está en este proyecto",
+    "description": "When it was saved before."
+  },
+  "couldNotSave": {
+    "message": "No se ha podido guardar",
+    "description": "Heading when a save fails."
+  },
+  "couldNotSaveTryAgain": {
+    "message": "No se ha podido guardar. Vuelve a intentarlo.",
+    "description": "When a save fails for no known reason."
+  },
+  "couldNotSaveToBenchBook": {
+    "message": "No se ha podido guardar en BenchBook",
+    "description": "The toolbar button's name after a save fails."
+  },
+  "couldNotSaveBecause": {
+    "message": "No se ha podido guardar en BenchBook: $MESSAGE$",
+    "description": "The toolbar button's name after a save fails, with the reason.",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "The file was empty."
+      }
+    }
+  },
+  "changeWhereSaved": {
+    "message": "Cambiar dónde se guarda",
+    "description": "Heading of the Change… panel after a save."
+  },
+  "saveToAnotherProject": {
+    "message": "Guardar en otro proyecto",
+    "description": "Heading of the Change… panel when it was already saved."
+  },
+  "downloadFailed": {
+    "message": "No se ha podido descargar el archivo. Si sigue ocurriendo, comprueba que BenchBook tiene permiso en este sitio web en Safari › Ajustes › Extensiones.",
+    "description": "When an image or PDF can't be downloaded."
+  },
+  "downloadRefused": {
+    "message": "El sitio web no ha permitido descargar el archivo (error $STATUS$).",
+    "description": "When the website refuses the download; the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "403"
+      }
+    }
+  },
+  "fileTooLarge": {
+    "message": "El archivo es demasiado grande para guardarlo. Los archivos pueden ocupar hasta 200 MB.",
+    "description": "Download over the limit."
+  },
+  "fileEmpty": {
+    "message": "El archivo estaba vacío.",
+    "description": "Download with nothing in it."
+  },
+  "onlyWebPages": {
+    "message": "Solo se pueden guardar páginas web.",
+    "description": "Saving a page that isn't on the web."
+  },
+  "cannotSaveThis": {
+    "message": "BenchBook no puede guardar esto.",
+    "description": "Saving something of an unknown kind."
+  }
+}

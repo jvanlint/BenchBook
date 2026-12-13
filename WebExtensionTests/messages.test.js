@@ -1,5 +1,5 @@
 // The extension's text: every message the code uses is in each language,
-// and the translations keep their placeholders and French typography.
+// and the translations keep their placeholders and each language's typography.
 // Run with: node --test 'WebExtensionTests/*.test.js'
 "use strict";
 
@@ -31,8 +31,9 @@ function namesUsed() {
   return used;
 }
 
-test("English and French are both there, and English is the default", () => {
-  assert.deepEqual(languages.sort(), ["en", "fr"]);
+test("every language is there, and English is the default", () => {
+  // Web extensions name folders with an underscore: zh_CN is Simplified Chinese.
+  assert.deepEqual(languages.sort(), ["de", "en", "es", "fr", "it", "ja", "zh_CN"]);
   const manifest = JSON.parse(fs.readFileSync(path.join(SOURCE, "manifest.json"), "utf8"));
   assert.equal(manifest.default_locale, "en");
 });
@@ -72,6 +73,32 @@ test("French uses its own punctuation", () => {
     assert.doesNotMatch(message, /'/, `${name}: use ’, not '`);
     assert.doesNotMatch(message, /[“”"]/, `${name}: use « », not “ ”`);
     assert.doesNotMatch(message, /[^ ][?!:;%]/, `${name}: a non-breaking space goes before ? ! : ; and %`);
+  }
+});
+
+test("German, Italian and Spanish use their own quotation marks and apostrophe", () => {
+  // German opens with „ and closes with “; Italian and Spanish never use „.
+  const quotes = { de: /[«»"”]/, it: /[„"]/, es: /[„"]/ };
+  for (const [language, wrong] of Object.entries(quotes)) {
+    for (const [name, { message }] of Object.entries(messages(language))) {
+      assert.doesNotMatch(message, /'/, `${language} ${name}: use ’, not '`);
+      assert.doesNotMatch(message, wrong, `${language} ${name}: wrong quotation marks`);
+    }
+  }
+});
+
+test("Japanese and Chinese use full-width punctuation", () => {
+  // Both quote with “” in Apple's style. Apple's Japanese keeps ? ! and : half-width.
+  const rules = {
+    ja: { quotes: /["«»„]/, halfWidth: /[\u3040-\u30ff\u4e00-\u9fff][.,()]/ },
+    zh_CN: { quotes: /["«»„「」]/, halfWidth: /[\u3040-\u30ff\u4e00-\u9fff][.,!?:;()]/ },
+  };
+  for (const [language, { quotes, halfWidth }] of Object.entries(rules)) {
+    for (const [name, { message }] of Object.entries(messages(language))) {
+      assert.doesNotMatch(message, quotes, `${language} ${name}: wrong quotation marks`);
+      // Punctuation straight after the language's own characters.
+      assert.doesNotMatch(message, halfWidth, `${language} ${name}: use full-width punctuation`);
+    }
   }
 });
 

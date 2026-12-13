@@ -3,10 +3,40 @@
   "strings" : {
     "BenchBook's shared folder isn't available. Open BenchBook once, then try again." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der gemeinsame Ordner von BenchBook ist nicht verfügbar. Öffne BenchBook einmal und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta compartida de BenchBook no está disponible. Abre BenchBook una vez y vuelve a intentarlo."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le dossier partagé de BenchBook n’est pas disponible. Ouvrez BenchBook une fois, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella condivisa di BenchBook non è disponibile. Apri BenchBook una volta, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBookの共有フォルダを利用できません。一度BenchBookを開いてから、やり直してみてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook 的共享文件夹不可用。请打开 BenchBook 一次，然后重试。"
           }
         }
       }

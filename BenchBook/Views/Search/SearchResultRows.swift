@@ -176,13 +176,22 @@ extension SearchResultsView {
         case .markup(let id, _, let kind):
             matchRow(match, systemImage: kind.systemImage)
                 .tag(SearchResultID.markup(reference: reference.id, markup: id))
-                .help("Open the PDF at this \(kind.displayName.lowercased())")
+                .help(Self.openHelp(for: kind))
         case .moment(let seconds):
             matchRow(match, systemImage: "play.circle")
                 .tag(SearchResultID.moment(reference: reference.id, seconds: seconds))
                 .help("Open the video at \(VideoLink.format(seconds: seconds))")
         default:
             EmptyView()
+        }
+    }
+
+    /// A whole sentence for each kind, so each language can word it its own way.
+    static func openHelp(for kind: MarkupKind) -> LocalizedStringKey {
+        switch kind {
+        case .note: "Open the PDF at this note"
+        case .highlight: "Open the PDF at this highlight"
+        case .arrow: "Open the PDF at this arrow"
         }
     }
 

@@ -1,0 +1,238 @@
+{
+  "extensionDescription": {
+    "message": "将页面、图像、PDF 和高亮显示的文本存储到 BenchBook 项目中。",
+    "description": "The extension's description in Safari › Settings › Extensions."
+  },
+  "saveToBenchBook": {
+    "message": "存储到 BenchBook",
+    "description": "The toolbar button's name, and the heading of its panel."
+  },
+  "menuSavePage": {
+    "message": "将页面存储到 BenchBook",
+    "description": "Right-click menu item on a page."
+  },
+  "menuSaveImage": {
+    "message": "将图像存储到 BenchBook",
+    "description": "Right-click menu item on an image."
+  },
+  "menuSaveSelection": {
+    "message": "将所选内容存储到 BenchBook",
+    "description": "Right-click menu item on selected text."
+  },
+  "loading": {
+    "message": "正在载入…",
+    "description": "Shown in the toolbar panel while it opens."
+  },
+  "openAWebPage": {
+    "message": "打开网页即可将其存储到 BenchBook。",
+    "description": "Toolbar panel, when the tab isn't a web page."
+  },
+  "noProjects": {
+    "message": "还没有项目。请打开 BenchBook 并创建项目，然后重试。",
+    "description": "Toolbar panel, when the library has no projects."
+  },
+  "safariCouldNotReach": {
+    "message": "Safari 无法连接 BenchBook。请确认 BenchBook 位于“应用程序”文件夹中，然后重试。",
+    "description": "When the extension can't talk to the BenchBook app."
+  },
+  "couldNotBeReached": {
+    "message": "无法连接 BenchBook。请重试。",
+    "description": "When the notice in the page can't reach the extension."
+  },
+  "noAnswer": {
+    "message": "BenchBook 没有响应。请重试。",
+    "description": "When the BenchBook app gives no usable reply."
+  },
+  "unknownRequest": {
+    "message": "BenchBook 无法识别此请求。",
+    "description": "An internal error between parts of the extension."
+  },
+  "somethingWentWrong": {
+    "message": "出现问题。请重试。",
+    "description": "An unexpected error."
+  },
+  "closeAndTryAgain": {
+    "message": "出现问题。请关闭此面板并重试。",
+    "description": "An unexpected error in the toolbar panel."
+  },
+  "save": {
+    "message": "存储",
+    "description": "Button."
+  },
+  "cancel": {
+    "message": "取消",
+    "description": "Button."
+  },
+  "close": {
+    "message": "关闭",
+    "description": "The notice's close button."
+  },
+  "change": {
+    "message": "更改…",
+    "description": "Button on the notice after a save: change its project, tags or note."
+  },
+  "project": {
+    "message": "项目",
+    "description": "Form label."
+  },
+  "tags": {
+    "message": "标签",
+    "description": "Form label."
+  },
+  "note": {
+    "message": "备注",
+    "description": "Form label."
+  },
+  "optional": {
+    "message": "可选",
+    "description": "Placeholder in the note field."
+  },
+  "tagsPlaceholder": {
+    "message": "可选，以逗号分隔",
+    "description": "Placeholder in the tags field."
+  },
+  "webPageFrom": {
+    "message": "网页 · $HOST$",
+    "description": "What the toolbar panel will save.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "pdfFrom": {
+    "message": "PDF · $HOST$",
+    "description": "What the toolbar panel will save.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "imageFrom": {
+    "message": "来自 $HOST$ 的图像",
+    "description": "What was saved, in the notice.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "quotedText": {
+    "message": "“$TEXT$”",
+    "description": "Saved text, quoted, in the notice.",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Seat belts are Sutton harness"
+      }
+    }
+  },
+  "saving": {
+    "message": "正在存储…",
+    "description": "Status while saving."
+  },
+  "savingToBenchBook": {
+    "message": "正在存储到 BenchBook…",
+    "description": "Status while saving."
+  },
+  "savedTo": {
+    "message": "已存储到“$PROJECT$”",
+    "description": "After a save.",
+    "placeholders": {
+      "project": {
+        "content": "$1",
+        "example": "F-16CJ Viper"
+      }
+    }
+  },
+  "savedToBenchBook": {
+    "message": "已存储到 BenchBook",
+    "description": "After a save."
+  },
+  "sentToBenchBook": {
+    "message": "已发送到 BenchBook",
+    "description": "When BenchBook will finish saving later."
+  },
+  "sentDetail": {
+    "message": "BenchBook 存储完成后会显示结果。",
+    "description": "Below “Sent to BenchBook”."
+  },
+  "alreadyIn": {
+    "message": "已在“$PROJECT$”中",
+    "description": "When it was saved before.",
+    "placeholders": {
+      "project": {
+        "content": "$1",
+        "example": "F-16CJ Viper"
+      }
+    }
+  },
+  "alreadyInThisProject": {
+    "message": "已在此项目中",
+    "description": "When it was saved before."
+  },
+  "couldNotSave": {
+    "message": "无法存储",
+    "description": "Heading when a save fails."
+  },
+  "couldNotSaveTryAgain": {
+    "message": "无法存储。请重试。",
+    "description": "When a save fails for no known reason."
+  },
+  "couldNotSaveToBenchBook": {
+    "message": "无法存储到 BenchBook",
+    "description": "The toolbar button's name after a save fails."
+  },
+  "couldNotSaveBecause": {
+    "message": "无法存储到 BenchBook：$MESSAGE$",
+    "description": "The toolbar button's name after a save fails, with the reason.",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "The file was empty."
+      }
+    }
+  },
+  "changeWhereSaved": {
+    "message": "更改存储位置",
+    "description": "Heading of the Change… panel after a save."
+  },
+  "saveToAnotherProject": {
+    "message": "存储到其他项目",
+    "description": "Heading of the Change… panel when it was already saved."
+  },
+  "downloadFailed": {
+    "message": "无法下载此文件。如果问题持续出现，请在 Safari 浏览器的“设置”>“扩展”中确认此网站允许使用 BenchBook。",
+    "description": "When an image or PDF can't be downloaded."
+  },
+  "downloadRefused": {
+    "message": "该网站不允许下载此文件（错误 $STATUS$）。",
+    "description": "When the website refuses the download; the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "403"
+      }
+    }
+  },
+  "fileTooLarge": {
+    "message": "文件太大，无法存储。文件最大为 200 MB。",
+    "description": "Download over the limit."
+  },
+  "fileEmpty": {
+    "message": "文件为空。",
+    "description": "Download with nothing in it."
+  },
+  "onlyWebPages": {
+    "message": "只能存储网页。",
+    "description": "Saving a page that isn't on the web."
+  },
+  "cannotSaveThis": {
+    "message": "BenchBook 无法存储此内容。",
+    "description": "Saving something of an unknown kind."
+  }
+}

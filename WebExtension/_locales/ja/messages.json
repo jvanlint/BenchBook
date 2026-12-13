@@ -1,0 +1,238 @@
+{
+  "extensionDescription": {
+    "message": "ページ、画像、PDF、選択したテキストをBenchBookのプロジェクトに保存します。",
+    "description": "The extension's description in Safari › Settings › Extensions."
+  },
+  "saveToBenchBook": {
+    "message": "BenchBookに保存",
+    "description": "The toolbar button's name, and the heading of its panel."
+  },
+  "menuSavePage": {
+    "message": "ページをBenchBookに保存",
+    "description": "Right-click menu item on a page."
+  },
+  "menuSaveImage": {
+    "message": "画像をBenchBookに保存",
+    "description": "Right-click menu item on an image."
+  },
+  "menuSaveSelection": {
+    "message": "選択範囲をBenchBookに保存",
+    "description": "Right-click menu item on selected text."
+  },
+  "loading": {
+    "message": "読み込み中…",
+    "description": "Shown in the toolbar panel while it opens."
+  },
+  "openAWebPage": {
+    "message": "BenchBookに保存するWebページを開いてください。",
+    "description": "Toolbar panel, when the tab isn't a web page."
+  },
+  "noProjects": {
+    "message": "プロジェクトがまだありません。BenchBookを開いてプロジェクトを作成してから、やり直してみてください。",
+    "description": "Toolbar panel, when the library has no projects."
+  },
+  "safariCouldNotReach": {
+    "message": "SafariからBenchBookに接続できませんでした。BenchBookが“アプリケーション”フォルダにあることを確認してから、やり直してみてください。",
+    "description": "When the extension can't talk to the BenchBook app."
+  },
+  "couldNotBeReached": {
+    "message": "BenchBookに接続できませんでした。やり直してみてください。",
+    "description": "When the notice in the page can't reach the extension."
+  },
+  "noAnswer": {
+    "message": "BenchBookから応答がありませんでした。やり直してみてください。",
+    "description": "When the BenchBook app gives no usable reply."
+  },
+  "unknownRequest": {
+    "message": "BenchBookがリクエストを認識できませんでした。",
+    "description": "An internal error between parts of the extension."
+  },
+  "somethingWentWrong": {
+    "message": "問題が起きました。やり直してみてください。",
+    "description": "An unexpected error."
+  },
+  "closeAndTryAgain": {
+    "message": "問題が起きました。このパネルを閉じて、やり直してみてください。",
+    "description": "An unexpected error in the toolbar panel."
+  },
+  "save": {
+    "message": "保存",
+    "description": "Button."
+  },
+  "cancel": {
+    "message": "キャンセル",
+    "description": "Button."
+  },
+  "close": {
+    "message": "閉じる",
+    "description": "The notice's close button."
+  },
+  "change": {
+    "message": "変更…",
+    "description": "Button on the notice after a save: change its project, tags or note."
+  },
+  "project": {
+    "message": "プロジェクト",
+    "description": "Form label."
+  },
+  "tags": {
+    "message": "タグ",
+    "description": "Form label."
+  },
+  "note": {
+    "message": "メモ",
+    "description": "Form label."
+  },
+  "optional": {
+    "message": "オプション",
+    "description": "Placeholder in the note field."
+  },
+  "tagsPlaceholder": {
+    "message": "オプション、コンマ区切り",
+    "description": "Placeholder in the tags field."
+  },
+  "webPageFrom": {
+    "message": "Webページ · $HOST$",
+    "description": "What the toolbar panel will save.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "pdfFrom": {
+    "message": "PDF · $HOST$",
+    "description": "What the toolbar panel will save.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "imageFrom": {
+    "message": "$HOST$の画像",
+    "description": "What was saved, in the notice.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "quotedText": {
+    "message": "“$TEXT$”",
+    "description": "Saved text, quoted, in the notice.",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Seat belts are Sutton harness"
+      }
+    }
+  },
+  "saving": {
+    "message": "保存中…",
+    "description": "Status while saving."
+  },
+  "savingToBenchBook": {
+    "message": "BenchBookに保存中…",
+    "description": "Status while saving."
+  },
+  "savedTo": {
+    "message": "$PROJECT$に保存しました",
+    "description": "After a save.",
+    "placeholders": {
+      "project": {
+        "content": "$1",
+        "example": "F-16CJ Viper"
+      }
+    }
+  },
+  "savedToBenchBook": {
+    "message": "BenchBookに保存しました",
+    "description": "After a save."
+  },
+  "sentToBenchBook": {
+    "message": "BenchBookに送信しました",
+    "description": "When BenchBook will finish saving later."
+  },
+  "sentDetail": {
+    "message": "保存が完了すると、BenchBookに結果が表示されます。",
+    "description": "Below “Sent to BenchBook”."
+  },
+  "alreadyIn": {
+    "message": "すでに$PROJECT$にあります",
+    "description": "When it was saved before.",
+    "placeholders": {
+      "project": {
+        "content": "$1",
+        "example": "F-16CJ Viper"
+      }
+    }
+  },
+  "alreadyInThisProject": {
+    "message": "すでにこのプロジェクトにあります",
+    "description": "When it was saved before."
+  },
+  "couldNotSave": {
+    "message": "保存できませんでした",
+    "description": "Heading when a save fails."
+  },
+  "couldNotSaveTryAgain": {
+    "message": "保存できませんでした。やり直してみてください。",
+    "description": "When a save fails for no known reason."
+  },
+  "couldNotSaveToBenchBook": {
+    "message": "BenchBookに保存できませんでした",
+    "description": "The toolbar button's name after a save fails."
+  },
+  "couldNotSaveBecause": {
+    "message": "BenchBookに保存できませんでした: $MESSAGE$",
+    "description": "The toolbar button's name after a save fails, with the reason.",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "The file was empty."
+      }
+    }
+  },
+  "changeWhereSaved": {
+    "message": "保存先を変更",
+    "description": "Heading of the Change… panel after a save."
+  },
+  "saveToAnotherProject": {
+    "message": "別のプロジェクトに保存",
+    "description": "Heading of the Change… panel when it was already saved."
+  },
+  "downloadFailed": {
+    "message": "ファイルをダウンロードできませんでした。この問題が続く場合は、Safari＞“設定”＞“機能拡張”で、このWebサイトでのBenchBookの使用が許可されていることを確認してください。",
+    "description": "When an image or PDF can't be downloaded."
+  },
+  "downloadRefused": {
+    "message": "Webサイトでファイルのダウンロードが許可されませんでした（エラー$STATUS$）。",
+    "description": "When the website refuses the download; the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "403"
+      }
+    }
+  },
+  "fileTooLarge": {
+    "message": "ファイルが大きすぎるため保存できません。保存できるファイルは200 MBまでです。",
+    "description": "Download over the limit."
+  },
+  "fileEmpty": {
+    "message": "ファイルが空でした。",
+    "description": "Download with nothing in it."
+  },
+  "onlyWebPages": {
+    "message": "保存できるのはWebページだけです。",
+    "description": "Saving a page that isn't on the web."
+  },
+  "cannotSaveThis": {
+    "message": "BenchBookではこれを保存できません。",
+    "description": "Saving something of an unknown kind."
+  }
+}

@@ -190,7 +190,7 @@ struct PDFViewer: View {
             }
             .disabled(!isLoaded)
 
-            Menu("\(controller.zoomPercent)%") {
+            Menu(controller.zoomPercent.formatted(.percent)) {
                 Button("Zoom to Fit") { controller.zoomToFit() }
                 Button("Actual Size") { controller.actualSize() }
             }
