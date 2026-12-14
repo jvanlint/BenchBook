@@ -41592,42 +41592,42 @@
         }
       }
     },
-    "Zoom %lld percent" : {
+    "Zoom %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoom %lld Prozent"
+            "value" : "Zoom %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoom al %lld por ciento"
+            "value" : "Zoom al %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoom %lld pour cent"
+            "value" : "Zoom %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoom al %lld per cento"
+            "value" : "Zoom al %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ズーム%lldパーセント"
+            "value" : "ズーム%@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缩放百分之 %lld"
+            "value" : "缩放 %@"
           }
         }
       }
@@ -42312,42 +42312,42 @@
         }
       }
     },
-    "e.g. lightened 20%" : {
+    "e.g. lightened %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "z. B. um 20 % aufgehellt"
+            "value" : "z. B. um %@ aufgehellt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "p. ej., aclarada un 20 %"
+            "value" : "p. ej., aclarada un %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "par ex. éclaircie de 20%"
+            "value" : "par ex. éclaircie de %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ad es. schiarito del 20%"
+            "value" : "ad es. schiarito del %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例: 20%明るく"
+            "value" : "例: %@明るく"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例如调浅 20%"
+            "value" : "例如调浅 %@"
           }
         }
       }

@@ -245,7 +245,7 @@ struct ImageComparisonWindow: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 44)
-                .accessibilityLabel("Zoom \(controller.zoomPercent) percent")
+                .accessibilityLabel("Zoom \(controller.zoomPercent, format: .percent)")
 
             Button("Zoom to Fit", systemImage: "arrow.down.right.and.arrow.up.left") { controller.zoomToFit() }
                 .keyboardShortcut("9")

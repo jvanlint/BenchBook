@@ -198,7 +198,7 @@ struct PDFViewer: View {
             .fixedSize()
             .disabled(!isLoaded)
             .help("Zoom to Fit (⌘9) or Actual Size (⌘0)")
-            .accessibilityLabel("Zoom \(controller.zoomPercent) percent")
+            .accessibilityLabel("Zoom \(controller.zoomPercent, format: .percent)")
 
             if controller.matchCount > 0 || !controller.findQuery.isEmpty {
                 ControlGroup {

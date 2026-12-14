@@ -151,7 +151,7 @@ struct ProjectPaintView: View {
                 TextField(
                     "Notes",
                     text: Binding(get: { row.notes ?? "" }, set: { service.setNotes($0, on: row) }),
-                    prompt: Text("e.g. lightened 20%")
+                    prompt: Text("e.g. lightened \(0.2, format: .percent)")
                 )
                 .textFieldStyle(.plain)
                 .onSubmit { commit() }
