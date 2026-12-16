@@ -65,6 +65,32 @@ public struct EntrySheetService {
         try save()
     }
 
+    // MARK: Typing
+
+    /// Changes one of the sheet's optional text fields, such as the category
+    /// or the finish notes, storing an emptied field as nil. Doesn't save;
+    /// call `save()` once typing pauses.
+    public func setText(_ text: String, for field: ReferenceWritableKeyPath<EntrySheet, String?>, on sheet: EntrySheet) {
+        let value = text.isEmpty ? nil : text
+        guard sheet[keyPath: field] != value else { return }
+        sheet[keyPath: field] = value
+    }
+
+    /// Changes the work done list. An emptied list stays empty; nil goes back
+    /// to what the project suggests. Doesn't save; call `save()` once typing pauses.
+    public func setWorkDone(_ text: String?, on sheet: EntrySheet) {
+        guard sheet.workDone != text else { return }
+        sheet.workDone = text
+    }
+
+    /// Changes a picture's caption, storing an emptied caption as nil.
+    /// Doesn't save; call `save()` once typing pauses.
+    public func setCaption(_ text: String, on item: EntrySheetItem) {
+        let value = text.isEmpty ? nil : text
+        guard item.caption != value else { return }
+        item.caption = value
+    }
+
     /// Saves edits to the sheet's fields and captions.
     public func save() throws {
         guard context.hasChanges else { return }

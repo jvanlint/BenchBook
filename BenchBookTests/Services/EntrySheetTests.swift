@@ -147,6 +147,38 @@ struct EntrySheetTests {
         #expect(try context.fetch(FetchDescriptor<EntrySheet>()).isEmpty)
     }
 
+    @Test(.issue(91)) func typingStoresEmptiedFieldsAsNilAndSavesWithTheDate() async throws {
+        let project = Fixtures.makeProject("Mosquito", in: context)
+        let sheet = try service.sheet(for: project)
+        try service.add([try await addPhoto(to: project, notes: "Seat belts from Eduard")], to: sheet)
+        let item = try #require(sheet.photoItems.first)
+        let created = sheet.updatedAt
+
+        service.setText("A12", for: \.category, on: sheet)
+        service.setText("", for: \.entrantName, on: sheet)
+        service.setCaption("", on: item)
+        #expect(sheet.category == "A12")
+        #expect(sheet.entrantName == nil)
+        #expect(item.caption == nil)
+
+        service.setWorkDone("", on: sheet)
+        #expect(sheet.workDone == "")
+        service.setWorkDone(nil, on: sheet)
+        #expect(sheet.workDone == nil)
+
+        // Typing doesn't save; the sheet saves once typing pauses.
+        #expect(context.hasChanges)
+        try service.save()
+        #expect(!context.hasChanges)
+        #expect(sheet.updatedAt > created)
+        #expect(item.updatedAt >= sheet.updatedAt)
+
+        // Typing what's already there changes nothing.
+        service.setText("A12", for: \.category, on: sheet)
+        service.setCaption("", on: item)
+        #expect(!context.hasChanges)
+    }
+
     @Test func editingTheSheetUpdatesTheProject() throws {
         let project = Fixtures.makeProject("Mosquito", in: context)
         let sheet = try service.sheet(for: project)

@@ -126,7 +126,7 @@ private struct EntrySheetEditor: View {
                               axis: .vertical)
                         .lineLimit(3...16)
                     if sheet.workDone != nil {
-                        Button("Fill In from Project") { sheet.workDone = nil }
+                        Button("Fill In from Project") { service.setWorkDone(nil, on: sheet) }
                             .help("Replace the list with the project's aftermarket parts marked Using or Used")
                     }
                 }
@@ -246,19 +246,19 @@ private struct EntrySheetEditor: View {
             + sheet.items.map { $0.caption ?? "" }
     }
 
-    /// An optional text field, stored as nil when it's empty.
+    /// An optional text field. The service stores it as nil when it's empty.
     private func text(_ keyPath: ReferenceWritableKeyPath<EntrySheet, String?>) -> Binding<String> {
         Binding(get: { sheet[keyPath: keyPath] ?? "" },
-                set: { sheet[keyPath: keyPath] = $0.isEmpty ? nil : $0 })
+                set: { service.setText($0, for: keyPath, on: sheet) })
     }
 
     /// Shows the suggested list until it's edited; an emptied list stays empty.
     private var workDone: Binding<String> {
-        Binding(get: { sheet.workDoneText }, set: { sheet.workDone = $0 })
+        Binding(get: { sheet.workDoneText }, set: { service.setWorkDone($0, on: sheet) })
     }
 
     private func caption(_ item: EntrySheetItem) -> Binding<String> {
-        Binding(get: { item.caption ?? "" }, set: { item.caption = $0.isEmpty ? nil : $0 })
+        Binding(get: { item.caption ?? "" }, set: { service.setCaption($0, on: item) })
     }
 
     private func perform(_ action: () throws -> Void) {
