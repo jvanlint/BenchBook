@@ -49,8 +49,10 @@ public struct ImageNoteService {
     /// Updates the text without saving; call `commit()` when editing ends.
     public func setText(_ text: String, on note: Markup) {
         guard note.text != text else { return }
-        note.text = text
-        note.updatedAt = .now
+        context.type(on: note, \Markup.text) {
+            note.text = text
+            note.updatedAt = .now
+        }
     }
 
     public func delete(_ note: Markup) throws {

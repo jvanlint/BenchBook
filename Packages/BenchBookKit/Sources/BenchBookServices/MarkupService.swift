@@ -79,15 +79,23 @@ public struct MarkupService {
     /// A note grows or shrinks to fit, keeping its top edge in place.
     public func setText(_ text: String, on markup: Markup) {
         guard markup.text != text else { return }
-        markup.text = text
         if markup.kind == .note {
+            // Its frame as typing began, so making the edit again gives the same frame.
             let top = markup.y + markup.height
             let size = MarkupGeometry.noteSize(for: text)
-            markup.width = size.width
-            markup.height = size.height
-            markup.y = top - size.height
+            context.type(on: markup, \Markup.text) {
+                markup.text = text
+                markup.width = size.width
+                markup.height = size.height
+                markup.y = top - size.height
+                markup.updatedAt = .now
+            }
+        } else {
+            context.type(on: markup, \Markup.text) {
+                markup.text = text
+                markup.updatedAt = .now
+            }
         }
-        markup.updatedAt = .now
     }
 
     public func setColor(_ color: MarkupColor, on markup: Markup) throws {

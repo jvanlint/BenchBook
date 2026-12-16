@@ -261,11 +261,11 @@ private struct EntrySheetEditor: View {
         Binding(get: { item.caption ?? "" }, set: { service.setCaption($0, on: item) })
     }
 
+    /// The service has already rolled back a failed save, keeping typing in progress.
     private func perform(_ action: () throws -> Void) {
         do {
             try action()
         } catch {
-            modelContext.rollback()
             errorMessage = error.localizedDescription
         }
     }

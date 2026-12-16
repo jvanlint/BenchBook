@@ -211,7 +211,7 @@ public final class CaptureCoordinator {
             }
             return .success(changed.map(CaptureOutcome.added) + duplicates)
         } catch {
-            context.rollback()
+            context.rollbackKeepingTyping()
             LoggedOperation("Amend capture", .capture).fail(error)
             return .failure(error)
         }

@@ -148,7 +148,7 @@ public struct ReferenceImporter {
         do {
             try ReferenceService(context: context, library: library).setTags(tags, on: reference)
         } catch {
-            context.rollback()
+            context.rollbackKeepingTyping()
             throw error
         }
         try context.saveOrRollback()

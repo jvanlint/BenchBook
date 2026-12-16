@@ -133,7 +133,7 @@ public struct BuildPhotoService {
         do {
             try setTags(TagNames.parse(tagsText), on: photo)
         } catch {
-            context.rollback()
+            context.rollbackKeepingTyping()
             throw error
         }
         photo.updatedAt = .now

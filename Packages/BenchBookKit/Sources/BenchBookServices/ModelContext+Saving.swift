@@ -4,7 +4,8 @@ import SwiftData
 extension ModelContext {
     /// Saves at the end of a workflow. On failure, unsaved changes are
     /// rolled back before the error is thrown, so the UI never shows edits
-    /// that aren't stored.
+    /// that aren't stored, except typing still in progress elsewhere, which
+    /// is kept (`rollbackKeepingTyping()`).
     ///
     /// `touchingProjects` marks each project with changes, to itself or
     /// anything in it, as updated (`touchEditedProjects`). Pass false for
@@ -16,7 +17,7 @@ extension ModelContext {
             if touchingProjects { touchEditedProjects(now: now) }
             try save()
         } catch {
-            rollback()
+            rollbackKeepingTyping()
             throw error
         }
     }

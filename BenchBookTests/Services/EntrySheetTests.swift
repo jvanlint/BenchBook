@@ -179,6 +179,21 @@ struct EntrySheetTests {
         #expect(!context.hasChanges)
     }
 
+    /// A failed save elsewhere rolls back, but keeps typing still in progress (#90).
+    @Test(.issue(90)) func typingSurvivesARollbackOfOtherChanges() throws {
+        let project = Fixtures.makeProject("Mosquito", in: context)
+        let sheet = try service.sheet(for: project)
+        service.setText("A12", for: \.category, on: sheet)
+        service.setWorkDone("Resin seats", on: sheet)
+        project.name = "Mosquito FB.VI"
+
+        context.rollbackKeepingTyping()
+
+        #expect(sheet.category == "A12")
+        #expect(sheet.workDone == "Resin seats")
+        #expect(project.name == "Mosquito")
+    }
+
     @Test func editingTheSheetUpdatesTheProject() throws {
         let project = Fixtures.makeProject("Mosquito", in: context)
         let sheet = try service.sheet(for: project)

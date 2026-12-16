@@ -212,8 +212,10 @@ public struct PaintService {
     public func setStandardCode(_ text: String, on projectPaint: ProjectPaint) {
         let value = text.isEmpty ? nil : text
         guard projectPaint.standard != value else { return }
-        projectPaint.standard = value
-        projectPaint.updatedAt = .now
+        context.type(on: projectPaint, \ProjectPaint.standard) {
+            projectPaint.standard = value
+            projectPaint.updatedAt = .now
+        }
     }
 
     public func remove(_ projectPaint: ProjectPaint) throws {
@@ -226,16 +228,20 @@ public struct PaintService {
     public func setNotes(_ text: String, on projectPaint: ProjectPaint) {
         let value = text.isEmpty ? nil : text
         guard projectPaint.notes != value else { return }
-        projectPaint.notes = value
-        projectPaint.updatedAt = .now
+        context.type(on: projectPaint, \ProjectPaint.notes) {
+            projectPaint.notes = value
+            projectPaint.updatedAt = .now
+        }
     }
 
     /// Updates "used for" without saving; call `commit()` when editing ends.
     public func setUsedFor(_ text: String, on projectPaint: ProjectPaint) {
         let value = text.isEmpty ? nil : text
         guard projectPaint.usedFor != value else { return }
-        projectPaint.usedFor = value
-        projectPaint.updatedAt = .now
+        context.type(on: projectPaint, \ProjectPaint.usedFor) {
+            projectPaint.usedFor = value
+            projectPaint.updatedAt = .now
+        }
     }
 
     public func commit() throws {

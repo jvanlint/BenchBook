@@ -198,7 +198,7 @@ public nonisolated enum PaintLists {
             }
             try PaintService(context: context).save()
         } catch {
-            context.rollback()
+            context.rollbackKeepingTyping()
             throw error
         }
         return summary

@@ -67,7 +67,7 @@ public struct ProjectImporter {
             do {
                 return try run.perform()
             } catch {
-                context.rollback()
+                context.rollbackKeepingTyping()
                 run.removeCopiedFiles()
                 throw error
             }

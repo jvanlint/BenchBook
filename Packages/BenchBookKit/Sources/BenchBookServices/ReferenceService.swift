@@ -44,7 +44,7 @@ public struct ReferenceService {
         do {
             try setTags(TagNames.parse(tagsText), on: reference)
         } catch {
-            context.rollback()
+            context.rollbackKeepingTyping()
             throw error
         }
         try context.saveOrRollback()
