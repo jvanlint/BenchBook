@@ -62,10 +62,12 @@ struct LargeLibraryPerformanceTests {
         #expect(!first.projectGroups.isEmpty)
         Timing.note("Search in steps, first", firstTime, budget: .seconds(20))
         Timing.note("Search in steps, three words", nextTime, budget: .seconds(1))
-        Timing.note("Search in steps, longest hold on the main actor", longest, budget: .milliseconds(100))
+        // A Mac holds it for about 10 ms. Not stepping at all holds it for
+        // seconds; a shared CI machine can pause for a good part of 100 ms.
+        Timing.note("Search in steps, longest hold on the main actor", longest, budget: .milliseconds(250))
         #expect(firstTime <= .seconds(20))
         #expect(nextTime <= .seconds(1))
-        #expect(longest <= .milliseconds(100), "Search held the main actor for \(longest.seconds)")
+        #expect(longest <= .milliseconds(250), "Search held the main actor for \(longest.seconds)")
     }
 
     /// What the paint catalogue works out each time it's drawn: the

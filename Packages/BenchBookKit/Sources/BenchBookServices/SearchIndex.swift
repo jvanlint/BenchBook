@@ -38,8 +38,12 @@ public final class SearchIndex {
     /// straight after a save sees the change.
     @ObservationIgnored private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
 
-    /// How long a step of a rebuild holds the main actor.
-    static let stepDuration = Duration.milliseconds(8)
+    /// How long a step of a rebuild holds the main actor. Tests make it
+    /// zero, so every record is its own step.
+    @ObservationIgnored var stepDuration = Duration.milliseconds(8)
+    /// Runs each time a rebuild in steps takes the main actor back, so tests
+    /// can save or search at a known point part-way through.
+    @ObservationIgnored var afterStep: (() -> Void)?
     /// How many records a rebuild fetches at once.
     static let batchSize = 50
 
@@ -221,8 +225,9 @@ public final class SearchIndex {
             for batch in type.identifiersForSearch(in: context).chunks(of: Self.batchSize) {
                 for record in type.recordsForSearch(Array(batch), in: context) where !record.isDeleted {
                     built.add(record, kind: kind)
-                    if clock.now - stepStarted > Self.stepDuration {
+                    if clock.now - stepStarted >= stepDuration {
                         await Task.yield()
+                        afterStep?()
                         // Replaced by a search that couldn't wait.
                         if Task.isCancelled { return }
                         stepStarted = clock.now
