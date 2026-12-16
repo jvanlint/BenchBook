@@ -9,8 +9,9 @@ import Testing
 @MainActor
 struct LibraryChangesTests {
     @Test func everySaveIsCounted() throws {
-        let changes = LibraryChanges()
-        let context = ModelContext(try Fixtures.makeInMemoryContainer())
+        let container = try Fixtures.makeInMemoryContainer()
+        let changes = LibraryChanges(container: container)
+        let context = ModelContext(container)
         let before = changes.generation
 
         let project = Fixtures.makeProject("F-16", in: context)
@@ -20,6 +21,15 @@ struct LibraryChangesTests {
         context.delete(project)
         try context.save()
         #expect(changes.generation > afterInsert)
+    }
+
+    /// Only the library the windows show (#92).
+    @Test func anotherLibrarysSavesAreNotCounted() throws {
+        let changes = LibraryChanges(container: try Fixtures.makeInMemoryContainer())
+        let other = ModelContext(try Fixtures.makeInMemoryContainer())
+        let before = changes.generation
+        _ = Fixtures.makeProject("F-16", in: other)
+        #expect(changes.generation == before)
     }
 
     @Test func aDeletedImageIsNoLongerFound() throws {

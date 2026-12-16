@@ -35,9 +35,7 @@ final class TypingInProgress {
 
     private(set) var edits: [Field: (model: any PersistentModel, edit: () -> Void)] = [:]
 
-    /// Set once in `init` and read only in `deinit`, so it's never shared
-    /// between threads.
-    private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
+    private var saveObserver: LibrarySaveObserver?
 
     /// Contexts by identity, held weakly: `ModelContext` isn't Hashable.
     private static let all = NSMapTable<ModelContext, TypingInProgress>(
@@ -55,15 +53,10 @@ final class TypingInProgress {
     private init(context: ModelContext) {
         // Only this context's saves, as they happen: once saved, a rollback
         // can't undo the typing, and making an old edit again could undo a
-        // later change. Typing is on the main context, which saves on the
-        // main actor.
-        saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: context, queue: nil) { [weak self] _ in
-            MainActor.assumeIsolated { self?.edits.removeAll() }
+        // later change.
+        saveObserver = LibrarySaveObserver(context: context) { [weak self] _ in
+            self?.edits.removeAll()
         }
-    }
-
-    deinit {
-        if let saveObserver { NotificationCenter.default.removeObserver(saveObserver) }
     }
 
     func record(_ model: any PersistentModel, _ keyPath: AnyKeyPath, _ edit: @escaping () -> Void) {

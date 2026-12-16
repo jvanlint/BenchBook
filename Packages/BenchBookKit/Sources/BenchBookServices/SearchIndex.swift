@@ -33,10 +33,8 @@ public final class SearchIndex {
     @ObservationIgnored private var rebuildNumber = 0
     /// What saves have changed since the last search.
     @ObservationIgnored private var changed = Changes()
-    /// Set once in `init` and read only in `deinit`, so it's never shared
-    /// between threads. The observer runs as the library saves, so a search
-    /// straight after a save sees the change.
-    @ObservationIgnored private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
+    /// Runs as the library saves, so a search straight after a save sees the change.
+    @ObservationIgnored private var saveObserver: LibrarySaveObserver?
 
     /// How long a step of a rebuild holds the main actor. Tests make it
     /// zero, so every record is its own step.
@@ -83,31 +81,15 @@ public final class SearchIndex {
 
     public init(context: ModelContext) {
         self.context = context
-        saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] note in
-            let userInfo = note.userInfo ?? [:]
-            func ids(_ key: ModelContext.NotificationKey) -> [PersistentIdentifier]? {
-                userInfo[key.rawValue] as? [PersistentIdentifier]
-            }
-            let inserted = ids(.insertedIdentifiers)
-            let updated = ids(.updatedIdentifiers)
-            let deleted = ids(.deletedIdentifiers)
-            let invalidatedAll = userInfo[ModelContext.NotificationKey.invalidatedAllIdentifiers.rawValue] != nil
-            nonisolated(unsafe) let saver = note.object as? ModelContext
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                // Only this library's saves; their records can be looked up here.
-                guard saver == nil || saver?.container === self.context.container else { return }
-                if invalidatedAll || (inserted == nil && updated == nil && deleted == nil) {
-                    self.markStale()
-                } else {
-                    self.recordChanges(touched: (inserted ?? []) + (updated ?? []), deleted: deleted ?? [])
-                }
+        // Only this library's saves; their records can be looked up here.
+        saveObserver = LibrarySaveObserver(container: context.container) { [weak self] save in
+            guard let self else { return }
+            if save.saysWhatChanged {
+                self.recordChanges(touched: save.inserted + save.updated, deleted: save.deleted)
+            } else {
+                self.markStale()
             }
         }
-    }
-
-    deinit {
-        if let saveObserver { NotificationCenter.default.removeObserver(saveObserver) }
     }
 
     /// Prepares everything again at the next search.

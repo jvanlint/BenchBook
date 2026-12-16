@@ -1,5 +1,6 @@
 import BenchBookCore
 import BenchBookModel
+import BenchBookServices
 import Foundation
 import SwiftData
 
@@ -11,21 +12,15 @@ final class ShareExtensionFeed {
     private let context: ModelContext
     private let directory: ProjectDirectory
 
-    /// Set once in `init` and read only in `deinit`, so it's never shared
-    /// between threads.
-    private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
+    private var saveObserver: LibrarySaveObserver?
 
     init(context: ModelContext, directory: ProjectDirectory) {
         self.context = context
         self.directory = directory
         publish()
-        saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.publish() }
+        saveObserver = LibrarySaveObserver(container: context.container) { [weak self] _ in
+            self?.publish()
         }
-    }
-
-    deinit {
-        if let saveObserver { NotificationCenter.default.removeObserver(saveObserver) }
     }
 
     func publish() {

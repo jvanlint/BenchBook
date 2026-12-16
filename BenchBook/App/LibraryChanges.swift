@@ -1,3 +1,4 @@
+import BenchBookServices
 import Foundation
 import SwiftData
 
@@ -9,17 +10,12 @@ import SwiftData
 final class LibraryChanges {
     private(set) var generation = 0
 
-    /// Set once in `init` and read only in `deinit`, so it's never shared
-    /// between threads.
-    @ObservationIgnored private nonisolated(unsafe) var saveObserver: NSObjectProtocol?
+    @ObservationIgnored private var saveObserver: LibrarySaveObserver?
 
-    init() {
-        saveObserver = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.generation += 1 }
+    /// Counts the saves of the library in `container`, not of any other.
+    init(container: ModelContainer) {
+        saveObserver = LibrarySaveObserver(container: container) { [weak self] _ in
+            self?.generation += 1
         }
-    }
-
-    deinit {
-        if let saveObserver { NotificationCenter.default.removeObserver(saveObserver) }
     }
 }
