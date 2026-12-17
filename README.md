@@ -147,7 +147,7 @@ BenchBook › Check for Updates… uses [Sparkle](https://sparkle-project.org) (
 - The app is sandboxed, so Sparkle installs through its Installer XPC service (`SUEnableInstallerLauncherService`). BenchBook already has `network.client`, so the Downloader service isn't used.
 - Unit tests don't start the updater. `UpdateSettingsTests` checks the Info.plist settings.
 
-Releasing: `release.sh --publish` signs the zip and adds it to `website/appcast.xml` without pushing it. `release.sh --go-live vX.Y.Z` publishes the draft release, checks the zip downloads, then pushes the appcast, which is when copies are offered the update.
+Releasing: `release.sh` makes two files, each signed and notarised: `BenchBook-X.Y.Z.dmg` for people downloading BenchBook (the app and an Applications link to drag it onto) and `BenchBook-X.Y.Z.zip` for Sparkle, which installs updates from the zip. `release.sh --publish` attaches both to a draft release, signs the zip and adds it to `website/appcast.xml` without pushing it. `release.sh --go-live vX.Y.Z` publishes the draft release, checks the zip downloads, then pushes the appcast, which is when copies are offered the update.
 
 ## Backup and restore
 
