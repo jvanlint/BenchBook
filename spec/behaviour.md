@@ -1231,3 +1231,28 @@ BenchBook closes, its folder is replaced with the new one, and it opens again.
 The library in `%LOCALAPPDATA%\BenchBook` isn't touched. If the folder can't be
 replaced (for example, it's somewhere the user can't write to), BenchBook says
 so and offers to open the download page instead.
+
+## Feedback
+
+Help › Send Feedback… on the Mac (on Windows, Send Feedback in Settings ›
+About) starts an email in the user's mail app, so anyone can report a problem
+or ask for something without a GitHub account. It's addressed to
+support@deadfrogstudios.com with the subject "BenchBook Feedback", and the
+body is two prompts with space under each, then the versions:
+
+```
+What happened, or what would you like BenchBook to do?
+
+
+If something went wrong, what did you expect to happen?
+
+
+—
+BenchBook 1.3 (45)
+macOS 26.2.0
+```
+
+The last line names the system and its version (on Windows, "Windows" and the
+build number). The subject and prompts are in the app's language. Nothing else
+goes in: no library contents, files or logs. The user sees everything before
+sending, and can add screenshots or remove anything.

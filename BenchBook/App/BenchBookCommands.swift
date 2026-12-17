@@ -9,6 +9,7 @@ struct BenchBookCommands: Commands {
     @FocusedValue(WorkspaceModel.self) private var workspace
     @FocusedValue(GallerySelection.self) private var gallery
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openURL) private var openURL
 
     var body: some Commands {
         let canUseWindow = window?.canUseCommands ?? false
@@ -63,10 +64,13 @@ struct BenchBookCommands: Commands {
                 .disabled(!canUseProject)
         }
 
-        // BenchBook has no help book, so the welcome takes Help's place.
+        // BenchBook has no help book, so the welcome takes Help's place,
+        // with an email to support for anything it doesn't answer.
         CommandGroup(replacing: .help) {
             Button("Welcome to BenchBook") { window?.showWelcome() }
                 .disabled(window == nil)
+            Divider()
+            Button("Send Feedback…") { openURL(FeedbackEmail.url) }
         }
 
         CommandGroup(before: .sidebar) {

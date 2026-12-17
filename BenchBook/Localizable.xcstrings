@@ -10144,6 +10144,47 @@
         }
       }
     },
+    "BenchBook Feedback" : {
+      "comment" : "Subject of the feedback email.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback zu BenchBook"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentarios sobre BenchBook"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commentaires sur BenchBook"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback su BenchBook"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBookへのフィードバック"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook 反馈"
+          }
+        }
+      }
+    },
     "BenchBook couldn't open a new library, so your library has been put back as it was. %@" : {
       "localizations" : {
         "de" : {
@@ -19923,6 +19964,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我拥有此涂料"
+          }
+        }
+      }
+    },
+    "If something went wrong, what did you expect to happen?" : {
+      "comment" : "Prompt in the feedback email.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls etwas schiefgelaufen ist: Was hast du erwartet?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si algo ha fallado, ¿qué esperabas que pasara?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quelque chose n’a pas fonctionné, qu’attendiez-vous ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se qualcosa non ha funzionato, che cosa ti aspettavi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題が起きた場合、本来はどうなるはずでしたか?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果出了问题，你原本期望发生什么？"
           }
         }
       }
@@ -33295,6 +33377,46 @@
         }
       }
     },
+    "Send Feedback…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback senden …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer des commentaires…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia feedback…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバックを送信…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送反馈…"
+          }
+        }
+      }
+    },
     "Separate tags with commas" : {
       "localizations" : {
         "de" : {
@@ -40582,6 +40704,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它指向什么？"
+          }
+        }
+      }
+    },
+    "What happened, or what would you like BenchBook to do?" : {
+      "comment" : "Prompt in the feedback email.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was ist passiert, oder was soll BenchBook können?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ha pasado o qué te gustaría que hiciera BenchBook?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que s’est-il passé, ou que voudriez-vous que BenchBook fasse ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che cosa è successo o che cosa vorresti che facesse BenchBook?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何が起きましたか? または、BenchBookにどんなことをしてほしいですか?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发生了什么，或者你希望 BenchBook 能做什么？"
           }
         }
       }
