@@ -21,7 +21,16 @@ struct ImageInfoPanel: View {
                     }
                     LabeledContent("Taken", value: photo.takenAt.formatted(date: .abbreviated, time: .shortened))
                     if let notes = photo.notes {
-                        LabeledContent("Notes", value: notes)
+                        // Under its label rather than beside it, so a long
+                        // note reads from the leading edge.
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Notes")
+                            Text(notes)
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }

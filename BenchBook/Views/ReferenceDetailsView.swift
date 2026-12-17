@@ -35,8 +35,6 @@ struct ReferenceDetailsView: View {
             Section {
                 TextField("Title", text: $title, prompt: Text(reference.displayTitle))
                 TextField("Tags", text: $tagsText, prompt: Text("Separate tags with commas"))
-                TextField("Note", text: $note, prompt: Text("Optional"), axis: .vertical)
-                    .lineLimit(3...8)
                 if !suggestedTags.isEmpty {
                     LabeledContent("Suggested Tags") {
                         HStack {
@@ -57,6 +55,12 @@ struct ReferenceDetailsView: View {
                 }
             } footer: {
                 suggestionFooter
+            }
+
+            Section("Note") {
+                TextField("Note", text: $note, prompt: Text("Optional"), axis: .vertical)
+                    .labelsHidden()
+                    .lineLimit(3...8)
             }
 
             if let text = reference.text {

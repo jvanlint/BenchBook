@@ -15,6 +15,11 @@ and Ctrl for ⌘. The Mac uses British English ("colour"), and so does Windows.
 
 Counts: use the singular for one ("1 reference", "1 note", "1 part").
 
+Notes fields: a field for notes of several lines sits in its own section,
+headed Notes (or Note), and spans the full width with its text starting at
+the leading edge, never in a label's value column. Shown read-only, as in the
+image viewer's Info, the notes go under their label, not beside it.
+
 ## Main window
 
 ![Main window](screens/main.png)
@@ -147,8 +152,9 @@ project match the type and tags you've chosen." with Clear Filters.
 
 A dialog for any reference except notes, in sections, top to bottom:
 
-- **Reference Details**: Title (its placeholder is the fallback title), Tags
-  ("Separate tags with commas") and Note ("Optional", 3 to 8 lines).
+- **Reference Details**: Title (its placeholder is the fallback title) and Tags
+  ("Separate tags with commas").
+- **Note**: "Optional", 3 to 8 lines.
 - **Text** (snippets): the captured text, selectable.
 - **Video** (video links), with a Refresh button in the header ("Fetch the
   video's details and poster again"), or a spinner while fetching: the poster,
@@ -728,7 +734,7 @@ Its own window. The title is the reference's title, with a subtitle like
     and Delete Note…. Selecting one selects its box. Empty: "No Notes. Choose
     Draw Box, then drag across a feature of the aircraft to mark it and add a
     note."
-  - Info: Image (Format, Dimensions, Megapixels, Colour, Bit Depth, Resolution,
+  - Info: Build Photo (Stage, Taken, Notes) for build photos, Image (Format, Dimensions, Megapixels, Colour, Bit Depth, Resolution,
     Transparency), Camera (Camera, Lens, Taken, from EXIF), Source (Added, File
     Name, Size, Page) and Tags.
 - A very large image may be shown smaller: "Shown at 8,000 × 6,000 because the

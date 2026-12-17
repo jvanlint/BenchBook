@@ -84,7 +84,11 @@ struct ShareView: View {
                 }
                 TextField("Tags", text: $model.tagsText, prompt: Text("e.g. wheel well, cockpit"))
                     .focused($tagsFocused)
+            }
+
+            Section("Note") {
                 TextField("Note", text: $model.note, prompt: Text("Optional"), axis: .vertical)
+                    .labelsHidden()
                     .lineLimit(2...4)
             }
         }

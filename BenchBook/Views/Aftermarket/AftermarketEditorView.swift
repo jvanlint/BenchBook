@@ -98,8 +98,9 @@ struct AftermarketEditorView: View {
                 imageWell
             }
 
-            Section {
+            Section("Notes") {
                 TextField("Notes", text: $draft.notes, prompt: Text("Optional"), axis: .vertical)
+                    .labelsHidden()
                     .lineLimit(3...8)
             }
         }
