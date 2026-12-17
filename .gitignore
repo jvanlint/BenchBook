@@ -22,9 +22,11 @@ fastlane/test_output
 # macOS
 .DS_Store
 
-# Local only: design docs and release scripts
+# Local only: design docs and release scripts, except the disk image's
+# background and layout
 /docs/
-/scripts/
+/scripts/*
+!/scripts/dmg/
 
 # Local only: the website, its own repository
 /website/
