@@ -166,10 +166,22 @@ A dialog for any reference except notes, in sections, top to bottom:
   icon), Site, and the description. Before the first fetch: "The page's
   preview hasn't been fetched yet. BenchBook tries again when it's online." If
   the page offered nothing: "This page doesn't offer a preview."
-- **Moments** (videos that have any): each moment as a link that opens the
-  video at that time. Moments come only from the timestamp in a saved link,
-  including a timestamped link to a video already in the project. There's no
-  way to add or edit them yet.
+- **Moments** (every video), with Add Moment… in the header ("Add a moment
+  at a time in the video"). With none: "Add a moment for each part of the
+  video you'll want again, such as where the cockpit is painted." Each moment,
+  sorted by time, is a row: its time as a link that opens the video there
+  (monospaced digits, "Open the video at 1:23"), then its title and, below in
+  secondary text, its note; and a ⋯ menu ("Edit or delete this moment") with
+  Edit Moment… and Delete Moment…, which right-clicking the row also shows.
+  Delete asks "Delete the moment at 1:23?", "Its title and note are deleted
+  too. This can't be undone.", with Delete. Moment changes save straight away;
+  the sheet's Cancel doesn't undo them.
+- **Moment editor** (a sheet over the details): "New Moment" or "Edit
+  Moment" as the section header; Time (placeholder 1:23) and Title
+  (placeholder Optional); a footer "Minutes and seconds, such as 12:34, or
+  hours too, such as 1:02:03." which an error replaces, in red; a Note section
+  (full width, 3–6 lines). Cancel, and Add (new) or Save, disabled while Time
+  is empty. Rules in behaviour.md › Video links.
 - **Information**, each row only when there's a value: Type, Added (date and
   time), Source (a link showing the site's host), Original File (a link to the
   web address the file came from, showing the last part of the address), File

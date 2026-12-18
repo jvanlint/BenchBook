@@ -3453,24 +3453,6 @@
     "Added %lld Moments" : {
       "comment" : "Alert title after saving timestamped links to videos already in the project",
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Added a Moment"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Added %lld Moments"
-                }
-              }
-            }
-          }
-        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -3484,6 +3466,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld Momente hinzugefügt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added a Moment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld Moments"
                 }
               }
             }
@@ -3584,16 +3584,16 @@
     "Added a moment at %@ to “%@”." : {
       "comment" : "After saving a timestamped link to a video already in the project. The time is like 12:34.",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added a moment at %1$@ to “%2$@”."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moment bei %1$@ zu „%2$@“ hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added a moment at %1$@ to “%2$@”."
           }
         },
         "es" : {
@@ -4668,6 +4668,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配方中每种涂料的份数必须大于零。"
+          }
+        }
+      }
+    },
+    "Enter a time, such as 1:23 or 1:02:03." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib eine Zeit ein, etwa 1:23 oder 1:02:03."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un tiempo, como 1:23 o 1:02:03."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un temps, comme 1:23 ou 1:02:03."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un tempo, come 1:23 o 1:02:03."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1:23 や 1:02:03 のように時刻を入力してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入时间，例如 1:23 或 1:02:03。"
           }
         }
       }
@@ -6806,6 +6846,47 @@
         }
       }
     },
+    "The video is only %@ long." : {
+      "comment" : "A moment's time is after the end of the video. The length is like 12:03.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Video ist nur %@ lang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El vídeo solo dura %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vidéo ne dure que %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il video dura solo %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビデオの長さは %@ です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该视频只有 %@ 长。"
+          }
+        }
+      }
+    },
     "The website answered with error %lld." : {
       "localizations" : {
         "de" : {
@@ -7406,6 +7487,47 @@
         }
       }
     },
+    "This video already has a moment at %@." : {
+      "comment" : "The time is like 12:34.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Video hat bereits einen Moment bei %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este vídeo ya tiene un momento en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette vidéo a déjà un moment à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo video ha già un momento a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビデオには %@ の場面がすでにあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此视频已有 %@ 处的时间点。"
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "de" : {
@@ -7808,16 +7930,16 @@
     "“%@” already has a moment at %@." : {
       "comment" : "After saving a timestamped link to a video already in the project. The time is like 12:34.",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” already has a moment at %2$@."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%1$@“ hat bereits einen Moment bei %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” already has a moment at %2$@."
           }
         },
         "es" : {
@@ -8300,6 +8422,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”不是支持的文件。BenchBook 接受 JPEG、PNG、WebP 和 HEIC 图像、PDF 以及 Markdown 文件。"
+          }
+        }
+      }
+    },
+    "“%@” isn't a time. Enter one such as 1:23 or 1:02:03." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist keine Zeit. Gib eine ein, etwa 1:23 oder 1:02:03."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” no es un tiempo. Introduce uno como 1:23 o 1:02:03."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas un temps. Saisissez-en un comme 1:23 ou 1:02:03."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” non è un tempo. Inseriscine uno come 1:23 o 1:02:03."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”は時刻ではありません。1:23 や 1:02:03 のように入力してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”不是时间。请输入例如 1:23 或 1:02:03 的时间。"
           }
         }
       }

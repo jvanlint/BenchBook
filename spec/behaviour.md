@@ -627,6 +627,23 @@ To play at a moment: YouTube
 `https://vimeo.com/<id>#t=<whole seconds>s`. Times show as `0:45`, `12:03` or
 `1:02:03`.
 
+**Moments** are added from a timestamped link (see Capture › Links) or typed
+in the video's details, where they can also be edited and deleted. Each
+change saves straight away. A typed time takes the timestamp forms above,
+trimmed, and is cut to whole seconds (`90.7` is 1:30). It's refused, with the
+message shown under the field, when:
+
+- it can't be read: "“soon” isn't a time. Enter one such as 1:23 or
+  1:02:03." (empty: "Enter a time, such as 1:23 or 1:02:03.")
+- the video's length is known and the time is after it: "The video is only
+  12:03 long."
+- another moment of the same video is less than a second from it: "This video
+  already has a moment at 1:00."
+
+The title and note are optional, trimmed, and saved as nothing when blank.
+Adding, editing or deleting a moment updates the video's and its project's
+last-updated time. Deleting asks first.
+
 **YouTube details**: oEmbed (`https://www.youtube.com/oembed?url=<watch url>&format=json`)
 for title, channel and channel URL; then the watch page for length
 (`"lengthSeconds":"N"`, else `<meta itemprop="duration">` as ISO 8601),

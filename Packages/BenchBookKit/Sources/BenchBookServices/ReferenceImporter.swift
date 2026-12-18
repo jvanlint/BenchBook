@@ -164,7 +164,7 @@ public struct ReferenceImporter {
     /// Adds a moment at `seconds` to a saved video, unless it has one within
     /// a second of it. The capture's tags go on the video and its note on the moment.
     private func addMoment(at seconds: Double, to video: Reference, tags: [String], note: String?) throws -> CaptureOutcome {
-        if video.videoMoments.contains(where: { abs($0.offsetSeconds - seconds) < 1 }) {
+        if VideoMomentService.moment(near: seconds, on: video) != nil {
             return .moment(video: video, seconds: seconds, isNew: false)
         }
         context.insert(VideoMoment(reference: video, offsetSeconds: seconds, note: note?.trimmedOrNil))

@@ -79,15 +79,8 @@ struct ReferenceDetailsView: View {
                 PageDetailsSection(reference: reference)
             }
 
-            if reference.kind == .videoLink, let source = reference.sourcePageURL, !reference.videoMoments.isEmpty {
-                Section("Moments") {
-                    ForEach(reference.sortedVideoMoments) { moment in
-                        Link(
-                            moment.title ?? VideoLink.format(seconds: moment.offsetSeconds),
-                            destination: VideoLink.playbackURL(for: source, at: moment.offsetSeconds)
-                        )
-                    }
-                }
+            if reference.kind == .videoLink, let source = reference.sourcePageURL {
+                VideoMomentsSection(reference: reference, source: source)
             }
 
             Section("Information") {
