@@ -23,3 +23,5 @@ h1 { margin: 0; font-size: 13px; font-weight: 600; }
 .status { flex: 1; min-width: 0; }
 .status.failed { color: #d70015; }
 @media (prefers-color-scheme: dark) { .status.failed { color: #ff6961; } }
+.moment { display: flex; align-items: center; gap: 6px; }
+.moment input { margin: 0; accent-color: var(--bb-accent); }

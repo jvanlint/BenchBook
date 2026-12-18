@@ -1,5 +1,7 @@
 // The toolbar button's panel: saves the current page, or the PDF it shows,
-// to a chosen project with optional tags and a note.
+// to a chosen project with optional tags and a note. On a YouTube or Vimeo
+// video it can save the moment playing instead, as a link BenchBook turns
+// into a moment on the video.
 "use strict";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
@@ -50,6 +52,13 @@ async function start() {
 
   const kind = await browserAPI.runtime.sendMessage({ type: "kind", url: tab.url }).catch(() => ({ pdf: false }));
   const host = new URL(tab.url).hostname;
+  // Ticked when a video is playing past its start, since that's most likely
+  // what's wanted; the note then goes on the moment.
+  const moment = await browserAPI.runtime.sendMessage({ type: "moment", tabId: tab.id, url: tab.url, title: tab.title })
+    .catch(() => null);
+  const atMoment = moment && moment.item
+    ? el("input", { type: "checkbox", id: "benchbook-moment", checked: true })
+    : null;
   const form = BenchBookForm.build(state);
   const status = el("div", { className: "status", role: "status" });
   const save = el("button", { className: "bb-button bb-primary", type: "submit", text: text("save") });
@@ -59,6 +68,9 @@ async function start() {
       el("div", { className: "title", text: tab.title || host, title: tab.url }),
       el("div", { className: "where", text: text(kind && kind.pdf ? "pdfFrom" : "webPageFrom", host) }),
     ]),
+    atMoment
+      ? el("label", { className: "moment", htmlFor: atMoment.id }, [atMoment, el("span", { text: text("saveMomentAt", moment.time) })])
+      : null,
     form.element,
     el("div", { className: "footer" }, [status, save]),
   ]);
@@ -72,7 +84,7 @@ async function start() {
     const result = await browserAPI.runtime.sendMessage({
       type: "save",
       tabId: tab.id,
-      item: { kind: "page", url: tab.url, title: tab.title },
+      item: atMoment && atMoment.checked ? moment.item : { kind: "page", url: tab.url, title: tab.title },
       options: form.values(),
     }).catch(() => ({ status: "failed", message: text("somethingWentWrong") }));
 

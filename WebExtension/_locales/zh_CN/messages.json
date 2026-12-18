@@ -19,6 +19,36 @@
     "message": "将所选内容存储到 BenchBook",
     "description": "Right-click menu item on selected text."
   },
+  "menuSaveMoment": {
+    "message": "将时间点存储到 BenchBook",
+    "description": "Right-click menu item on a YouTube or Vimeo page: saves where the video is playing as a moment on it."
+  },
+  "saveMomentAt": {
+    "message": "存储 $TIME$ 处的时间点",
+    "description": "Checkbox in the toolbar panel on a video page. The time is where the video is playing.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "12:34"
+      }
+    }
+  },
+  "openAVideo": {
+    "message": "打开视频即可存储其中的时间点。",
+    "description": "Save Moment was chosen on a YouTube or Vimeo page that isn't a video, such as a channel."
+  },
+  "noVideoPosition": {
+    "message": "BenchBook 找不到视频的播放位置。请播放视频，然后重试。",
+    "description": "Save Moment couldn't find a video on the page, or where it's playing."
+  },
+  "waitForTheAd": {
+    "message": "请等广告结束，然后重试。",
+    "description": "Save Moment was chosen while YouTube was playing an advert."
+  },
+  "playToTheMoment": {
+    "message": "请将视频播放到所需的时间点，然后重试。",
+    "description": "Save Moment was chosen before the video had started."
+  },
   "loading": {
     "message": "正在载入…",
     "description": "Shown in the toolbar panel while it opens."

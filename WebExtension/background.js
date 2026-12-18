@@ -3,13 +3,18 @@
 "use strict";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
-const { text } = BenchBookCapture;
+const { text, videoAddress, momentURL, formatTime } = BenchBookCapture;
 const capture = BenchBookCapture.create((message) =>
   browserAPI.runtime.sendNativeMessage("com.jasonvanlint.BenchBook", message)
 );
 
+// Pages Save Moment is offered on. Other YouTube and Vimeo pages, such as a
+// channel, say to open a video first.
+const VIDEO_PAGES = ["*://*.youtube.com/*", "*://youtube.com/*", "*://vimeo.com/*", "*://*.vimeo.com/*"];
+
 const MENUS = [
   { id: "benchbook-save-page", title: text("menuSavePage"), contexts: ["page"] },
+  { id: "benchbook-save-moment", title: text("menuSaveMoment"), contexts: ["page", "video"], documentUrlPatterns: VIDEO_PAGES },
   { id: "benchbook-save-image", title: text("menuSaveImage"), contexts: ["image"] },
   { id: "benchbook-save-selection", title: text("menuSaveSelection"), contexts: ["selection"] },
 ];
@@ -34,11 +39,58 @@ browserAPI.contextMenus.onClicked.addListener(async (info, tab) => {
     case "benchbook-save-page":
       item = { kind: "page", url: info.pageUrl || tab.url, title: tab.title };
       break;
+    case "benchbook-save-moment": {
+      const moment = await momentItem(tab.id, info.pageUrl || tab.url, tab.title);
+      if (moment.error) {
+        await showNotice(tab.id, { status: "failed", message: moment.error, item: { kind: "page", url: tab.url, title: tab.title } });
+        return;
+      }
+      item = moment.item;
+      break;
+    }
     default:
       return;
   }
   await saveAndShow(tab.id, item, {});
 });
+
+// The video at `address` as a link to where it's playing, which BenchBook
+// saves as a moment on the video: { item, seconds, time } or { error }.
+async function momentItem(tabId, address, title) {
+  if (!videoAddress(address)) return { error: text("openAVideo") };
+  const position = await playbackPosition(tabId);
+  if (!position) return { error: text("noVideoPosition") };
+  if (position.ad) return { error: text("waitForTheAd") };
+  const seconds = Math.floor(position.seconds);
+  if (seconds < 1) return { error: text("playToTheMoment") };
+  return { item: { kind: "page", url: momentURL(address, seconds), title }, seconds, time: formatTime(seconds) };
+}
+
+// Where the page's video is: the one playing, else the largest, in the page
+// or a frame in it (Vimeo's player can be one). Null when there's none.
+async function playbackPosition(tabId) {
+  let results;
+  try {
+    results = await browserAPI.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      func: () => {
+        // YouTube plays its adverts in the same player.
+        if (document.querySelector(".html5-video-player.ad-showing")) return [{ ad: true, playing: true, area: Infinity }];
+        return [...document.querySelectorAll("video")]
+          .filter((video) => video.readyState > 0 && Number.isFinite(video.currentTime))
+          .map((video) => {
+            const box = video.getBoundingClientRect();
+            return { seconds: video.currentTime, playing: !video.paused, area: box.width * box.height };
+          });
+      },
+    });
+  } catch {
+    return null;
+  }
+  const videos = results.flatMap((frame) => (Array.isArray(frame && frame.result) ? frame.result : []));
+  videos.sort((a, b) => Number(b.playing) - Number(a.playing) || b.area - a.area);
+  return videos[0] || null;
+}
 
 // The selection with its line breaks; the menu's own copy loses them.
 async function selectedText(tabId) {
@@ -108,6 +160,8 @@ async function handle(message, sender) {
       return capture.state();
     case "kind":
       return { pdf: await capture.looksLikePDF(message.url) };
+    case "moment":
+      return momentItem(tabId, message.url, message.title);
     case "save":
       return saveAndShow(tabId, message.item, message.options || {});
     case "amend": {

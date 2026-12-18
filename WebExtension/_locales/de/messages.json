@@ -19,6 +19,36 @@
     "message": "Auswahl in BenchBook sichern",
     "description": "Right-click menu item on selected text."
   },
+  "menuSaveMoment": {
+    "message": "Moment in BenchBook sichern",
+    "description": "Right-click menu item on a YouTube or Vimeo page: saves where the video is playing as a moment on it."
+  },
+  "saveMomentAt": {
+    "message": "Moment bei $TIME$ sichern",
+    "description": "Checkbox in the toolbar panel on a video page. The time is where the video is playing.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "12:34"
+      }
+    }
+  },
+  "openAVideo": {
+    "message": "Öffne ein Video, um einen Moment daraus zu sichern.",
+    "description": "Save Moment was chosen on a YouTube or Vimeo page that isn't a video, such as a channel."
+  },
+  "noVideoPosition": {
+    "message": "BenchBook konnte nicht feststellen, wo das Video gerade läuft. Spiele es ab und versuche es dann erneut.",
+    "description": "Save Moment couldn't find a video on the page, or where it's playing."
+  },
+  "waitForTheAd": {
+    "message": "Warte, bis die Werbung vorbei ist, und versuche es dann erneut.",
+    "description": "Save Moment was chosen while YouTube was playing an advert."
+  },
+  "playToTheMoment": {
+    "message": "Spiele das Video bis zum gewünschten Moment ab und versuche es dann erneut.",
+    "description": "Save Moment was chosen before the video had started."
+  },
   "loading": {
     "message": "Laden …",
     "description": "Shown in the toolbar panel while it opens."

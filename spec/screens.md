@@ -1046,13 +1046,17 @@ Windows it's the Share target window (see
 `WebExtension/` (shared web code), `BenchBookSafari/` (the native part)
 
 - **Right-click menu**: Save Page to BenchBook, Save Image to BenchBook, Save
-  Selection to BenchBook.
+  Selection to BenchBook, and on YouTube and Vimeo pages Save Moment to
+  BenchBook (behaviour.md › Browser extension › Save Moment).
 - **Notice**, in the page's top-right corner for 5 seconds (12 for a failure,
   and not while the pointer is over it), with a symbol, a headline, a detail
   line, Change… and a close button:
   - "Saving to BenchBook…", with what's being saved;
-  - "Saved to *project*" with what was saved, and Change…;
-  - "Already in *project*", and Change…;
+  - "Saved to *project*" with what was saved, and Change…; for a moment added
+    to a video already in the project, "Added a moment at 12:34 to “title”."
+    in place of what was saved, and no Change…;
+  - "Already in *project*", and Change… (for a moment already there, "“title”
+    already has a moment at 12:34." as the detail);
   - "Sent to BenchBook" and "BenchBook will show what happened when it has
     saved it.";
   - "Couldn't save" and the reason, such as "The website didn't allow the file
@@ -1065,8 +1069,10 @@ Windows it's the Share target window (see
   extension isn't allowed on), the toolbar button's badge shows ✓, = or !, and
   its tooltip says what happened.
 - **Toolbar panel**, "Save to BenchBook": the page's title and "Web page ·
-  *site*" or "PDF · *site*", Project (starting with the last one used), Tags,
-  Note, and Save. Then "Saved to *project*." and it closes, "Already in
+  *site*" or "PDF · *site*", then on a video playing past its first second
+  a checkbox "Save the moment at 12:34", ticked, which saves the moment
+  instead of the page (the note then goes on the moment), Project (starting
+  with the last one used), Tags, Note, and Save. Then "Saved to *project*." and it closes, "Already in
   *project*.", or the reason it couldn't save. On a page that isn't a website:
   "Open a web page to save it to BenchBook." With no projects: "There are no
   projects yet. Open BenchBook, make a project, then try again."

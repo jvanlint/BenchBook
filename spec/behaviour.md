@@ -283,6 +283,20 @@ toolbar button opens a panel to choose the project and add tags and a note.
   any problem itself when it imports. Because Safari shows the outcome,
   BenchBook doesn't also show an alert for duplicates or moments from Safari;
   it still does for failures.
+- **Save Moment**: on YouTube and Vimeo pages (`youtube.com`, `vimeo.com` and
+  their subdomains), Save Moment to BenchBook reads where the page's video is
+  playing: the playing `<video>` in the page or any frame in it, else the
+  largest. It saves, as an ordinary link capture, the video's address at that
+  whole second: `https://www.youtube.com/watch?v=<id>&t=<s>s` or
+  `https://vimeo.com/<id>#t=<s>s`. BenchBook then adds the moment to the video
+  in the project, or saves the video with that moment (see Capture › Links).
+  Nothing is saved, and the notice says why, when the page isn't a video
+  ("Open a video to save a moment from it."), no video position can be read
+  ("BenchBook couldn't find where the video is playing. Play it, then try
+  again."), YouTube is showing an advert ("Wait for the ad to finish, then try
+  again.") or the video is before its first second ("Play the video to the
+  moment you want, then try again."). The toolbar panel offers the same as a
+  checkbox when a moment can be read.
 - **Change…**: after a save, the notice's Change… moves what was saved to
   another project, adds tags to its own, and adds the note after any note it
   has. After "already in this project", Change… saves it to another project.

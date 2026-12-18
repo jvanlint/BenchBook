@@ -19,6 +19,36 @@
     "message": "選択範囲をBenchBookに保存",
     "description": "Right-click menu item on selected text."
   },
+  "menuSaveMoment": {
+    "message": "場面をBenchBookに保存",
+    "description": "Right-click menu item on a YouTube or Vimeo page: saves where the video is playing as a moment on it."
+  },
+  "saveMomentAt": {
+    "message": "$TIME$ の場面を保存",
+    "description": "Checkbox in the toolbar panel on a video page. The time is where the video is playing.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "12:34"
+      }
+    }
+  },
+  "openAVideo": {
+    "message": "場面を保存するには、ビデオを開いてください。",
+    "description": "Save Moment was chosen on a YouTube or Vimeo page that isn't a video, such as a channel."
+  },
+  "noVideoPosition": {
+    "message": "BenchBookはビデオの再生位置を見つけられませんでした。再生してから、もう一度お試しください。",
+    "description": "Save Moment couldn't find a video on the page, or where it's playing."
+  },
+  "waitForTheAd": {
+    "message": "広告が終わるまで待ってから、もう一度お試しください。",
+    "description": "Save Moment was chosen while YouTube was playing an advert."
+  },
+  "playToTheMoment": {
+    "message": "保存したい場面までビデオを再生してから、もう一度お試しください。",
+    "description": "Save Moment was chosen before the video had started."
+  },
   "loading": {
     "message": "読み込み中…",
     "description": "Shown in the toolbar panel while it opens."

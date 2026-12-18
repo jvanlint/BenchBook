@@ -75,6 +75,56 @@
     return name.slice(0, 200);
   }
 
+  // The YouTube or Vimeo video an address shows, as BenchBook recognises
+  // them (spec: behaviour.md › Video links), or null.
+  function videoAddress(address) {
+    let url;
+    try {
+      url = new URL(address);
+    } catch {
+      return null;
+    }
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    const host = url.hostname.toLowerCase();
+    const parts = url.pathname.split("/").filter(Boolean);
+    const plausible = (id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+
+    if (host === "youtu.be" || host === "www.youtu.be") {
+      return plausible(parts[0]) ? { provider: "youtube", id: parts[0] } : null;
+    }
+    if (["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "www.youtube-nocookie.com"].includes(host)) {
+      let id = null;
+      if (parts[0] === "watch") id = url.searchParams.get("v");
+      else if (["shorts", "live", "embed", "v"].includes(parts[0])) id = parts[1];
+      return plausible(id) ? { provider: "youtube", id } : null;
+    }
+    if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(host)) {
+      const id = [...parts].reverse().find((part) => /^\d+$/.test(part));
+      return id ? { provider: "vimeo", id } : null;
+    }
+    return null;
+  }
+
+  // A link that opens the video at `seconds`, which BenchBook saves as a
+  // moment on the video. Null when the address isn't a video.
+  function momentURL(address, seconds) {
+    const video = videoAddress(address);
+    if (!video) return null;
+    const whole = Math.max(0, Math.floor(seconds));
+    return video.provider === "youtube"
+      ? `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}&t=${whole}s`
+      : `https://vimeo.com/${video.id}#t=${whole}s`;
+  }
+
+  // "0:45", "12:03" or "1:02:03", as BenchBook shows times.
+  function formatTime(seconds) {
+    const whole = Math.max(0, Math.floor(seconds));
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor((whole % 3600) / 60);
+    const secs = String(whole % 60).padStart(2, "0");
+    return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${secs}` : `${minutes}:${secs}`;
+  }
+
   function base64(bytes) {
     let binary = "";
     for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -206,7 +256,7 @@
     return { save, amend, state, looksLikePDF };
   }
 
-  const api = { create, text, filenameFor, hasPDFPath, isWebURL, base64, MAX_FILE_BYTES };
+  const api = { create, text, filenameFor, hasPDFPath, isWebURL, base64, videoAddress, momentURL, formatTime, MAX_FILE_BYTES };
   if (typeof module === "object" && module.exports) module.exports = api;
   else globalThis.BenchBookCapture = api;
 })();

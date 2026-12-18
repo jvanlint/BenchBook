@@ -99,3 +99,50 @@ test("explains failures in the browser's language", async () => {
     require("./i18n.js").install("en");
   }
 });
+
+test("recognises YouTube and Vimeo videos as BenchBook does", () => {
+  const youtube = { provider: "youtube", id: "abc_123-X" };
+  for (const address of [
+    "https://www.youtube.com/watch?v=abc_123-X&list=PL1&t=40s",
+    "https://youtube.com/watch?v=abc_123-X",
+    "https://m.youtube.com/watch?v=abc_123-X",
+    "https://music.youtube.com/watch?v=abc_123-X",
+    "https://www.youtube.com/shorts/abc_123-X",
+    "https://www.youtube.com/live/abc_123-X?si=x",
+    "https://www.youtube-nocookie.com/embed/abc_123-X",
+    "https://youtu.be/abc_123-X?t=5",
+  ]) {
+    assert.deepEqual(capture.videoAddress(address), youtube, address);
+  }
+  assert.deepEqual(capture.videoAddress("https://vimeo.com/76979871"), { provider: "vimeo", id: "76979871" });
+  assert.deepEqual(capture.videoAddress("https://player.vimeo.com/video/76979871?h=1"), { provider: "vimeo", id: "76979871" });
+  assert.deepEqual(capture.videoAddress("https://vimeo.com/channels/staffpicks/76979871"), { provider: "vimeo", id: "76979871" });
+
+  for (const address of [
+    "https://www.youtube.com/",
+    "https://www.youtube.com/@channel",
+    "https://www.youtube.com/watch?v=bad%20id",
+    "https://www.youtube.com/playlist?list=PL1",
+    "https://vimeo.com/channels/staffpicks",
+    "https://example.com/watch?v=abc",
+    "ftp://youtu.be/abc",
+    "not a url",
+  ]) {
+    assert.equal(capture.videoAddress(address), null, address);
+  }
+});
+
+test("makes a link to where the video is playing", () => {
+  assert.equal(capture.momentURL("https://www.youtube.com/watch?v=abc123&list=PL1&t=9s", 754.9),
+    "https://www.youtube.com/watch?v=abc123&t=754s");
+  assert.equal(capture.momentURL("https://www.youtube.com/shorts/abc123", 12), "https://www.youtube.com/watch?v=abc123&t=12s");
+  assert.equal(capture.momentURL("https://player.vimeo.com/video/76979871", 65), "https://vimeo.com/76979871#t=65s");
+  assert.equal(capture.momentURL("https://www.youtube.com/", 10), null);
+});
+
+test("shows times as BenchBook does", () => {
+  assert.equal(capture.formatTime(0), "0:00");
+  assert.equal(capture.formatTime(45.9), "0:45");
+  assert.equal(capture.formatTime(723), "12:03");
+  assert.equal(capture.formatTime(3723), "1:02:03");
+});
