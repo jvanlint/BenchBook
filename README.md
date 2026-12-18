@@ -2,13 +2,15 @@
 
 A native macOS app for gathering and using scale-modelling research, organised by build Project.
 
-Current release: **1.3.0**. Download it from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/).
+Current release: **1.7.0**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
+
+Questions, problems or ideas: email [support@deadfrogstudios.com](mailto:support@deadfrogstudios.com) or choose Help › Send Feedback… in BenchBook. No GitHub account needed.
 
 There's also a Windows version, [BenchBook for Windows](https://github.com/jvanlint/BenchBook-Windows), built from the shared spec in [`spec/`](spec/README.md). Report Windows problems in [its own issues](https://github.com/jvanlint/BenchBook-Windows/issues).
 
 ## Current scope
 
-What BenchBook 1.3 does:
+What BenchBook 1.7 does:
 
 - Project sidebar, sorted by name, date created or last updated, a create/edit sheet (name required), and a Kits / References / Paint / Aftermarket / Build Photos workspace.
 - Project status (Researching, In Progress, Paused, Completed), with a sidebar filter for one status or all projects.
@@ -29,7 +31,9 @@ What BenchBook 1.3 does:
 - PDF markup: read a PDF with page thumbnails, zoom and find, and add numbered notes, highlights and arrows in six colours. Export Marked-Up Copy… saves a separate PDF with them drawn in. The original PDF is never changed.
 - Compare images side by side: select two to four images and choose Open Side by Side (or press Return). Each image zooms on its own; the Notes and Info panel follows the image you last clicked. Switch between a row and a grid, double-click an image to fill the window, and drag images in from any project's gallery to add or replace one.
 - Export and import a project as a `.benchbookproject` file, a standard ZIP that BenchBook for Windows reads and writes too.
-- Getting started: a welcome sheet for a new library that offers paint lists and Scalemates import of kits and paints (Help › Welcome to BenchBook shows it again), New Project, Add Kits and Add Paints while the library is empty, and tips that appear once each as features become useful.
+- Getting started: a welcome sheet for a new library that introduces entry sheets and Send Feedback and offers paint lists and Scalemates import of kits and paints (Help › Welcome to BenchBook shows it again), New Project, Add Kits and Add Paints while the library is empty, and tips that appear once each as features become useful.
+- Help › Send Feedback… starts an email to support@deadfrogstudios.com with the BenchBook and macOS versions filled in.
+- In English, French, German, Italian, Japanese, Simplified Chinese and Spanish, following the language chosen in System Settings.
 - Backup and restore of the whole library, Delete Library (with Back Up and Delete) in Settings › Library, and updates through Sparkle.
 - Local SwiftData persistence, with originals copied byte-for-byte into an app-managed file library.
 
@@ -40,7 +44,7 @@ Planned: paints read from instruction sheets (#32), the Chromium extension (#8),
 | | |
 |---|---|
 | Deployment target | **macOS 15.0** |
-| Built with | Xcode 27, Swift 5 language mode, default MainActor isolation |
+| Built with | Xcode 27, Swift 6 language mode, default MainActor isolation |
 | Dependencies | [Sparkle](https://sparkle-project.org) 2 (Swift Package Manager), for updates |
 
 Why macOS 15: everything used now (SwiftData, `VersionedSchema`, `ContentUnavailableView`, `NavigationSplitView`, `@Entry`) also runs on macOS 14. macOS 15 adds SwiftData's `#Index` and `#Unique` macros, which may be useful for reference queries and identity rules, and includes SwiftData fixes released after its first version. Lowering the target to 14.0 later is possible, as long as those macros aren't adopted.
@@ -52,7 +56,7 @@ BenchBook/
   App/        App entry point, menu commands, LibraryEnvironment (shared services)
   Models/     AppKit drawing for model types (markup colours, swatch colours)
   Services/   The Mac-only parts of services: thumbnails, the entry sheet PDF,
-              relaunching to finish a restore
+              the feedback email, relaunching to finish a restore
   Views/      Sidebar, workspace, references gallery, editors,
               ImageViewer/ (viewer and comparison windows, zoomable canvas, notes panel),
               PDFViewer/ (viewer window, markup canvas and panel, export)
@@ -175,11 +179,14 @@ The library you had is moved to a folder beside it, named like `BenchBook Before
 |---|---|
 | ⌘N | New Project |
 | ⌘O | Add files to the selected Project |
+| ⇧⌘N | New Note in the selected Project |
 | ⌘V | Paste images, files, links or text into the selected Project |
 | Return | Open the selected reference (several selected images open side by side) |
 | Space | Quick Look the selected reference |
 | ⌫ | Delete the selected reference (asks first) |
 | ⌘I | Edit selected Project |
+| ⌘F | Search every project |
+| ⌃⌘T | Edit Tags… for the selected references |
 | ⌘1 to ⌘5 | Kits / References / Paint / Aftermarket / Build Photos |
 | ⌥⌘E | Entry sheet for the selected project |
 | ⌃⌘S | Show or hide sidebar |
@@ -232,7 +239,7 @@ Library › Paints is one catalogue shared by every project. Each paint has a br
 - **Owned:** tick the Owned box in the table, or select several paints and right-click › Mark as Owned or Mark as Not Owned.
 - **Shopping List:** Library › Shopping List shows the paints you don't own that a project needs, grouped by brand, with the projects (and what for) under each. Completed projects aren't included. The sidebar shows how many there are. Tick a paint to mark it owned and take it off the list, or right-click › Show in Paints. Export Shopping List… saves it as a plain-text checklist.
 - **Editing:** Add Paint adds one paint; double-click a paint to edit it. Delete (or right-click) removes paints, except those still used in a project.
-- **Project paint lists:** a project's Paint tab (⌘2) lists the catalogue paints the build needs, with what each one is used for. The header counts paints still to buy (ones you don't own). Removing a paint from a project keeps it in the catalogue.
+- **Project paint lists:** a project's Paint tab (⌘3) lists the catalogue paints the build needs, with what each one is used for. The header counts paints still to buy (ones you don't own). Removing a paint from a project keeps it in the catalogue.
 
 ## Importing and exporting paints
 
@@ -332,7 +339,7 @@ In-app drags use private types declared in `BenchBook/Info.plist` (`com.jasonvan
 
 ## Aftermarket
 
-Each project's Aftermarket tab (⌘3) lists the parts for that build: name, manufacturer, product number, type, material, scale or the kit it fits, status, product page, an optional picture and notes. Decals are one of the types, not a separate system, and there's no library-wide stash.
+Each project's Aftermarket tab (⌘4) lists the parts for that build: name, manufacturer, product number, type, material, scale or the kit it fits, status, product page, an optional picture and notes. Decals are one of the types, not a separate system, and there's no library-wide stash.
 
 - Types (what the part is): Decals, Masks, Wheels, Tracks, Guns and barrels, Ordnance, Cockpit and interior, Seats, Engine, Exhaust, Undercarriage, Figures, Detail set, Conversion, Other.
 - Materials (what it's made of): Resin, Photo-etch, 3D printed, Metal, Brass, Plastic, Rubber or vinyl, Other, or none. So resin wheels are Wheels and Resin. Libraries from earlier versions keep their parts: a part that was Resin, Photo-etch, 3D printed or Metal parts becomes Other with that material.
@@ -356,6 +363,8 @@ After a webpage link is saved, BenchBook reads the page's header for the details
 After a YouTube or Vimeo link is saved, BenchBook fetches its poster image, title, channel, length, publish date and description from the sites' public pages (oEmbed, plus the YouTube watch page). No account or API key is needed, and the video itself is never downloaded. Saving never waits for this: links saved while offline get their details the next time BenchBook launches, and right-clicking a video offers Refresh Video Details. A title the user typed is kept; a browser page title such as "… - YouTube" is replaced. Video details and webpage previews are the only network access the app makes on its own (`com.apple.security.network.client`), and Settings can turn them off.
 
 ## Logs and reporting a problem
+
+To report a problem or suggest something, choose Help › Send Feedback… or email [support@deadfrogstudios.com](mailto:support@deadfrogstudios.com). If you use GitHub, [issues](https://github.com/jvanlint/BenchBook/issues) work too.
 
 BenchBook writes what it does to the macOS log: each backup, verify, restore, library deletion, upgrade, project export and import, CSV import, paint list download, capture from the Share menu or Safari, link preview and update check, with when it started, how long it took, and the error code if it failed. Counts, versions and error codes are visible to anyone reading the log. File names, project names, addresses, notes and error messages are marked private, so macOS shows them as `<private>`.
 
