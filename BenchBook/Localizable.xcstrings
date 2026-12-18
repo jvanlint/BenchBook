@@ -8413,6 +8413,46 @@
         }
       }
     },
+    "Add a moment, with its title, for each chapter in the description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für jedes Kapitel in der Beschreibung einen Moment mit seinem Titel hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un momento, con su título, por cada capítulo de la descripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un moment, avec son titre, pour chaque chapitre de la description"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un momento, con il suo titolo, per ogni capitolo della descrizione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明にある各チャプターを、タイトル付きの場面として追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为描述中的每个章节添加带标题的时间点"
+          }
+        }
+      }
+    },
     "Add a paint to the catalogue" : {
       "localizations" : {
         "de" : {
@@ -8529,6 +8569,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加现有标签"
+          }
+        }
+      }
+    },
+    "Add as Moments" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Momente hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir como momentos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter comme moments"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi come momenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場面として追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加为时间点"
           }
         }
       }
@@ -38305,6 +38385,137 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你打算让此涂料对应的色彩标准"
+          }
+        }
+      }
+    },
+    "The description lists %lld chapters that aren't moments yet." : {
+      "comment" : "Above a button that adds them as the video's moments",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The description lists 1 chapter that isn't a moment yet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The description lists %lld chapters that aren't moments yet."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Beschreibung nennt 1 Kapitel, das noch kein Moment ist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Beschreibung nennt %lld Kapitel, die noch keine Momente sind."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La descripción incluye 1 capítulo que aún no es un momento."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La descripción incluye %lld capítulos que aún no son momentos."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La description indique 1 chapitre qui n’est pas encore un moment."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La description indique %lld chapitres qui ne sont pas encore des moments."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La descrizione elenca 1 capitolo che non è ancora un momento."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La descrizione elenca %lld capitoli che non sono ancora momenti."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "説明には、まだ場面になっていないチャプターが 1 個あります。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "説明には、まだ場面になっていないチャプターが %lld 個あります。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "描述中有 1 个章节尚未成为时间点。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "描述中有 %lld 个章节尚未成为时间点。"
+                }
+              }
+            }
           }
         }
       }

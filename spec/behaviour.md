@@ -644,6 +644,21 @@ The title and note are optional, trimmed, and saved as nothing when blank.
 Adding, editing or deleting a moment updates the video's and its project's
 last-updated time. Deleting asks first.
 
+**Chapters**: a YouTube description often lists chapters, one per line. A
+chapter line starts with a time, after optional spaces, one bullet
+(`-`, `–`, `—`, `•`, `*`, `·`, `▶`, `►`, `▸`, `>`) and one `(` or `[`. The time
+is `M:SS`, `MM:SS`, `H:MM:SS` or `HH:MM:SS` (the first part one or two
+digits, each later part two digits under 60), optionally followed by `)`, `]`
+or `:`. Then whitespace or one
+of `-`, `–`, `—`, `:`, `|` must follow, then the title: the rest of the line
+after spaces and one such separator, trimmed, cut to 200 characters, and not
+empty. As on YouTube, a list starts at the first chapter at 0:00, runs while
+each chapter starts after the one before, and counts only with at least three
+chapters. The video's details offer to add, as titled moments with no note,
+the list's chapters except the one at 0:00, any past the video's length, and
+any less than a second from a moment the video has. They're never added
+without asking. Vimeo descriptions aren't fetched, so this is YouTube only.
+
 **YouTube details**: oEmbed (`https://www.youtube.com/oembed?url=<watch url>&format=json`)
 for title, channel and channel URL; then the watch page for length
 (`"lengthSeconds":"N"`, else `<meta itemprop="duration">` as ISO 8601),

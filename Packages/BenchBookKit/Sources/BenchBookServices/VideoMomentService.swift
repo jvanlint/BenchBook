@@ -82,6 +82,32 @@ public struct VideoMomentService {
         try context.saveOrRollback()
     }
 
+    /// The chapters in the video's description that would make new moments:
+    /// not the one at 0:00, where the video starts anyway, none past its
+    /// end, and none less than a second from a moment it has.
+    public static func newChapters(for video: Reference) -> [VideoChapters.Chapter] {
+        guard video.kind == .videoLink, let description = video.videoDescription else { return [] }
+        let length = video.videoDurationSeconds.flatMap { $0 > 0 ? $0 : nil }
+        return VideoChapters.parse(description).filter { chapter in
+            chapter.seconds > 0
+                && length.map { chapter.seconds <= $0 } ?? true
+                && moment(near: chapter.seconds, on: video) == nil
+        }
+    }
+
+    /// Adds a moment, titled, for each of `newChapters(for:)`. Returns how many.
+    @discardableResult
+    public func addChapters(to video: Reference) throws -> Int {
+        let chapters = Self.newChapters(for: video)
+        guard !chapters.isEmpty else { return 0 }
+        for chapter in chapters {
+            context.insert(VideoMoment(reference: video, offsetSeconds: chapter.seconds, title: chapter.title))
+        }
+        video.updatedAt = .now
+        try context.saveOrRollback()
+        return chapters.count
+    }
+
     public func delete(_ moment: VideoMoment) throws {
         moment.reference?.updatedAt = .now
         context.delete(moment)

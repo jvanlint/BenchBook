@@ -19,7 +19,18 @@ struct VideoMomentsSection: View {
 
     var body: some View {
         Section {
-            if reference.videoMoments.isEmpty {
+            let chapters = VideoMomentService.newChapters(for: reference).count
+            if chapters > 0 {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("The description lists \(chapters) chapters that aren't moments yet.",
+                         comment: "Above a button that adds them as the video's moments")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Add as Moments", action: addChapters)
+                        .controlSize(.small)
+                        .help("Add a moment, with its title, for each chapter in the description")
+                }
+            } else if reference.videoMoments.isEmpty {
                 Text("Add a moment for each part of the video you'll want again, such as where the cockpit is painted.")
                     .foregroundStyle(.secondary)
             }
@@ -88,6 +99,14 @@ struct VideoMomentsSection: View {
     private func actions(for moment: VideoMoment) -> some View {
         Button("Edit Moment…") { editing = .edit(moment) }
         Button("Delete Moment…", role: .destructive) { pendingDeletion = moment }
+    }
+
+    private func addChapters() {
+        do {
+            try VideoMomentService(context: modelContext).addChapters(to: reference)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func delete(_ moment: VideoMoment) {

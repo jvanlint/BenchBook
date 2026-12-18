@@ -175,7 +175,12 @@ A dialog for any reference except notes, in sections, top to bottom:
   Edit Moment… and Delete Moment…, which right-clicking the row also shows.
   Delete asks "Delete the moment at 1:23?", "Its title and note are deleted
   too. This can't be undone.", with Delete. Moment changes save straight away;
-  the sheet's Cancel doesn't undo them.
+  the sheet's Cancel doesn't undo them. When the description has chapters
+  that would make new moments (behaviour.md › Video links › Chapters), the
+  section starts with "The description lists 7 chapters that aren't moments
+  yet." (1: "…1 chapter that isn't a moment yet.") and Add as Moments ("Add a
+  moment, with its title, for each chapter in the description"), in place of
+  the empty hint.
 - **Moment editor** (a sheet over the details): "New Moment" or "Edit
   Moment" as the section header; Time (placeholder 1:23) and Title
   (placeholder Optional); a footer "Minutes and seconds, such as 12:34, or
