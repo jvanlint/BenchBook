@@ -829,12 +829,13 @@ Welcome to BenchBook (on Windows, from Settings › About). Four steps, each
 with Back (from the second step) at the bottom left; Return chooses the
 step's main button.
 
-**1. Welcome.** The app icon, "Welcome to BenchBook", then four rows, each
+**1. Welcome.** The app icon, "Welcome to BenchBook", then five rows, each
 with an icon, a title and a sentence:
 
 - **A Project for Each Build**: "Keep a build's references, paint, aftermarket parts and build photos together, from first research to the finished model."
 - **Your Stash and Paint Rack**: "Catalogue the kits you own and the paints you have. Paints a project needs that you don't own go on the Shopping List."
 - **Research from Anywhere**: "Drag in images, PDFs and links, or save pages from Safari and the Share menu. Draw boxes on images to note what matters." (Windows: "…or save pages from your browser.")
+- **Ready for the Show**: "Make a competition entry sheet: a PDF with the model, its kits, the work you did and your build photos, to hand in with it." (a rosette)
 - **Projects That Travel**: "Export a project and open it in BenchBook on another Mac or on Windows." (Windows: "…on another PC or on a Mac.")
 
 Then Continue.
@@ -866,7 +867,11 @@ Kits and Paints screens), and a failure shows "Couldn't Import Kits" or
 **4. You're Ready.** "Your library has" and the counts that aren't zero:
 "1,021 paints, 14 owned" and "37 kits", or "Your library is empty." when there
 are none. "Start a project for your next build, or browse your kits and
-paints in the sidebar." Then Start Using BenchBook.
+paints in the sidebar." At the bottom of the step, "Questions or ideas? We'd
+like to hear them.", a Send Feedback… link that starts the
+[feedback email](behaviour.md#feedback), and "It's in the Help menu too,
+whenever you need it." (Windows: "It's in Settings › About too, whenever you
+need it."). Then Start Using BenchBook.
 
 Steps 2 to 4 keep their results when going Back. The tips, and where they
 appear, are in [Getting started](behaviour.md#getting-started).
@@ -896,7 +901,7 @@ A failure shows "Couldn't Add Paints" and leaves the sheet open.
 `Views/SettingsView.swift`
 
 On the Mac, a window with General, Library and Backup tabs. On Windows, a
-Settings page.
+Settings page, which also has About.
 
 **General**
 
@@ -992,6 +997,16 @@ Settings page.
   everything."
 
 ![Settings: Backup](screens/settings-backup.png)
+
+**About** (Windows only; on the Mac these are in the menu bar)
+
+- BenchBook and its version and build, such as "BenchBook 1.7.0 (132)".
+- Welcome to BenchBook: shows the [welcome](#welcome) again (Help › Welcome
+  to BenchBook on the Mac).
+- Send Feedback: starts an email to support@deadfrogstudios.com in the
+  user's mail app, as described in [Feedback](behaviour.md#feedback) (Help ›
+  Send Feedback… on the Mac). If no mail app is set up, say so and show the
+  address, with a Copy button.
 
 ## Share sheet
 

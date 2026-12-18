@@ -9,7 +9,8 @@ import UniformTypeIdentifiers
 
 /// Shown once, the first time BenchBook opens with an empty library, and from
 /// Help › Welcome to BenchBook: what BenchBook is for, then paint lists and
-/// Scalemates import to fill the library, then what it now holds.
+/// Scalemates import to fill the library, then what it now holds and how to
+/// send feedback.
 struct WelcomeView: View {
     private enum Step: Int {
         case welcome, paints, scalemates, ready
@@ -31,6 +32,7 @@ struct WelcomeView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.openURL) private var openURL
 
     @State private var step = Step.welcome
     @State private var paintChoice = PaintListChoice()
@@ -70,23 +72,25 @@ struct WelcomeView: View {
     // MARK: Steps
 
     private var welcome: some View {
-        VStack(spacing: 28) {
-            VStack(spacing: 12) {
+        VStack(spacing: 24) {
+            VStack(spacing: 10) {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable()
-                    .frame(width: 96, height: 96)
+                    .frame(width: 80, height: 80)
                     .accessibilityHidden(true)
                 Text("Welcome to BenchBook")
                     .font(.largeTitle.bold())
             }
 
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 16) {
                 row("hammer", "A Project for Each Build",
                     "Keep a build's references, paint, aftermarket parts and build photos together, from first research to the finished model.")
                 row("shippingbox", "Your Stash and Paint Rack",
                     "Catalogue the kits you own and the paints you have. Paints a project needs that you don't own go on the Shopping List.")
                 row("square.and.arrow.down.on.square", "Research from Anywhere",
                     "Drag in images, PDFs and links, or save pages from Safari and the Share menu. Draw boxes on images to note what matters.")
+                row("rosette", "Ready for the Show",
+                    "Make a competition entry sheet: a PDF with the model, its kits, the work you did and your build photos, to hand in with it.")
                 row("arrow.left.arrow.right", "Projects That Travel",
                     "Export a project and open it in BenchBook on another Mac or on Windows.")
             }
@@ -118,6 +122,7 @@ struct WelcomeView: View {
 
     private var ready: some View {
         VStack(spacing: 20) {
+            Spacer()
             Image(systemName: "checkmark.circle")
                 .font(.system(size: 56))
                 .foregroundStyle(.tint)
@@ -139,6 +144,21 @@ struct WelcomeView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Spacer()
+
+            // Feedback is always in the Help menu; this is where a new user
+            // learns it's there.
+            VStack(spacing: 6) {
+                Text("Questions or ideas? We'd like to hear them.")
+                    .foregroundStyle(.secondary)
+                Button("Send Feedback…") { openURL(FeedbackEmail.url) }
+                    .buttonStyle(.link)
+                Text("It's in the Help menu too, whenever you need it.")
+                    .font(.callout)
+                    .foregroundStyle(.tertiary)
+            }
+            .multilineTextAlignment(.center)
         }
     }
 

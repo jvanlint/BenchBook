@@ -21093,6 +21093,46 @@
         }
       }
     },
+    "It's in the Help menu too, whenever you need it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du findest es auch jederzeit im Menü „Hilfe“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También está en el menú Ayuda, siempre que lo necesites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est aussi dans le menu Aide, à tout moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo trovi anche nel menu Aiuto, quando ti serve."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ヘルプ」メニューからもいつでも送信できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你也可以随时在“帮助”菜单中找到它。"
+          }
+        }
+      }
+    },
     "It's no longer needed once you're sure the restored library has everything." : {
       "localizations" : {
         "de" : {
@@ -22493,6 +22533,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "制作一份在比赛中随此模型提交的 PDF：包括封面、附制作照片的制作工作说明，以及涂装方案的参考资料。"
+          }
+        }
+      }
+    },
+    "Make a competition entry sheet: a PDF with the model, its kits, the work you did and your build photos, to hand in with it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle einen Anmeldebogen für Wettbewerbe: ein PDF mit dem Modell, seinen Bausätzen, deinen Arbeiten daran und deinen Baufotos, das du mit dem Modell abgibst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara una ficha de inscripción para concursos: un PDF con el modelo, sus maquetas, el trabajo que has hecho y tus fotos de montaje, para entregarlo junto con él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparez une fiche d’inscription pour les concours : un PDF avec la maquette, ses kits, le travail réalisé et vos photos de montage, à remettre avec elle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara una scheda di iscrizione per i concorsi: un PDF con il modello, i suoi kit, il lavoro che hai fatto e le tue foto di montaggio, da consegnare insieme al modello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンテスト用のエントリーシートを作成できます。モデル、キット、加えた作業、製作写真をまとめたPDFを、作品と一緒に提出できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制作参赛表：一份包含模型、所用套件、你所做的工作和制作照片的 PDF，随模型一起提交。"
           }
         }
       }
@@ -30213,6 +30293,46 @@
         }
       }
     },
+    "Questions or ideas? We'd like to hear them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen oder Ideen? Wir freuen uns darauf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Preguntas o ideas? Nos encantará conocerlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des questions ou des idées ? Nous serons ravis de les lire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domande o idee? Ci farebbe piacere sentirle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご質問やアイデアがあれば、ぜひお聞かせください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有问题或想法？我们很乐意听取。"
+          }
+        }
+      }
+    },
     "Quick Look" : {
       "localizations" : {
         "de" : {
@@ -30370,6 +30490,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "评分"
+          }
+        }
+      }
+    },
+    "Ready for the Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit für die Ausstellung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo para el concurso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt pour le concours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto per il concorso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンテストの準備も"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为参赛做好准备"
           }
         }
       }
@@ -33382,7 +33542,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback senden …"
+            "value" : "Feedback senden …"
           }
         },
         "es" : {
