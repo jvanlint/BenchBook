@@ -8,6 +8,9 @@ public enum CaptureOutcome {
     case added(Reference)
     /// The same file, or the same link, is already in this Project.
     case duplicate(existing: Reference, item: CapturedItem)
+    /// A timestamped link to a video already in this Project: a moment at
+    /// `seconds` was added to it, or `isNew` is false when it already had one.
+    case moment(video: Reference, seconds: Double, isNew: Bool)
     case failed(item: CapturedItem, error: Error)
 }
 
@@ -55,12 +58,16 @@ public struct ReferenceImporter {
             guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme), url.host() != nil else {
                 throw CaptureError.invalidLink(url.absoluteString)
             }
+            let video = VideoLink.parse(url)
+            if let video, let existing = Self.existingVideo(video, url: url, in: project) {
+                guard let start = video.startSeconds else { return .duplicate(existing: existing, item: item) }
+                return try addMoment(at: start, to: existing, tags: tags, note: note)
+            }
             if let existing = project.references.first(where: {
                 $0.asset == nil && $0.sourcePageURL == url && ($0.kind == .webpage || $0.kind == .videoLink)
             }) {
                 return .duplicate(existing: existing, item: item)
             }
-            let video = VideoLink.parse(url)
             let reference = Reference(
                 project: project,
                 kind: video == nil ? .webpage : .videoLink,
@@ -141,6 +148,37 @@ public struct ReferenceImporter {
             throw error
         }
         return .added(reference)
+    }
+
+    /// The project's video with the same site and id as `video`, whatever
+    /// form its address takes. One saved with exactly this address comes first.
+    static func existingVideo(_ video: VideoLink.Parsed, url: URL, in project: Project) -> Reference? {
+        let videos = project.references.filter { $0.kind == .videoLink && $0.asset == nil }
+        if let exact = videos.first(where: { $0.sourcePageURL == url }) { return exact }
+        return videos.first { reference in
+            guard let saved = reference.sourcePageURL.flatMap(VideoLink.parse) else { return false }
+            return saved.provider == video.provider && saved.videoID == video.videoID
+        }
+    }
+
+    /// Adds a moment at `seconds` to a saved video, unless it has one within
+    /// a second of it. The capture's tags go on the video and its note on the moment.
+    private func addMoment(at seconds: Double, to video: Reference, tags: [String], note: String?) throws -> CaptureOutcome {
+        if video.videoMoments.contains(where: { abs($0.offsetSeconds - seconds) < 1 }) {
+            return .moment(video: video, seconds: seconds, isNew: false)
+        }
+        context.insert(VideoMoment(reference: video, offsetSeconds: seconds, note: note?.trimmedOrNil))
+        video.updatedAt = .now
+        do {
+            if !tags.isEmpty {
+                try ReferenceService(context: context, library: library).setTags(video.tags.map(\.name) + tags, on: video)
+            }
+        } catch {
+            context.rollbackKeepingTyping()
+            throw error
+        }
+        try context.saveOrRollback()
+        return .moment(video: video, seconds: seconds, isNew: true)
     }
 
     /// Adds tags and saves. On failure the unsaved Reference is discarded.

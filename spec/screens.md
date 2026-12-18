@@ -167,8 +167,9 @@ A dialog for any reference except notes, in sections, top to bottom:
   preview hasn't been fetched yet. BenchBook tries again when it's online." If
   the page offered nothing: "This page doesn't offer a preview."
 - **Moments** (videos that have any): each moment as a link that opens the
-  video at that time. Moments come only from the timestamp in a saved link.
-  There's no way to add or edit them yet.
+  video at that time. Moments come only from the timestamp in a saved link,
+  including a timestamped link to a video already in the project. There's no
+  way to add or edit them yet.
 - **Information**, each row only when there's a value: Type, Added (date and
   time), Source (a link showing the site's host), Original File (a link to the
   web address the file came from, showing the last part of the address), File

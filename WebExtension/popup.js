@@ -78,15 +78,15 @@ async function start() {
 
     switch (result.status) {
       case "saved":
-        status.textContent = result.projectName ? text("savedTo", result.projectName) : text("savedToBenchBook");
-        setTimeout(() => window.close(), 900);
+        status.textContent = result.message || (result.projectName ? text("savedTo", result.projectName) : text("savedToBenchBook"));
+        setTimeout(() => window.close(), result.message ? 1800 : 900);
         break;
       case "sent":
         status.textContent = text("sentToBenchBook");
         setTimeout(() => window.close(), 1200);
         break;
       case "duplicate":
-        status.textContent = result.projectName ? text("alreadyIn", result.projectName) : text("alreadyInThisProject");
+        status.textContent = result.message || (result.projectName ? text("alreadyIn", result.projectName) : text("alreadyInThisProject"));
         save.disabled = false;
         break;
       default:

@@ -58,7 +58,8 @@
     switch (notice.status) {
       case "sent": return text("sentDetail");
       case "failed": return notice.message || text("somethingWentWrong");
-      default: return summary(notice.item);
+      // A moment added to a video already saved says so in its message.
+      default: return notice.message || summary(notice.item);
     }
   }
 

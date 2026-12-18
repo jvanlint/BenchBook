@@ -129,7 +129,7 @@ public final class CaptureCoordinator {
             if envelope.source == .safari {
                 // Safari shows the result itself, so only failures also need an alert here.
                 outcomes += envelopeOutcomes.filter {
-                    if case .duplicate = $0 { false } else { true }
+                    if case .failed = $0 { true } else { false }
                 }
             } else {
                 outcomes += envelopeOutcomes
@@ -142,11 +142,12 @@ public final class CaptureCoordinator {
 
     /// The envelope's id and source, and what became of its items, for the log.
     private static func describe(_ envelope: CaptureEnvelope, _ outcomes: [CaptureOutcome]) -> String {
-        var added = 0, duplicates = 0, failures: [String] = []
+        var added = 0, duplicates = 0, moments = 0, failures: [String] = []
         for outcome in outcomes {
             switch outcome {
             case .added: added += 1
             case .duplicate: duplicates += 1
+            case .moment(_, _, let isNew): if isNew { moments += 1 } else { duplicates += 1 }
             case .failed(_, let error):
                 let nsError = error as NSError
                 failures.append("\(nsError.domain) \(nsError.code)")
@@ -154,7 +155,7 @@ public final class CaptureCoordinator {
         }
         let kind = envelope.amends == nil ? "\(envelope.items.count) items" : "amending \(envelope.amends?.count ?? 0) references"
         return "\(envelope.id.uuidString) from \(envelope.source?.rawValue ?? "an older version"), \(kind): \(added) added, " +
-            "\(duplicates) duplicates, \(failures.count) failed \(failures.joined(separator: ", "))"
+            "\(moments) moments added, \(duplicates) duplicates, \(failures.count) failed \(failures.joined(separator: ", "))"
     }
 
     /// Imports or amends one envelope and, for Safari, writes its result.
@@ -231,6 +232,14 @@ public final class CaptureCoordinator {
                     result.referenceIDs.append(reference.id)
                 case .duplicate:
                     if result.status != .saved { result.status = .duplicate }
+                case .moment(let video, let seconds, let isNew):
+                    // No reference ids: Change… would move the whole video.
+                    if isNew {
+                        result.status = .saved
+                    } else if result.status != .saved {
+                        result.status = .duplicate
+                    }
+                    result.message = Self.momentMessage(video: video, seconds: seconds, isNew: isNew)
                 case .failed(_, let error):
                     if result.referenceIDs.isEmpty, result.status == .failed {
                         result.message = error.localizedDescription
@@ -244,6 +253,16 @@ public final class CaptureCoordinator {
 
     // MARK: - Reporting
 
+    /// "Added a moment at 12:34 to “Title”." or "“Title” already has a moment at 12:34."
+    static func momentMessage(video: Reference, seconds: Double, isNew: Bool) -> String {
+        let time = VideoLink.format(seconds: seconds)
+        return isNew
+            ? String(localized: "Added a moment at \(time) to “\(video.displayTitle)”.", bundle: #bundle,
+                     comment: "After saving a timestamped link to a video already in the project. The time is like 12:34.")
+            : String(localized: "“\(video.displayTitle)” already has a moment at \(time).", bundle: #bundle,
+                     comment: "After saving a timestamped link to a video already in the project. The time is like 12:34.")
+    }
+
     private func finish(_ outcomes: [CaptureOutcome], skipped: [String]) {
         importCount += 1
         let added = outcomes.compactMap { outcome in
@@ -253,22 +272,35 @@ public final class CaptureCoordinator {
         imageSuggestions?.suggestForNewImages(added)
 
         var duplicates: [String] = []
+        var moments: [String] = []
+        var newMoments = 0
         var failures: [String] = skipped.map { String(localized: "“\($0)” isn't a type BenchBook can save.", bundle: #bundle) }
         for outcome in outcomes {
             switch outcome {
             case .added: break
             case .duplicate(let existing, _): duplicates.append(existing.displayTitle)
+            case .moment(let video, let seconds, let isNew):
+                moments.append(Self.momentMessage(video: video, seconds: seconds, isNew: isNew))
+                if isNew { newMoments += 1 }
             case .failed(_, let error): failures.append(error.localizedDescription)
             }
         }
+        let duplicateLines = duplicates.map { String(localized: "“\($0)” is already saved to this project.", bundle: #bundle) }
 
         if !failures.isEmpty {
             report = AlertMessage(
                 title: failures.count == 1
                     ? String(localized: "An Item Couldn't Be Added", bundle: #bundle)
                     : String(localized: "\(failures.count) Items Couldn't Be Added", bundle: #bundle),
-                message: (failures + duplicates.map { String(localized: "“\($0)” is already saved to this project.", bundle: #bundle) })
-                    .joined(separator: "\n")
+                message: (failures + moments + duplicateLines).joined(separator: "\n")
+            )
+        } else if !moments.isEmpty {
+            report = AlertMessage(
+                title: newMoments == 0
+                    ? String(localized: "Already Saved to This Project", bundle: #bundle)
+                    : String(localized: "Added \(newMoments) Moments", bundle: #bundle,
+                             comment: "Alert title after saving timestamped links to videos already in the project"),
+                message: (moments + duplicateLines).joined(separator: "\n")
             )
         } else if !duplicates.isEmpty {
             report = AlertMessage(

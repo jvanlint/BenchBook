@@ -222,16 +222,30 @@ goes through one import path:
    the file came from, such as the page an image was on, it's saved as the
    reference's source page, and the file's own address as its original address.
 2. **Links**: http or https only, with a host. If the project already has a
-   webpage or video link with exactly the same address, it's a duplicate, as
-   for files. A YouTube or Vimeo address (see [Video links](#video-links))
-   becomes a `videoLink`, anything else a `webpage`. A video link with a
-   timestamp also gets a moment at that time. Addresses that differ in any way,
-   such as a different timestamp, are different links.
+   webpage link with exactly the same address, it's a duplicate, as for files.
+   A YouTube or Vimeo address (see [Video links](#video-links)) becomes a
+   `videoLink`, anything else a `webpage`. A new video link with a timestamp
+   also gets a moment at that time. Webpage addresses that differ in any way
+   are different links.
+
+   A video link is matched by site and video id, whatever form its address
+   takes (`youtu.be/<id>`, `youtube.com/watch?v=<id>`, `/shorts/<id>`,
+   `m.youtube.com`, `player.vimeo.com/video/<id>`…); a video saved with exactly
+   the same address is preferred. When the project already has the video:
+   - Without a timestamp, it's a duplicate.
+   - With a timestamp, a moment at that time is added to the saved video, with
+     the capture's note as the moment's note and the capture's tags added to
+     the video's. Nothing else about the video changes. The user is told
+     "Added a moment at 12:34 to “title”." If the video already has a moment
+     less than a second from it, nothing is added: "“title” already has a
+     moment at 12:34."
 3. **Text**: trimmed, refused if empty, cut to 100,000 characters, saved as a
    `textSnippet` with its source page if known.
 
 A capture can carry tags and a note, which apply to every item in it. A batch
-reports failures and duplicates in one message at the end. Successful items stay
+reports failures, duplicates and moments added to saved videos in one message
+at the end: titled with the failures if there are any, else "Added a Moment"
+or "Added N Moments", else "Already Saved to This Project". Successful items stay
 saved even when others fail.
 
 After a link is saved, its details are fetched in the background (see
@@ -260,11 +274,15 @@ toolbar button opens a panel to choose the project and add tags and a note.
   The extensions only ever write real files, so anything else wasn't theirs.
 - **Result**: after importing an envelope from Safari, BenchBook writes its
   result for the extension: saved (with the references added), already in
-  this project, or failed with the reason. The extension waits up to 5 seconds
+  this project, or failed with the reason. A moment added to a saved video is
+  saved with no references (so there's no Change…, which would move the whole
+  video) and the "Added a moment at…" sentence as its message, which the
+  notice shows in place of the item; a moment already there is already in
+  this project, with "“title” already has a moment at…" as its message. The extension waits up to 5 seconds
   for it. If none comes, it says "Sent to BenchBook", and BenchBook reports
   any problem itself when it imports. Because Safari shows the outcome,
-  BenchBook doesn't also show an alert for duplicates from Safari; it still
-  does for failures.
+  BenchBook doesn't also show an alert for duplicates or moments from Safari;
+  it still does for failures.
 - **Change…**: after a save, the notice's Change… moves what was saved to
   another project, adds tags to its own, and adds the note after any note it
   has. After "already in this project", Change… saves it to another project.
