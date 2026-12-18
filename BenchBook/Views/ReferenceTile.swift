@@ -69,7 +69,7 @@ struct ReferenceTile: View {
         }
     }
 
-    /// e.g. "Image", "Video · 1:30", "Webpage · example.com".
+    /// e.g. "Image · 5 notes", "Video · 3 moments", "Webpage · example.com".
     private var typeLine: String {
         let kindName = reference.kind?.displayName ?? String(localized: "Unknown Type")
         switch reference.kind {
@@ -84,11 +84,13 @@ struct ReferenceTile: View {
                 return String(localized: "\(kindName) · \(count) markups", comment: "Under a reference: its kind, such as PDF, then how many markups it has.")
             }
         case .videoLink:
+            // Moments count like an image's notes; without any, the channel.
+            let count = reference.videoMoments.count
+            if count > 0 {
+                return String(localized: "\(kindName) · \(count) moments", comment: "Under a video: its kind, Video, then how many moments it has.")
+            }
             if let channel = reference.videoChannel {
                 return "\(kindName) · \(channel)"
-            }
-            if let first = reference.sortedVideoMoments.first {
-                return "\(kindName) · \(VideoLink.format(seconds: first.offsetSeconds))"
             }
         case .webpage, .textSnippet:
             if let site = reference.kind == .webpage ? reference.linkSiteName : nil {

@@ -95,7 +95,9 @@ and clicking again stops. When filtered: "6 of 18" and Clear.
   poster, a webpage's preview (or its icon at its own size, centred), or the
   start of a note's or snippet's text on a grey card.
 - Under it: the title, then the kind with details ("Image · 5 notes",
-  "PDF · 4 markups", "Video · 1:30", "Webpage · JetPhotos"), then tag chips.
+  "PDF · 4 markups", "Video · 3 moments", "Webpage · JetPhotos"), then tag
+  chips. A video shows its moment count when it has moments, else its
+  channel.
 - Selection: click, Ctrl+click to add or remove, Shift+click for a range, a
   drag across empty space for a rectangle, Ctrl+A for all.
 
