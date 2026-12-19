@@ -239,6 +239,14 @@ goes through one import path:
      "Added a moment at 12:34 to “title”." If the video already has a moment
      less than a second from it, nothing is added: "“title” already has a
      moment at 12:34."
+   A **YouTube playlist link** (see [YouTube playlists](#youtube-playlists))
+   that names no video, pasted or dropped into a project, isn't saved
+   straight away: it opens the playlist sheet, where the user chooses the
+   videos to add. From the share target or a browser extension, which can't
+   ask, it's saved as a `webpage` as before; a browser's result then says
+   "Saved the playlist’s link. To add its videos, right-click it in BenchBook
+   and choose Add Videos from Playlist." A watch link that's in a playlist
+   (`watch?v=<id>&list=…`) saves just that video.
 3. **Text**: trimmed, refused if empty, cut to 100,000 characters, saved as a
    `textSnippet` with its source page if known.
 
@@ -683,6 +691,46 @@ the cookie-consent page in some regions. An oEmbed refusal isn't final, because
 videos that can't be embedded still have a watch page. If neither gives a title
 or a length, the video counts as not found. Poster: `i.ytimg.com/vi/<id>/maxresdefault.jpg`,
 else `hqdefault.jpg`.
+
+### YouTube playlists
+
+A playlist link is a YouTube address (the hosts above and `youtu.be`) with a
+`list` query item of 2–64 letters, digits, `-` or `_`. Mixes (ids starting
+`RD`) and personal lists (`WL`, `LL`, `LM`) are ignored, because they can't
+be read without signing in or change each time. It names no video when it
+isn't also a video link, such as `youtube.com/playlist?list=<id>`.
+
+Any video link or webpage whose address has a playlist offers **Add Videos
+from Playlist…** on its right-click menu, which opens the same sheet. So a
+playlist link saved from the browser, or a video saved while watching a
+playlist, can still bring in the rest.
+
+There's no keyless YouTube API for playlists, so BenchBook reads the
+playlist's page, `https://www.youtube.com/playlist?list=<id>`, as it reads a
+watch page (same cookie, at most 5 MB, public addresses only). The page's
+`ytInitialData` script object holds the videos:
+
+- `lockupViewModel` with `contentType` `LOCKUP_CONTENT_TYPE_VIDEO` (or none):
+  id `contentId`; title `metadata.lockupMetadataViewModel.title.content`;
+  channel the first metadata row's first part's `text.content`; length the
+  `thumbnailBadgeViewModel.text` on its poster, such as `13:41`.
+- The older `playlistVideoRenderer`: `videoId`, `title` (`simpleText` or its
+  `runs` joined), `shortBylineText`, `lengthSeconds`.
+
+Videos with no title (private or deleted ones) are left out, a video listed
+twice appears once, and the order is the playlist's. The title is
+`playlistMetadataRenderer.title`. YouTube's page lists the first 100 videos;
+a `continuationItemRenderer` or `continuationItemViewModel` means there are
+more, which BenchBook doesn't fetch. At most 200 are kept. A page with no
+`ytInitialData` (a consent page, or YouTube changed it), a server error, or
+no network is "couldn't reach"; a 4xx or a playlist with no videos is
+"private, empty or no longer on YouTube".
+
+The chosen videos are saved as ordinary video links, one capture, each as
+`https://www.youtube.com/watch?v=<id>` with the title the playlist gives the
+video, then their details are fetched as for any new link.
+Nothing records that they came from a playlist. Videos the project already
+has (matched as in Capture › Links) can't be chosen.
 
 **Vimeo details**: oEmbed (`https://vimeo.com/api/oembed.json?url=https://vimeo.com/<id>&width=1280`)
 for title, channel, length, upload date (`2013-10-15 14:08:29`, UTC) and poster.

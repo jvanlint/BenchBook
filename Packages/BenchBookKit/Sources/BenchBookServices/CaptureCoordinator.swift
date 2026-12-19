@@ -5,6 +5,22 @@ import OSLog
 import Observation
 import SwiftData
 
+/// A YouTube playlist link pasted or dropped into a project, waiting for the
+/// user to choose which of its videos to add.
+public struct PlaylistRequest: Identifiable {
+    public let id = UUID()
+    public let playlistID: String
+    /// The link as captured, to save as a webpage if the playlist can't be read.
+    public let url: URL
+    public let project: Project
+
+    public init(playlistID: String, url: URL, project: Project) {
+        self.playlistID = playlistID
+        self.url = url
+        self.project = project
+    }
+}
+
 /// Runs captures from the window (drops, paste, file panel) and imports
 /// envelopes the Share and Safari extensions leave in the App Group inbox.
 /// Safari waits for a result, which is written to the App Group.
@@ -12,6 +28,8 @@ import SwiftData
 public final class CaptureCoordinator {
     /// Set when a capture had duplicates or failures; cleared by the alert.
     public var report: AlertMessage?
+    /// Playlist links from the window, oldest first. The first is shown.
+    public var playlistRequests: [PlaylistRequest] = []
     /// Increments after each import, so views can react (e.g. select References).
     public private(set) var importCount = 0
     /// Fetches details for newly saved video links.
@@ -50,9 +68,31 @@ public final class CaptureCoordinator {
 
             let reader = ItemProviderReader(fileDirectory: folder, copiesFileURLs: false)
             let result = await reader.read(providers)
-            let outcomes = await importer.importItems(result.items, into: project)
+            var items: [CapturedItem] = []
+            for item in result.items {
+                if case .link(let url, _) = item, VideoPlaylist.isPlaylistLink(url),
+                   let id = VideoPlaylist.playlistID(in: url) {
+                    playlistRequests.append(PlaylistRequest(playlistID: id, url: url, project: project))
+                } else {
+                    items.append(item)
+                }
+            }
+            guard !items.isEmpty || !result.skipped.isEmpty else { return }
+            let outcomes = await importer.importItems(items, into: project)
             finish(outcomes, skipped: result.skipped)
         }
+    }
+
+    /// Adds the chosen videos from a playlist, each as its own video link,
+    /// then fetches their details as for any new link.
+    public func addPlaylistVideos(_ videos: [VideoPlaylist.Video], into project: Project) async {
+        let items = videos.map { CapturedItem.link(url: $0.watchURL, title: $0.title) }
+        finish(await importer.importItems(items, into: project), skipped: [])
+    }
+
+    /// Saves a playlist link as a webpage, as before playlists were read.
+    public func savePlaylistLink(_ request: PlaylistRequest) async {
+        finish(await importer.importItems([.link(url: request.url, title: nil)], into: request.project), skipped: [])
     }
 
     /// Imports files chosen in the open panel into `project`.
@@ -230,6 +270,9 @@ public final class CaptureCoordinator {
                 case .added(let reference):
                     result.status = .saved
                     result.referenceIDs.append(reference.id)
+                    if reference.kind == .webpage, let url = reference.sourcePageURL, VideoPlaylist.isPlaylistLink(url) {
+                        result.message = Self.playlistLinkMessage
+                    }
                 case .duplicate:
                     if result.status != .saved { result.status = .duplicate }
                 case .moment(let video, let seconds, let isNew):
@@ -252,6 +295,11 @@ public final class CaptureCoordinator {
     }
 
     // MARK: - Reporting
+
+    static var playlistLinkMessage: String {
+        String(localized: "Saved the playlist’s link. To add its videos, right-click it in BenchBook and choose Add Videos from Playlist.",
+               bundle: #bundle, comment: "Shown in Safari after saving a link to a YouTube playlist")
+    }
 
     /// "Added a moment at 12:34 to “Title”." or "“Title” already has a moment at 12:34."
     static func momentMessage(video: Reference, seconds: Double, isNew: Bool) -> String {

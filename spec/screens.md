@@ -120,6 +120,7 @@ Space previews a file, as Quick Look does in Finder.
 - Export Marked-Up Copy… (PDFs)
 - Open at 1:23, for each video moment
 - Open Source Page
+- Add Videos from Playlist… (a link whose address has a YouTube playlist)
 - Edit Details… (or Edit Note…), Edit Tags…
 - Refresh Page Preview or Refresh Video Details
 - Tags ▸ (the library's tags, ticked when on), Filter by Tag ▸
@@ -1043,6 +1044,31 @@ There's no screenshot: macOS shows this inside the sharing app's window. On
 Windows it's the Share target window (see
 [windows-app.md](windows-app.md#capture)).
 
+## Playlist sheet
+
+Opens when a YouTube playlist link is pasted or dropped into a project, or
+from Add Videos from Playlist… (behaviour.md › YouTube playlists). Several
+pasted at once open one after another.
+
+- **Header**: the playlist's title ("YouTube Playlist" until it's read), then
+  "Add Videos to “*project*”" while reading, and once read "12 videos", with
+  " · 3 already in this project" and " · YouTube lists only the first 100"
+  when they apply.
+- **While reading**: "Reading the playlist…" with a spinner.
+- **List**: a row per video with a checkbox, its poster
+  (`i.ytimg.com/vi/<id>/mqdefault.jpg`, 96 × 54), its title (two lines at most)
+  and "*channel* · 13:41". Every video is ticked at first. A video already in
+  the project is ticked, dimmed and can't be changed, and its line starts
+  "Already in this project".
+- **Couldn't read it**: "Couldn't Read the Playlist", then "The playlist is
+  private, empty or no longer on YouTube." or "BenchBook couldn't reach
+  YouTube, or YouTube changed its page. Check that you're online and try
+  again.", and Try Again. Save Link Instead (bottom left) saves the link as a
+  webpage, as before, and closes.
+- **Buttons**: Select All or Select None (bottom left, once read), Cancel,
+  and "Add 12 Videos" (default; "Add 1 Video"), off when none are chosen.
+  Adding closes the sheet and reports as any capture does.
+
 ## Safari extension
 
 `WebExtension/` (shared web code), `BenchBookSafari/` (the native part)
@@ -1056,7 +1082,9 @@ Windows it's the Share target window (see
   - "Saving to BenchBook…", with what's being saved;
   - "Saved to *project*" with what was saved, and Change…; for a moment added
     to a video already in the project, "Added a moment at 12:34 to “title”."
-    in place of what was saved, and no Change…;
+    in place of what was saved, and no Change…; for a YouTube playlist link,
+    "Saved the playlist’s link. To add its videos, right-click it in
+    BenchBook and choose Add Videos from Playlist.";
   - "Already in *project*", and Change… (for a moment already there, "“title”
     already has a moment at 12:34." as the detail);
   - "Sent to BenchBook" and "BenchBook will show what happened when it has

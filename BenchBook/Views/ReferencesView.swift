@@ -25,6 +25,7 @@ struct ReferencesView: View {
     @Environment(\.assetLibrary) private var assetLibrary
     @Environment(\.openURL) private var openURL
     @Environment(\.linkInfoService) private var linkInfoService
+    @Environment(\.captureCoordinator) private var captureCoordinator
     @Environment(\.openWindow) private var openWindow
     @Environment(MainWindowModel.self) private var window: MainWindowModel?
     @Environment(\.appearsActive) private var appearsActive
@@ -335,6 +336,12 @@ struct ReferencesView: View {
         }
         if let source = reference.sourcePageURL, reference.kind != .webpage {
             Button("Open Source Page") { openURL(source) }
+        }
+        if reference.kind == .videoLink || reference.kind == .webpage, let source = reference.sourcePageURL,
+           let playlistID = VideoPlaylist.playlistID(in: source) {
+            Button("Add Videos from Playlist…") {
+                captureCoordinator?.playlistRequests.append(PlaylistRequest(playlistID: playlistID, url: source, project: project))
+            }
         }
         if reference.hasFetchedPreview, let linkInfoService {
             Button(reference.kind == .webpage ? "Refresh Page Preview" : "Refresh Video Details") {

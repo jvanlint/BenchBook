@@ -152,13 +152,19 @@ public struct ReferenceImporter {
 
     /// The project's video with the same site and id as `video`, whatever
     /// form its address takes. One saved with exactly this address comes first.
-    static func existingVideo(_ video: VideoLink.Parsed, url: URL, in project: Project) -> Reference? {
+    public static func existingVideo(_ video: VideoLink.Parsed, url: URL, in project: Project) -> Reference? {
         let videos = project.references.filter { $0.kind == .videoLink && $0.asset == nil }
         if let exact = videos.first(where: { $0.sourcePageURL == url }) { return exact }
         return videos.first { reference in
             guard let saved = reference.sourcePageURL.flatMap(VideoLink.parse) else { return false }
             return saved.provider == video.provider && saved.videoID == video.videoID
         }
+    }
+
+    /// The project already has this YouTube video, in any form of address.
+    public static func hasYouTubeVideo(_ videoID: String, in project: Project) -> Bool {
+        let video = VideoLink.Parsed(provider: .youtube, videoID: videoID)
+        return existingVideo(video, url: URL(string: "https://www.youtube.com/watch?v=\(videoID)")!, in: project) != nil
     }
 
     /// Adds a moment at `seconds` to a saved video, unless it has one within

@@ -107,6 +107,9 @@ struct ContentView: View {
                 captureCoordinator?.capture(fileURLs: urls, into: project)
             }
         }
+        .sheet(item: playlistRequest) { request in
+            PlaylistImportView(request: request)
+        }
         .messageAlert(captureCoordinator?.report) { captureCoordinator?.report = nil }
         .confirmationDialog(
             "Delete “\(window.projectPendingDeletion?.name ?? "")”?",
@@ -304,6 +307,16 @@ struct ContentView: View {
               Onboarding.takeWelcome(libraryIsEmpty: Onboarding.libraryIsEmpty(modelContext))
         else { return }
         window.isShowingWelcome = true
+    }
+
+    /// The first playlist link waiting for the user to choose its videos.
+    private var playlistRequest: Binding<PlaylistRequest?> {
+        Binding {
+            captureCoordinator?.playlistRequests.first
+        } set: { request in
+            guard request == nil, let captureCoordinator, !captureCoordinator.playlistRequests.isEmpty else { return }
+            captureCoordinator.playlistRequests.removeFirst()
+        }
     }
 
     /// Reopens the project last used in the app or share sheet.

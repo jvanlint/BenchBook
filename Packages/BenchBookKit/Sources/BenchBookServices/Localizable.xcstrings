@@ -6016,6 +6016,47 @@
         }
       }
     },
+    "Saved the playlist’s link. To add its videos, right-click it in BenchBook and choose Add Videos from Playlist." : {
+      "comment" : "Shown in Safari after saving a link to a YouTube playlist",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Link der Playlist wurde gesichert. Um ihre Videos hinzuzufügen, klicke in BenchBook mit der rechten Maustaste darauf und wähle „Videos aus Playlist hinzufügen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha guardado el enlace de la lista de reproducción. Para añadir sus vídeos, haz clic con el botón derecho en él en BenchBook y elige «Añadir vídeos de la lista de reproducción»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien de la playlist a été enregistré. Pour ajouter ses vidéos, cliquez dessus avec le bouton droit dans BenchBook et choisissez « Ajouter les vidéos de la playlist »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link della playlist salvato. Per aggiungerne i video, fai clic con il tasto destro su di esso in BenchBook e scegli “Aggiungi video dalla playlist”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生リストのリンクを保存しました。ビデオを追加するには、BenchBookでリンクを右クリックし、「再生リストからビデオを追加」を選択してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存播放列表的链接。要添加其中的视频，请在 BenchBook 中右键点按它，然后选取“从播放列表添加视频”。"
+          }
+        }
+      }
+    },
     "Shopping List" : {
       "localizations" : {
         "de" : {
