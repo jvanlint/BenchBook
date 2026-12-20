@@ -1,9 +1,9 @@
 # Library and backup format
 
-## Why a new format
+## Projects travel, libraries don't
 
-BenchBook 1.0 on the Mac keeps its records in a SwiftData store and backs up
-to a `.benchbookbackup` file (format 1). Neither travels:
+BenchBook on the Mac keeps its records in a SwiftData store and backs up to a
+`.benchbookbackup` file (format 1). Neither can be read elsewhere:
 
 - The store is SwiftData's internal Core Data SQLite layout (`Z`-prefixed
   tables, entity numbers, metadata blobs). It's private to Apple's frameworks
@@ -11,14 +11,19 @@ to a `.benchbookbackup` file (format 1). Neither travels:
 - Format 1 is an Apple Archive compressed with LZFSE. Windows has no reader
   for either.
 
-So each app keeps its own private store, and they meet in **format 2**: a ZIP
-file holding the records as JSON plus the files. Each app writes format 2 when
-it backs up and reads it when it restores. A Mac user moving to Windows (or
-back) makes a backup on one and restores it on the other.
+So each app keeps its own private store, and they meet in the **project
+file**: a ZIP holding one project's records as JSON plus its files (see
+[Project file](#project-file)). Both apps write it and import it. Someone moving
+between a Mac and a PC exports their projects on one and imports them on the
+other.
 
-The Mac app needs work before this is possible (see
-[Mac app changes](#mac-app-changes)). Until then, format 1 stays the Mac's only
-backup format.
+**Decided:** a whole library doesn't move between platforms. Each app backs
+up and restores its own library in its own format: the Mac in format 1, and
+Windows in **format 2**, which uses the same ZIP container and records as a
+project file. A backup restores only on the kind of computer that made it.
+Library-wide things that no project uses (kits not in a project, paints no
+project uses, paint lists, settings) are set up again on the other platform,
+for example by importing kits from Scalemates and paints from a CSV.
 
 ## The library on disk
 
@@ -60,6 +65,10 @@ Rules:
 
 ## Format 2 backup file
 
+This is the Windows app's backup. The Mac doesn't write or restore it, but its
+layout and records are the ones the [project file](#project-file) uses, so both
+apps share the code that reads them.
+
 A backup is one file with the extension `.benchbookbackup`. It's a standard
 ZIP file (Deflate or Stored entries, ZIP64 when it's over 4 GB or 65,535 files),
 laid out like this:
@@ -76,9 +85,11 @@ with `.` are left out.
 
 > Both formats use the `.benchbookbackup` extension, so the file's contents
 > decide which it is: a ZIP file starts with the bytes `50 4B 03 04`, and
-> anything else is treated as format 1. A Windows app given a format 1 backup
-> says it was made by an older BenchBook for Mac, and asks for a new backup
-> from the first Mac version that writes format 2.
+> anything else is treated as format 1. The Windows app, given a format 1
+> backup, says "This backup was made by BenchBook for Mac, and can only be
+> restored on a Mac. To bring your projects to this PC, export them on the Mac
+> (Project › Export Project…) and import them here." The Mac, given a format 2
+> backup, refuses it as it does any file it can't read.
 
 ### manifest.json
 
@@ -101,7 +112,8 @@ Describes the backup, so a restore can check it before touching the library.
 
 - `format`: always 2 for this layout. A reader rejects a higher number with
   "This backup was made by a newer version of BenchBook".
-- `platform`: `"mac"` or `"windows"`. It's for messages only, never for logic.
+- `platform`: `"windows"` for a backup (`"mac"` or `"windows"` in a project
+  file). It's for messages only, never for logic.
 - `files`: every entry except `manifest.json`, with its exact size and
   lowercase hex SHA-256.
 
@@ -670,17 +682,14 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 7.0.0 | Aftermarket materials (#50): `aftermarketItems.material`, and new `type` values. Upgrading a 6.0.0 library (or reading an older backup or project file) turns each item with type `resin`, `photoEtch`, `printed3D` or `metal` and no material into type `other` with that material. Other types are unchanged and have no material. |
 | 8.0.0 | Entry sheets (#56): `entrySheets`, `entrySheetItems`. Additive: a 7.0.0 library reads as 8.0.0 with no entry sheets. |
 
-## Mac app changes
+## Mac app
 
-For both apps to share backups, the Mac app needs to:
-
-1. Write format 2 when backing up, with `platform: "mac"`.
-2. Read format 2 when restoring, building a SwiftData store from
-   `library.json`, and keep reading format 1.
-3. Write ZIP files without a new dependency. **Decided (#12):** a small
-   built-in writer that stores entries, and a reader for stored and Deflate
-   entries (`ZipArchive.swift`), as [Project file](#project-file) describes.
-   Project export and import already use them, with the format 2 records.
-
-These belong in their own issue, and they should ship before the Windows app,
-so Mac users can move their libraries across on day one.
+- Backs up and restores in format 1 only. It doesn't write or restore format 2
+  backups (decided December 2026: projects, not libraries, move between
+  platforms).
+- Writes and imports project files with the format 2 records, using its own
+  ZIP code (`ZipArchive.swift`, #12): a writer that stores entries, and a
+  reader for stored and Deflate entries.
+- Its tests check the format 2 fixture backup's files and records (see
+  [fixtures/format](fixtures/format/README.md)), so the records it shares with
+  Windows through project files stay the same.

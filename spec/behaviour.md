@@ -2,8 +2,8 @@
 
 These are the rules every version of BenchBook follows. Where a rule affects
 stored data, such as a normalized name, a version that gets it wrong will
-create duplicates or miss matches when it opens a backup from the other
-platform. Those rules are marked **(stored)** and need tests that use the same
+create duplicates or miss matches when it imports a project file from the
+other platform. Those rules are marked **(stored)** and need tests that use the same
 inputs on both platforms.
 
 Text functions are Unicode-aware and locale-independent: "lowercase" means

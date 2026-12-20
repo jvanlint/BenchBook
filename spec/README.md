@@ -10,7 +10,7 @@ commit.
 
 | File | What it covers |
 |---|---|
-| [library-format.md](library-format.md) | The portable library, backup and project file formats both apps read and write. This is the contract between them. |
+| [library-format.md](library-format.md) | The library layout, each app's backup format, and the project file both apps read and write. The project file is the contract between them. |
 | [behaviour.md](behaviour.md) | The rules every BenchBook follows: names and duplicates, file checks, deleting, search, link details, paint CSV, markup geometry. |
 | [windows-app.md](windows-app.md) | How the Windows app is built: technology, screens, what maps to what, phases, and decisions still to make. |
 | [screens.md](screens.md) | Every screen: what it shows, what it does and what it says, with screenshots in [screens/](screens/). |
@@ -40,4 +40,4 @@ commit.
   mixes (#42), 7.0.0 adds an aftermarket part's material (#50), and 8.0.0
   adds entry sheets (#56), on top of the schema 1.0.0 that shipped in
   BenchBook 1.0.0.
-- Portable backup: format **2** (proposed here). The Mac app's current backups are format 1, which only a Mac can read.
+- Backups: the Mac's are format 1 and the Windows app's format 2, and each restores only its own. Projects move between the two as project files.

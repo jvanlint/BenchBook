@@ -3,8 +3,8 @@
 ## Goal
 
 A native Windows app that does what BenchBook for Mac does, looks and behaves
-like a Windows app, and reads and writes the same backups so a library can move
-between the two.
+like a Windows app, and imports and exports the same project files so projects
+can move between the two. Each app backs up its own library in its own format.
 
 It follows the same principles as the Mac app:
 
@@ -192,8 +192,8 @@ works.
   isn't acceptable. Once signed, an MSIX package through the Microsoft Store
   (which handles installs and updates itself) can be added alongside the
   zip.
-- Version numbers match the Mac app's (1.x.y) when the two can read each
-  other's backups. The build number counts commits, as on the Mac.
+- Version numbers match the Mac app's (1.x.y) when the two can import each
+  other's project files. The build number counts commits, as on the Mac.
 
 ## Testing
 
@@ -212,9 +212,9 @@ works.
 
 ## Phases
 
-1. **Format first, on the Mac.** Format 2 backup and restore in the Mac app,
-   the shared test cases and the interop fixture. Without this, nobody can move
-   a library across.
+1. **Format first, on the Mac.** The shared test cases and the format
+   fixtures (done). The Mac doesn't back up in format 2: projects, not
+   libraries, move between platforms.
 2. **Foundation.** The Windows project, store and migrations, the library
    folder, format 2 restore and backup, Settings, and Clean Up.
 3. **Core.** Projects with status; references: capture by drop, paste and Add
