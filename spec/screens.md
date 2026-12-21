@@ -832,6 +832,16 @@ your catalogue, 27 already there.", "2 new tags.", "Kits: 1 added to your
 catalogue, 0 already there." and "Tamiya F-16C stayed in the project already
 building them.", each only when it applies.
 
+**Importing several files** (#104): the panel allows choosing several
+`.benchbookproject` files. The spinner says "Importing 2 of 5…". A project
+already in the library gets the same question with a Skip button added and,
+when more files are left, a "Do this for the rest" tick box. At the end one
+"Projects Imported" sheet lists each imported project with its counts, as in
+"Project Imported", then "Couldn't import:" and each file that failed with its
+reason, and "Skipped:" for projects the user skipped. The first imported
+project is selected. If every file failed, it's the "Couldn't Import Project"
+error instead, listing each file's reason.
+
 Errors: "Couldn't Export Project" or "Couldn't Import Project", with the
 reason, such as "“wheel-well.jpg” is missing from your library, so the
 project couldn't be exported." or the messages in

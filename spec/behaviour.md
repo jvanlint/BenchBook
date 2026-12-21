@@ -519,6 +519,13 @@ are in [Project file](library-format.md#project-file); in short:
   the same files.
 - A file that's damaged, not a project file, or from a newer format changes
   nothing.
+- **Several files at once** (#104): Import Project… can take several project
+  files. They import one after another, each in its own save, so a file that
+  can't be imported is skipped without undoing the others, and paints, tags
+  and kits one file added are found, not added again, by the next. A project
+  already in the library asks Replace, Keep Both or Skip, with "Do this for the
+  rest" when more files are left. A second file of the same project in one
+  import counts as already in the library. One file behaves as before.
 
 ## Sorting
 
