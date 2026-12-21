@@ -2,7 +2,7 @@
 
 A native macOS app for gathering and using scale-modelling research, organised by build Project.
 
-Current release: **1.7.2**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
+Current release: **1.7.3**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
 
 Questions, problems or ideas: email [support@deadfrogstudios.com](mailto:support@deadfrogstudios.com) or choose Help › Send Feedback… in BenchBook. No GitHub account needed.
 
@@ -15,7 +15,7 @@ What BenchBook 1.7 does:
 - Project sidebar, sorted by name, date created or last updated, a create/edit sheet (name required), and a Kits / References / Paint / Aftermarket / Build Photos workspace.
 - Project status (Researching, In Progress, Paused, Completed), with a sidebar filter for one status or all projects.
 - Project deletion from the sidebar or the Project menu. It removes the project's references, image notes, PDF markups, paint list, aftermarket parts and their stored files; catalogue paints and tags are kept.
-- References: images (JPEG, PNG, WebP, HEIC), PDFs, Markdown files, webpage links (with the page's preview image, site name and description), video links (YouTube timestamps become moments; YouTube and Vimeo links get their poster, title, channel, length, publish date and description), highlighted text snippets, and notes you write yourself (New Note, ⇧⌘N).
+- References: images (JPEG, PNG, WebP, HEIC), PDFs, Markdown files, webpage links (with the page's preview image, site name and description), video links (YouTube timestamps become moments; YouTube and Vimeo links get their poster, title, channel, length, publish date and description; a YouTube playlist link lists its videos to add, each as its own video link), highlighted text snippets, and notes you write yourself (New Note, ⇧⌘N).
 - Capture by dragging onto the window or a sidebar project, pasting (⌘V), Add Files (⌘O), or the macOS Share menu (**BenchBook**), with optional tags and a note.
 - Safari extension: right-click › Save Page, Save Image or Save Selection to BenchBook saves straight to the last project (on YouTube and Vimeo, Save Moment saves where the video is playing as a moment on it), and a notice in the page says what happened, with Change… to pick another project or add tags and a note. The toolbar button does the same with a panel first. Turn it on in Safari › Settings › Extensions (Safari 18.4 or later).
 - A gallery of tiles (preview, title, type, tags) with type and tag filters. Images and PDFs open in their own viewer windows; other files open in Quick Look (Space previews anything); links open in the browser.
