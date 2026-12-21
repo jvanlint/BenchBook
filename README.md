@@ -165,7 +165,7 @@ The library you had is moved to a folder beside it, named like `BenchBook Before
 
 **Project › Export Project…** (or right-click a project) saves one project as a `.benchbookproject` file: its references, notes, tags, build photos, paint list, aftermarket parts, kits and every file they use. Kit prices and paint ownership are left out unless you tick "Include kit prices and paint ownership", so a file is safe to share. The file is a standard ZIP (stored, not compressed) holding `manifest.json`, `library.json` and the files, the same layout the Windows app reads and writes; see [spec/library-format.md](spec/library-format.md#project-file).
 
-**File › Import Project…** adds the project to your library without replacing anything: paints already in your catalogue and tags you already have are used as they are, and a kit another project is building stays there. If the project is already in your library, you choose **Replace** (back to the file's version) or **Keep Both** (a copy named "… Copy"). The file is checked first, and it all imports in one go or not at all.
+**File › Import Project…** adds the project to your library without replacing anything: paints already in your catalogue and tags you already have are used as they are, and a kit another project is building stays there. If the project is already in your library, you choose **Replace** (back to the file's version) or **Keep Both** (a copy named "… Copy"). Each file is checked first, and it all imports in one go or not at all. Choose several files to import them together: one that can't be imported is skipped without undoing the others, and when a project is already there you can also Skip it, or tick "Do this for the rest" to be asked only once.
 
 ## Using the Share menu
 

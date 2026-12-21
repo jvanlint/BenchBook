@@ -836,11 +836,15 @@ building them.", each only when it applies.
 `.benchbookproject` files. The spinner says "Importing 2 of 5…". A project
 already in the library gets the same question with a Skip button added and,
 when more files are left, a "Do this for the rest" tick box. At the end one
-"Projects Imported" sheet lists each imported project with its counts, as in
-"Project Imported", then "Couldn't import:" and each file that failed with its
-reason, and "Skipped:" for projects the user skipped. The first imported
-project is selected. If every file failed, it's the "Couldn't Import Project"
-error instead, listing each file's reason.
+"Projects Imported" message has a line per imported project ("“F-16C Viper”
+has 212 references, 14 build photos and 4 aftermarket parts."), then the
+Paints, tags and Kits lines for all of them together; then "Couldn't import:"
+and a line per file that failed ("“Notes.benchbookproject”: reason"); then
+"Skipped: A, B and C" for projects the user skipped. The first imported
+project is selected. If none was imported and some failed, the title is
+"Couldn't Import Project"; if every one was skipped, nothing is shown. Cancel
+in the question stops there: that file and the rest are left out, and projects
+already imported stay.
 
 Errors: "Couldn't Export Project" or "Couldn't Import Project", with the
 reason, such as "“wheel-well.jpg” is missing from your library, so the

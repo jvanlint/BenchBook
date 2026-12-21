@@ -47,19 +47,21 @@ private struct ProjectTransferPresentation: ViewModifier {
             // and two on one view get in each other's way.
             .background {
                 Color.clear
-                    .fileImporter(isPresented: $isImporting, allowedContentTypes: [.benchBookProject]) { result in
-                        if case .success(let url) = result { Task { await model.open(url) } }
+                    .fileImporter(
+                        isPresented: $isImporting, allowedContentTypes: [.benchBookProject], allowsMultipleSelection: true
+                    ) { result in
+                        if case .success(let urls) = result { Task { await model.open(urls) } }
                     }
             }
-            .confirmationDialog(
-                "“\(model.existingName ?? "")” Is Already in Your Library",
-                isPresented: .presenting(model.existingName, dismiss: model.cancelImport)
-            ) {
-                Button("Replace") { model.finishImport(.replace) }
-                Button("Keep Both") { model.finishImport(.keepBoth) }
-                Button("Cancel", role: .cancel) { model.cancelImport() }
-            } message: {
-                Text("Replace it with the version in the file, or keep both? Replacing loses any changes made to it since the file was exported.")
+            // Also on its own view, so adding the tick box only for several
+            // files doesn't rebuild the window's content.
+            .background {
+                if model.hasMoreFiles {
+                    alreadyInLibraryDialog(model: model)
+                        .dialogSuppressionToggle("Do this for the rest", isSuppressed: $model.appliesToRest)
+                } else {
+                    alreadyInLibraryDialog(model: model)
+                }
             }
             .alert(
                 model.notice?.title ?? "",
@@ -75,11 +77,35 @@ private struct ProjectTransferPresentation: ViewModifier {
             }
             .overlay {
                 if model.isWorking {
-                    ProgressView()
-                        .controlSize(.large)
-                        .padding(24)
-                        .background(.regularMaterial, in: .rect(cornerRadius: 12))
+                    VStack(spacing: 12) {
+                        ProgressView()
+                            .controlSize(.large)
+                        if let progress = model.progress {
+                            Text(progress)
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(24)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
                 }
+            }
+    }
+
+    private func alreadyInLibraryDialog(model: ProjectTransferModel) -> some View {
+        Color.clear
+            .confirmationDialog(
+                "“\(model.existingName ?? "")” Is Already in Your Library",
+                isPresented: .presenting(model.existingName, dismiss: model.cancelImport)
+            ) {
+                Button("Replace") { model.finishImport(.replace) }
+                Button("Keep Both") { model.finishImport(.keepBoth) }
+                if model.isImportingSeveral {
+                    Button("Skip") { model.finishImport(.skip) }
+                }
+                Button("Cancel", role: .cancel) { model.cancelImport() }
+            } message: {
+                Text("Replace it with the version in the file, or keep both? Replacing loses any changes made to it since the file was exported.")
             }
     }
 

@@ -220,6 +220,7 @@ struct ProjectTransferModelTests {
         #expect(model.existingName == "F-16C")
         #expect(imported.isEmpty)
         model.finishImport(.replace)
+        await model.remainingImport?.value
         #expect(replaced == ["F-16C"])
         #expect(imported == [project.id])
         #expect(model.notice?.title == "Project Imported")
@@ -244,5 +245,98 @@ struct ProjectTransferModelTests {
         #expect(model.notice?.title == "Couldn't Import Project")
         #expect(model.existingName == nil)
         #expect(model.isWorking == false)
+    }
+
+    @Test func importsSeveralFilesAndSaysWhatFailed() async throws {
+        let folder = try TemporaryFolder()
+        let container = try Fixtures.makeInMemoryContainer()
+        let model = ProjectTransferModel(
+            context: container.mainContext, library: AssetLibrary(rootURL: folder.url.appending(path: "Library", directoryHint: .isDirectory)),
+            appVersion: "1.0.0", staging: folder.url.appending(path: "Staging", directoryHint: .isDirectory)
+        )
+        var imported: [UUID] = []
+        model.didImport = { imported.append($0) }
+
+        let first = Fixtures.makeProject("F-16C", in: container.mainContext)
+        let second = Fixtures.makeProject("Spitfire", in: container.mainContext)
+        let firstFile = folder.file("F-16C.benchbookproject")
+        let secondFile = folder.file("Spitfire.benchbookproject")
+        await model.export(first, includePersonalDetails: false, to: firstFile)
+        await model.export(second, includePersonalDetails: false, to: secondFile)
+        container.mainContext.delete(first)
+        container.mainContext.delete(second)
+        try container.mainContext.save()
+        let bad = try Fixtures.writeText("hello", to: folder.file("Notes.benchbookproject"))
+
+        // A bad file is skipped without undoing the others.
+        model.notice = nil
+        await model.open([firstFile, bad, secondFile])
+        #expect(model.existingName == nil)
+        #expect(model.progress == nil)
+        #expect(model.isWorking == false)
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Project>()) == 2)
+        #expect(imported == [first.id])
+        #expect(model.notice?.title == "Projects Imported")
+        let message = try #require(model.notice?.message)
+        #expect(message.hasPrefix("“F-16C” has 0 references, 0 build photos and 0 aftermarket parts.\n“Spitfire” has 0 references"))
+        #expect(message.contains("Couldn't import:\n“Notes.benchbookproject”: "))
+    }
+
+    @Test func asksAboutEachProjectAlreadyThereOrOnceForTheRest() async throws {
+        let folder = try TemporaryFolder()
+        let container = try Fixtures.makeInMemoryContainer()
+        let model = ProjectTransferModel(
+            context: container.mainContext, library: AssetLibrary(rootURL: folder.url.appending(path: "Library", directoryHint: .isDirectory)),
+            appVersion: "1.0.0", staging: folder.url.appending(path: "Staging", directoryHint: .isDirectory)
+        )
+        let files = try ["A", "B", "C"].map { name in
+            let file = folder.file("\(name).benchbookproject")
+            return (Fixtures.makeProject(name, in: container.mainContext), file)
+        }
+        for (project, file) in files {
+            await model.export(project, includePersonalDetails: false, to: file)
+        }
+        let urls = files.map(\.1)
+        func projectNames() throws -> [String] {
+            try container.mainContext.fetch(FetchDescriptor<Project>()).map(\.name).sorted()
+        }
+
+        // One at a time: Skip, then Keep Both, then Cancel stops.
+        model.notice = nil
+        await model.open(urls)
+        #expect(model.isImportingSeveral)
+        #expect(model.existingName == "A")
+        #expect(model.hasMoreFiles)
+        model.finishImport(.skip)
+        await model.remainingImport?.value
+        #expect(model.existingName == "B")
+        model.finishImport(.keepBoth)
+        await model.remainingImport?.value
+        #expect(model.existingName == "C")
+        #expect(model.hasMoreFiles == false)
+        model.cancelImport()
+        #expect(model.existingName == nil)
+        #expect(try projectNames() == ["A", "B", "B Copy", "C"])
+        #expect(model.notice?.title == "Projects Imported")
+        #expect(model.notice?.message.hasSuffix("Skipped: A") == true)
+
+        // "Do this for the rest": asked once.
+        model.notice = nil
+        await model.open(urls)
+        #expect(model.existingName == "A")
+        model.appliesToRest = true
+        model.finishImport(.keepBoth)
+        await model.remainingImport?.value
+        #expect(model.existingName == nil)
+        #expect(try projectNames() == ["A", "A Copy", "B", "B Copy", "B Copy", "C", "C Copy"])
+        #expect(model.appliesToRest == false)
+
+        // Skipping every file says nothing.
+        model.notice = nil
+        await model.open(urls)
+        model.appliesToRest = true
+        model.finishImport(.skip)
+        await model.remainingImport?.value
+        #expect(model.notice == nil)
     }
 }
