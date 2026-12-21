@@ -2,7 +2,7 @@
 
 A native macOS app for gathering and using scale-modelling research, organised by build Project.
 
-Current release: **1.7.3**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
+Current release: **1.7.4**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
 
 Questions, problems or ideas: email [support@deadfrogstudios.com](mailto:support@deadfrogstudios.com) or choose Help › Send Feedback… in BenchBook. No GitHub account needed.
 
