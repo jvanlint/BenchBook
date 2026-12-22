@@ -48,6 +48,10 @@ public struct ReferenceTransfer {
             }
             switch mode {
             case .move:
+                // A moved project photo stops being one, as with build photos.
+                if let source = reference.project, source.projectPhotoID == reference.id {
+                    source.projectPhotoID = nil
+                }
                 reference.project = project
                 reference.updatedAt = .now
                 result.transferred.append(reference)

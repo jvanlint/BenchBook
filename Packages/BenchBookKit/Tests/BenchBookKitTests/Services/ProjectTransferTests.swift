@@ -206,6 +206,41 @@ struct ProjectTransferTests {
         #expect(imported.kits.first?.picture != nil)
     }
 
+    /// An image reference can be the project photo too: it travels in the
+    /// file, and moving or deleting it clears it.
+    @Test func anImageReferenceCanBeTheProjectPhoto() async throws {
+        let project = Fixtures.makeProject("F-16C Viper", in: context)
+        let image = try Fixtures.writePNG(to: folder.file("tail.png"))
+        _ = await ReferenceImporter(context: context, library: library)
+            .importItems([.file(url: image, originalFilename: "tail.png", resourceURL: nil)], into: project)
+        let note = Reference(project: project, kind: .note, title: "Plan", text: "Prime first.")
+        context.insert(note)
+        let reference = try #require(project.references.first { $0.kind == .image })
+        let service = ReferenceService(context: context, library: library)
+
+        try service.setProjectPhoto(note, for: project)
+        #expect(project.projectPhotoID == nil, "a note can't be the project photo")
+        try service.setProjectPhoto(reference, for: project)
+        #expect(project.projectPhoto?.id == reference.id)
+        #expect(project.projectPhoto?.asset === reference.asset)
+
+        let (otherContainer, otherLibrary) = try otherLibrary()
+        let file = try open(try export(project))
+        defer { file.discard() }
+        let summary = try ProjectImporter(context: otherContainer.mainContext, library: otherLibrary)
+            .importProject(file, mode: .keepBoth)
+        let imported = try #require(try otherContainer.mainContext.fetch(FetchDescriptor<Project>()).first { $0.id == summary.projectID })
+        #expect(imported.projectPhoto?.id == imported.references.first { $0.kind == .image }?.id)
+
+        let other = Fixtures.makeProject("Spitfire", in: context)
+        _ = try ReferenceTransfer(context: context, library: library).transfer([reference], to: other, mode: .move)
+        #expect(project.projectPhotoID == nil)
+
+        try service.setProjectPhoto(reference, for: other)
+        try service.delete(reference)
+        #expect(other.projectPhotoID == nil)
+    }
+
     @Test func leavesOutPricesAndOwnershipUnlessAsked() async throws {
         let project = try await makeProject()
         let file = try open(try export(project, personal: false))

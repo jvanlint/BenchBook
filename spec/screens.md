@@ -28,10 +28,18 @@ image viewer's Info, the notes go under their label, not beside it.
 
 **Sidebar**, from top:
 
-- **Projects**: each project's name, with its summary underneath
-  ("Tamiya · 1:48 · F-16CJ Block 50", or "2 kits · Normandy"), and its status as a small icon on the
-  right: magnifying glass for Researching, hammer for In Progress, pause for
-  Paused, tick for Completed. A filter button in the header shows one status
+- **Projects**: each row starts with the project photo, a 40-point square
+  with 6-point corners; without a photo, the square is grey with a short
+  monogram (letters only: the first two, so "AH" for AH-64E and "BI" for
+  Bismarck; one letter and a number: the letter and up to two digits, so
+  "F18" for F-18E Super Hornet; a plain word and another word: their first
+  letters, so "SM" for Spitfire Mk IX). Beside it, the project's name in
+  semibold, with its summary underneath ("Tamiya · 1:48 · F-16CJ Block 50",
+  or "2 kits · Normandy"). The status is a small tag on the name's line, at
+  the right: its name ("In Progress") in a status colour on a light tint of
+  that colour (Researching slate blue, In Progress kraft brown, Paused grey,
+  Completed green; lighter in dark mode). In a selected row with the
+  accent colour, the tag is white. A filter button in the header shows one status
   ("Projects · In Progress") or all of them, and below that, Sort By: Name,
   Date Created, Last Updated. If none match: "No In Progress
   Projects", with "Show All Projects".
@@ -122,6 +130,9 @@ Space previews a file, as Quick Look does in Finder.
 - Open Source Page
 - Add Videos from Playlist… (a link whose address has a YouTube playlist)
 - Edit Details… (or Edit Note…), Edit Tags…
+- Set as Project Photo, or Remove as Project Photo (images with a saved
+  file); the project photo's tile has a star in its top-right corner, as in
+  Build Photos
 - Refresh Page Preview or Refresh Video Details
 - Tags ▸ (the library's tags, ticked when on), Filter by Tag ▸
 - Show Only Images (or the kind's plural)
@@ -222,8 +233,8 @@ until there's a title or some text. If the save still fails for that reason,
 `Views/ProjectEditorView.swift`
 
 "New Project" or "Edit Project": Name ("Required"), Subject ("e.g. F-16CJ
-Block 50"), Markings Scheme ("Optional"), Status (a menu, each status with its
-icon), and Notes ("Optional", several lines). The default status for new
+Block 50"), Markings Scheme ("Optional"), Status (a menu of the status
+names, without icons), and Notes ("Optional", several lines). The default status for new
 projects is set in Settings.
 
 A new project also has **Kits**: the chosen kits (picture, name, then brand,
@@ -954,7 +965,7 @@ Settings page, which also has About.
   number."
 - Image Viewer: Open images at Fit to Window or Actual Size; Show note boxes
   when an image opens.
-- Projects: Status for new projects (a menu, each status with its icon).
+- Projects: Status for new projects (a menu of the status names, without icons).
 - The Mac also has an Apple Intelligence section ("Suggest titles and notes for
   new images"), between Links and Image Viewer. Windows leaves it out.
 - Safari (Mac only), last: "Safari extension" On, Off or Unknown, and Open

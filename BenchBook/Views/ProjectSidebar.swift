@@ -191,7 +191,7 @@ struct ProjectSidebar: View {
                     Text("All Projects (\(projects.count))").tag(ProjectStatusFilter.all)
                     Divider()
                     ForEach(ProjectStatus.allCases) { status in
-                        Label("\(status.displayName) (\(count(of: status)))", systemImage: status.systemImage)
+                        Text("\(status.displayName) (\(count(of: status)))")
                             .tag(ProjectStatusFilter.status(status))
                     }
                 }
@@ -225,7 +225,7 @@ struct ProjectSidebar: View {
             set: { status in try? ProjectService(context: modelContext).setStatus(status, for: project) }
         )) {
             ForEach(ProjectStatus.allCases) { status in
-                Label(status.displayName, systemImage: status.systemImage).tag(status)
+                Text(status.displayName).tag(status)
             }
         }
     }
@@ -300,25 +300,25 @@ private struct ProjectRow: View {
     @State private var isDropTargeted = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                Text(project.name)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                Image(systemName: project.status.systemImage)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .help(project.status.displayName)
-                    .accessibilityLabel(project.status.displayName)
-            }
-            if !project.summary.isEmpty {
-                Text(project.summary)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        HStack(spacing: 10) {
+            ProjectRowPhoto(photo: project.projectPhoto, name: project.name)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(project.name)
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    ProjectStatusTag(status: project.status)
+                }
+                if !project.summary.isEmpty {
+                    Text(project.summary)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .overlay {
@@ -362,4 +362,131 @@ private struct ProjectRow: View {
         else { return }
         window?.transfer(references, to: project, mode: mode, with: ReferenceTransfer(context: modelContext, library: assetLibrary))
     }
+}
+
+/// The project photo, small and square, at the start of a project's row in
+/// the sidebar; without one, the start of the project's name.
+private struct ProjectRowPhoto: View {
+    let photo: ProjectPhoto?
+    let name: String
+
+    @Environment(\.thumbnailStore) private var thumbnailStore
+    @State private var thumbnail: NSImage?
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.quaternary)
+            if let thumbnail {
+                Image(nsImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Text(ProjectMonogram.text(for: name))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: 40, height: 40)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .accessibilityHidden(true)
+        .task(id: photo?.asset?.id) {
+            guard let thumbnailStore, let asset = photo?.asset else {
+                thumbnail = nil
+                return
+            }
+            thumbnail = await thumbnailStore.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+        }
+    }
+}
+
+/// A project's status as a small tinted tag, such as "In Progress".
+private struct ProjectStatusTag: View {
+    let status: ProjectStatus
+
+    /// Increased in a selected row of the focused sidebar, where the row is
+    /// filled with the accent colour.
+    @Environment(\.backgroundProminence) private var prominence
+
+    var body: some View {
+        let color = prominence == .increased ? Color.white : status.tagColor
+        Text(status.displayName)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(color.opacity(prominence == .increased ? 0.22 : 0.14), in: .rect(cornerRadius: 4))
+    }
+}
+
+extension ProjectStatus {
+    /// The colour of the status's tag in the sidebar, readable on its own
+    /// tint in light and dark mode.
+    var tagColor: Color {
+        switch self {
+        case .researching: Self.color(light: 0x4D6075, dark: 0xA9BBCF)
+        case .inProgress: Self.color(light: 0x8A5A22, dark: 0xE2B47E)
+        case .paused: Self.color(light: 0x6E6E73, dark: 0xAEAEB2)
+        case .completed: Self.color(light: 0x33703F, dark: 0x8BCB98)
+        }
+    }
+
+    private static func color(light: UInt32, dark: UInt32) -> Color {
+        func nsColor(_ hex: UInt32) -> NSColor {
+            NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? nsColor(dark) : nsColor(light)
+        })
+    }
+}
+
+/// The short text shown in place of a project's photo: "AH" for AH-64E,
+/// "F18" for F-18E Super Hornet, "SM" for Spitfire Mk IX, "BI" for Bismarck.
+enum ProjectMonogram {
+    static func text(for name: String) -> String {
+        let words = name.split(whereSeparator: \.isWhitespace)
+        guard let first = words.first else { return "" }
+        let characters = first.filter { $0.isLetter || $0.isNumber }
+        let letters = characters.prefix(while: \.isLetter)
+        if letters.count == 1 {
+            // A letter and its number, as in F-18 or P-51.
+            let digits = characters.dropFirst().prefix(while: \.isNumber).prefix(2)
+            return (String(letters) + digits).uppercased()
+        }
+        if letters.count == characters.count, words.count > 1,
+           let next = words[1].first(where: { $0.isLetter || $0.isNumber }) {
+            // A plain word, then another: their first letters.
+            return (String(letters.prefix(1)) + String(next)).uppercased()
+        }
+        return String((letters.isEmpty ? Substring(characters) : letters).prefix(2)).uppercased()
+    }
+}
+
+#Preview("Project rows") {
+    @Previewable @State var selection: String? = "F-18E Super Hornet"
+    let container = try! ModelContainer(for: Project.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let projects: [Project] = [
+        ("AH-64E", ProjectStatus.researching),
+        ("F-16N", .completed),
+        ("F-18E Super Hornet", .inProgress),
+        ("Spitfire Mk IX", .paused),
+    ].map { name, status in
+        let project = Project(name: name)
+        project.statusRaw = status.rawValue
+        container.mainContext.insert(project)
+        return project
+    }
+    List(selection: $selection) {
+        Section("Projects") {
+            ForEach(projects) { project in
+                ProjectRow(project: project).tag(project.name)
+            }
+        }
+    }
+    .listStyle(.sidebar)
+    .frame(width: 260, height: 300)
+    .modelContainer(container)
 }

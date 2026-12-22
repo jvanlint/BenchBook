@@ -137,7 +137,7 @@ private final class ExportRun {
             id: project.id, createdAt: project.createdAt, updatedAt: project.updatedAt,
             name: project.name, subject: project.subject, markingsScheme: nonEmpty(project.markingsScheme),
             notes: nonEmpty(project.notes), status: nonEmpty(project.statusRaw),
-            projectPhotoId: project.buildPhotos.contains { $0.id == project.projectPhotoID } ? project.projectPhotoID : nil
+            projectPhotoId: project.projectPhoto?.id
         )]
     }
 

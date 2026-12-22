@@ -198,7 +198,8 @@ struct ReferencesView: View {
         let targets = targets(for: reference, selected: selected)
         return ReferenceTile(
             reference: reference,
-            highlight: TileHighlight(isSelected: gallery.selected.contains(reference.id), galleryIsActive: gallery.isActive)
+            highlight: TileHighlight(isSelected: gallery.selected.contains(reference.id), galleryIsActive: gallery.isActive),
+            isProjectPhoto: project.projectPhotoID == reference.id
         )
             .overlay {
                 if tagDropTargetID == reference.id {
@@ -362,6 +363,11 @@ struct ReferencesView: View {
         }
         Divider()
         Button(reference.kind == .note ? "Edit Note…" : "Edit Details…") { detailsReference = reference }
+        if project.projectPhotoID == reference.id {
+            Button("Remove as Project Photo") { setProjectPhoto(nil) }
+        } else if ProjectPhoto.canBe(reference) {
+            Button("Set as Project Photo") { setProjectPhoto(reference) }
+        }
         transferMenus(for: [reference])
         entrySheetButton(for: [reference])
         Divider()
@@ -504,6 +510,14 @@ struct ReferencesView: View {
             return nil
         }
         return url
+    }
+
+    private func setProjectPhoto(_ reference: Reference?) {
+        do {
+            try ReferenceService(context: modelContext, library: assetLibrary).setProjectPhoto(reference, for: project)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func delete(_ chosen: [Reference]) {

@@ -79,10 +79,23 @@ public struct ReferenceService {
         }
     }
 
+    /// Shows an image reference in its project's header and sidebar row, or
+    /// none when nil.
+    public func setProjectPhoto(_ reference: Reference?, for project: Project) throws {
+        if let reference, !ProjectPhoto.canBe(reference) { return }
+        project.projectPhotoID = reference?.id
+        project.updatedAt = .now
+        try context.saveOrRollback()
+    }
+
     /// Deletes the Reference, then its stored file if nothing else uses it.
+    /// A project photo stops being one.
     public func delete(_ reference: Reference) throws {
         let asset = reference.asset
         let posterURL = library.posterURL(referenceID: reference.id)
+        if let project = reference.project, project.projectPhotoID == reference.id {
+            project.projectPhotoID = nil
+        }
         context.delete(reference)
         try context.saveOrRollback()
         try? FileManager.default.removeItem(at: posterURL)

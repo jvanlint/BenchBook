@@ -25,14 +25,7 @@ struct BuildPhotoTile: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay(alignment: .topTrailing) {
                     if isProjectPhoto {
-                        Image(systemName: "star.fill")
-                            .font(.caption)
-                            .foregroundStyle(.yellow)
-                            .padding(5)
-                            .background(.black.opacity(0.55), in: Circle())
-                            .padding(6)
-                            .help("Project photo")
-                            .accessibilityLabel("Project photo")
+                        ProjectPhotoBadge()
                     }
                 }
 
@@ -99,5 +92,20 @@ struct BuildPhotoTile: View {
     private func loadThumbnail() async {
         guard let thumbnailStore, let asset = photo.asset else { return }
         thumbnail = await thumbnailStore.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+    }
+}
+
+/// The star on a build photo's or image reference's tile when it's the
+/// project photo.
+struct ProjectPhotoBadge: View {
+    var body: some View {
+        Image(systemName: "star.fill")
+            .font(.caption)
+            .foregroundStyle(.yellow)
+            .padding(5)
+            .background(.black.opacity(0.55), in: Circle())
+            .padding(6)
+            .help("Project photo")
+            .accessibilityLabel("Project photo")
     }
 }

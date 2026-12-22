@@ -20,6 +20,7 @@ enum TileHighlight: Equatable {
 struct ReferenceTile: View {
     let reference: Reference
     var highlight: TileHighlight = .none
+    var isProjectPhoto = false
 
     private var isSelected: Bool { highlight != .none }
     /// Text on the accent colour is white.
@@ -35,6 +36,11 @@ struct ReferenceTile: View {
                 .overlay { ReferencePreview(reference: reference) }
                 .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(alignment: .topTrailing) {
+                    if isProjectPhoto {
+                        ProjectPhotoBadge()
+                    }
+                }
 
             Text(reference.displayTitle)
                 .lineLimit(2)

@@ -86,7 +86,7 @@ the Mac since 1.0 are listed in [changes.md](changes.md).
 
 | Mac | Windows |
 |---|---|
-| Sidebar (`NavigationSplitView`) | `NavigationView` in left mode: projects with a status filter and a sort (Name, Date Created, Last Updated), Kits, Paints, Shopping List, Tags, and Settings at the foot |
+| Sidebar (`NavigationSplitView`) | `NavigationView` in left mode: projects with a status filter and a sort (Name, Date Created, Last Updated), Kits, Paints, Shopping List, Tags, and Settings at the foot. Each project item is a custom template: the project photo or monogram, the name and summary, and the status tag, as in screens.md › Sidebar. |
 | Project tabs | `SelectorBar` or `TabView` without close buttons: References, Paint, Aftermarket, Build Photos |
 | Reference grid, Build Photos grid | `ItemsView` or `GridView` with tiles, multiple selection, a selection rectangle and keyboard navigation. Build Photos groups tiles under headers (Completed, then one per day). |
 | Kits and Paints tables (`Table`) | `ListView` with column headers: sortable columns, multiple selection, and columns the user can hide. A data grid package would be a new dependency, so discuss it first. |

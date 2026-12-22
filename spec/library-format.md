@@ -169,7 +169,7 @@ the tables below. A project's `updatedAt` follows the rule in `behaviour.md`
 | markingsScheme | text? | |
 | notes | text? | |
 | status | text? | `researching`, `inProgress`, `paused` or `completed`. Missing means `researching`. |
-| projectPhotoId | id? | A build photo of this project, shown in its header. Missing, or the id of a photo that no longer exists, shows none. Schema 2. |
+| projectPhotoId | id? | A build photo or image reference of this project, shown in its header and sidebar row. Missing, or the id of anything else (a photo that no longer exists, a reference that isn't an image or has no asset), shows none. Schema 2; image references since Mac 1.7.5, which older versions show as none. |
 
 A project's kits are the `kits` records whose `projectId` is its id. Schema 4
 removed `manufacturer`, `scale` and `kitNumber` (see Compatibility).
@@ -590,7 +590,7 @@ and what it uses:
 
 | Table | What's included |
 |---|---|
-| projects | The one project. `projectPhotoId` only if that photo is in the file. |
+| projects | The one project. `projectPhotoId` only if that build photo or image reference is in the file. |
 | references, videoMoments, markups | All of the project's, with markups on its build photos too. |
 | referenceTags, buildPhotoTags, tags | The project's tag links, and the tags they use. |
 | buildPhotos | All of the project's. |

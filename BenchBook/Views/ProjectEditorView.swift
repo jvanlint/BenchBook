@@ -67,7 +67,7 @@ struct ProjectEditorView: View {
                 TextField("Markings Scheme", text: $draft.markingsScheme, prompt: Text("Optional"))
                 Picker("Status", selection: $draft.status) {
                     ForEach(ProjectStatus.allCases) { status in
-                        Label(status.displayName, systemImage: status.systemImage).tag(status)
+                        Text(status.displayName).tag(status)
                     }
                 }
             } header: {

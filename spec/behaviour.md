@@ -349,8 +349,11 @@ apart from its references.
   for every selected photo.
 - **Caption**: the first non-empty line of the notes. Without notes the photo
   shows its date taken.
-- **Project photo**: one photo per project, shown small in the project's
-  window title area, and nowhere else. Deleting that photo clears it.
+- **Project photo**: one picture per project, shown small in the project's
+  window title area and at the start of its row in the sidebar. It is a build
+  photo or an image reference with a saved file (Set as Project Photo on
+  either; a star marks it in its grid). Deleting it, or moving it to another
+  project or to References, clears it.
 - **Box notes**: drawn and numbered as on reference images.
 - **Opening**: the image viewer, whose previous and next step through the
   project's build photos in grid order. Opening one of 2–4 selected photos
@@ -468,7 +471,7 @@ platform. That's fine; the order and contents are what matter.
 | Deleting | Also deletes | Never deletes |
 |---|---|---|
 | Project | its references, project paints, aftermarket items, build photos and entry sheet | kits (they stay in the catalogue, in no project, with their status), paints, tags |
-| Reference | its tag links, video moments, markups, poster file and place on the entry sheet | the asset, unless nothing else uses it |
+| Reference | its tag links, video moments, markups, poster file and place on the entry sheet; clears the project photo if it was that | the asset, unless nothing else uses it |
 | Build photo | its tag links, box notes and place on the entry sheet; clears the project photo if it was that | the asset, unless nothing else uses it |
 | Tag | its links | references, build photos |
 | Paint | its ownership record, and a mix's recipe lines | — refused while any project paint or recipe uses it |

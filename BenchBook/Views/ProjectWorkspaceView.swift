@@ -101,7 +101,13 @@ struct ProjectWorkspaceView: View {
             }
     }
 
-    private func projectPhotoButton(_ photo: BuildPhoto) -> some View {
+    /// A note pad with a plus; it's new in macOS 26, so earlier versions
+    /// keep the pencil.
+    private static var newNoteSymbol: String {
+        if #available(macOS 26, *) { "text.pad.header.badge.plus" } else { "square.and.pencil" }
+    }
+
+    private func projectPhotoButton(_ photo: ProjectPhoto) -> some View {
         ProjectPhotoButton(photo: photo) {
             openWindow(id: ImageViewerWindow.id, value: photo.id)
         }
@@ -171,14 +177,14 @@ struct ProjectWorkspaceView: View {
                     if workspace.section == .buildPhotos {
                         Button("Add Photos", systemImage: "photo.badge.plus") { isAddingPhotos = true }
                             .help("Add photos of this build from your files")
-                        Button("Import from Photos", systemImage: "photo.on.rectangle") { isPickingPhotos = true }
+                        Button("Import from Photos", systemImage: "photo.stack") { isPickingPhotos = true }
                             .help("Choose photos of this build from your Photos library")
                         Button("Take Photo with iPhone", systemImage: "camera") { ContinuityCamera.showDeviceMenu() }
                             .help("Take a photo of this build with your iPhone or iPad camera")
                     } else {
                         Button("Add Files", systemImage: "plus.rectangle.on.rectangle", action: addFiles)
                             .help("Add images, PDFs or Markdown files to this project")
-                        Button("New Note", systemImage: "square.and.pencil", action: workspace.newNote)
+                        Button("New Note", systemImage: Self.newNoteSymbol, action: workspace.newNote)
                             .help("Write a note in this project's references")
                     }
                     // Only once there's a sheet; Project › Entry Sheet… starts one.
@@ -322,7 +328,7 @@ nonisolated struct PickedPhoto: Transferable {
 
 /// The project photo, small, in the window's title area. Opens it.
 private struct ProjectPhotoButton: View {
-    let photo: BuildPhoto
+    let photo: ProjectPhoto
     let action: () -> Void
 
     @Environment(\.thumbnailStore) private var thumbnailStore

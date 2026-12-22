@@ -349,7 +349,8 @@ private final class ImportRun {
         }
     }
 
-    /// Build photos, their tags, and which is the project's photo.
+    /// Build photos, their tags, and which build photo or image reference
+    /// is the project's photo. Runs after `importReferences`.
     private func importBuildPhotos() {
         for record in records.buildPhotos {
             let photo = BuildPhoto(id: newID(record.id), project: project, notes: record.notes, takenAt: record.takenAt,
@@ -359,7 +360,7 @@ private final class ImportRun {
             context.insert(photo)
             photos[record.id] = photo
         }
-        project.projectPhotoID = records.projects[0].projectPhotoId.flatMap { photos[$0]?.id }
+        project.projectPhotoID = records.projects[0].projectPhotoId.flatMap { photos[$0]?.id ?? references[$0]?.id }
         for record in records.buildPhotoTags {
             guard let photo = photos[record.buildPhotoId], let tag = tags[record.tagId],
                   !photo.tagLinks.contains(where: { $0.tag === tag })

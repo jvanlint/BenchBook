@@ -18,15 +18,6 @@ public nonisolated enum ProjectStatus: String, CaseIterable, Identifiable, Senda
         case .completed: String(localized: "Completed", bundle: #bundle)
         }
     }
-
-    public var systemImage: String {
-        switch self {
-        case .researching: "magnifyingglass"
-        case .inProgress: "hammer"
-        case .paused: "pause.circle"
-        case .completed: "checkmark.circle"
-        }
-    }
 }
 
 /// Which projects the sidebar lists: all of them, or one status.

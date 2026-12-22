@@ -61,7 +61,7 @@ struct GeneralSettings: View {
             Section("Projects") {
                 Picker("Status for new projects", selection: $newProjectStatus) {
                     ForEach(ProjectStatus.allCases) { status in
-                        Label(status.displayName, systemImage: status.systemImage).tag(status)
+                        Text(status.displayName).tag(status)
                     }
                 }
             }

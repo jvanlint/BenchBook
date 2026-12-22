@@ -112,9 +112,42 @@ extension Project {
         buildPhotos.sorted(by: BuildPhoto.galleryOrder)
     }
 
-    /// The photo chosen for the project's header, if it still exists.
-    public var projectPhoto: BuildPhoto? {
+    /// The picture chosen for the project's header and sidebar row, if it
+    /// still exists: one of its build photos or image references.
+    public var projectPhoto: ProjectPhoto? {
         guard let projectPhotoID else { return nil }
-        return buildPhotos.first { $0.id == projectPhotoID }
+        if let photo = buildPhotos.first(where: { $0.id == projectPhotoID }) {
+            return .buildPhoto(photo)
+        }
+        if let reference = references.first(where: { $0.id == projectPhotoID }), ProjectPhoto.canBe(reference) {
+            return .reference(reference)
+        }
+        return nil
+    }
+}
+
+/// A project's chosen picture: a build photo or an image reference.
+public nonisolated enum ProjectPhoto {
+    case buildPhoto(BuildPhoto)
+    case reference(Reference)
+
+    /// Whether a reference can be the project photo: an image with its file.
+    public static func canBe(_ reference: Reference) -> Bool {
+        reference.kind == .image && reference.asset != nil
+    }
+
+    /// The build photo's or reference's ID, which the image viewer opens.
+    public var id: UUID {
+        switch self {
+        case .buildPhoto(let photo): photo.id
+        case .reference(let reference): reference.id
+        }
+    }
+
+    public var asset: ManagedAsset? {
+        switch self {
+        case .buildPhoto(let photo): photo.asset
+        case .reference(let reference): reference.asset
+        }
     }
 }
