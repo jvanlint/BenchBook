@@ -1,6 +1,7 @@
 import BenchBookModel
 import BenchBookServices
 import Foundation
+import SwiftData
 import SwiftUI
 
 /// Somewhere the main window can show: a sidebar item, optionally with one
@@ -103,6 +104,12 @@ final class MainWindowModel {
     func deleteSelectedProject() { projectPendingDeletion = selectedProject }
 
     func exportSelectedProject() { projectToExport = selectedProject }
+
+    /// Adds the shown project to Favourites, or takes it out.
+    func toggleFavoriteOfSelectedProject() {
+        guard let selectedProject, let context = selectedProject.modelContext else { return }
+        try? ProjectService(context: context).setFavorite(!selectedProject.isFavorite, for: selectedProject)
+    }
 
     func importProject() { isImportingProject = true }
 

@@ -200,7 +200,9 @@ struct FormatFixtureTests {
         try Self.writeExpectations(for: package.records, to: output.appending(path: "project.expected.json"))
 
         // The backup: the project, plus a kit and a paint no project uses.
+        // A backup keeps the favourite that the project file leaves out.
         var records = package.records
+        records.projects[0].favorite = sample.project.isFavorite ? true : nil
         records.kits.append(KitRecord(
             id: sample.unusedKit.id, createdAt: sample.unusedKit.createdAt, updatedAt: sample.unusedKit.updatedAt,
             brand: sample.unusedKit.brand, name: sample.unusedKit.name, scale: sample.unusedKit.scale,
@@ -287,6 +289,7 @@ struct SampleLibrary {
         project.markingsScheme = "Grey camouflage, squadron 7"
         project.notes = "Made-up sample data for the format fixtures.\nSecond line: café, naïve, 日本語."
         project.statusRaw = ProjectStatus.inProgress.rawValue
+        project.isFavorite = true
 
         // References: an image, a PDF, a webpage, a video, a note and a snippet.
         let importer = ReferenceImporter(context: context, library: library)

@@ -169,6 +169,7 @@ the tables below. A project's `updatedAt` follows the rule in `behaviour.md`
 | markingsScheme | text? | |
 | notes | text? | |
 | status | text? | `researching`, `inProgress`, `paused` or `completed`. Missing means `researching`. |
+| favorite | bool? | Schema 9. The project is in the sidebar's Favourites. Missing means false. Written in backups only: a project file leaves it out, and importing one ignores it. |
 | projectPhotoId | id? | A build photo or image reference of this project, shown in its header and sidebar row. Missing, or the id of anything else (a photo that no longer exists, a reference that isn't an image or has no asset), shows none. Schema 2; image references since Mac 1.7.5, which older versions show as none. |
 
 A project's kits are the `kits` records whose `projectId` is its id. Schema 4
@@ -681,6 +682,7 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 6.0.0 | Custom mixes (#42): `paints.isMix`, `paintMixParts`. Additive: a 5.0.0 library reads as 6.0.0 with no mixes. |
 | 7.0.0 | Aftermarket materials (#50): `aftermarketItems.material`, and new `type` values. Upgrading a 6.0.0 library (or reading an older backup or project file) turns each item with type `resin`, `photoEtch`, `printed3D` or `metal` and no material into type `other` with that material. Other types are unchanged and have no material. |
 | 8.0.0 | Entry sheets (#56): `entrySheets`, `entrySheetItems`. Additive: a 7.0.0 library reads as 8.0.0 with no entry sheets. |
+| 9.0.0 | Favourites (#106): `projects.favorite`, in backups only, never in project files. Additive: an 8.0.0 library reads as 9.0.0 with no favourites. |
 
 ## Mac app
 

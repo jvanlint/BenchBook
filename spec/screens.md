@@ -28,6 +28,10 @@ image viewer's Info, the notes go under their label, not beside it.
 
 **Sidebar**, from top:
 
+- **Favourites**: only when at least one project is a favourite. Favourite
+  projects, in rows like those under Projects, sorted as Projects is sorted.
+  The status filter doesn't apply: a favourite always shows here. A favourite
+  isn't listed again under Projects, so each project has one row.
 - **Projects**: each row starts with the project photo, a 40-point square
   with 6-point corners; without a photo, the square is grey with a short
   monogram (letters only: the first two, so "AH" for AH-64E and "BI" for
@@ -41,16 +45,19 @@ image viewer's Info, the notes go under their label, not beside it.
   Completed green; lighter in dark mode). In a selected row with the
   accent colour, the tag is white. A filter button in the header shows one status
   ("Projects · In Progress") or all of them, and below that, Sort By: Name,
-  Date Created, Last Updated. If none match: "No In Progress
-  Projects", with "Show All Projects".
+  Date Created, Last Updated. If no project has that status: "No In Progress
+  Projects", with "Show All Projects". Projects with it that are favourites
+  are under Favourites.
 - **Library**: Kits (a box icon), Paints, Shopping List (with the number of
   paints and kits to buy), Tags.
 - **Tags**: the ten most used tags with their colour and count, then
   "Show More (6)" or "Show Less".
 - A + button above the list adds a project.
 
-Right-click a project: Edit Project…, Status ▸, Entry Sheet…, Export
-Project…, Delete Project…. Right-click a tag:
+Right-click a project, under Favourites or Projects: Edit Project…, Status ▸,
+Add to Favourites (Remove from Favourites for a favourite), Entry Sheet…,
+Export Project…, Delete Project…. The Project menu has Add to Favourites or
+Remove from Favourites for the project shown. Right-click a tag:
 Show Tagged Items, Rename…, Colour, Manage Tags…, Delete Tag….
 
 **Dragging onto the sidebar**:

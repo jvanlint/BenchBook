@@ -83,6 +83,15 @@ public struct ProjectService {
         try context.saveOrRollback()
     }
 
+    /// Adds the project to Favourites, or takes it out. A favourite is the
+    /// user's own marker, not work on the build, so `updatedAt` stays as it
+    /// was and the project doesn't move up when sorted by Last Updated.
+    public func setFavorite(_ isFavorite: Bool, for project: Project) throws {
+        guard project.isFavorite != isFavorite else { return }
+        project.isFavorite = isFavorite
+        try context.saveOrRollback(touchingProjects: false)
+    }
+
     /// In Progress makes the project's BNIB and Opened kits WIP; Completed
     /// makes its kits Built (`Kit.follow`).
     private func kitsFollow(_ project: Project) {

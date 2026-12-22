@@ -34,6 +34,26 @@ struct ProjectServiceTests {
         #expect(try context.fetchCount(FetchDescriptor<Project>()) == 1)
     }
 
+    /// Favouriting isn't work on the build: it doesn't change when the
+    /// project was last updated.
+    @Test(.issue(106)) func favouritingKeepsTheLastUpdatedDate() throws {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let service = ProjectService(context: context)
+        let project = try service.createProject(from: Self.f16Draft())
+        let updated = Date(timeIntervalSince1970: 1_700_000_000)
+        project.updatedAt = updated
+        try context.save()
+        #expect(!project.isFavorite)
+
+        try service.setFavorite(true, for: project)
+        #expect(project.isFavorite)
+        #expect(project.updatedAt == updated)
+        try service.setFavorite(false, for: project)
+        #expect(!project.isFavorite)
+        #expect(project.updatedAt == updated)
+    }
+
     @Test(arguments: ["", "   ", "\n\t"])
     func createRejectsBlankName(name: String) throws {
         let container = try makeInMemoryContainer()

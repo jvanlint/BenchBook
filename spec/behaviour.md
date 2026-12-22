@@ -522,6 +522,9 @@ are in [Project file](library-format.md#project-file); in short:
   the same files.
 - A file that's damaged, not a project file, or from a newer format changes
   nothing.
+- **Favourites** (#106) don't travel: a project file never says whether a
+  project is a favourite, and an imported project isn't one. Replace keeps
+  whether the replaced project was; Keep Both's copy isn't one.
 - **Several files at once** (#104): Import Project… can take several project
   files. They import one after another, each in its own save, so a file that
   can't be imported is skipped without undoing the others, and paints, tags
@@ -556,7 +559,9 @@ A project's `updatedAt` is when the user last changed the project or anything
 in it. Each save of the user's own edits sets it to now for every project
 touched, which includes:
 
-- editing the project's details or status, or choosing its project photo;
+- editing the project's details or status, or choosing its project photo
+  (but not adding it to or removing it from Favourites, which is the user's
+  own marker, not work on the build);
 - adding, editing, moving, copying or deleting its references, build photos,
   notes, markups, paints or aftermarket items;
 - changing its entry sheet;

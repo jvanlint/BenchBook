@@ -132,6 +132,8 @@ private final class ImportRun {
     private var paints: [UUID: Paint] = [:]
     private var references: [UUID: Reference] = [:]
     private var photos: [UUID: BuildPhoto] = [:]
+    /// Whether the replaced project was a favourite, which the new one keeps.
+    private var replacedWasFavorite = false
     /// The replaced project's kits, which go to the new project.
     private var kitsToRelink: [UUID: Kit] = [:]
     /// The replaced project's files, removed afterwards if nothing uses them.
@@ -202,6 +204,7 @@ private final class ImportRun {
             + replaced.buildPhotos.compactMap(\.asset) + replaced.kits.compactMap(\.picture)
         oldReferenceIDs = replaced.references.map(\.id)
         for kit in replaced.kits { kitsToRelink[kit.id] = kit }
+        replacedWasFavorite = replaced.isFavorite
         context.delete(replaced)
     }
 
@@ -302,6 +305,9 @@ private final class ImportRun {
         project = Project(id: newID(source.id), name: name, subject: source.subject,
                           markingsScheme: source.markingsScheme, notes: source.notes, createdAt: source.createdAt)
         project.statusRaw = source.status
+        // A favourite is personal: a file never makes one, and replacing a
+        // project keeps whether it was.
+        project.isFavorite = replacedWasFavorite
         project.updatedAt = source.updatedAt
         context.insert(project)
         summary.projectID = project.id

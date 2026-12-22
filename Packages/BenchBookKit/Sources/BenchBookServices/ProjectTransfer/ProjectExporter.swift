@@ -138,6 +138,8 @@ private final class ExportRun {
             name: project.name, subject: project.subject, markingsScheme: nonEmpty(project.markingsScheme),
             notes: nonEmpty(project.notes), status: nonEmpty(project.statusRaw),
             projectPhotoId: project.projectPhoto?.id
+            // `favorite` is left out: it's personal, and a project file is
+            // for sharing.
         )]
     }
 

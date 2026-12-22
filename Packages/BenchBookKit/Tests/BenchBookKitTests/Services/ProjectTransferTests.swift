@@ -347,6 +347,32 @@ struct ProjectTransferTests {
         #expect(try context.fetch(FetchDescriptor<Kit>()).count == 1)
     }
 
+    /// A favourite is personal: the file leaves it out, an import isn't one,
+    /// and replacing a favourite keeps it a favourite.
+    @Test(.issue(106)) func favouritesStayInTheirOwnLibrary() async throws {
+        let project = try await makeProject()
+        try ProjectService(context: context).setFavorite(true, for: project)
+        let file = try open(try export(project))
+        defer { file.discard() }
+        #expect(file.records.projects.first?.favorite == nil)
+        let json = try #require(String(data: LibraryRecords.encoder().encode(file.records), encoding: .utf8))
+        #expect(!json.contains("favorite"))
+
+        let (otherContainer, otherLibrary) = try otherLibrary()
+        _ = try ProjectImporter(context: otherContainer.mainContext, library: otherLibrary).importProject(file, mode: .add)
+        let imported = try #require(try otherContainer.mainContext.fetch(FetchDescriptor<Project>()).first)
+        #expect(!imported.isFavorite)
+
+        let importer = ProjectImporter(context: context, library: library)
+        _ = try importer.importProject(file, mode: .replace)
+        let replaced = try #require(try context.fetch(FetchDescriptor<Project>()).first)
+        #expect(replaced.isFavorite)
+
+        let summary = try importer.importProject(file, mode: .keepBoth)
+        let copy = try #require(try context.fetch(FetchDescriptor<Project>()).first { $0.id == summary.projectID })
+        #expect(!copy.isFavorite)
+    }
+
     @Test func refusesDamagedAndForeignFiles() async throws {
         let project = try await makeProject()
         let url = try export(project)

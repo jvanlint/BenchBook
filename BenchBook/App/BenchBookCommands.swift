@@ -49,6 +49,11 @@ struct BenchBookCommands: Commands {
                 .keyboardShortcut("t", modifiers: [.command, .control])
                 .disabled(gallery?.selected.isEmpty ?? true)
 
+            Button(window?.selectedProject?.isFavorite == true ? "Remove from Favourites" : "Add to Favourites") {
+                window?.toggleFavoriteOfSelectedProject()
+            }
+            .disabled(!canUseProject)
+
             Divider()
             Button("Entry Sheet…") {
                 if let id = window?.selectedProject?.id { openWindow(id: EntrySheetWindow.id, value: id) }

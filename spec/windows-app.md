@@ -86,7 +86,7 @@ the Mac since 1.0 are listed in [changes.md](changes.md).
 
 | Mac | Windows |
 |---|---|
-| Sidebar (`NavigationSplitView`) | `NavigationView` in left mode: projects with a status filter and a sort (Name, Date Created, Last Updated), Kits, Paints, Shopping List, Tags, and Settings at the foot. Each project item is a custom template: the project photo or monogram, the name and summary, and the status tag, as in screens.md › Sidebar. |
+| Sidebar (`NavigationSplitView`) | `NavigationView` in left mode: Favourites (only when a project is one), projects with a status filter and a sort (Name, Date Created, Last Updated), Kits, Paints, Shopping List, Tags, and Settings at the foot. Each project item is a custom template: the project photo or monogram, the name and summary, and the status tag, as in screens.md › Sidebar. |
 | Project tabs | `SelectorBar` or `TabView` without close buttons: References, Paint, Aftermarket, Build Photos |
 | Reference grid, Build Photos grid | `ItemsView` or `GridView` with tiles, multiple selection, a selection rectangle and keyboard navigation. Build Photos groups tiles under headers (Completed, then one per day). |
 | Kits and Paints tables (`Table`) | `ListView` with column headers: sortable columns, multiple selection, and columns the user can hide. A data grid package would be a new dependency, so discuss it first. |
@@ -95,6 +95,7 @@ the Mac since 1.0 are listed in [changes.md](changes.md).
 | Image viewer, PDF viewer, Compare | Separate windows that remember their size and position |
 | Toolbar | `CommandBar` |
 | Menu bar | No menu bar. Commands live on the command bar, in right-click menus, and as keyboard shortcuts. |
+| Project menu › Add to Favourites / Remove from Favourites | In the project item's right-click menu, under Favourites or Projects. A favourite is listed only under Favourites, sorted as Projects is; the status filter doesn't hide it. Store it as a `favorite` column (a numbered migration, default false). Format 2 backups write `projects.favorite` and restoring reads it; project files never carry it. See library-format.md › projects. |
 | Quick Look | Open in the default app, or the built-in viewer |
 | Show in Finder | Show in Explorer |
 | Move to Trash | Move to the Recycle Bin |

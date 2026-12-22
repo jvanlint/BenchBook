@@ -62,29 +62,37 @@ struct ProjectSidebar: View {
             + kitsNotOwned.filter(\.isNeeded).count
     }
 
+    /// Projects marked as favourites, listed in their own section above
+    /// Projects, whatever the status filter.
+    private var favoriteProjects: [Project] {
+        projectSort.sorted(projects.filter(\.isFavorite))
+    }
+
+    /// The rest, as the status filter and sort choose. A favourite is listed
+    /// under Favourites only, so a project never has two rows.
     private var visibleProjects: [Project] {
-        projectSort.sorted(projects.filter { statusFilter.includes($0.status) })
+        projectSort.sorted(projects.filter { !$0.isFavorite && statusFilter.includes($0.status) })
     }
 
     var body: some View {
         List(selection: $selection) {
+            // Only once a project has been added to Favourites.
+            if !favoriteProjects.isEmpty {
+                Section("Favourites") {
+                    ForEach(favoriteProjects) { project in
+                        ProjectRow(project: project)
+                            .tag(SidebarItem.project(project.id))
+                            .contextMenu { projectMenu(for: project) }
+                    }
+                }
+            }
             Section {
                 ForEach(visibleProjects) { project in
                     ProjectRow(project: project)
                         .tag(SidebarItem.project(project.id))
-                        .contextMenu {
-                            Button("Edit Project…") { onEdit(project) }
-                            statusMenu(for: project)
-                            Divider()
-                            Button("Entry Sheet…") {
-                                openWindow(id: EntrySheetWindow.id, value: project.id)
-                            }
-                            Button("Export Project…") { onExport(project) }
-                            Divider()
-                            Button("Delete Project…", role: .destructive) { onDelete(project) }
-                        }
+                        .contextMenu { projectMenu(for: project) }
                 }
-                if visibleProjects.isEmpty, case .status(let status) = statusFilter, !projects.isEmpty {
+                if visibleProjects.isEmpty, case .status(let status) = statusFilter, count(of: status) == 0, !projects.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("No \(status.displayName) Projects")
                             .foregroundStyle(.secondary)
@@ -217,6 +225,23 @@ struct ProjectSidebar: View {
 
     private func count(of status: ProjectStatus) -> Int {
         projects.filter { $0.status == status }.count
+    }
+
+    /// A project's right-click menu, the same under Favourites and Projects.
+    @ViewBuilder
+    private func projectMenu(for project: Project) -> some View {
+        Button("Edit Project…") { onEdit(project) }
+        statusMenu(for: project)
+        Button(project.isFavorite ? "Remove from Favourites" : "Add to Favourites") {
+            try? ProjectService(context: modelContext).setFavorite(!project.isFavorite, for: project)
+        }
+        Divider()
+        Button("Entry Sheet…") {
+            openWindow(id: EntrySheetWindow.id, value: project.id)
+        }
+        Button("Export Project…") { onExport(project) }
+        Divider()
+        Button("Delete Project…", role: .destructive) { onDelete(project) }
     }
 
     private func statusMenu(for project: Project) -> some View {

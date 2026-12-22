@@ -117,8 +117,11 @@ public nonisolated struct ProjectRecord: Codable, Equatable, Sendable {
     public var notes: String?
     public var status: String?
     public var projectPhotoId: UUID?
+    /// Schema 9. In backups only: project files leave it out, as a favourite
+    /// is personal. Missing means false.
+    public var favorite: Bool?
 
-    public init(id: UUID, createdAt: Date, updatedAt: Date, name: String, subject: String, markingsScheme: String? = nil, notes: String? = nil, status: String? = nil, projectPhotoId: UUID? = nil) {
+    public init(id: UUID, createdAt: Date, updatedAt: Date, name: String, subject: String, markingsScheme: String? = nil, notes: String? = nil, status: String? = nil, projectPhotoId: UUID? = nil, favorite: Bool? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.updatedAt = updatedAt
@@ -128,6 +131,7 @@ public nonisolated struct ProjectRecord: Codable, Equatable, Sendable {
         self.notes = notes
         self.status = status
         self.projectPhotoId = projectPhotoId
+        self.favorite = favorite
     }
 }
 
