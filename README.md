@@ -2,7 +2,7 @@
 
 A native macOS app for gathering and using scale-modelling research, organised by build Project.
 
-Current release: **1.7.5**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
+Current release: **1.8.0**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
 
 Questions, problems or ideas: email [support@deadfrogstudios.com](mailto:support@deadfrogstudios.com) or choose Help › Send Feedback… in BenchBook. No GitHub account needed.
 
@@ -10,9 +10,9 @@ There's also a Windows version, [BenchBook for Windows](https://github.com/jvanl
 
 ## Current scope
 
-What BenchBook 1.7 does:
+What BenchBook 1.8 does:
 
-- Project sidebar, sorted by name, date created or last updated, a create/edit sheet (name required), and a Kits / References / Paint / Aftermarket / Build Photos workspace.
+- Project sidebar, sorted by name, date created or last updated, with a Favourites section for the projects you star, a create/edit sheet (name required), and a Kits / References / Paint / Aftermarket / Build Photos workspace with a status bar for each tab's counts and, on References and Build Photos, a thumbnail size slider.
 - Project status (Researching, In Progress, Paused, Completed), shown as a coloured tag beside each project in the sidebar with its project photo, and a sidebar filter for one status or all projects.
 - Project deletion from the sidebar or the Project menu. It removes the project's references, image notes, PDF markups, paint list, aftermarket parts and their stored files; catalogue paints and tags are kept.
 - References: images (JPEG, PNG, WebP, HEIC), PDFs, Markdown files, webpage links (with the page's preview image, site name and description), video links (YouTube timestamps become moments; YouTube and Vimeo links get their poster, title, channel, length, publish date and description; a YouTube playlist link lists its videos to add, each as its own video link), highlighted text snippets, and notes you write yourself (New Note, ⇧⌘N).
