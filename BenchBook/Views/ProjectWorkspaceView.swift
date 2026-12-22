@@ -101,6 +101,12 @@ struct ProjectWorkspaceView: View {
             }
     }
 
+    private func projectPhotoButton(_ photo: BuildPhoto) -> some View {
+        ProjectPhotoButton(photo: photo) {
+            openWindow(id: ImageViewerWindow.id, value: photo.id)
+        }
+    }
+
     private var workspaceContent: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -138,9 +144,16 @@ struct ProjectWorkspaceView: View {
             .navigationSubtitle(project.summary)
             .toolbar {
                 if let photo = project.projectPhoto {
-                    ToolbarItem(placement: .navigation) {
-                        ProjectPhotoButton(photo: photo) {
-                            openWindow(id: ImageViewerWindow.id, value: photo.id)
+                    // Without its glass background, which would make the
+                    // square photo look round.
+                    if #available(macOS 26, *) {
+                        ToolbarItem(placement: .navigation) {
+                            projectPhotoButton(photo)
+                        }
+                        .sharedBackgroundVisibility(.hidden)
+                    } else {
+                        ToolbarItem(placement: .navigation) {
+                            projectPhotoButton(photo)
                         }
                     }
                 }
