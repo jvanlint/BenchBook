@@ -149,6 +149,7 @@ public final class CaptureCoordinator {
     private func importPendingEnvelopes() async {
         guard let inbox else { return }
         var outcomes: [CaptureOutcome] = []
+        var addedFromSafari: [Reference] = []
         var importedAny = false
 
         for folder in inbox.pendingFolders() {
@@ -167,16 +168,18 @@ public final class CaptureCoordinator {
             importedAny = true
 
             if envelope.source == .safari {
-                // Safari shows the result itself, so only failures also need an alert here.
+                // Safari shows the result itself, so only failures also need an
+                // alert here. What it added still needs its details fetched.
                 outcomes += envelopeOutcomes.filter {
                     if case .failed = $0 { true } else { false }
                 }
+                addedFromSafari += Self.added(envelopeOutcomes)
             } else {
                 outcomes += envelopeOutcomes
             }
         }
         if importedAny {
-            finish(outcomes, skipped: [])
+            finish(outcomes, skipped: [], alsoAdded: addedFromSafari)
         }
     }
 
@@ -311,11 +314,18 @@ public final class CaptureCoordinator {
                      comment: "After saving a timestamped link to a video already in the project. The time is like 12:34.")
     }
 
-    private func finish(_ outcomes: [CaptureOutcome], skipped: [String]) {
-        importCount += 1
-        let added = outcomes.compactMap { outcome in
+    private static func added(_ outcomes: [CaptureOutcome]) -> [Reference] {
+        outcomes.compactMap { outcome in
             if case .added(let reference) = outcome { reference } else { nil }
         }
+    }
+
+    /// Fetches link details and suggests descriptions for what was added,
+    /// then reports. `alsoAdded` are References added without a report here,
+    /// as from Safari, which shows its own.
+    private func finish(_ outcomes: [CaptureOutcome], skipped: [String], alsoAdded: [Reference] = []) {
+        importCount += 1
+        let added = Self.added(outcomes) + alsoAdded
         linkInfo?.fetch(added)
         imageSuggestions?.suggestForNewImages(added)
 

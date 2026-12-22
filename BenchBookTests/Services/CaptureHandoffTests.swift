@@ -129,6 +129,36 @@ struct CaptureHandoffTests {
         #expect(coordinator.report == nil)
     }
 
+    /// Safari reports its own result, but a video it saves still gets its
+    /// thumbnail and details fetched.
+    @Test func safariCapturesFetchLinkDetails() async throws {
+        let folder = try TemporaryFolder()
+        let inbox = CaptureInboxStore(inboxURL: folder.url.appending(path: "Inbox"))
+        try FileManager.default.createDirectory(at: inbox.inboxURL, withIntermediateDirectories: true)
+        let library = AssetLibrary(rootURL: folder.url.appending(path: "Library"))
+        let container = try Fixtures.makeInMemoryContainer()
+        let project = Fixtures.makeProject("F-16", in: container.mainContext)
+
+        let staging = try inbox.makeStagingFolder()
+        try inbox.commit(CaptureEnvelope(
+            id: UUID(), createdAt: .now, projectID: project.id, tags: [], note: nil,
+            items: [.link(url: URL(test: "https://youtu.be/abc123?t=30"), title: nil)],
+            source: .safari
+        ), stagingFolder: staging)
+
+        let coordinator = CaptureCoordinator(context: container.mainContext, library: library, inbox: inbox)
+        let linkInfo = LinkInfoService(context: container.mainContext, library: library)
+        var askedToFetch = false
+        // Records the request without going online.
+        linkInfo.fetchesAutomatically = { askedToFetch = true; return false }
+        coordinator.linkInfo = linkInfo
+        await coordinator.processInbox()?.value
+
+        #expect(project.references.count == 1)
+        #expect(askedToFetch)
+        #expect(coordinator.report == nil)
+    }
+
     @Test func readerCombinesSelectedTextWithPageLink() async throws {
         let folder = try TemporaryFolder()
         let reader = ItemProviderReader(fileDirectory: folder.url, copiesFileURLs: true)
