@@ -22,6 +22,8 @@ struct ReferenceTile: View {
     var highlight: TileHighlight = .none
     var isProjectPhoto = false
 
+    @Environment(\.galleryTileSize) private var tileSize
+
     private var isSelected: Bool { highlight != .none }
     /// Text on the accent colour is white.
     private var isOnAccent: Bool { highlight == .emphasized }
@@ -32,7 +34,7 @@ struct ReferenceTile: View {
             // clipped to this box, instead of widening the tile.
             Color.clear
                 .frame(maxWidth: .infinity)
-                .frame(height: 140)
+                .frame(height: GalleryTileSize.previewHeight(tileSize))
                 .overlay { ReferencePreview(reference: reference) }
                 .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
                 .clipShape(RoundedRectangle(cornerRadius: 8))

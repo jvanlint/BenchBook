@@ -40,6 +40,11 @@ struct ProjectPaintView: View {
                 }
             }
         }
+        // Full height, so the bar sits at the bottom even under an empty state.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            WorkspaceStatusBar(project: project) { statusSummary }
+        }
         .sheet(isPresented: $isPicking) {
             PaintPickerView(project: project)
         }
@@ -53,26 +58,32 @@ struct ProjectPaintView: View {
         .errorAlert(message: $errorMessage)
     }
 
-    private var header: some View {
-        HStack {
-            let paints = rows.filter { $0.selectedPaint != nil }.count
-            // A mix's paints you don't own count, not the mix.
-            let toBuy = Set(rows.compactMap(\.selectedPaint).flatMap(\.shoppingPaints).filter { !$0.isOwned }.map(\.id)).count
-            let unchosen = rows.count - paints
+    /// "3 paints · 2 to buy · 1 colour without paint · 1 selected". To buy
+    /// stays orange: it's what the Shopping List is for.
+    private var statusSummary: some View {
+        let paints = rows.count { $0.selectedPaint != nil }
+        // A mix's paints you don't own count, not the mix.
+        let toBuy = Set(rows.compactMap(\.selectedPaint).flatMap(\.shoppingPaints).filter { !$0.isOwned }.map(\.id)).count
+        let unchosen = rows.count - paints
+        let rest = (unchosen > 0 ? [String(localized: "\(unchosen) colours without paint")] : [])
+            + selectedPart(selection.count)
+        return HStack(spacing: 0) {
             Text("\(paints) paints")
             if toBuy > 0 {
-                Text(verbatim: "·")
-                    .foregroundStyle(.secondary)
-                Label("\(toBuy) to buy", systemImage: "cart")
+                Text(verbatim: " · ")
+                Text("\(toBuy) to buy")
                     .foregroundStyle(.orange)
                     .popoverTip(ShoppingListTip(), arrowEdge: .bottom)
             }
-            if unchosen > 0 {
-                Text(verbatim: "·")
-                    .foregroundStyle(.secondary)
-                Label("\(unchosen) colours without paint", systemImage: "circle.dashed")
-                    .foregroundStyle(.secondary)
+            if !rest.isEmpty {
+                Text(verbatim: " · " + rest.joined(separator: " · "))
             }
+        }
+    }
+
+    private var header: some View {
+        // The counts are in the status bar.
+        HStack {
             Spacer()
             Button("Add Colour…", systemImage: "plus") { isAddingColour = true }
                 .help("Add a colour from the painting guide, such as FS 36270")

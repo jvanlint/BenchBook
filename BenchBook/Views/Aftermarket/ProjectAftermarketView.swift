@@ -48,6 +48,11 @@ struct ProjectAftermarketView: View {
                 }
             }
         }
+        // Full height, so the bar sits at the bottom even under an empty state.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            WorkspaceStatusBar(project: project, parts: statusParts)
+        }
         .sheet(item: $editor) { request in
             NavigationStack { AftermarketEditorView(request: request) }
         }
@@ -75,15 +80,16 @@ struct ProjectAftermarketView: View {
 
     // MARK: Header
 
+    /// "3 parts · 1 considering · 1 ordered · 2 selected"
+    private var statusParts: [String] {
+        [String(localized: "\(project.aftermarketItems.count) parts")]
+            + statusCounts.map { Self.countLabel($0.count, $0.status) }
+            + selectedPart(selection.count)
+    }
+
     private var header: some View {
+        // The counts are in the status bar.
         HStack(spacing: 6) {
-            Text("\(project.aftermarketItems.count) parts")
-            ForEach(statusCounts, id: \.status) { entry in
-                Text(verbatim: "·")
-                    .foregroundStyle(.secondary)
-                Label(Self.countLabel(entry.count, entry.status), systemImage: entry.status.systemImage)
-                    .foregroundStyle(.secondary)
-            }
             Spacer()
             Button("Add Part…", systemImage: "plus") { editor = .new(project) }
                 .help("Add decals, resin or other parts for this build")

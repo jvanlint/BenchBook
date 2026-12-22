@@ -41,6 +41,7 @@ struct ReferencesView: View {
     @State private var detailsReference: Reference?
     @State private var errorMessage: String?
     @State private var safari = SafariExtension()
+    @AppStorage("references.tileSize") private var tileSize = GalleryTileSize.standard
     private let addResearchTip = AddResearchTip()
     private let safariTip = SafariExtensionTip()
     private let tagTip = TagReferencesTip()
@@ -92,8 +93,7 @@ struct ReferencesView: View {
                         filter: $filter,
                         kinds: listing.kindCounts,
                         tags: listing.tagUsage,
-                        totalCount: references.count,
-                        matchingCount: listing.visible.count
+                        totalCount: references.count
                     )
                     Divider()
                     if listing.visible.isEmpty {
@@ -109,6 +109,12 @@ struct ReferencesView: View {
                     }
                 }
             }
+        }
+        // Full height, so the bar sits at the bottom even under an empty state.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            WorkspaceStatusBar(project: project, tileSize: references.isEmpty ? nil : $tileSize,
+                               parts: statusParts(listing, selected: selected))
         }
         .onChange(of: references.count, initial: true) { _, count in
             ReferenceTipState.referenceCount = count
@@ -180,16 +186,25 @@ struct ReferencesView: View {
         .errorAlert(message: $errorMessage)
     }
 
+    /// "25 references · 3 selected", or "8 of 25" while filtered.
+    private func statusParts(_ listing: ReferenceListing, selected: [Reference]) -> [String] {
+        let count = filter.isActive
+            ? String(localized: "\(listing.visible.count) of \(references.count)")
+            : String(localized: "\(references.count) references")
+        return [count] + selectedPart(selected.count)
+    }
+
     private func grid(_ visible: [Reference], selected: [Reference]) -> some View {
         SelectableGallery(selection: gallery, order: visible.map(\.id), focusedID: $focusedID) {
             // Tips scroll with the tiles, so they can never make the window taller.
             VStack(spacing: 16) {
                 tips
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
+                LazyVGrid(columns: GalleryTileSize.columns(tileSize), spacing: 16) {
                     ForEach(visible) { reference in
                         tile(reference, selected: selected)
                     }
                 }
+                .environment(\.galleryTileSize, tileSize)
             }
         }
     }

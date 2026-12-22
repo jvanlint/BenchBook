@@ -9,7 +9,6 @@ struct ReferenceFilterBar: View {
     let kinds: [(kind: ReferenceKind, count: Int)]
     let tags: [TagUsage]
     let totalCount: Int
-    let matchingCount: Int
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -41,12 +40,8 @@ struct ReferenceFilterBar: View {
                 Spacer()
             }
 
+            // How many match is in the status bar.
             if filter.isActive {
-                Text("\(matchingCount) of \(totalCount)")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .fixedSize()
                 Button("Clear") { filter = ReferenceFilter() }
                     .help("Show all references")
             }

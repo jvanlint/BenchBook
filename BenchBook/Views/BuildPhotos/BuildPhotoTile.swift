@@ -10,6 +10,7 @@ struct BuildPhotoTile: View {
     var highlight: TileHighlight = .none
 
     @Environment(\.thumbnailStore) private var thumbnailStore
+    @Environment(\.galleryTileSize) private var tileSize
     @State private var thumbnail: NSImage?
 
     private var isOnAccent: Bool { highlight == .emphasized }
@@ -19,7 +20,7 @@ struct BuildPhotoTile: View {
         VStack(alignment: .leading, spacing: 6) {
             Color.clear
                 .frame(maxWidth: .infinity)
-                .frame(height: 140)
+                .frame(height: GalleryTileSize.previewHeight(tileSize))
                 .overlay { preview }
                 .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
                 .clipShape(RoundedRectangle(cornerRadius: 8))

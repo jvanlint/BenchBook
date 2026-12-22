@@ -77,6 +77,31 @@ are replaced by Add Photos, Import from Photos and Take Photo with iPhone. A
 project opens on
 References.
 
+**Status bar** (#105, `Views/WorkspaceStatusBar.swift`): a 28-point bar along
+the bottom of every project tab, as in Finder, in small secondary text on the
+bar material with a hairline above. It's always there, an empty tab included
+("0 kits"). On the left, what the tab shows, parts joined by " · ":
+
+| Tab | Status |
+|---|---|
+| Kits | "2 kits · 1 not owned" |
+| References | "25 references", or "8 of 25" while filtered |
+| Paint | "4 paints · 2 to buy · 1 colour without paint" ("to buy" in orange) |
+| Aftermarket | "3 parts · 1 considering · 1 ordered" |
+| Build Photos | "14 build photos" |
+
+With anything selected, "· 3 selected" follows. Parts that would be zero are
+left out, except the first count. While link details are being fetched for
+the project's references, a small spinner and "Fetching 4 previews…" replace
+the status. On References and Build Photos, a thumbnail size slider sits on
+the right (small and large photo symbols either side, help "Thumbnail Size"):
+tiles 140 to 240 points wide, 180 by default, each tab remembering its own on
+this computer (not library data). Tiles stretch up to 1.45 times that to fill
+a row, and the picture's height follows (140 at 180).
+
+Only information goes in the bar. Add buttons, filters and sorting stay at the
+top, and anything that needs an answer stays an alert.
+
 **Empty states**:
 
 - An empty library (no projects, kits or paints): "Get Started. Start a
@@ -102,7 +127,8 @@ project is empty. …"
 
 **Filter bar**: a Type menu ("All Types (18)", "Images (12)", "PDFs (2)", …)
 and a chip for every tag used in the project. Clicking a chip filters by it,
-and clicking again stops. When filtered: "6 of 18" and Clear.
+and clicking again stops. When filtered, Clear; how many match is in the
+status bar ("6 of 18").
 
 **Tiles**, newest first:
 
@@ -284,11 +310,12 @@ for faded paint"), and Owned (a tick box: "You own this paint" or "You don't
 own this paint yet"). A mix's Owned box can't be ticked; its help says whether
 you own every paint in its recipe, or which you don't.
 
-The line above it, with Add Colour… and Add Paint… on the right, reads "4 paints
-· 2 to buy · 1 colour without paint". "To buy" counts paints you don't own,
-including those in a chosen mix's recipe, not the mix. "To buy" is orange with a cart icon and
-appears only when it's more than zero. So does "without paint", which has a
-dashed circle. Counts use the singular for one.
+Add Colour… and Add Paint… are on the right of the line above it. The status
+bar reads "4 paints · 2 to buy · 1 colour without paint". "To buy" counts
+paints you don't own, including those in a chosen mix's recipe, not the mix.
+"To buy" is orange and appears only when it's more than zero, with the
+Shopping List tip pointing at it. So does "without paint". Counts use the
+singular for one.
 
 - **Add Colour…** asks for a Standard (a menu, starting on FS 595, each item
   with its subjects as a hint), a Code (the system's prompt, e.g. "e.g.
@@ -408,9 +435,10 @@ with "Use Image from Product Page" using Link; and Notes.
 
 `Views/Kits/ProjectKitsView.swift`
 
-The kits this build uses. A header: "2 kits · 1 not owned", Add from Kits…
+The kits this build uses. A header with, on the right, Add from Kits…
 ("Choose kits for this build from your Kits catalogue") and New Kit… ("Add a
-kit to your catalogue and to this build"). A table: Picture, Kit (name, with
+kit to your catalogue and to this build"); the counts ("2 kits · 1 not
+owned") are in the status bar. A table: Picture, Kit (name, with
 brand and number underneath; notes as a tooltip), Scale, Status (a menu for
 owned kits, "Not Owned" otherwise) and Link.
 
@@ -563,7 +591,8 @@ aren't included."
 
 A table: Picture, Part (name, with manufacturer and number underneath), Type,
 Material (empty for none), Scale or Fits, Status (a menu in the row), and Link (opens the product page).
-The header line: "3 parts · 1 considering". Add Part… is on the right.
+Add Part… is on the right of the line above it. The status bar reads "3 parts
+· 1 considering", counting parts considering and ordered.
 
 Right-click: Edit…, Open Product Page, Delete Part…. Deleting: "Their details
 and pictures are removed from this project."
@@ -606,7 +635,8 @@ group headed by its name and count. Each tile shows the photo, its caption
 (the first line of its notes) or its date taken, then the stage with its
 icon (hammer for WIP, seal for Completed), the time when there's a caption,
 and "2 notes" when it has box notes, then its tags. The project photo has a
-star in its corner.
+star in its corner. The status bar reads "14 build photos" and has the
+thumbnail size slider.
 
 - Double-click or Return opens the image viewer; Space shows Quick Look.
   Opening one of 2–4 selected photos opens them side by side.

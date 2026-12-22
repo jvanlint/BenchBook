@@ -46,6 +46,11 @@ struct ProjectKitsView: View {
                 }
             }
         }
+        // Full height, so the bar sits at the bottom even under an empty state.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            WorkspaceStatusBar(project: project, parts: statusParts)
+        }
         .sheet(item: $editor) { request in
             NavigationStack {
                 KitEditorView(request: request, project: project) { kit in selection = [kit.id] }
@@ -62,16 +67,17 @@ struct ProjectKitsView: View {
 
     // MARK: Header
 
+    /// "2 kits · 1 not owned · 1 selected"
+    private var statusParts: [String] {
+        let notOwned = project.kits.count { !$0.isOwned }
+        return [String(localized: "\(project.kits.count) kits")]
+            + (notOwned > 0 ? [String(localized: "\(notOwned) not owned")] : [])
+            + selectedPart(selection.count)
+    }
+
     private var header: some View {
+        // The counts are in the status bar.
         HStack(spacing: 6) {
-            Text(String(localized: "\(project.kits.count) kits"))
-            let notOwned = project.kits.filter { !$0.isOwned }.count
-            if notOwned > 0 {
-                Text(verbatim: "·")
-                    .foregroundStyle(.secondary)
-                Text("\(notOwned) not owned")
-                    .foregroundStyle(.secondary)
-            }
             Spacer()
             Button("Add from Kits…", systemImage: "plus") { isPicking = true }
                 .help("Choose kits for this build from your Kits catalogue")

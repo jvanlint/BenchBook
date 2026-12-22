@@ -94,6 +94,7 @@ the Mac since 1.0 are listed in [changes.md](changes.md).
 | Sheets (editors) | `ContentDialog`, or a side pane for longer editors |
 | Image viewer, PDF viewer, Compare | Separate windows that remember their size and position |
 | Toolbar | `CommandBar` |
+| Status bar (#105) | A slim `Grid` or `StackPanel` along the bottom of the project page, on the layer fill with a top divider: the tab's status in secondary caption text on the left, and on References and Build Photos a `Slider` for thumbnail size on the right (140–240, kept per tab in local settings). A `ProgressRing` and "Fetching 4 previews…" while link details are fetched. See screens.md › Main window, Status bar. |
 | Menu bar | No menu bar. Commands live on the command bar, in right-click menus, and as keyboard shortcuts. |
 | Project menu › Add to Favourites / Remove from Favourites | In the project item's right-click menu, under Favourites or Projects. A favourite is listed only under Favourites, sorted as Projects is; the status filter doesn't hide it. Store it as a `favorite` column (a numbered migration, default false). Format 2 backups write `projects.favorite` and restoring reads it; project files never carry it. See library-format.md › projects. |
 | Quick Look | Open in the default app, or the built-in viewer |

@@ -33,6 +33,7 @@ struct BuildPhotosView: View {
     @State private var errorMessage: String?
     /// Why some photos weren't moved to References.
     @State private var moveNotice: String?
+    @AppStorage("buildPhotos.tileSize") private var tileSize = GalleryTileSize.standard
     init(project: Project, revealID: Binding<UUID?>, onAddPhotos: @escaping () -> Void, onImportFromPhotos: @escaping () -> Void) {
         self.project = project
         _revealID = revealID
@@ -62,6 +63,12 @@ struct BuildPhotosView: View {
             } else {
                 grid(groups, ordered: ordered, selected: selected)
             }
+        }
+        // Full height, so the bar sits at the bottom even under an empty state.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            WorkspaceStatusBar(project: project, tileSize: photos.isEmpty ? nil : $tileSize,
+                               parts: [String(localized: "\(photos.count) build photos")] + selectedPart(selected.count))
         }
         .onChange(of: revealID, initial: true) { _, id in
             guard let id, photos.contains(where: { $0.id == id }) else { return }
@@ -109,11 +116,12 @@ struct BuildPhotosView: View {
                 ForEach(groups) { group in
                     VStack(alignment: .leading, spacing: 10) {
                         groupHeader(group)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 16)], spacing: 16) {
+                        LazyVGrid(columns: GalleryTileSize.columns(tileSize), spacing: 16) {
                             ForEach(group.photos) { photo in
                                 tile(photo, selected: selected)
                             }
                         }
+                        .environment(\.galleryTileSize, tileSize)
                     }
                 }
             }
