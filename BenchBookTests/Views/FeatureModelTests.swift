@@ -289,7 +289,7 @@ struct ProjectTransferModelTests {
             context: container.mainContext, library: AssetLibrary(rootURL: folder.url.appending(path: "Library", directoryHint: .isDirectory)),
             appVersion: "1.0.0", staging: folder.url.appending(path: "Staging", directoryHint: .isDirectory)
         )
-        let files = try ["A", "B", "C"].map { name in
+        let files = ["A", "B", "C"].map { name in
             let file = folder.file("\(name).benchbookproject")
             return (Fixtures.makeProject(name, in: container.mainContext), file)
         }
