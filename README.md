@@ -2,7 +2,7 @@
 
 A native macOS app for gathering and using scale-modelling research, organised by build Project.
 
-Current release: **1.7.4**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
+Current release: **1.7.5**. Download the disk image from [Releases](https://github.com/jvanlint/BenchBook/releases/latest) or the [website](https://jvanlint.github.io/BenchBook-Site/), open it and drag BenchBook to Applications. New to it? The [tutorial](https://jvanlint.github.io/BenchBook-Site/tutorial.html) follows one model from setting up your kits and paints to the show table.
 
 Questions, problems or ideas: email [support@deadfrogstudios.com](mailto:support@deadfrogstudios.com) or choose Help › Send Feedback… in BenchBook. No GitHub account needed.
 
@@ -13,7 +13,7 @@ There's also a Windows version, [BenchBook for Windows](https://github.com/jvanl
 What BenchBook 1.7 does:
 
 - Project sidebar, sorted by name, date created or last updated, a create/edit sheet (name required), and a Kits / References / Paint / Aftermarket / Build Photos workspace.
-- Project status (Researching, In Progress, Paused, Completed), with a sidebar filter for one status or all projects.
+- Project status (Researching, In Progress, Paused, Completed), shown as a coloured tag beside each project in the sidebar with its project photo, and a sidebar filter for one status or all projects.
 - Project deletion from the sidebar or the Project menu. It removes the project's references, image notes, PDF markups, paint list, aftermarket parts and their stored files; catalogue paints and tags are kept.
 - References: images (JPEG, PNG, WebP, HEIC), PDFs, Markdown files, webpage links (with the page's preview image, site name and description), video links (YouTube timestamps become moments; YouTube and Vimeo links get their poster, title, channel, length, publish date and description; a YouTube playlist link lists its videos to add, each as its own video link), highlighted text snippets, and notes you write yourself (New Note, ⇧⌘N).
 - Capture by dragging onto the window or a sidebar project, pasting (⌘V), Add Files (⌘O), or the macOS Share menu (**BenchBook**), with optional tags and a note.
@@ -23,7 +23,7 @@ What BenchBook 1.7 does:
 - Move or copy references to another project: right-click › Move to Project or Copy to Project, or drag tiles onto a project in the sidebar (hold Option to copy). Copies keep their tags, image notes, PDF markups and video moments, and share the stored file instead of duplicating it.
 - Kits: a library-wide catalogue with one entry per kit (brand, scale, number, status, rating, prices, picture), Scalemates stash import and CSV export. Each kit can belong to one project, and its status follows the project's.
 - Paints: a library-wide catalogue (add, edit, owned, ready-made paint lists from the website, CSV import and export, Scalemates stash import, filter by brand, range, type and ownership), colour standards (FS 595, RAL, RLM, BS 381C and others) with match and type, custom mixes with a recipe of catalogue paints in parts, a shopping list of paints and kits to buy that exports as text, and a per-project paint list with what each paint is used for, notes and what still needs buying.
-- Build Photos: your own photos of the build, marked WIP or Completed, with notes, tags and box notes, one chosen as the project photo, export with location data removed, and Move to References (right-click) for a photo that turns out to be reference material, keeping its notes, box notes and tags.
+- Build Photos: your own photos of the build, marked WIP or Completed, with notes, tags and box notes, one chosen as the project photo (an image reference can be the project photo too), export with location data removed, and Move to References (right-click) for a photo that turns out to be reference material, keeping its notes, box notes and tags.
 - Entry sheet (Project › Entry Sheet…, in its own window): a PDF to hand in with the model at a competition, with a cover (model, kits, class, category, entry number and an optional entrant's name), the work done (filled in from the aftermarket parts in use) with chosen build photos, and colour scheme references with their box notes. The kit's paper instructions go in separately.
 - iPhone camera: Take Photo with iPhone (or File › Import from iPhone or iPad) takes a photo straight into Build Photos, or into the picture of a kit or aftermarket part (Continuity Camera).
 - Aftermarket: each project's decals, resin, photo-etch and other parts, with type, material, status, scale or fit, product page, picture and notes.
