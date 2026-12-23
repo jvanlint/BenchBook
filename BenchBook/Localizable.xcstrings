@@ -12254,6 +12254,86 @@
         }
       }
     },
+    "Change to Box" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Rahmen ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar a recuadro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer en cadre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia in riquadro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "枠に変更"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改为方框"
+          }
+        }
+      }
+    },
+    "Change to Oval" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Oval ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar a óvalo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer en ovale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia in ovale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楕円に変更"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改为椭圆"
+          }
+        }
+      }
+    },
     "Changes and additions to the kit, one per line" : {
       "localizations" : {
         "de" : {
@@ -17669,6 +17749,86 @@
         }
       }
     },
+    "Draw an oval around a feature, then describe it (⌘D). Hold Shift for a circle." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oval um ein Detail zeichnen und es dann beschreiben (⌘D). Für einen Kreis die Umschalttaste gedrückt halten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar un óvalo alrededor de un detalle y describirlo (⌘D). Mantener pulsada Mayúsculas para un círculo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessiner un ovale autour d’un détail, puis le décrire (⌘D). Maintenir Maj pour un cercle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disegna un ovale attorno a un dettaglio, poi descrivilo (⌘D). Tieni premuto Maiuscole per un cerchio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分を楕円で囲んでから説明を入力（⌘D）。Shiftキーを押すと円になります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在细节周围绘制椭圆，然后描述它（⌘D）。按住 Shift 键可绘制圆形。"
+          }
+        }
+      }
+    },
+    "Draw an oval on the selected image, then describe it (⌘D). Hold Shift for a circle." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oval auf das ausgewählte Bild zeichnen und dann beschreiben (⌘D). Für einen Kreis die Umschalttaste gedrückt halten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar un óvalo en la imagen seleccionada y describirlo (⌘D). Mantener pulsada Mayúsculas para un círculo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessiner un ovale sur l’image sélectionnée, puis le décrire (⌘D). Maintenir Maj pour un cercle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disegna un ovale sull’immagine selezionata, poi descrivilo (⌘D). Tieni premuto Maiuscole per un cerchio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した画像に楕円を描いてから説明を入力（⌘D）。Shiftキーを押すと円になります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所选图像上绘制椭圆，然后描述它（⌘D）。按住 Shift 键可绘制圆形。"
+          }
+        }
+      }
+    },
     "Draw Box" : {
       "localizations" : {
         "de" : {
@@ -17825,6 +17985,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在所选图像上绘制方框，然后描述它（⌘D）"
+          }
+        }
+      }
+    },
+    "Draw boxes or ovals. Hold Shift while drawing for a square or a circle." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rahmen oder Ovale zeichnen. Für ein Quadrat oder einen Kreis beim Zeichnen die Umschalttaste gedrückt halten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar recuadros u óvalos. Mantener pulsada la tecla Mayúsculas al dibujar para obtener un cuadrado o un círculo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessiner des cadres ou des ovales. Maintenir la touche Maj enfoncée en dessinant pour obtenir un carré ou un cercle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disegna riquadri o ovali. Tieni premuto Maiuscole mentre disegni per ottenere un quadrato o un cerchio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "枠または楕円を描きます。Shiftキーを押しながら描くと正方形または円になります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绘制方框或椭圆。绘制时按住 Shift 键可得到正方形或圆形。"
+          }
+        }
+      }
+    },
+    "Draw Oval" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oval zeichnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibujar óvalo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessiner un ovale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disegna ovale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楕円を描く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绘制椭圆"
           }
         }
       }
@@ -35604,6 +35844,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设为项目照片"
+          }
+        }
+      }
+    },
+    "Shape" : {
+      "comment" : "The image viewer's choice of box or oval for new markups.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形状"
           }
         }
       }

@@ -15,6 +15,7 @@ nonisolated struct EntrySheetContent: Equatable, Sendable {
             var x, y, width, height: Double
             var number: Int
             var text: String
+            var shape: MarkupShape = .box
         }
 
         var fileURL: URL
@@ -58,7 +59,8 @@ extension EntrySheetContent {
                 caption: caption?.trimmedOrNil ?? "",
                 notes: notes.enumerated().map { index, note in
                     Picture.Note(x: note.x, y: note.y, width: note.width, height: note.height,
-                                 number: index + 1, text: note.text.trimmingCharacters(in: .whitespacesAndNewlines))
+                                 number: index + 1, text: note.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                                 shape: note.shape)
                 }
             )
         }
@@ -302,7 +304,7 @@ nonisolated enum EntrySheetPDF {
         }
     }
 
-    /// A numbered box, as the image viewer shows it.
+    /// A numbered box or oval, as the image viewer shows it.
     private static func drawNoteBox(_ note: EntrySheetContent.Picture.Note, on image: CGRect, in context: CGContext) {
         let box = CGRect(
             x: image.minX + note.x * image.width,
@@ -311,15 +313,28 @@ nonisolated enum EntrySheetPDF {
             height: note.height * image.height
         )
         context.saveGState()
+        func outline() {
+            switch note.shape {
+            case .box: context.addRect(box)
+            case .oval: context.addEllipse(in: box)
+            }
+        }
         context.setStrokeColor(CGColor(gray: 0, alpha: 0.45))
         context.setLineWidth(3)
-        context.stroke(box)
+        outline()
+        context.strokePath()
         context.setStrokeColor(NSColor.systemYellow.cgColor)
         context.setLineWidth(1.5)
-        context.stroke(box)
+        outline()
+        context.strokePath()
 
+        // At the top-left corner, or on an oval's edge there. PDF space is
+        // bottom-up, so measure the anchor from the box's top.
         let diameter: CGFloat = 14
-        let badge = CGRect(x: box.minX - diameter / 3, y: box.maxY - diameter * 2 / 3, width: diameter, height: diameter)
+        let anchor = NoteGeometry.badgeAnchor(for: CGRect(origin: .zero, size: box.size), shape: note.shape)
+        let inset = note.shape == .box ? diameter / 3 : diameter / 2
+        let badge = CGRect(x: box.minX + anchor.x - inset, y: box.maxY - anchor.y - (diameter - inset),
+                           width: diameter, height: diameter)
         context.setFillColor(NSColor.systemYellow.cgColor)
         context.fillEllipse(in: badge)
         let label = NSAttributedString(string: "\(note.number)", attributes: [

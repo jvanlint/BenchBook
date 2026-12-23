@@ -1245,10 +1245,22 @@ when its text is edited.
 
 ### Image notes
 
-- Drawn by dragging a box on the image. Boxes under 8 × 8 image pixels are
-  treated as a click. Boxes are kept inside the image.
-- They can be moved and resized by their corners, and each has text.
-- Stored as `note` markups in fractions of the image (see the format).
+- Drawn by dragging a box or an oval on the image (#108), whichever is chosen
+  beside Draw; the choice is remembered for every image window. An oval fills
+  the dragged area. Holding Shift while drawing or resizing keeps the shape
+  square, so an oval is a circle: the shorter side wins, measured from where
+  the drag began. Shapes under 8 × 8 image pixels are treated as a click.
+  Shapes are kept inside the image.
+- They can be moved and resized by the corners of their bounds, and each has
+  text. A click selects an oval only inside its outline, not in the corners
+  around it.
+- The number badge sits on a box's top-left corner, or on an oval's outline
+  towards its top-left (45°).
+- Change to Oval / Change to Box (a note's right-click menu) keeps its place,
+  number and text.
+- Stored as markups in fractions of the image (see the format): kind `note`
+  for a box, `ellipse` for an oval. Versions before 1.9 show an oval as a box.
+- Entry sheets print each note in its own shape.
 
 ### Export marked-up copy
 

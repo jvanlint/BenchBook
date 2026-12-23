@@ -26,6 +26,7 @@ struct ImageComparisonWindow: View {
     @AppStorage("imageViewer.inspectorTab") private var inspectorTab = ImageInspectorTab.notes
     @State private var dropTarget: DropTarget?
     @State private var showsAddSlot = false
+    @AppStorage(MarkupShape.storageKey) private var newShape = MarkupShape.box
     @State private var notePendingDeletion: Markup?
     @State private var errorMessage: String?
 
@@ -219,13 +220,8 @@ struct ImageComparisonWindow: View {
             .keyboardShortcut("b")
             .help(showsBoxes ? "Hide boxes on every image (⌘B)" : "Show boxes on every image (⌘B)")
 
-            Toggle(isOn: Bindable(controller).isDrawing) {
-                Label("Draw Box", systemImage: "rectangle.dashed.badge.record")
-            }
-            .toggleStyle(.button)
-            .keyboardShortcut("d")
-            .disabled(pane.image == nil)
-            .help("Draw a box on the selected image, then describe it (⌘D)")
+            MarkupDrawControls(isDrawing: Bindable(controller).isDrawing, isDisabled: pane.image == nil,
+                               onSelectedImage: true)
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
@@ -375,7 +371,7 @@ struct ImageComparisonWindow: View {
     private func create(_ rect: CGRect, on item: ViewerImage) {
         let pane = panes.pane(for: item.id)
         do {
-            if let note = try service.addNote(to: item, pixelRect: rect, imageSize: pane.imageSize) {
+            if let note = try service.addNote(to: item, pixelRect: rect, imageSize: pane.imageSize, shape: newShape) {
                 activate(item.id)
                 pane.selection = note.id
                 showsInspector = true

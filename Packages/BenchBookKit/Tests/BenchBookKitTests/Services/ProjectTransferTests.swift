@@ -109,7 +109,8 @@ struct ProjectTransferTests {
         project.projectPhotoID = photo.id
         let tag = try #require(try context.fetch(FetchDescriptor<BenchBookModel.Tag>()).first)
         context.insert(BuildPhotoTag(photo: photo, tag: tag))
-        context.insert(Markup(buildPhoto: photo, pageIndex: 0, kindRaw: "note", colorName: "red",
+        // An oval (#108), so project files carry the shape.
+        context.insert(Markup(buildPhoto: photo, pageIndex: 0, kindRaw: "ellipse", colorName: "red",
                               x: 0.5, y: 0.5, width: 0.2, height: 0.1, text: "Fix seam"))
 
         let paints = PaintService(context: context)
@@ -204,6 +205,7 @@ struct ProjectTransferTests {
         #expect(black.isOwned)
         #expect(imported.kits.first?.pricePaid == Decimal(string: "64.50"))
         #expect(imported.kits.first?.picture != nil)
+        #expect(imported.buildPhotos.first?.markups.map(\.shape) == [.oval])
     }
 
     /// An image reference can be the project photo too: it travels in the

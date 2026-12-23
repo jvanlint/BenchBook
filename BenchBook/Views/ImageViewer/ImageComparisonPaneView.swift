@@ -24,6 +24,7 @@ struct ImageComparisonPaneView: View {
     let showsBoxes: Bool
     let isDropTarget: Bool
     let actions: Actions
+    @AppStorage(MarkupShape.storageKey) private var newShape = MarkupShape.box
 
     @Environment(\.assetLibrary) private var assetLibrary
 
@@ -103,6 +104,7 @@ struct ImageComparisonPaneView: View {
                 image: image,
                 notes: NoteBox.boxes(for: item.sortedImageNotes, in: pane.imageSize),
                 showsBoxes: showsBoxes,
+                newShape: newShape,
                 selection: $pane.selection,
                 controller: pane.controller,
                 onCreate: actions.create,

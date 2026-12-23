@@ -250,7 +250,11 @@ struct EntrySheetTests {
         let image = try Fixtures.writePNG(to: folder.file("photo.png"), width: 300, height: 200)
         var content = EntrySheetContent(modelName: "Mosquito", entryClass: "Open")
         let note = EntrySheetContent.Picture.Note(x: 0.1, y: 0.1, width: 0.3, height: 0.2, number: 1, text: "Scratch-built aerial")
-        content.buildPhotos = (1...5).map { EntrySheetContent.Picture(fileURL: image, caption: "Step \($0)", notes: [note]) }
+        var oval = note
+        oval.shape = .oval
+        content.buildPhotos = (1...5).map {
+            EntrySheetContent.Picture(fileURL: image, caption: "Step \($0)", notes: [$0.isMultiple(of: 2) ? oval : note])
+        }
         content.finishNotes = "Ocean Grey and Dark Green, from the squadron's photos."
         content.references = [EntrySheetContent.Picture(fileURL: image, caption: "MM417 in 1944")]
         // A missing file is left out rather than failing the sheet.
@@ -276,7 +280,7 @@ struct EntrySheetTests {
         let project = Fixtures.makeProject("Mosquito", in: context)
         let photo = try await addPhoto(to: project, notes: "Cover shot")
         project.projectPhotoID = photo.id
-        context.insert(Markup(buildPhoto: photo, pageIndex: 0, kindRaw: "note", colorName: "yellow",
+        context.insert(Markup(buildPhoto: photo, pageIndex: 0, kindRaw: "ellipse", colorName: "yellow",
                               x: 0.1, y: 0.1, width: 0.2, height: 0.2, text: "Seam filled"))
         let sheet = try service.sheet(for: project)
         try service.add([photo], to: sheet)
@@ -294,6 +298,8 @@ struct EntrySheetTests {
         #expect(content.coverPhoto?.notes.isEmpty == true)
         #expect(content.buildPhotos.first?.caption == "Cover shot")
         #expect(content.buildPhotos.first?.notes.map(\.text) == ["Seam filled"])
+        // An oval prints as an oval (#108).
+        #expect(content.buildPhotos.first?.notes.map(\.shape) == [.oval])
         sheet.showsProjectPhoto = false
         #expect(EntrySheetContent(sheet, library: library).coverPhoto == nil)
     }

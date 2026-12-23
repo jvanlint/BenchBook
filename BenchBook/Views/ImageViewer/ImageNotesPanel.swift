@@ -2,7 +2,7 @@ import BenchBookModel
 import BenchBookServices
 import SwiftUI
 
-/// The viewer's side panel: one numbered, editable row per box.
+/// The viewer's side panel: one numbered, editable row per box or oval.
 struct ImageNotesPanel: View {
     let notes: [Markup]
     @Binding var selection: UUID?
@@ -12,6 +12,7 @@ struct ImageNotesPanel: View {
     let onDelete: (Markup) -> Void
 
     @FocusState private var focusedNote: UUID?
+    @State private var errorMessage: String?
 
     var body: some View {
         Group {
@@ -28,6 +29,13 @@ struct ImageNotesPanel: View {
                         row(note, number: index + 1)
                             .tag(note.id)
                             .contextMenu {
+                                switch note.shape {
+                                case .box:
+                                    Button("Change to Oval") { change(note, to: .oval) }
+                                case .oval:
+                                    Button("Change to Box") { change(note, to: .box) }
+                                }
+                                Divider()
                                 Button("Delete Note…", role: .destructive) { onDelete(note) }
                             }
                     }
@@ -38,6 +46,7 @@ struct ImageNotesPanel: View {
             }
         }
         .navigationTitle("Notes")
+        .errorAlert(message: $errorMessage)
         .onChange(of: noteToFocus) { _, id in
             guard let id else { return }
             focusedNote = id
@@ -46,6 +55,14 @@ struct ImageNotesPanel: View {
         .onChange(of: focusedNote) { old, new in
             if let new { selection = new }
             if old != nil { try? service.commit() }
+        }
+    }
+
+    private func change(_ note: Markup, to shape: MarkupShape) {
+        do {
+            try service.setShape(shape, on: note)
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

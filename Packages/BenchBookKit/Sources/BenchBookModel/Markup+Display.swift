@@ -35,6 +35,39 @@ public nonisolated enum MarkupKind: String, CaseIterable, Sendable {
     }
 }
 
+/// The outline of a markup on an image or build photo. A box is stored as
+/// kind `note`, an oval as `ellipse`; versions before ovals read any other
+/// kind as a note, so they show an oval as a box.
+public nonisolated enum MarkupShape: String, CaseIterable, Sendable {
+    case box, oval
+
+    /// The `kindRaw` a markup of this shape is stored with.
+    public var kindRaw: String {
+        switch self {
+        case .box: MarkupKind.note.rawValue
+        case .oval: "ellipse"
+        }
+    }
+
+    public init(kindRaw: String) {
+        self = kindRaw == MarkupShape.oval.kindRaw ? .oval : .box
+    }
+
+    public var displayName: String {
+        switch self {
+        case .box: String(localized: "Box", bundle: #bundle)
+        case .oval: String(localized: "Oval", bundle: #bundle)
+        }
+    }
+
+    public var systemImage: String {
+        switch self {
+        case .box: "rectangle.dashed"
+        case .oval: "circle.dashed"
+        }
+    }
+}
+
 /// The colours a markup can be, from the system palette.
 public nonisolated enum MarkupColor: String, CaseIterable, Identifiable, Sendable {
     case yellow, orange, red, pink, green, blue
@@ -174,6 +207,9 @@ extension Markup {
     public var kind: MarkupKind { MarkupKind(rawValue: kindRaw) ?? .note }
 
     public var color: MarkupColor { MarkupColor(rawValue: colorName) ?? kind.defaultColor }
+
+    /// On an image or build photo: a box or an oval.
+    public var shape: MarkupShape { MarkupShape(kindRaw: kindRaw) }
 
     public var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
 

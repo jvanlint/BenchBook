@@ -44,13 +44,48 @@ public nonisolated enum NoteGeometry {
     }
 
     /// The rect spanned by a drag from `start` to `end`, limited to the image.
-    public static func rect(from start: CGPoint, to end: CGPoint, in imageSize: CGSize) -> CGRect {
+    /// `square` (Shift held) keeps it square, so an oval is a circle: the
+    /// shorter side wins, growing from `start` towards `end`.
+    public static func rect(from start: CGPoint, to end: CGPoint, in imageSize: CGSize, square: Bool = false) -> CGRect {
         let bounds = CGRect(origin: .zero, size: imageSize)
         func inside(_ p: CGPoint) -> CGPoint {
             CGPoint(x: min(max(p.x, bounds.minX), bounds.maxX), y: min(max(p.y, bounds.minY), bounds.maxY))
         }
-        let a = inside(start), b = inside(end)
+        let a = inside(start)
+        var b = inside(end)
+        if square {
+            // Both corners are inside the image, so a square between them is too.
+            let side = min(abs(b.x - a.x), abs(b.y - a.y))
+            b = CGPoint(x: a.x + (b.x < a.x ? -side : side), y: a.y + (b.y < a.y ? -side : side))
+        }
         return CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
+    }
+
+    /// Whether a click at `point` hits a markup: anywhere in a box, but only
+    /// inside an oval's outline, not the corners around it.
+    public static func contains(_ point: CGPoint, in rect: CGRect, shape: MarkupShape, tolerance: CGFloat) -> Bool {
+        let outer = rect.insetBy(dx: -tolerance / 2, dy: -tolerance / 2)
+        switch shape {
+        case .box:
+            return outer.contains(point)
+        case .oval:
+            guard outer.width > 0, outer.height > 0 else { return false }
+            let dx = (point.x - outer.midX) / (outer.width / 2)
+            let dy = (point.y - outer.midY) / (outer.height / 2)
+            return dx * dx + dy * dy <= 1
+        }
+    }
+
+    /// Where the number badge goes, top-left origin: a box's top-left
+    /// corner, or the point on an oval's outline towards its top-left.
+    public static func badgeAnchor(for rect: CGRect, shape: MarkupShape) -> CGPoint {
+        switch shape {
+        case .box:
+            return CGPoint(x: rect.minX, y: rect.minY)
+        case .oval:
+            let factor = 1 - 1 / 2.0.squareRoot()
+            return CGPoint(x: rect.minX + rect.width / 2 * factor, y: rect.minY + rect.height / 2 * factor)
+        }
     }
 
     public static func isLargeEnough(_ rect: CGRect) -> Bool {
@@ -75,13 +110,15 @@ public nonisolated enum NoteGeometry {
     }
 
     /// `rect` with `handle` dragged to `point`; the opposite corner stays put.
-    public static func resize(_ rect: CGRect, moving handle: Handle, to point: CGPoint, in imageSize: CGSize) -> CGRect {
+    /// `square` keeps it square, as when drawing.
+    public static func resize(_ rect: CGRect, moving handle: Handle, to point: CGPoint, in imageSize: CGSize,
+                              square: Bool = false) -> CGRect {
         let anchor: CGPoint = switch handle {
         case .topLeft: CGPoint(x: rect.maxX, y: rect.maxY)
         case .topRight: CGPoint(x: rect.minX, y: rect.maxY)
         case .bottomLeft: CGPoint(x: rect.maxX, y: rect.minY)
         case .bottomRight: CGPoint(x: rect.minX, y: rect.minY)
         }
-        return self.rect(from: anchor, to: point, in: imageSize)
+        return self.rect(from: anchor, to: point, in: imageSize, square: square)
     }
 }

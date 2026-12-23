@@ -63,14 +63,15 @@ extension ImageLoader {
 }
 
 extension NoteBox {
-    /// The numbered boxes for an image's notes, in image pixels.
+    /// The numbered boxes and ovals for an image's notes, in image pixels.
     @MainActor
     static func boxes(for notes: [Markup], in imageSize: CGSize) -> [NoteBox] {
         notes.enumerated().map { index, note in
             NoteBox(
                 id: note.id,
                 rect: NoteGeometry.pixelRect(x: note.x, y: note.y, width: note.width, height: note.height, in: imageSize),
-                number: index + 1
+                number: index + 1,
+                shape: note.shape
             )
         }
     }
@@ -107,6 +108,7 @@ struct ImageViewer: View {
     /// Starts as set in Settings; ⌘B changes it for this image only.
     @State private var showsBoxes = AppSettings.showsNoteBoxes()
     @State private var noteToFocus: UUID?
+    @AppStorage(MarkupShape.storageKey) private var newShape = MarkupShape.box
     @State private var notePendingDeletion: Markup?
     @State private var errorMessage: String?
 
@@ -197,6 +199,7 @@ struct ImageViewer: View {
                 image: image,
                 notes: noteBoxes,
                 showsBoxes: showsBoxes,
+                newShape: newShape,
                 selection: $selection,
                 controller: controller,
                 onCreate: create,
@@ -239,14 +242,8 @@ struct ImageViewer: View {
             .disabled(image == nil)
             .help(showsBoxes ? "Hide boxes to see the whole image (⌘B)" : "Show boxes (⌘B)")
 
-            Toggle(isOn: $controller.isDrawing) {
-                Label("Draw Box", systemImage: "rectangle.dashed.badge.record")
-            }
-            .toggleStyle(.button)
-            .keyboardShortcut("d")
-            .disabled(image == nil)
-            .help("Draw a box around a feature, then describe it (⌘D)")
-            .popoverTip(DrawBoxTip())
+            MarkupDrawControls(isDrawing: $controller.isDrawing, isDisabled: image == nil)
+                .popoverTip(DrawBoxTip())
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
@@ -324,7 +321,7 @@ struct ImageViewer: View {
 
     private func create(_ rect: CGRect) {
         do {
-            if let note = try service.addNote(to: item, pixelRect: rect, imageSize: imageSize) {
+            if let note = try service.addNote(to: item, pixelRect: rect, imageSize: imageSize, shape: newShape) {
                 selection = note.id
                 showsNotes = true
                 inspectorTab = .notes

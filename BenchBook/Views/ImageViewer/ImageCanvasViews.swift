@@ -128,7 +128,7 @@ final class ImageLayerView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// Draws note boxes and handles drawing, selecting, moving, resizing and panning.
+/// Draws note boxes and ovals and handles drawing, selecting, moving, resizing and panning.
 final class NoteOverlayView: NSView {
     var notes: [NoteBox] = [] { didSet { if notes != oldValue { needsDisplay = true } } }
     var selectedID: UUID? {
@@ -150,6 +150,8 @@ final class NoteOverlayView: NSView {
         }
     }
     var imageSize: CGSize = .zero
+    /// What a drag draws while drawing.
+    var newShape: MarkupShape = .box
     var showsBoxes = true {
         didSet {
             if showsBoxes != oldValue {
@@ -173,9 +175,10 @@ final class NoteOverlayView: NSView {
     var onDoubleClick: (() -> Void)?
 
     private enum Drag {
-        case creating(start: CGPoint, current: CGPoint)
+        /// `square` while Shift is held: a square box or a circle.
+        case creating(start: CGPoint, current: CGPoint, square: Bool)
         case moving(id: UUID, start: CGPoint, original: CGRect, current: CGRect)
-        case resizing(id: UUID, handle: NoteGeometry.Handle, current: CGRect)
+        case resizing(id: UUID, handle: NoteGeometry.Handle, point: CGPoint, square: Bool, current: CGRect)
         case panning(start: CGPoint, origin: CGPoint)
     }
     private var drag: Drag?
@@ -195,9 +198,9 @@ final class NoteOverlayView: NSView {
         for note in visibleNotes {
             draw(note, rect: liveRect(for: note), selected: note.id == selectedID, scale: scale)
         }
-        if case .creating(let start, let current) = drag {
-            let rect = NoteGeometry.rect(from: start, to: current, in: imageSize)
-            let path = NSBezierPath(rect: rect)
+        if case .creating(let start, let current, let square) = drag {
+            let rect = NoteGeometry.rect(from: start, to: current, in: imageSize, square: square)
+            let path = Self.path(for: newShape, in: rect)
             path.lineWidth = 2 * scale
             path.setLineDash([6 * scale, 4 * scale], count: 2, phase: 0)
             NSColor.controlAccentColor.setStroke()
@@ -205,27 +208,36 @@ final class NoteOverlayView: NSView {
         }
     }
 
+    static func path(for shape: MarkupShape, in rect: CGRect) -> NSBezierPath {
+        switch shape {
+        case .box: NSBezierPath(rect: rect)
+        case .oval: NSBezierPath(ovalIn: rect)
+        }
+    }
+
     private func draw(_ note: NoteBox, rect: CGRect, selected: Bool, scale: CGFloat) {
         let color: NSColor = selected ? .controlAccentColor : .systemYellow
 
         // A dark halo keeps boxes visible on bright skies and pale paint.
-        let halo = NSBezierPath(rect: rect)
+        let halo = Self.path(for: note.shape, in: rect)
         halo.lineWidth = 4 * scale
         NSColor.black.withAlphaComponent(0.45).setStroke()
         halo.stroke()
 
         if selected {
             color.withAlphaComponent(0.15).setFill()
-            NSBezierPath(rect: rect).fill()
+            Self.path(for: note.shape, in: rect).fill()
         }
-        let outline = NSBezierPath(rect: rect)
+        let outline = Self.path(for: note.shape, in: rect)
         outline.lineWidth = 2 * scale
         color.setStroke()
         outline.stroke()
 
-        // Number badge at the top-left corner.
+        // Number badge at the top-left corner, or on an oval's edge there.
         let diameter = 22 * scale
-        let badge = CGRect(x: rect.minX - diameter / 3, y: rect.minY - diameter / 3, width: diameter, height: diameter)
+        let anchor = NoteGeometry.badgeAnchor(for: rect, shape: note.shape)
+        let inset = note.shape == .box ? diameter / 3 : diameter / 2
+        let badge = CGRect(x: anchor.x - inset, y: anchor.y - inset, width: diameter, height: diameter)
         color.setFill()
         NSBezierPath(ovalIn: badge).fill()
         let text = NSAttributedString(string: "\(note.number)", attributes: [
@@ -236,6 +248,14 @@ final class NoteOverlayView: NSView {
         text.draw(at: CGPoint(x: badge.midX - size.width / 2, y: badge.midY - size.height / 2))
 
         if selected {
+            if note.shape == .oval {
+                // The handles are on the oval's bounds, so show them.
+                let bounds = NSBezierPath(rect: rect)
+                bounds.lineWidth = 1 * scale
+                bounds.setLineDash([3 * scale, 3 * scale], count: 2, phase: 0)
+                color.withAlphaComponent(0.6).setStroke()
+                bounds.stroke()
+            }
             let side = 8 * scale
             for handle in NoteGeometry.Handle.allCases {
                 let p = NoteGeometry.point(of: handle, in: rect)
@@ -252,7 +272,7 @@ final class NoteOverlayView: NSView {
     private func liveRect(for note: NoteBox) -> CGRect {
         switch drag {
         case .moving(let id, _, _, let current) where id == note.id: current
-        case .resizing(let id, _, let current) where id == note.id: current
+        case .resizing(let id, _, _, _, let current) where id == note.id: current
         default: note.rect
         }
     }
@@ -265,16 +285,19 @@ final class NoteOverlayView: NSView {
         let point = convert(event.locationInWindow, from: nil)
 
         if isDrawing {
-            drag = .creating(start: point, current: point)
+            drag = .creating(start: point, current: point, square: event.modifierFlags.contains(.shift))
             return
         }
         let tolerance = 8 / magnification
         if let selected = visibleNotes.first(where: { $0.id == selectedID }),
            let handle = NoteGeometry.handle(at: point, in: selected.rect, tolerance: tolerance) {
-            drag = .resizing(id: selected.id, handle: handle, current: selected.rect)
+            drag = .resizing(id: selected.id, handle: handle, point: point,
+                             square: event.modifierFlags.contains(.shift), current: selected.rect)
             return
         }
-        if let hit = visibleNotes.last(where: { $0.rect.insetBy(dx: -tolerance / 2, dy: -tolerance / 2).contains(point) }) {
+        if let hit = visibleNotes.last(where: {
+            NoteGeometry.contains(point, in: $0.rect, shape: $0.shape, tolerance: tolerance)
+        }) {
             onSelect(hit.id)
             drag = .moving(id: hit.id, start: point, original: hit.rect, current: hit.rect)
             return
@@ -292,15 +315,15 @@ final class NoteOverlayView: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
+        let square = event.modifierFlags.contains(.shift)
         switch drag {
-        case .creating(let start, _):
-            drag = .creating(start: start, current: point)
+        case .creating(let start, _, _):
+            drag = .creating(start: start, current: point, square: square)
         case .moving(let id, let start, let original, _):
             let moved = original.offsetBy(dx: point.x - start.x, dy: point.y - start.y)
             drag = .moving(id: id, start: start, original: original, current: NoteGeometry.clamp(moved, to: imageSize))
-        case .resizing(let id, let handle, let current):
-            let original = notes.first { $0.id == id }?.rect ?? current
-            drag = .resizing(id: id, handle: handle, current: NoteGeometry.resize(original, moving: handle, to: point, in: imageSize))
+        case .resizing(let id, let handle, _, _, let current):
+            drag = resizing(id: id, handle: handle, point: point, square: square, fallback: current)
         case .panning(let start, let origin):
             guard let scrollView = enclosingScrollView else { return }
             let clip = scrollView.contentView
@@ -322,15 +345,15 @@ final class NoteOverlayView: NSView {
             needsDisplay = true
         }
         switch drag {
-        case .creating(let start, let current):
-            let rect = NoteGeometry.rect(from: start, to: current, in: imageSize)
+        case .creating(let start, let current, let square):
+            let rect = NoteGeometry.rect(from: start, to: current, in: imageSize, square: square)
             if NoteGeometry.isLargeEnough(rect) {
                 onCreate(rect)
                 onFinishDrawing()
             }
         case .moving(let id, _, let original, let current) where current != original:
             onMove(id, current)
-        case .resizing(let id, _, let current):
+        case .resizing(let id, _, _, _, let current):
             if NoteGeometry.isLargeEnough(current), current != notes.first(where: { $0.id == id })?.rect {
                 onMove(id, current)
             }
@@ -339,6 +362,27 @@ final class NoteOverlayView: NSView {
         default:
             break
         }
+    }
+
+    /// Pressing or letting go of Shift mid-drag reshapes at once.
+    override func flagsChanged(with event: NSEvent) {
+        let square = event.modifierFlags.contains(.shift)
+        switch drag {
+        case .creating(let start, let current, let was) where was != square:
+            drag = .creating(start: start, current: current, square: square)
+        case .resizing(let id, let handle, let point, let was, let current) where was != square:
+            drag = resizing(id: id, handle: handle, point: point, square: square, fallback: current)
+        default:
+            super.flagsChanged(with: event)
+            return
+        }
+        needsDisplay = true
+    }
+
+    private func resizing(id: UUID, handle: NoteGeometry.Handle, point: CGPoint, square: Bool, fallback: CGRect) -> Drag {
+        let original = notes.first { $0.id == id }?.rect ?? fallback
+        let current = NoteGeometry.resize(original, moving: handle, to: point, in: imageSize, square: square)
+        return .resizing(id: id, handle: handle, point: point, square: square, current: current)
     }
 
     override func otherMouseDown(with event: NSEvent) {

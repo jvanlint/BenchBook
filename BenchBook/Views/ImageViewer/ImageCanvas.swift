@@ -1,4 +1,5 @@
 import AppKit
+import BenchBookModel
 import SwiftUI
 
 /// The zoomable, pannable image with its note boxes.
@@ -7,6 +8,8 @@ struct ImageCanvas: NSViewRepresentable {
     let notes: [NoteBox]
     /// When false the image is shown clean and boxes can't be clicked.
     var showsBoxes = true
+    /// What drawing makes: a box or an oval.
+    var newShape: MarkupShape = .box
     @Binding var selection: UUID?
     let controller: ImageCanvasController
     var onCreate: (CGRect) -> Void
@@ -68,6 +71,7 @@ struct ImageCanvas: NSViewRepresentable {
     private func update(_ overlay: NoteOverlayView) {
         overlay.notes = notes
         overlay.showsBoxes = showsBoxes
+        overlay.newShape = newShape
         overlay.selectedID = selection
         overlay.isDrawing = controller.isDrawing
         overlay.onSelect = { id in selection = id }

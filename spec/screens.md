@@ -793,14 +793,17 @@ Its own window. The title is the reference's title, with a subtitle like
 "F-16CJ · 4,032 × 3,024".
 
 - **Toolbar**: Previous and Next Image (in this project), Show/Hide Boxes,
-  Draw Box, zoom out, the zoom percentage, zoom in, Zoom to Fit, Actual Size,
+  Draw Box (Draw Oval when Oval is chosen), Box or Oval, zoom out, the zoom percentage, zoom in, Zoom to Fit, Actual Size,
   and Notes and Info.
 - **Canvas**: the original image. Scroll or pinch to zoom, drag to pan. Boxes
-  are numbered outlines. With Draw Box on, drag to make a box. Select a box to
-  move it or drag a corner to resize it.
+  and ovals are numbered outlines. With Draw Box on, drag to make a box (or an
+  oval); hold Shift for a square or a circle. Choosing Box or Oval turns
+  drawing on. Select one to move it or drag a corner to resize it; a selected
+  oval shows its bounds dashed, with the corner handles.
 - **Side panel**, with Notes and Info tabs:
   - Notes: a numbered list, each with a text field ("Describe this feature")
-    and Delete Note…. Selecting one selects its box. Empty: "No Notes. Choose
+    and, in its right-click menu, Change to Oval (or Change to Box) and
+    Delete Note…. Selecting one selects its box or oval. Empty: "No Notes. Choose
     Draw Box, then drag across a feature of the aircraft to mark it and add a
     note."
   - Info: Build Photo (Stage, Taken, Notes) for build photos, Image (Format, Dimensions, Megapixels, Colour, Bit Depth, Resolution,
@@ -819,7 +822,7 @@ Its own window. The title is the reference's title, with a subtitle like
 
 "Comparing 3 images". Each image zooms and pans on its own and shows its boxes.
 The toolbar has Side by Side or Grid, zoom for the selected image,
-Show/Hide Boxes for all of them, Draw Box on the selected one, and Notes and
+Show/Hide Boxes for all of them, Draw Box and Box or Oval on the selected one, and Notes and
 Info. On each image: Previous and Next (replaces it with another image from the
 project), Show only this image (or double-click it), and Remove from
 Comparison. Drag more images in from the grid, up to four: "Drop images here to
