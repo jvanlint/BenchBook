@@ -48,4 +48,12 @@ public nonisolated enum AppSettings {
     public static func newProjectStatus(in defaults: UserDefaults = .standard) -> ProjectStatus {
         defaults.string(forKey: newProjectStatusKey).flatMap(ProjectStatus.init(rawValue:)) ?? .researching
     }
+
+    /// Whether the library syncs with iCloud (#109). Off unless turned on in
+    /// Settings, and read once at launch: changing it takes a relaunch.
+    public static let syncsWithICloudKey = "syncWithICloud"
+
+    public static func syncsWithICloud(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: syncsWithICloudKey)
+    }
 }

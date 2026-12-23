@@ -116,8 +116,9 @@ public struct ReferenceImporter {
         let assetID = UUID()
         let relativePath = AssetLibrary.originalRelativePath(assetID: assetID, fileExtension: inspected.fileExtension)
         let library = library
-        try await BlockingWork.run {
+        let bytes = try await BlockingWork.run {
             try library.copyOriginal(from: url, toRelativePath: relativePath)
+            return library.bytesForStore(atRelativePath: relativePath)
         }
 
         let asset = ManagedAsset(
@@ -130,6 +131,7 @@ public struct ReferenceImporter {
             pixelWidth: inspected.pixelWidth,
             pixelHeight: inspected.pixelHeight
         )
+        asset.data = bytes
         let reference = Reference(
             project: project,
             kind: inspected.kind,

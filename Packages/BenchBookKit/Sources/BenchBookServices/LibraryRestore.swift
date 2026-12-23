@@ -53,7 +53,7 @@ public enum LibraryRestore {
     private static func checkOpens(_ storeURL: URL, manifest: BackupManifest) throws {
         do {
             let container = try PersistenceController.makeContainer(
-                configuration: ModelConfiguration(schema: PersistenceController.schema, url: storeURL)
+                configuration: ModelConfiguration(schema: PersistenceController.schema, url: storeURL, cloudKitDatabase: .none)
             )
             _ = try ModelContext(container).fetchCount(FetchDescriptor<Project>())
         } catch {

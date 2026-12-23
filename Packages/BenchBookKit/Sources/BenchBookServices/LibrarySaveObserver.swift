@@ -36,13 +36,24 @@ public final class LibrarySaveObserver {
         }
     }
 
-    /// Set once in `init` and read only in `deinit`, so it's never shared
+    /// Posted on the main actor, with the `ModelContainer` as its object,
+    /// when changes from iCloud have been saved into the library (#112).
+    /// Observers of the whole library get it as a save that doesn't say
+    /// what changed.
+    public static let remoteChanges = Notification.Name("BenchBookLibraryRemoteChanges")
+
+    /// Set once in `init` and read only in `deinit`, so they're never shared
     /// between threads.
     private nonisolated(unsafe) var token: NSObjectProtocol?
+    private nonisolated(unsafe) var remoteToken: NSObjectProtocol?
 
-    /// Saves by any of the container's contexts: the whole library.
+    /// Saves by any of the container's contexts, and changes arriving from
+    /// iCloud: the whole library.
     public convenience init(container: ModelContainer, _ onSave: @escaping @MainActor (Save) -> Void) {
         self.init(object: nil, accepting: { $0?.container === container }, onSave)
+        remoteToken = NotificationCenter.default.addObserver(forName: Self.remoteChanges, object: container, queue: nil) { _ in
+            MainActor.assumeIsolated { onSave(Save(saysWhatChanged: false)) }
+        }
     }
 
     /// Saves by this context only.
@@ -65,5 +76,6 @@ public final class LibrarySaveObserver {
 
     deinit {
         if let token { NotificationCenter.default.removeObserver(token) }
+        if let remoteToken { NotificationCenter.default.removeObserver(remoteToken) }
     }
 }

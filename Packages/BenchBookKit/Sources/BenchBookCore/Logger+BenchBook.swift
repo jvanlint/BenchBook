@@ -27,6 +27,9 @@ extension Logger {
     /// Link previews and video details.
     public nonisolated static let network = Logger(subsystem: subsystem, category: "network")
     public nonisolated static let updates = Logger(subsystem: subsystem, category: "updates")
+    /// iCloud sync: its setup, imports, exports and errors, and moving file
+    /// bytes into and out of the store.
+    public nonisolated static let sync = Logger(subsystem: subsystem, category: "sync")
 }
 
 /// One operation in the log: started, then finished with how long it took,

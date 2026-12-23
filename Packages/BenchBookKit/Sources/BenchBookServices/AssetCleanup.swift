@@ -35,10 +35,15 @@ public struct AssetCleanup {
     /// uses, files in the library with no asset record, and posters
     /// of deleted video links (e.g. from deleting a whole Project).
     /// Returns how many unused records and files were removed.
+    ///
+    /// While the library syncs, unused asset records are kept: one can
+    /// arrive from iCloud before the reference that uses it, and deleting it
+    /// here would delete it on every Mac. Only local files are tidied then.
     @discardableResult
     public func reconcileLibrary() throws -> Int {
         var removed = 0
-        for asset in try context.fetch(FetchDescriptor<ManagedAsset>()) where asset.isUnused {
+        let records = library.keepsBytesInStore ? [] : try context.fetch(FetchDescriptor<ManagedAsset>())
+        for asset in records where asset.isUnused {
             try removeIfUnused(asset)
             removed += 1
         }

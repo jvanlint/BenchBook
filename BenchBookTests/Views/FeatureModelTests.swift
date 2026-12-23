@@ -29,7 +29,7 @@ struct LibraryMaintenanceModelTests {
             libraryURL: folder.url.appending(path: "Library", directoryHint: .isDirectory)
         )
         container = try PersistenceController.makeContainer(
-            configuration: ModelConfiguration(schema: PersistenceController.schema, url: location.storeURL)
+            configuration: ModelConfiguration(schema: PersistenceController.schema, url: location.storeURL, cloudKitDatabase: .none)
         )
         _ = Fixtures.makeProject("F-16C", in: container.mainContext)
     }

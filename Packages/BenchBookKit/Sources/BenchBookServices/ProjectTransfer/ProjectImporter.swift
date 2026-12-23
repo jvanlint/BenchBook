@@ -228,6 +228,7 @@ private final class ImportRun {
                 pixelHeight: record.pixelHeight, createdAt: record.createdAt
             )
             asset.updatedAt = record.updatedAt
+            asset.data = library.bytesForStore(atRelativePath: path)
             context.insert(asset)
             assets[record.id] = asset
         }

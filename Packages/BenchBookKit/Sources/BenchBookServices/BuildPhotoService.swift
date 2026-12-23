@@ -86,8 +86,9 @@ public struct BuildPhotoService {
         let assetID = UUID()
         let relativePath = AssetLibrary.originalRelativePath(assetID: assetID, fileExtension: inspected.fileExtension)
         let library = library
-        try await BlockingWork.run {
+        let bytes = try await BlockingWork.run {
             try library.copyOriginal(from: url, toRelativePath: relativePath)
+            return library.bytesForStore(atRelativePath: relativePath)
         }
 
         let asset = ManagedAsset(
@@ -100,6 +101,7 @@ public struct BuildPhotoService {
             pixelWidth: inspected.pixelWidth,
             pixelHeight: inspected.pixelHeight
         )
+        asset.data = bytes
         let photo = BuildPhoto(project: project, takenAt: taken ?? .now, stageRaw: BuildPhotoStage.wip.rawValue)
         context.insert(asset)
         context.insert(photo)

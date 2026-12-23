@@ -102,7 +102,7 @@ public enum LibraryDeletion {
     /// released before returning, so its files can be moved.
     private static func makeEmptyStore(at url: URL, named name: String) throws {
         let container = try PersistenceController.makeContainer(
-            configuration: ModelConfiguration(name, schema: PersistenceController.schema, url: url)
+            configuration: ModelConfiguration(name, schema: PersistenceController.schema, url: url, cloudKitDatabase: .none)
         )
         try container.mainContext.save()
     }

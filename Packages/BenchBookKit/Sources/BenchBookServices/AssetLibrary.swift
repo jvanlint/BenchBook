@@ -10,9 +10,20 @@ import Foundation
 /// Records store paths relative to the root, never absolute paths.
 public nonisolated struct AssetLibrary: Sendable {
     public let rootURL: URL
+    /// True while the library syncs with iCloud: new files' bytes go into
+    /// the store too (`ManagedAsset.data`), and `Originals` is a cache.
+    public var keepsBytesInStore = false
 
-    public init(rootURL: URL) {
+    public init(rootURL: URL, keepsBytesInStore: Bool = false) {
         self.rootURL = rootURL
+        self.keepsBytesInStore = keepsBytesInStore
+    }
+
+    /// An original's bytes for the store, while the library syncs; nil
+    /// otherwise, or if the file can't be read (it's filled in later).
+    public func bytesForStore(atRelativePath relativePath: String) -> Data? {
+        guard keepsBytesInStore else { return nil }
+        return try? Data(contentsOf: url(forRelativePath: relativePath))
     }
 
     public var originalsURL: URL { rootURL.appending(path: "Originals", directoryHint: .isDirectory) }

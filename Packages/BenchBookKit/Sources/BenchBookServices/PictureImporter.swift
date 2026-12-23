@@ -36,11 +36,12 @@ public struct PictureImporter {
         let assetID = UUID()
         let relativePath = AssetLibrary.originalRelativePath(assetID: assetID, fileExtension: inspected.fileExtension)
         let library = library
-        try await BlockingWork.run {
+        let bytes = try await BlockingWork.run {
             try library.copyOriginal(from: url, toRelativePath: relativePath)
+            return library.bytesForStore(atRelativePath: relativePath)
         }
 
-        return ManagedAsset(
+        let asset = ManagedAsset(
             id: assetID,
             originalRelativePath: relativePath,
             originalFilename: url.lastPathComponent,
@@ -50,5 +51,7 @@ public struct PictureImporter {
             pixelWidth: inspected.pixelWidth,
             pixelHeight: inspected.pixelHeight
         )
+        asset.data = bytes
+        return asset
     }
 }

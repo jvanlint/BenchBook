@@ -64,7 +64,7 @@ enum Fixtures {
 
     static func makeInMemoryContainer() throws -> ModelContainer {
         try PersistenceController.makeContainer(
-            configuration: ModelConfiguration(schema: PersistenceController.schema, isStoredInMemoryOnly: true)
+            configuration: ModelConfiguration(schema: PersistenceController.schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
     }
 

@@ -18,6 +18,27 @@ public enum PersistenceController {
         storeOverride == nil && !isRunningTests
     }
 
+    /// The CloudKit container the library syncs with. Never rename it.
+    public static let iCloudContainerID = "iCloud.com.jasonvanlint.BenchBook"
+
+    /// Whether this run may sync at all: only the real library. Tests,
+    /// in-memory stores and `-BenchBookStoreName` runs never do, except a
+    /// debug run also given `-BenchBookAllowsSync YES`, for trying sync
+    /// without the real library.
+    public static var canSync: Bool {
+        if isRunningTests { return false }
+        if storeOverride == nil { return true }
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "BenchBookAllowsSync")
+        #else
+        return false
+        #endif
+    }
+
+    /// Whether the open library syncs with iCloud: decided once, when it
+    /// opens, from the setting.
+    public private(set) static var isSyncing = false
+
     /// Opens the local library. Failure is reported to the caller; the store
     /// is never deleted or recreated to recover from an error. A library that
     /// needs upgrading is copied first (`LibraryUpgradeCopy`).
@@ -36,9 +57,14 @@ public enum PersistenceController {
                 throw error
             }
         }
-        return try LoggedOperation.run("Open library", .migration, details: { _ in "schema \(versionText)" }) {
-            try makeContainer(configuration: configuration)
+        let syncs = canSync && AppSettings.syncsWithICloud()
+        let opened = try LoggedOperation.run("Open library", .migration, details: { _ in
+            "schema \(versionText)\(syncs ? ", syncing with iCloud" : "")"
+        }) {
+            try makeContainer(configuration: syncs ? syncingConfiguration : configuration)
         }
+        isSyncing = syncs
+        return opened
     }
 
     public static func makeContainer(configuration: ModelConfiguration) throws -> ModelContainer {
@@ -56,22 +82,33 @@ public enum PersistenceController {
         return LibraryLocation(storeURL: defaultConfiguration.url, libraryURL: makeAssetLibrary().rootURL)
     }
 
-    /// Where original files live, next to the store.
+    /// Where original files live, next to the store. While the library
+    /// syncs, it also keeps each new file's bytes in the store.
     public static func makeAssetLibrary() -> AssetLibrary {
         if isRunningTests {
             return AssetLibrary(rootURL: FileManager.default.temporaryDirectory
                 .appending(path: "BenchBook-TestHost-\(UUID().uuidString)", directoryHint: .isDirectory))
         }
         let folderName = storeOverride.map { "\($0) Library" } ?? "Library"
-        return AssetLibrary(rootURL: URL.applicationSupportDirectory
+        var library = AssetLibrary(rootURL: URL.applicationSupportDirectory
             .appending(path: folderName, directoryHint: .isDirectory))
+        library.keepsBytesInStore = isSyncing
+        return library
     }
 
+    /// Never syncs. Named `.none` everywhere: SwiftData's default,
+    /// `.automatic`, syncs any store of an app with the iCloud entitlement.
     private static var defaultConfiguration: ModelConfiguration {
         if isRunningTests {
-            return ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            return ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         }
-        return ModelConfiguration(storeOverride ?? defaultStoreName, schema: schema)
+        return ModelConfiguration(storeOverride ?? defaultStoreName, schema: schema, cloudKitDatabase: .none)
+    }
+
+    /// The same store, syncing with the private database of the user's iCloud.
+    private static var syncingConfiguration: ModelConfiguration {
+        ModelConfiguration(storeOverride ?? defaultStoreName, schema: schema,
+                           cloudKitDatabase: .private(iCloudContainerID))
     }
 
     /// While tests run, the store is kept in memory and files go to a
