@@ -22,12 +22,14 @@ import SwiftData
 /// item's material and moves material-style types into it. Schema 8 adds
 /// entry sheets and two indexes, which only adds, so it's lightweight.
 /// Schema 9 adds a project's favourite flag, which only adds, so it's
-/// lightweight.
+/// lightweight. Schema 10 makes the library ready for iCloud: defaults on
+/// every attribute, optional to-many lists renamed with `originalName`, and
+/// a file's `data`. No values change, so it's lightweight.
 public enum BenchBookMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
         [BenchBookSchemaV1.self, BenchBookSchemaV2.self, BenchBookSchemaV3.self, BenchBookSchemaV4.self,
          BenchBookSchemaV5.self, BenchBookSchemaV6.self, BenchBookSchemaV7.self,
-         BenchBookSchemaV8.self, BenchBookSchemaV9.self]
+         BenchBookSchemaV8.self, BenchBookSchemaV9.self, BenchBookSchemaV10.self]
     }
 
     public static var stages: [MigrationStage] {
@@ -55,6 +57,7 @@ public enum BenchBookMigrationPlan: SchemaMigrationPlan {
             ),
             .lightweight(fromVersion: BenchBookSchemaV7.self, toVersion: BenchBookSchemaV8.self),
             .lightweight(fromVersion: BenchBookSchemaV8.self, toVersion: BenchBookSchemaV9.self),
+            .lightweight(fromVersion: BenchBookSchemaV9.self, toVersion: BenchBookSchemaV10.self),
         ]
     }
 
@@ -165,7 +168,7 @@ public nonisolated enum KitDetailsNote {
 }
 
 /// The current version of each model. Update these when a new schema ships.
-public typealias CurrentSchema = BenchBookSchemaV9
+public typealias CurrentSchema = BenchBookSchemaV10
 public typealias Project = CurrentSchema.Project
 public typealias Reference = CurrentSchema.Reference
 public typealias ManagedAsset = CurrentSchema.ManagedAsset
