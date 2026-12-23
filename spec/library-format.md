@@ -683,9 +683,22 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 7.0.0 | Aftermarket materials (#50): `aftermarketItems.material`, and new `type` values. Upgrading a 6.0.0 library (or reading an older backup or project file) turns each item with type `resin`, `photoEtch`, `printed3D` or `metal` and no material into type `other` with that material. Other types are unchanged and have no material. |
 | 8.0.0 | Entry sheets (#56): `entrySheets`, `entrySheetItems`. Additive: a 7.0.0 library reads as 8.0.0 with no entry sheets. |
 | 9.0.0 | Favourites (#106): `projects.favorite`, in backups only, never in project files. Additive: an 8.0.0 library reads as 9.0.0 with no favourites. |
+| 10.0.0 | Ready for iCloud sync on the Mac (#111): no table, field or value in this document changes, so records, project files and format 2 backups are the same as 9.0.0, and an app that reads 9.0.0 reads 10.0.0 files the same way. Only the Mac's own store changed: every field has a default, lists of related records are optional, and a file's bytes can be kept in the store while the library syncs. See [Mac app](#mac-app). |
 
 ## Mac app
 
+- Schema 10.0.0 (#111) makes the Mac's store acceptable to CloudKit, for
+  iCloud sync between Macs (#109): every attribute has a default (the value
+  the app already treats as empty or unknown), every to-many relationship is
+  stored optional, and there are no unique constraints or deny rules. Once
+  sync ships, store changes may only add things.
+- A Mac asset can hold its file's bytes in the store as well (`data`, not in
+  any file in this document). That happens only while the library syncs
+  with iCloud; then `Originals/` is a size-capped cache refilled from the
+  store. With sync off, `data` is empty and `Originals/` holds every file,
+  as before. Large values live in SwiftData's support folder beside the
+  store (`.BenchBook_SUPPORT/_EXTERNAL_DATA/`), which moves, backs up,
+  restores and is copied before an upgrade together with the store.
 - Backs up and restores in format 1 only. It doesn't write or restore format 2
   backups (decided December 2026: projects, not libraries, move between
   platforms).

@@ -16,7 +16,9 @@ It follows the same principles as the Mac app:
 - System fonts, colours, icons and standard controls.
 
 Out of scope for the first release: sync between devices, Apple Intelligence
-suggestions, and running on anything but Windows.
+suggestions, and running on anything but Windows. The Mac's iCloud sync
+(#109) is Mac-only and isn't planned for Windows; Mac schema 10.0.0, which
+prepares for it, changes nothing in project files or format 2 backups.
 
 ## Platform
 
