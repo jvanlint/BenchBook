@@ -17,6 +17,7 @@ import Testing
 /// | Schema7.store | BenchBook 1.5.0 (1.4.0 and 1.5.0 use schema 7) | 7 |
 /// | Schema8.store | BenchBook 1.7.5 (1.6.0 to 1.7.5 use schema 8) | 8 |
 /// | Schema9.store | BenchBook 1.8.0 | 9 |
+/// | Schema10.store | BenchBook 1.9.0 | 10 |
 @MainActor
 @Suite(.tags(.slow), .issue(79))
 struct ShippedStoreUpgradeTests {
@@ -37,19 +38,26 @@ struct ShippedStoreUpgradeTests {
     /// Copies a fixture store, then opens it as the app does: the upgrade
     /// copy first, then the container with the migration plan. Checks the
     /// copy is the store as it was, and still opens in its own schema.
+    /// `upgrades` is false for a store already in today's schema: then no
+    /// copy is made.
     private func open<OldProject: PersistentModel>(_ name: String, shippedIn schema: any VersionedSchema.Type,
-                                                  projects: OldProject.Type) throws -> ModelContext {
+                                                  projects: OldProject.Type, upgrades: Bool = true) throws -> ModelContext {
         let fixture = Self.stores.appending(path: "\(name).store")
         let store = folder.file("BenchBook.store")
         try FileManager.default.copyItem(at: fixture, to: store)
 
-        let copy = try #require(try LibraryUpgradeCopy.makeIfNeeded(
+        let copy = try LibraryUpgradeCopy.makeIfNeeded(
             storeURL: store, models: CurrentSchema.models, version: CurrentSchema.versionIdentifier
-        ))
-        #expect(try Data(contentsOf: copy) == Data(contentsOf: fixture))
-        let oldSchema = Schema(versionedSchema: schema)
-        let old = try ModelContainer(for: oldSchema, configurations: ModelConfiguration(schema: oldSchema, url: copy))
-        #expect(try ModelContext(old).fetchCount(FetchDescriptor<OldProject>()) > 0)
+        )
+        if upgrades {
+            let copy = try #require(copy)
+            #expect(try Data(contentsOf: copy) == Data(contentsOf: fixture))
+            let oldSchema = Schema(versionedSchema: schema)
+            let old = try ModelContainer(for: oldSchema, configurations: ModelConfiguration(schema: oldSchema, url: copy))
+            #expect(try ModelContext(old).fetchCount(FetchDescriptor<OldProject>()) > 0)
+        } else {
+            #expect(copy == nil)
+        }
 
         let container = try PersistenceController.makeContainer(
             configuration: ModelConfiguration(schema: PersistenceController.schema, url: store)
@@ -142,6 +150,20 @@ struct ShippedStoreUpgradeTests {
         try checkReadyForICloud(context)
     }
 
+    /// Schema 10, as 1.9.0 left it, with an oval (#108) on the build photo.
+    @Test func opensALibraryFrom1_9() throws {
+        let context = try open("Schema10", shippedIn: BenchBookSchemaV10.self, projects: BenchBookSchemaV10.Project.self,
+                               upgrades: false)
+        try checkKitsPhotosAndPaints(context)
+        try checkEntrySheet(context)
+        #expect(try fetch(Project.self, 1, in: context).isFavorite)
+        try checkReadyForICloud(context)
+        let oval = try fetch(Markup.self, 110, in: context)
+        #expect(oval.shape == .oval && oval.kindRaw == "ellipse" && oval.text == "Seam to fill")
+        #expect(oval.buildPhoto?.id == Self.id(90))
+        #expect((oval.x, oval.y, oval.width, oval.height) == (0.25, 0.3, 0.2, 0.2))
+    }
+
     /// The entry sheet 1.7.5 made, as it was.
     private func checkEntrySheet(_ context: ModelContext) throws {
         let sheet = try fetch(EntrySheet.self, 100, in: context)
@@ -218,7 +240,7 @@ struct ShippedStoreUpgradeTests {
 
     /// An empty library in each schema, including those that never shipped,
     /// opens with today's app.
-    @Test(arguments: 1...9)
+    @Test(arguments: 1...10)
     func opensAnEmptyLibraryFromSchema(_ version: Int) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         #expect(schemaType.versionIdentifier == Schema.Version(version, 0, 0))
@@ -269,10 +291,11 @@ struct ShippedStoreUpgradeTests {
         7: "03f9a357c8bbdd4b",
         8: "ab3048aa4f6c6bbe",
         9: "c7bc18bc3065e591",
+        10: "14d1d411855b942b",
     ]
 
     /// Each shipped schema still matches the libraries its release made.
-    @Test(arguments: [(1, "Schema1"), (6, "Schema6"), (7, "Schema7"), (8, "Schema8"), (9, "Schema9")])
+    @Test(arguments: [(1, "Schema1"), (6, "Schema6"), (7, "Schema7"), (8, "Schema8"), (9, "Schema9"), (10, "Schema10")])
     func shippedSchemaMatchesItsStore(_ version: Int, _ name: String) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         let model = try #require(NSManagedObjectModel.makeManagedObjectModel(for: schemaType.models))
@@ -282,7 +305,7 @@ struct ShippedStoreUpgradeTests {
         #expect(model.isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata))
     }
 
-    @Test(arguments: 1...9)
+    @Test(arguments: 1...10)
     func shippedSchemaHasNotChanged(_ version: Int) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         let model = try #require(NSManagedObjectModel.makeManagedObjectModel(for: schemaType.models))

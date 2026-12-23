@@ -12,6 +12,7 @@ log folded in); the tests open a copy, never these files.
 | `Schema7.store` | BenchBook 1.5.0 (1.4.0 and 1.5.0 shipped schema 7) | 7 |
 | `Schema8.store` | BenchBook 1.7.5 (1.6.0 to 1.7.5 shipped schema 8), from `Schema7.store` plus an entry sheet | 8 |
 | `Schema9.store` | BenchBook 1.8.0, from `Schema8.store` with project 1 a favourite | 9 |
+| `Schema10.store` | BenchBook 1.9.0, from `Schema9.store` with an oval (markup 110, kind `ellipse`) on build photo 90 | 10 |
 
 Schemas 2 to 5 were steps inside 1.1.0 and never reached users on their own.
 From schema 8 on, each store is the previous one opened and upgraded by the
