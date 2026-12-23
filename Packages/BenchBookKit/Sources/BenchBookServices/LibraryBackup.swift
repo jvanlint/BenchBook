@@ -24,9 +24,19 @@ public nonisolated struct LibraryLocation: Sendable {
         self.libraryURL = libraryURL
     }
 
-    /// The store and the files SQLite keeps beside it.
+    /// The store, the files SQLite keeps beside it, and SwiftData's support
+    /// folder: everything that moves with the store.
     public var storeFiles: [URL] {
-        LibraryBackup.storeSuffixes.map { URL(fileURLWithPath: storeURL.path + $0) }
+        LibraryBackup.storeSuffixes.map { URL(fileURLWithPath: storeURL.path + $0) } + [supportURL]
+    }
+
+    /// Where SwiftData keeps large `.externalStorage` values beside the
+    /// store, e.g. ".BenchBook_SUPPORT" for "BenchBook.store" (#111).
+    public var supportURL: URL { Self.supportURL(for: storeURL) }
+
+    public static func supportURL(for storeURL: URL) -> URL {
+        storeURL.deletingLastPathComponent()
+            .appending(path: ".\(storeURL.deletingPathExtension().lastPathComponent)_SUPPORT", directoryHint: .isDirectory)
     }
 }
 
@@ -113,6 +123,9 @@ public nonisolated enum LibraryBackup {
     /// Posters are kept because they can only be fetched again from the web.
     public static let folders = ["Originals", "Posters"]
     public static let storeSuffixes = ["", "-wal", "-shm"]
+    /// Values SwiftData keeps outside the store (`ManagedAsset.data` while
+    /// the library syncs, #111), inside its support folder.
+    public static let externalDataFolder = "_EXTERNAL_DATA"
 
     // MARK: Back up
 
@@ -155,9 +168,12 @@ public nonisolated enum LibraryBackup {
         // Files, then the database, then files added meanwhile, so every file
         // the database names is in the backup. Copies are clones on APFS.
         let stagedLibrary = staging.appending(path: libraryFolderName, directoryHint: .isDirectory)
+        let stagedStore = staging.appending(path: storeName)
         try copyFolders(from: location.libraryURL, to: stagedLibrary)
-        try snapshotStore(at: location.storeURL, to: staging.appending(path: storeName))
+        try copyExternalData(of: location, to: stagedStore)
+        try snapshotStore(at: location.storeURL, to: stagedStore)
         try copyFolders(from: location.libraryURL, to: stagedLibrary)
+        try copyExternalData(of: location, to: stagedStore)
         progress(0.1)
 
         let paths = try relativeFilePaths(in: staging)
@@ -220,6 +236,25 @@ public nonisolated enum LibraryBackup {
                 } catch CocoaError.fileReadNoSuchFile {
                     // Deleted while backing up.
                 }
+            }
+        }
+    }
+
+    /// Copies the values SwiftData keeps outside the store that aren't in
+    /// the staged store's support folder yet. Only while the library syncs
+    /// are there any (#111).
+    private static func copyExternalData(of location: LibraryLocation, to stagedStore: URL) throws {
+        let fileManager = FileManager.default
+        let source = location.supportURL.appending(path: externalDataFolder, directoryHint: .isDirectory)
+        let target = LibraryLocation.supportURL(for: stagedStore).appending(path: externalDataFolder, directoryHint: .isDirectory)
+        for path in try relativeFilePaths(in: source) {
+            let copy = target.appending(path: path)
+            guard !fileManager.fileExists(atPath: copy.path) else { continue }
+            try fileManager.createDirectory(at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
+            do {
+                try fileManager.copyItem(at: source.appending(path: path), to: copy)
+            } catch CocoaError.fileReadNoSuchFile {
+                // Deleted while backing up.
             }
         }
     }
@@ -372,6 +407,8 @@ public nonisolated enum LibraryBackup {
                 let staged = staging.appending(path: storeName + suffix)
                 if fileManager.fileExists(atPath: staged.path) { try move(staged, to: target) }
             }
+            let stagedSupport = LibraryLocation.supportURL(for: staging.appending(path: storeName))
+            if fileManager.fileExists(atPath: stagedSupport.path) { try move(stagedSupport, to: location.supportURL) }
             try fileManager.createDirectory(at: location.libraryURL, withIntermediateDirectories: true)
             steps.append(.created(location.libraryURL))
             let stagedLibrary = staging.appending(path: libraryFolderName, directoryHint: .isDirectory)

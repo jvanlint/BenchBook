@@ -10,8 +10,13 @@ log folded in); the tests open a copy, never these files.
 | `Schema1.store` | BenchBook 1.0.0 | 1 |
 | `Schema6.store` | BenchBook 1.3.0 (1.1.0 to 1.3.0 shipped schema 6) | 6 |
 | `Schema7.store` | BenchBook 1.5.0 (1.4.0 and 1.5.0 shipped schema 7) | 7 |
+| `Schema8.store` | BenchBook 1.7.5 (1.6.0 to 1.7.5 shipped schema 8), from `Schema7.store` plus an entry sheet | 8 |
+| `Schema9.store` | BenchBook 1.8.0, from `Schema8.store` with project 1 a favourite | 9 |
 
 Schemas 2 to 5 were steps inside 1.1.0 and never reached users on their own.
+From schema 8 on, each store is the previous one opened and upgraded by the
+release's own code, with the schema's new tables and fields filled in, so
+every store holds the same records and the same checks apply to each.
 
 ## Adding a store when a release ships a new schema
 

@@ -3,9 +3,9 @@ import Foundation
 import SwiftData
 
 /// Before SwiftData upgrades a library to a new schema, its database is
-/// copied next to it, e.g. "BenchBook Before 4.0.0.store", so the library
-/// can be put back by hand if the upgrade goes wrong. Files in Library/
-/// aren't copied: upgrades don't touch them.
+/// copied next to it, e.g. "BenchBook Before 4.0.0.store", with SwiftData's
+/// support folder, so the library can be put back by hand if the upgrade
+/// goes wrong. Files in Library/ aren't copied: upgrades don't touch them.
 public nonisolated enum LibraryUpgradeCopy {
     public enum CopyError: LocalizedError {
         case failed(underlying: Error)
@@ -61,6 +61,13 @@ public nonisolated enum LibraryUpgradeCopy {
                 let temporary = staging.appending(path: source.lastPathComponent)
                 try fileManager.copyItem(at: source, to: temporary)
                 staged.append((temporary, URL(filePath: copy.path + suffix)))
+            }
+            // SwiftData's support folder, holding values kept outside the store.
+            let support = LibraryLocation.supportURL(for: storeURL)
+            if fileManager.fileExists(atPath: support.path) {
+                let temporary = staging.appending(path: support.lastPathComponent, directoryHint: .isDirectory)
+                try fileManager.copyItem(at: support, to: temporary)
+                staged.append((temporary, LibraryLocation.supportURL(for: copy)))
             }
             // The companion files go first, so the copy is only there once complete.
             for (temporary, destination) in staged.reversed() {

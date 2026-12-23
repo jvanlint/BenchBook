@@ -15,6 +15,8 @@ import Testing
 /// | Schema1.store | BenchBook 1.0.0 | 1 |
 /// | Schema6.store | BenchBook 1.3.0 (1.1.0 to 1.3.0 use schema 6) | 6 |
 /// | Schema7.store | BenchBook 1.5.0 (1.4.0 and 1.5.0 use schema 7) | 7 |
+/// | Schema8.store | BenchBook 1.7.5 (1.6.0 to 1.7.5 use schema 8) | 8 |
+/// | Schema9.store | BenchBook 1.8.0 | 9 |
 @MainActor
 @Suite(.tags(.slow), .issue(79))
 struct ShippedStoreUpgradeTests {
@@ -112,6 +114,7 @@ struct ShippedStoreUpgradeTests {
         let frame = try fetch(AftermarketItem.self, 70, in: context)
         #expect(frame.typeRaw == "other" && frame.materialRaw == "photoEtch")
         #expect(try fetch(AftermarketItem.self, 71, in: context).materialRaw == nil)
+        #expect(try context.fetchCount(FetchDescriptor<EntrySheet>()) == 0)
     }
 
     @Test func upgradesALibraryFrom1_5() throws {
@@ -119,6 +122,46 @@ struct ShippedStoreUpgradeTests {
         try checkKitsPhotosAndPaints(context)
         let frame = try fetch(AftermarketItem.self, 70, in: context)
         #expect(frame.typeRaw == "detailSet" && frame.materialRaw == "photoEtch")
+        #expect(try context.fetchCount(FetchDescriptor<EntrySheet>()) == 0)
+    }
+
+    @Test func upgradesALibraryFrom1_7() throws {
+        let context = try open("Schema8", shippedIn: BenchBookSchemaV8.self, projects: BenchBookSchemaV8.Project.self)
+        try checkKitsPhotosAndPaints(context)
+        try checkEntrySheet(context)
+        // Schema 9: no project starts as a favourite.
+        #expect(try fetch(Project.self, 1, in: context).isFavorite == false)
+        try checkReadyForICloud(context)
+    }
+
+    @Test func upgradesALibraryFrom1_8() throws {
+        let context = try open("Schema9", shippedIn: BenchBookSchemaV9.self, projects: BenchBookSchemaV9.Project.self)
+        try checkKitsPhotosAndPaints(context)
+        try checkEntrySheet(context)
+        #expect(try fetch(Project.self, 1, in: context).isFavorite)
+        try checkReadyForICloud(context)
+    }
+
+    /// The entry sheet 1.7.5 made, as it was.
+    private func checkEntrySheet(_ context: ModelContext) throws {
+        let sheet = try fetch(EntrySheet.self, 100, in: context)
+        #expect(sheet.project?.id == Self.id(1) && sheet.modelName == "Sample Trainer, 1:48")
+        #expect(sheet.entryClassRaw == "outOfBox" && sheet.category == "Jets 1:48" && sheet.entryNumber == "117")
+        #expect(sheet.entrantName == "Sam Example" && sheet.workDone == "" && sheet.isBuiltOutOfBox)
+        #expect(sheet.showsProjectPhoto == false && sheet.mentionsInstructions == false)
+        let item = try #require(sheet.items.first)
+        #expect(sheet.items.count == 1 && item.id == Self.id(101))
+        #expect(item.buildPhoto?.id == Self.id(90) && item.caption == "Before paint" && item.position == 0)
+        #expect(item.buildPhoto?.entrySheetItems.map(\.id) == [Self.id(101)])
+    }
+
+    /// Schema 10 (#111): renamed lists keep their records, and no file's
+    /// bytes are copied into the store by the upgrade.
+    private func checkReadyForICloud(_ context: ModelContext) throws {
+        let project = try fetch(Project.self, 1, in: context)
+        #expect(project.storedKits?.map(\.id) == [Self.id(80)])
+        #expect(project.storedBuildPhotos?.map(\.id) == [Self.id(90)])
+        #expect(try context.fetch(FetchDescriptor<ManagedAsset>()).allSatisfy { $0.data == nil })
     }
 
     /// A 1.5 library gains schema 8's indexes as it upgrades (#74).
@@ -169,14 +212,13 @@ struct ShippedStoreUpgradeTests {
         #expect(grey.recipe.sorted { $0.position < $1.position }.map { $0.paint?.id } == [Self.id(52), Self.id(50)])
         let row = try fetch(ProjectPaint.self, 60, in: context)
         #expect(row.selectedPaint?.id == grey.id && row.notes == "Check against the box art.")
-        #expect(try context.fetchCount(FetchDescriptor<EntrySheet>()) == 0)
     }
 
     // MARK: Every schema
 
     /// An empty library in each schema, including those that never shipped,
     /// opens with today's app.
-    @Test(arguments: 1...7)
+    @Test(arguments: 1...9)
     func opensAnEmptyLibraryFromSchema(_ version: Int) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         #expect(schemaType.versionIdentifier == Schema.Version(version, 0, 0))
@@ -225,10 +267,12 @@ struct ShippedStoreUpgradeTests {
         5: "96c9a5f1ab1ab61c",
         6: "06fdb3ae64219aa3",
         7: "03f9a357c8bbdd4b",
+        8: "ab3048aa4f6c6bbe",
+        9: "c7bc18bc3065e591",
     ]
 
     /// Each shipped schema still matches the libraries its release made.
-    @Test(arguments: [(1, "Schema1"), (6, "Schema6"), (7, "Schema7")])
+    @Test(arguments: [(1, "Schema1"), (6, "Schema6"), (7, "Schema7"), (8, "Schema8"), (9, "Schema9")])
     func shippedSchemaMatchesItsStore(_ version: Int, _ name: String) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         let model = try #require(NSManagedObjectModel.makeManagedObjectModel(for: schemaType.models))
@@ -238,7 +282,7 @@ struct ShippedStoreUpgradeTests {
         #expect(model.isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata))
     }
 
-    @Test(arguments: 1...7)
+    @Test(arguments: 1...9)
     func shippedSchemaHasNotChanged(_ version: Int) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         let model = try #require(NSManagedObjectModel.makeManagedObjectModel(for: schemaType.models))

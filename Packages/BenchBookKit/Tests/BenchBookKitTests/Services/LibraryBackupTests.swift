@@ -290,4 +290,33 @@ struct LibraryBackupTests {
         #expect(kits.allSatisfy { $0.pricePaid == Decimal(string: "18.50") && $0.picture?.originalRelativePath == picturePath })
         #expect(try Data(contentsOf: location.libraryURL.appending(path: picturePath)) == picture)
     }
+
+    /// While the library syncs, a file's bytes are in the store, and large
+    /// ones are kept in SwiftData's support folder beside it (#111). A backup
+    /// carries that folder, and a restore puts it back.
+    @Test func backupsCarryValuesKeptOutsideTheStore() async throws {
+        let bytes = Data((0..<600_000).map { UInt8(truncatingIfNeeded: $0 &* 31) })
+        do {
+            let container = try openContainer()
+            _ = try await fillLibrary(container)
+            let asset = try #require(try container.mainContext.fetch(FetchDescriptor<ManagedAsset>()).first)
+            asset.data = bytes
+            try container.mainContext.save()
+            let external = location.supportURL.appending(path: LibraryBackup.externalDataFolder, directoryHint: .isDirectory)
+            #expect(try !LibraryBackup.relativeFilePaths(in: external).isEmpty, "kept outside the store")
+
+            let manifest = try backUp()
+            #expect(manifest.files.contains { $0.path.hasPrefix(".BenchBook_SUPPORT/_EXTERNAL_DATA/") })
+            asset.data = nil
+            try container.mainContext.save()
+        }
+
+        _ = try LibraryBackup.unpack(backupURL, into: stagingURL)
+        try LibraryBackup.swap(location, withUnpacked: stagingURL, keepingCurrentIn: previousURL)
+        #expect(FileManager.default.fileExists(atPath: previousURL.appending(path: ".BenchBook_SUPPORT").path))
+
+        let container = try openContainer()
+        let asset = try #require(try container.mainContext.fetch(FetchDescriptor<ManagedAsset>()).first)
+        #expect(asset.data == bytes)
+    }
 }

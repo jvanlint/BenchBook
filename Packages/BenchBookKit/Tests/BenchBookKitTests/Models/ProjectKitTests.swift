@@ -79,7 +79,13 @@ struct ProjectKitMigrationTests {
         #expect(copyURL.lastPathComponent == "Library Before 10.0.0.store")
 
         #expect(try LibraryUpgradeCopy.needsUpgrade(storeURL: storeURL, models: models))
+        // SwiftData's support folder goes with the copy (#111).
+        let support = LibraryLocation.supportURL(for: storeURL).appending(path: "_EXTERNAL_DATA", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        try Data("kept outside".utf8).write(to: support.appending(path: "value"))
         #expect(try LibraryUpgradeCopy.makeIfNeeded(storeURL: storeURL, models: models, version: version) == copyURL)
+        #expect(try Data(contentsOf: LibraryLocation.supportURL(for: copyURL).appending(path: "_EXTERNAL_DATA/value"))
+            == Data("kept outside".utf8))
         // A second try keeps the first copy.
         #expect(try LibraryUpgradeCopy.makeIfNeeded(storeURL: storeURL, models: models, version: version) == copyURL)
 
