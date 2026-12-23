@@ -26,6 +26,8 @@ final class LibraryEnvironment {
     let shareFeed: ShareExtensionFeed?
     /// Settings › Library and Backup.
     let maintenance: LibraryMaintenanceModel
+    /// iCloud sync, and Settings › iCloud.
+    let sync: SyncMonitor
 
     init() throws {
         // A restore confirmed before relaunch replaces the library before it opens.
@@ -74,9 +76,12 @@ final class LibraryEnvironment {
             context: container.mainContext, library: assetLibrary, thumbnails: thumbnails, location: location
         )
 
+        sync = SyncMonitor(container: container, library: assetLibrary, isSyncing: PersistenceController.isSyncing)
+
         _ = try? AssetCleanup(context: container.mainContext, library: assetLibrary).reconcileLibrary()
         // Links saved while offline, or before their details were fetched.
         linkInfo.fetchMissing()
+        sync.start()
     }
 }
 
@@ -94,4 +99,5 @@ extension EnvironmentValues {
     @Entry var viewerRequests: ViewerRequests?
     @Entry var pasteRouter: PasteRouter?
     @Entry var libraryMaintenance: LibraryMaintenanceModel?
+    @Entry var syncMonitor: SyncMonitor?
 }

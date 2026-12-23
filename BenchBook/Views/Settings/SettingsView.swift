@@ -18,6 +18,10 @@ struct SettingsView: View {
                 BackupSettings()
                     .frame(height: 520)
             }
+            Tab("iCloud", systemImage: "icloud") {
+                SyncSettings()
+                    .frame(height: 420)
+            }
         }
         .frame(width: 520)
     }

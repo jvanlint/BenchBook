@@ -22,6 +22,11 @@ private struct LibrarySettingsForm: View {
     /// What will be deleted, while the warning is shown.
     @State private var deletionWarning: String?
     @State private var isConfirmingWithoutBackup = false
+    @AppStorage(AppSettings.syncsWithICloudKey) private var syncsWithICloud = false
+
+    /// Deleting would empty the library on every Mac, so it waits until
+    /// sync is off (#112).
+    private var syncBlocksDeletion: Bool { syncsWithICloud || PersistenceController.isSyncing }
 
     var body: some View {
         @Bindable var model = model
@@ -83,10 +88,13 @@ private struct LibrarySettingsForm: View {
                     Button("Delete Library…", role: .destructive) {
                         deletionWarning = model.deletionSummary
                     }
-                    .disabled(model.location == nil || model.deletionStep != nil)
+                    .disabled(model.location == nil || model.deletionStep != nil || syncBlocksDeletion)
                 } label: {
                     Text("Delete this library")
                     Text("Removes every project, kit, paint, tag and saved file, then reopens BenchBook with a new, empty library. You can back it up first.")
+                    if syncBlocksDeletion {
+                        Text("Turn off iCloud sync in the iCloud tab to delete the library.")
+                    }
                 }
                 if let step = model.deletionStep {
                     if let fraction = model.backupFraction {

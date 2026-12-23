@@ -986,8 +986,8 @@ A failure shows "Couldn't Add Paints" and leaves the sheet open.
 
 `Views/SettingsView.swift`
 
-On the Mac, a window with General, Library and Backup tabs. On Windows, a
-Settings page, which also has About.
+On the Mac, a window with General, Library, Backup and iCloud tabs. On
+Windows, a Settings page, which also has About (and no iCloud).
 
 **General**
 
@@ -1083,6 +1083,40 @@ Settings page, which also has About.
   everything."
 
 ![Settings: Backup](screens/settings-backup.png)
+
+While the library syncs with iCloud, or sync is set to start at the next
+launch, Restore from Backup… and Delete Library… are unavailable, with "Turn
+off iCloud sync in the iCloud tab to restore a backup." / "…to delete the
+library."
+
+**iCloud** (Mac only, #112)
+
+- "Sync library with iCloud", a switch, off at first: "Keeps your projects,
+  kits, paints, notes, photos and PDFs the same on every Mac signed in to your
+  iCloud account. Photos and PDFs count against your iCloud storage. BenchBook
+  for Windows doesn't sync; move projects to it with Export Project."
+- Turning it on checks iCloud first ("Checking iCloud…"). Not signed in: "This
+  Mac isn't signed in to iCloud. Sign in in System Settings, then try again."
+  If this Mac has projects and iCloud already holds a library: "Combine
+  Libraries? iCloud already holds a BenchBook library from another Mac. Its
+  projects will be added to this Mac's, and this Mac's to it. Paints and tags
+  on both are merged; projects with the same name are kept as two. You may
+  want to back up first." Combine / Cancel.
+- Turning it off: "Turn Off iCloud Sync? After BenchBook relaunches, this Mac
+  keeps its library and copies every photo and PDF back from iCloud, then
+  stops syncing. Your other Macs and iCloud keep their copy." Turn Off /
+  Cancel. Without room for the files: "There isn't enough free space on this
+  Mac to copy your photos and PDFs back from iCloud. Turning sync off needs
+  3.2 GB. Free some space, then try again."
+- Either way the change waits for a relaunch: "Relaunch BenchBook to start
+  syncing." (or "…to stop syncing.") with Relaunch Now.
+- Status, while syncing: iCloud "Syncing…", "Last synced 2 minutes ago", "Not
+  signed in to iCloud. Sign in in System Settings.", "iCloud storage is full.
+  Changes will sync when there's room." or "Couldn't sync: <reason>"; then
+  "Changes from your other Macs may take a minute to appear."
+- Progress, when there is some: "Preparing photos and PDFs for iCloud: 120 of
+  840" after turning on, or "Copying photos and PDFs back from iCloud: 120 of
+  840" after turning off.
 
 **About** (Windows only; on the Mac these are in the menu bar)
 

@@ -1348,6 +1348,45 @@ Settings also shows the library's location and space used, and has Clean Up,
 Clear Thumbnails, Back Up, Restore, and a list of libraries kept from earlier
 restores.
 
+## iCloud sync
+
+Mac only (#109, #112). Windows doesn't sync; projects move between them as
+project files.
+
+- **Off at first.** Turned on in Settings › iCloud, and only for BenchBook's
+  own library. Changing it takes a relaunch.
+- **What syncs:** the whole library, every record, through the private
+  database of the user's iCloud account, so only their Macs see it.
+- **Files.** With sync off, each file is only in `Originals`, as always. While
+  it syncs, each file's bytes are also in the library (`ManagedAsset.data`),
+  which iCloud uploads, and `Originals` is a cache of up to 2 GB: the least
+  recently used files whose bytes are in the library are removed at launch,
+  and a file is written back when it's next shown. A file from another Mac is
+  written to `Originals` the first time it's shown.
+- **Turning on**: after the relaunch, every file's bytes are put in the
+  library, a few at a time ("Preparing photos and PDFs for iCloud"); quitting
+  part way is fine, it carries on at the next launch. A file missing from
+  `Originals` is skipped and logged.
+- **Turning off**: after the relaunch, with sync already off, every file
+  missing from `Originals` is written from the library, and only once a
+  file is there at the right size are its bytes removed from the library, so
+  it's as if it never synced. iCloud keeps its copy (removing it isn't
+  offered). Not offered without room for the files plus 500 MB.
+- **Changes from another Mac** appear on screen as soon as they've arrived,
+  usually within a minute, with nothing to click: lists, open viewers and
+  search update. A window showing something deleted on another Mac shows
+  that it's gone, as for a deletion on this Mac.
+- **Duplicates.** The same paint or tag added on two Macs arrives twice. At
+  launch and after each arrival, paints with the same identity and tags with
+  the same name are merged into the oldest (then the lowest id), keeping its
+  links: projects' paint lists, mix recipes, references' and build photos'
+  tags. Owned on either Mac is owned. Projects, kits, references and build
+  photos are never merged.
+- **Unused files.** While syncing, the launch clean-up keeps file records
+  nothing uses yet: what uses them may still be on its way from iCloud.
+- **Restore and Delete Library** wait until sync is off, since they would
+  change the library on every Mac.
+
 ## Updates
 
 BenchBook › Check for Updates… on the Mac, or Check Now in Settings › General

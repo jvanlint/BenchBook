@@ -101,6 +101,7 @@ private extension View {
             .environment(\.viewerRequests, library.viewerRequests)
             .environment(\.pasteRouter, library.pasteRouter)
             .environment(\.libraryMaintenance, library.maintenance)
+            .environment(\.syncMonitor, library.sync)
     }
 }
 

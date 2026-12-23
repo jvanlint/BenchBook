@@ -17,6 +17,11 @@ private struct BackupSettingsForm: View {
     let model: LibraryMaintenanceModel
 
     @State private var libraryToTrash: URL?
+    @AppStorage(AppSettings.syncsWithICloudKey) private var syncsWithICloud = false
+
+    /// A restore would replace the library on every Mac, so it waits until
+    /// sync is off (#112).
+    private var syncBlocksRestore: Bool { syncsWithICloud || PersistenceController.isSyncing }
 
     var body: some View {
         @Bindable var model = model
@@ -50,10 +55,13 @@ private struct BackupSettingsForm: View {
                         guard let archive = BackupPanels.chooseBackup() else { return }
                         Task { await model.prepareRestore(from: archive) }
                     }
-                    .disabled(model.isBusy || model.location == nil)
+                    .disabled(model.isBusy || model.location == nil || syncBlocksRestore)
                 } label: {
                     Text("Restore a backup")
                     Text("Replaces this library with the backup. BenchBook checks the backup first, then quits and reopens to finish. The library you have now is kept.")
+                    if syncBlocksRestore {
+                        Text("Turn off iCloud sync in the iCloud tab to restore a backup.")
+                    }
                 }
                 if model.isCheckingBackup {
                     HStack {

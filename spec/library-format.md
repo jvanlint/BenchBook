@@ -694,8 +694,8 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
   sync ships, store changes may only add things.
 - A Mac asset can hold its file's bytes in the store as well (`data`, not in
   any file in this document). That happens only while the library syncs
-  with iCloud; then `Originals/` is a size-capped cache refilled from the
-  store. With sync off, `data` is empty and `Originals/` holds every file,
+  with iCloud (see [iCloud sync](behaviour.md#icloud-sync)); then
+  `Originals/` is a size-capped cache refilled from the store. With sync off, `data` is empty and `Originals/` holds every file,
   as before. Large values live in SwiftData's support folder beside the
   store (`.BenchBook_SUPPORT/_EXTERNAL_DATA/`), which moves, backs up,
   restores and is copied before an upgrade together with the store.

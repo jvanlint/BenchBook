@@ -10081,6 +10081,46 @@
         }
       }
     },
+    "After BenchBook relaunches, this Mac keeps its library and copies every photo and PDF back from iCloud, then stops syncing. Your other Macs and iCloud keep their copy." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dem Neustart von BenchBook behält dieser Mac seine Bibliothek, kopiert alle Fotos und PDFs aus iCloud zurück und beendet dann die Synchronisierung. Deine anderen Macs und iCloud behalten ihre Kopie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando BenchBook se vuelva a abrir, este Mac conservará su biblioteca, copiará de nuevo todas las fotos y PDF desde iCloud y dejará de sincronizar. Tus otros Mac e iCloud conservan su copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le redémarrage de BenchBook, ce Mac garde sa bibliothèque, recopie toutes les photos et tous les PDF depuis iCloud, puis arrête la synchronisation. Vos autres Mac et iCloud gardent leur copie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo il riavvio di BenchBook, questo Mac mantiene la sua libreria, ricopia tutte le foto e i PDF da iCloud e poi interrompe la sincronizzazione. Gli altri Mac e iCloud mantengono la loro copia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBookの再起動後、このMacはライブラリをそのまま保持し、すべての写真とPDFをiCloudからコピーし直してから同期を停止します。ほかのMacとiCloudのコピーはそのまま残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook 重新启动后，这台 Mac 会保留其资料库，从 iCloud 拷回所有照片和 PDF，然后停止同步。你的其他 Mac 和 iCloud 会保留各自的副本。"
+          }
+        }
+      }
+    },
     "After you save a webpage or a YouTube or Vimeo link, BenchBook reads the page for its preview image, title and description, or the video's poster, channel and length. Apart from checking for updates, this is the only time BenchBook goes online on its own. When it's off, use Refresh on a link to fetch its details." : {
       "localizations" : {
         "de" : {
@@ -11091,6 +11131,46 @@
         }
       }
     },
+    "BenchBook couldn't reach iCloud. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook konnte iCloud nicht erreichen. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook no ha podido conectar con iCloud. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas pu joindre iCloud. %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook non è riuscito a raggiungere iCloud. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBookはiCloudに接続できませんでした。%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook 无法连接 iCloud。%@"
+          }
+        }
+      }
+    },
     "BenchBook couldn't reach YouTube, or YouTube changed its page. Check that you're online and try again." : {
       "localizations" : {
         "de" : {
@@ -11127,6 +11207,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BenchBook 无法连接 YouTube，或者 YouTube 更改了其页面。请检查你是否已联网，然后重试。"
+          }
+        }
+      }
+    },
+    "BenchBook couldn't relaunch. Quit and reopen it. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook konnte nicht neu gestartet werden. Beende und öffne es erneut. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook no ha podido volver a abrirse. Ciérralo y ábrelo de nuevo. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas pu redémarrer. Quittez-le et rouvrez-le. %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook non è riuscito a riavviarsi. Chiudilo e riaprilo. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBookを再起動できませんでした。終了してから開き直してください。%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook 无法重新启动。请退出后重新打开。%@"
           }
         }
       }
@@ -12414,6 +12534,46 @@
         }
       }
     },
+    "Changes from your other Macs may take a minute to appear." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen von deinen anderen Macs können eine Minute brauchen, bis sie erscheinen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios de tus otros Mac pueden tardar un minuto en aparecer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modifications de vos autres Mac peuvent mettre une minute à apparaître."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche dagli altri Mac possono impiegare un minuto ad apparire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのMacでの変更が表示されるまで1分ほどかかることがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自你其他 Mac 的更改可能需要一分钟才会显示。"
+          }
+        }
+      }
+    },
     "Channel" : {
       "comment" : "The YouTube or Vimeo channel a video comes from.",
       "localizations" : {
@@ -12571,6 +12731,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自动检查更新"
+          }
+        }
+      }
+    },
+    "Checking iCloud…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud wird geprüft …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando iCloud…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification d’iCloud…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica di iCloud…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudを確認中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查 iCloud…"
           }
         }
       }
@@ -13898,6 +14098,86 @@
         }
       }
     },
+    "Combine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenführen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combiner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unisci"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "統合"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并"
+          }
+        }
+      }
+    },
+    "Combine Libraries?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotheken zusammenführen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Combinar las bibliotecas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combiner les bibliothèques ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unire le librerie?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを統合しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并资料库？"
+          }
+        }
+      }
+    },
     "Compare Images" : {
       "localizations" : {
         "de" : {
@@ -14344,6 +14624,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷贝到项目"
+          }
+        }
+      }
+    },
+    "Copying photos and PDFs back from iCloud: %lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos und PDFs werden aus iCloud zurückkopiert: %1$lld von %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiando de nuevo fotos y PDF desde iCloud: %1$lld de %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recopie des photos et PDF depuis iCloud : %1$lld sur %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia di foto e PDF da iCloud: %1$lld di %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真とPDFをiCloudからコピーし直しています：%2$lld件中%1$lld件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 iCloud 拷回照片和 PDF：第 %1$lld 个，共 %2$lld 个"
           }
         }
       }
@@ -15344,6 +15664,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法载入涂料列表。"
+          }
+        }
+      }
+    },
+    "Couldn't sync: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierung fehlgeschlagen: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido sincronizar: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation impossible : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile sincronizzare: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法同步：%@"
           }
         }
       }
@@ -21673,6 +22033,126 @@
         }
       }
     },
+    "iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud already holds a BenchBook library from another Mac. Its projects will be added to this Mac's, and this Mac's to it. Paints and tags on both are merged; projects with the same name are kept as two. You may want to back up first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud enthält bereits eine BenchBook-Bibliothek von einem anderen Mac. Ihre Projekte werden zu denen dieses Macs hinzugefügt und umgekehrt. Farben und Tags werden zusammengeführt; Projekte mit gleichem Namen bleiben getrennt erhalten. Erstelle am besten vorher ein Backup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ya contiene una biblioteca de BenchBook de otro Mac. Sus proyectos se añadirán a los de este Mac, y los de este Mac a ella. Las pinturas y etiquetas de ambas se combinan; los proyectos con el mismo nombre se conservan por separado. Quizá quieras hacer antes una copia de seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud contient déjà une bibliothèque BenchBook d’un autre Mac. Ses projets seront ajoutés à ceux de ce Mac, et ceux de ce Mac à elle. Les peintures et étiquettes des deux sont fusionnées ; les projets portant le même nom sont gardés en double. Pensez à faire une sauvegarde avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud contiene già una libreria BenchBook di un altro Mac. I suoi progetti verranno aggiunti a quelli di questo Mac, e quelli di questo Mac a essa. Colori e tag di entrambe vengono uniti; i progetti con lo stesso nome restano separati. Potrebbe essere utile eseguire prima un backup."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudにはすでに別のMacのBenchBookライブラリがあります。そのプロジェクトはこのMacのライブラリに追加され、このMacのプロジェクトもそちらに追加されます。塗料とタグは統合され、同じ名前のプロジェクトは2つとも残ります。先にバックアップしておくことをお勧めします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 中已有来自另一台 Mac 的 BenchBook 资料库。它的项目会添加到这台 Mac 的资料库中，这台 Mac 的项目也会添加到它之中。两边的油漆和标签会合并；同名项目会保留为两个。建议先进行备份。"
+          }
+        }
+      }
+    },
+    "iCloud storage is full. Changes will sync when there's room." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iCloud-Speicher ist voll. Änderungen werden synchronisiert, sobald wieder Platz ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento de iCloud está lleno. Los cambios se sincronizarán cuando haya espacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage iCloud est plein. Les modifications seront synchronisées dès qu’il y aura de la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’archivio iCloud è pieno. Le modifiche verranno sincronizzate quando ci sarà spazio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudストレージがいっぱいです。空きができると変更が同期されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 储存空间已满。有可用空间后会同步更改。"
+          }
+        }
+      }
+    },
     "If something went wrong, what did you expect to happen?" : {
       "comment" : "Prompt in the feedback email.",
       "localizations" : {
@@ -23211,6 +23691,46 @@
         }
       }
     },
+    "Keeps your projects, kits, paints, notes, photos and PDFs the same on every Mac signed in to your iCloud account. Photos and PDFs count against your iCloud storage. BenchBook for Windows doesn't sync; move projects to it with Export Project." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält deine Projekte, Bausätze, Farben, Notizen, Fotos und PDFs auf jedem Mac gleich, der mit deinem iCloud-Account angemeldet ist. Fotos und PDFs belegen deinen iCloud-Speicher. BenchBook für Windows synchronisiert nicht; übertrage Projekte mit „Projekt exportieren“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene iguales tus proyectos, kits, pinturas, notas, fotos y PDF en todos los Mac con sesión iniciada en tu cuenta de iCloud. Las fotos y los PDF ocupan espacio de tu almacenamiento de iCloud. BenchBook para Windows no se sincroniza; pasa los proyectos con «Exportar proyecto»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde vos projets, maquettes, peintures, notes, photos et PDF identiques sur chaque Mac connecté à votre compte iCloud. Les photos et PDF occupent votre stockage iCloud. BenchBook pour Windows ne se synchronise pas ; transférez-y les projets avec « Exporter le projet »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene uguali progetti, kit, colori, note, foto e PDF su ogni Mac collegato al tuo account iCloud. Foto e PDF occupano spazio nel tuo archivio iCloud. BenchBook per Windows non si sincronizza; trasferisci i progetti con “Esporta progetto”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト、キット、塗料、メモ、写真、PDFを、iCloudアカウントにサインインしているすべてのMacで同じ状態に保ちます。写真とPDFはiCloudストレージを使用します。Windows版BenchBookは同期しません。プロジェクトは「プロジェクトを書き出す」で移してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让登录了你的 iCloud 账户的每台 Mac 上的项目、套件、油漆、笔记、照片和 PDF 保持一致。照片和 PDF 会占用你的 iCloud 储存空间。Windows 版 BenchBook 不会同步；请使用“导出项目”转移项目。"
+          }
+        }
+      }
+    },
     "Kept from Before a Restore" : {
       "localizations" : {
         "de" : {
@@ -23761,6 +24281,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次备份：%@。"
+          }
+        }
+      }
+    },
+    "Last synced %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt synchronisiert %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronización: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière synchronisation : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima sincronizzazione: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終同期：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步：%@"
           }
         }
       }
@@ -28789,6 +29349,46 @@
         }
       }
     },
+    "Not signed in to iCloud. Sign in in System Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bei iCloud angemeldet. Melde dich in den Systemeinstellungen an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No has iniciado sesión en iCloud. Inicia sesión en Ajustes del Sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connecté à iCloud. Connectez-vous dans Réglages Système."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso a iCloud non eseguito. Accedi in Impostazioni di Sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudにサインインしていません。システム設定でサインインしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登录 iCloud。请在“系统设置”中登录。"
+          }
+        }
+      }
+    },
     "Note" : {
       "localizations" : {
         "de" : {
@@ -31402,6 +32002,46 @@
         }
       }
     },
+    "Preparing photos and PDFs for iCloud: %lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos und PDFs werden für iCloud vorbereitet: %1$lld von %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando fotos y PDF para iCloud: %1$lld de %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation des photos et PDF pour iCloud : %1$lld sur %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparazione di foto e PDF per iCloud: %1$lld di %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真とPDFをiCloud用に準備しています：%2$lld件中%1$lld件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在为 iCloud 准备照片和 PDF：第 %1$lld 个，共 %2$lld 个"
+          }
+        }
+      }
+    },
     "Previous Image" : {
       "localizations" : {
         "de" : {
@@ -32802,6 +33442,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刷新视频详细信息"
+          }
+        }
+      }
+    },
+    "Relaunch BenchBook to start syncing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte BenchBook neu, um die Synchronisierung zu beginnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a abrir BenchBook para empezar a sincronizar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrez BenchBook pour lancer la synchronisation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia BenchBook per iniziare la sincronizzazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期を開始するにはBenchBookを再起動してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动 BenchBook 以开始同步。"
+          }
+        }
+      }
+    },
+    "Relaunch BenchBook to stop syncing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte BenchBook neu, um die Synchronisierung zu beenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a abrir BenchBook para dejar de sincronizar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrez BenchBook pour arrêter la synchronisation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia BenchBook per interrompere la sincronizzazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期を停止するにはBenchBookを再起動してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动 BenchBook 以停止同步。"
+          }
+        }
+      }
+    },
+    "Relaunch Now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt neu starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a abrir ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrer maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ再起動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即重新启动"
           }
         }
       }
@@ -39138,6 +39898,86 @@
         }
       }
     },
+    "Sync library with iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek mit iCloud synchronisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar la biblioteca con iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser la bibliothèque avec iCloud"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza la libreria con iCloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリをiCloudと同期"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将资料库与 iCloud 同步"
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird synchronisiert …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzazione…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步…"
+          }
+        }
+      }
+    },
     "Tag Not Found" : {
       "localizations" : {
         "de" : {
@@ -40952,6 +41792,46 @@
         }
       }
     },
+    "There isn't enough free space on this Mac to copy your photos and PDFs back from iCloud. Turning sync off needs %@. Free some space, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac ist nicht genug Platz, um deine Fotos und PDFs aus iCloud zurückzukopieren. Zum Beenden der Synchronisierung werden %@ benötigt. Gib Speicher frei und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay espacio suficiente en este Mac para copiar de nuevo tus fotos y PDF desde iCloud. Para dejar de sincronizar se necesitan %@. Libera espacio e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n’a pas assez d’espace libre pour recopier vos photos et PDF depuis iCloud. Arrêter la synchronisation nécessite %@. Libérez de l’espace, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo Mac non c’è abbastanza spazio per ricopiare foto e PDF da iCloud. Per interrompere la sincronizzazione servono %@. Libera spazio e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacには、写真とPDFをiCloudからコピーし直すための空き領域が足りません。同期を停止するには%@が必要です。空き領域を増やしてから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 没有足够的可用空间从 iCloud 拷回照片和 PDF。停止同步需要 %@。请释放一些空间，然后重试。"
+          }
+        }
+      }
+    },
     "There's no backup of this library, so everything in it will be gone for good." : {
       "localizations" : {
         "de" : {
@@ -41584,6 +42464,46 @@
         }
       }
     },
+    "This library can't sync. Only BenchBook's own library syncs with iCloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Bibliothek kann nicht synchronisiert werden. Nur BenchBooks eigene Bibliothek wird mit iCloud synchronisiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta biblioteca no se puede sincronizar. Solo la biblioteca propia de BenchBook se sincroniza con iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette bibliothèque ne peut pas être synchronisée. Seule la bibliothèque de BenchBook se synchronise avec iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa libreria non può essere sincronizzata. Solo la libreria di BenchBook si sincronizza con iCloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このライブラリは同期できません。iCloudと同期できるのはBenchBook本来のライブラリだけです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此资料库无法同步。只有 BenchBook 自己的资料库会与 iCloud 同步。"
+          }
+        }
+      }
+    },
     "This Mac has Safari %@. The extension needs Safari %@ or later, which comes with macOS 15.4 and later." : {
       "localizations" : {
         "de" : {
@@ -41626,6 +42546,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 Mac 装有 Safari %1$@。此扩展需要 Safari %2$@ 或更高版本，macOS 15.4 及更高版本附带该版本。"
+          }
+        }
+      }
+    },
+    "This Mac isn't signed in to iCloud. Sign in in System Settings, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac ist nicht bei iCloud angemeldet. Melde dich in den Systemeinstellungen an und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no tiene sesión iniciada en iCloud. Inicia sesión en Ajustes del Sistema e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n’est pas connecté à iCloud. Connectez-vous dans Réglages Système, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac non ha eseguito l’accesso a iCloud. Accedi in Impostazioni di Sistema e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacはiCloudにサインインしていません。システム設定でサインインしてから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 未登录 iCloud。请在“系统设置”中登录，然后重试。"
           }
         }
       }
@@ -42667,6 +43627,166 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重试"
+          }
+        }
+      }
+    },
+    "Turn Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにする"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "Turn off iCloud sync in the iCloud tab to delete the library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte die iCloud-Synchronisierung im Bereich „iCloud“ aus, um die Bibliothek zu löschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva la sincronización con iCloud en la pestaña iCloud para eliminar la biblioteca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez la synchronisation iCloud dans l’onglet iCloud pour supprimer la bibliothèque."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattiva la sincronizzazione iCloud nella scheda iCloud per eliminare la libreria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを削除するには、「iCloud」タブでiCloud同期をオフにしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除资料库，请在“iCloud”标签页中关闭 iCloud 同步。"
+          }
+        }
+      }
+    },
+    "Turn off iCloud sync in the iCloud tab to restore a backup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte die iCloud-Synchronisierung im Bereich „iCloud“ aus, um ein Backup wiederherzustellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva la sincronización con iCloud en la pestaña iCloud para restaurar una copia de seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez la synchronisation iCloud dans l’onglet iCloud pour restaurer une sauvegarde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattiva la sincronizzazione iCloud nella scheda iCloud per ripristinare un backup."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップから復元するには、「iCloud」タブでiCloud同期をオフにしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要恢复备份，请在“iCloud”标签页中关闭 iCloud 同步。"
+          }
+        }
+      }
+    },
+    "Turn Off iCloud Sync?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Synchronisierung ausschalten?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar la sincronización con iCloud?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver la synchronisation iCloud ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattivare la sincronizzazione iCloud?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud同期をオフにしますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 iCloud 同步？"
           }
         }
       }
