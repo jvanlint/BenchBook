@@ -23,7 +23,7 @@ extension PDFDocument {
     /// library's copy is never held open or written to.
     static func load(_ reference: Reference, from library: AssetLibrary) async throws -> PDFDocument {
         guard let asset = reference.asset else { throw PDFLoadError.noFile }
-        let url = library.url(forRelativePath: asset.originalRelativePath)
+        let url = library.ensureOriginal(for: asset)
         let data: Data
         do {
             data = try await BlockingWork.run { try Data(contentsOf: url) }

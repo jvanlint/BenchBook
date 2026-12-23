@@ -118,7 +118,7 @@ struct AftermarketEditorView: View {
         }
         .task {
             if let asset = savedItem?.imageAsset {
-                preview = await thumbnailStore?.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+                preview = await thumbnailStore?.thumbnail(for: asset)
             }
         }
         .onDisappear {
@@ -204,7 +204,7 @@ struct AftermarketThumbnail: View {
         .accessibilityHidden(true)
         .task(id: item.imageAsset?.id) {
             if let asset = item.imageAsset {
-                image = await thumbnailStore?.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+                image = await thumbnailStore?.thumbnail(for: asset)
             } else {
                 image = nil
             }

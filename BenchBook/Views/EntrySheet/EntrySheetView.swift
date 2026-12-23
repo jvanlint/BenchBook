@@ -313,7 +313,7 @@ struct EntrySheetThumbnail: View {
             .accessibilityHidden(true)
             .task(id: asset?.id) {
                 guard let thumbnailStore, let asset else { return }
-                thumbnail = await thumbnailStore.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+                thumbnail = await thumbnailStore.thumbnail(for: asset)
             }
     }
 }

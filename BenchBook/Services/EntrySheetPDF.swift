@@ -54,7 +54,7 @@ extension EntrySheetContent {
         func picture(_ asset: ManagedAsset?, caption: String?, notes: [Markup]) -> Picture? {
             guard let asset else { return nil }
             return Picture(
-                fileURL: library.url(forRelativePath: asset.originalRelativePath),
+                fileURL: library.ensureOriginal(for: asset),
                 caption: caption?.trimmedOrNil ?? "",
                 notes: notes.enumerated().map { index, note in
                     Picture.Note(x: note.x, y: note.y, width: note.width, height: note.height,

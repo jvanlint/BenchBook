@@ -282,7 +282,7 @@ public struct BuildPhotoService {
         var used = Set<String>()
         for photo in photos.sorted(by: { $0.takenAt < $1.takenAt }) {
             guard let asset = photo.asset else { continue }
-            let source = library.url(forRelativePath: asset.originalRelativePath)
+            let source = library.ensureOriginal(for: asset)
             let ext = (asset.originalRelativePath as NSString).pathExtension
             let name = Self.uniqueName(Self.exportBaseName(for: photo), ext: ext, avoiding: &used, in: folder)
             let destination = folder.appending(path: name, directoryHint: .notDirectory)

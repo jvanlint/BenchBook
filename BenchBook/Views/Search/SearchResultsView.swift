@@ -240,7 +240,7 @@ struct SearchResultsView: View {
             openWindow(id: PDFViewerWindow.id, value: reference.id)
         case .markdown:
             guard let asset = reference.asset else { return }
-            let url = assetLibrary.url(forRelativePath: asset.originalRelativePath)
+            let url = assetLibrary.ensureOriginal(for: asset)
             if FileManager.default.fileExists(atPath: url.path) {
                 quickLookURL = url
             } else {

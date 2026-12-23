@@ -419,7 +419,7 @@ private struct ProjectRowPhoto: View {
                 thumbnail = nil
                 return
             }
-            thumbnail = await thumbnailStore.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+            thumbnail = await thumbnailStore.thumbnail(for: asset)
         }
     }
 }

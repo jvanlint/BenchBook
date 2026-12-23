@@ -158,7 +158,7 @@ struct KitEditorView: View {
         }
         .task {
             if let asset = savedKit?.picture {
-                preview = await thumbnailStore?.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+                preview = await thumbnailStore?.thumbnail(for: asset)
             }
         }
         .onDisappear {
@@ -231,7 +231,7 @@ struct KitThumbnail: View {
         .accessibilityHidden(true)
         .task(id: kit.picture?.id) {
             if let asset = kit.picture {
-                image = await thumbnailStore?.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+                image = await thumbnailStore?.thumbnail(for: asset)
             } else {
                 image = nil
             }

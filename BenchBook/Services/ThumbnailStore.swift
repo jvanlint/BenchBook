@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookCore
+import BenchBookModel
 import BenchBookServices
 import Foundation
 import QuickLookThumbnailing
@@ -18,7 +19,8 @@ final class ThumbnailStore {
         self.library = library
     }
 
-    func thumbnail(assetID: UUID, originalRelativePath: String) async -> NSImage? {
+    func thumbnail(for asset: ManagedAsset) async -> NSImage? {
+        let assetID = asset.id
         if let cached = cache.object(forKey: assetID as NSUUID) {
             return cached
         }
@@ -31,7 +33,7 @@ final class ThumbnailStore {
             return image
         }
 
-        let originalURL = library.url(forRelativePath: originalRelativePath)
+        let originalURL = library.ensureOriginal(for: asset)
         let request = QLThumbnailGenerator.Request(
             fileAt: originalURL,
             size: Self.pixelSize,

@@ -324,7 +324,7 @@ struct BuildPhotosView: View {
     }
 
     private func originalURL(of photo: BuildPhoto) -> URL? {
-        photo.asset.map { assetLibrary.url(forRelativePath: $0.originalRelativePath) }
+        photo.asset.map { assetLibrary.ensureOriginal(for: $0) }
     }
 
     private func existingOriginalURL(of photo: BuildPhoto) -> URL? {

@@ -24,7 +24,7 @@ struct BuildPhotoThumbnail: View {
             .accessibilityHidden(true)
             .task(id: photo.asset?.id) {
                 if let thumbnailStore, let asset = photo.asset {
-                    thumbnail = await thumbnailStore.thumbnail(assetID: asset.id, originalRelativePath: asset.originalRelativePath)
+                    thumbnail = await thumbnailStore.thumbnail(for: asset)
                 }
             }
     }

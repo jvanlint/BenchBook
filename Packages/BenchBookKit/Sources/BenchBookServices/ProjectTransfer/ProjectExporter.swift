@@ -304,10 +304,11 @@ private final class ExportRun {
     /// The files the records use. Throws if one is missing from the library.
     func addFiles() throws {
         for asset in assets.values.sorted(by: { $0.originalRelativePath < $1.originalRelativePath }) {
-            let source = library.url(forRelativePath: asset.originalRelativePath)
             guard asset.originalRelativePath.hasPrefix("Originals/"),
-                  ZipArchive.isSafeName(asset.originalRelativePath),
-                  FileManager.default.fileExists(atPath: source.path)
+                  ZipArchive.isSafeName(asset.originalRelativePath)
+            else { throw ProjectFileError.missingFile(asset.originalFilename ?? asset.originalRelativePath) }
+            let source = library.ensureOriginal(for: asset)
+            guard FileManager.default.fileExists(atPath: source.path)
             else { throw ProjectFileError.missingFile(asset.originalFilename ?? asset.originalRelativePath) }
             records.assets.append(AssetRecord(
                 id: asset.id, createdAt: asset.createdAt, updatedAt: asset.updatedAt,

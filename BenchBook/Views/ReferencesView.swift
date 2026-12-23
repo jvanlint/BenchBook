@@ -448,7 +448,7 @@ struct ReferencesView: View {
 
     /// Originals of the visible image, PDF and Markdown references, for Quick Look's previous/next.
     private func previewableURLs(_ visible: [Reference]) -> [URL] {
-        visible.compactMap { $0.asset.map { assetLibrary.url(forRelativePath: $0.originalRelativePath) } }
+        visible.compactMap { $0.asset.map { assetLibrary.ensureOriginal(for: $0) } }
     }
 
     private func open(_ reference: Reference) {
@@ -519,7 +519,7 @@ struct ReferencesView: View {
 
     private func originalURL(of reference: Reference) -> URL? {
         guard let asset = reference.asset else { return nil }
-        let url = assetLibrary.url(forRelativePath: asset.originalRelativePath)
+        let url = assetLibrary.ensureOriginal(for: asset)
         guard FileManager.default.fileExists(atPath: url.path) else {
             errorMessage = String(localized: "The saved copy of “\(reference.displayTitle)” is missing from the library.")
             return nil

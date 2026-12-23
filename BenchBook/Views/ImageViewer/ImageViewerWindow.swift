@@ -52,7 +52,7 @@ extension ImageLoader {
     @MainActor
     static func load(_ image: ViewerImage, from library: AssetLibrary) async throws -> Loaded {
         guard let asset = image.asset else { throw ReferenceError.noImage }
-        let url = library.url(forRelativePath: asset.originalRelativePath)
+        let url = library.ensureOriginal(for: asset)
         do {
             return try await BlockingWork.run(priority: ImageLoader.decodePriority) { try ImageLoader.load(url) }
         } catch {

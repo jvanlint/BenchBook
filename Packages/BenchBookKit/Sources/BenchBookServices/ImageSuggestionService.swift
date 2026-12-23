@@ -52,7 +52,7 @@ public final class ImageSuggestionService {
         inProgress.insert(id)
         defer { inProgress.remove(id) }
 
-        let imageURL = library.url(forRelativePath: asset.originalRelativePath)
+        let imageURL = library.ensureOriginal(for: asset)
         let readText = readText
         let text = await BlockingWork.run { readText(imageURL) }
         let tagNames = try context.fetch(FetchDescriptor<Tag>()).map(\.name)

@@ -1,3 +1,4 @@
+import BenchBookCore
 import Foundation
 
 /// The app-managed folder of original files and derived thumbnails:
@@ -59,6 +60,29 @@ public nonisolated struct AssetLibrary: Sendable {
             try? fileManager.removeItem(at: partial)
             throw error
         }
+    }
+
+    /// The original at `relativePath`, written first from `contents` if the
+    /// file is missing (#111). `contents` is only asked for then: while the
+    /// library syncs with iCloud, `Originals` is a cache that may lack a
+    /// file the store holds. Returns the URL either way, so a file that can't
+    /// be made is reported missing where it's opened, as before.
+    public func ensureOriginal(atRelativePath relativePath: String, contents: () -> Data?) -> URL {
+        let destination = url(forRelativePath: relativePath)
+        // Only ever write inside Originals, whatever a record says.
+        let parts = relativePath.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[0] == "Originals", !parts[1].isEmpty, !parts[1].hasPrefix("."),
+              !FileManager.default.fileExists(atPath: destination.path),
+              let data = contents()
+        else { return destination }
+        do {
+            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try data.write(to: destination, options: .atomic)
+        } catch {
+            LoggedOperation("Write an original from the library", .library).fail(error)
+        }
+        return destination
     }
 
     /// Removes an original and its thumbnail. Missing files are not an error.

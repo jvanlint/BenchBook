@@ -187,10 +187,7 @@ struct ReferencePreview: View {
     private func loadThumbnail() async {
         guard let thumbnailStore else { return }
         if let asset = reference.asset {
-            thumbnail = await thumbnailStore.thumbnail(
-                assetID: asset.id,
-                originalRelativePath: asset.originalRelativePath
-            )
+            thumbnail = await thumbnailStore.thumbnail(for: asset)
         } else if reference.hasFetchedPreview {
             thumbnail = await thumbnailStore.poster(referenceID: reference.id, version: reference.previewFetchedAt)
         }
