@@ -1375,7 +1375,10 @@ project files.
 - **Changes from another Mac** appear on screen as soon as they've arrived,
   usually within a minute, with nothing to click: lists, open viewers and
   search update. A window showing something deleted on another Mac shows
-  that it's gone, as for a deletion on this Mac.
+  that it's gone, as for a deletion on this Mac. iCloud announces changes
+  with a push message, which can come late (minutes, in the Development
+  environment) or not at all; switching to BenchBook from another app
+  always checks iCloud for anything missed, as does opening it.
 - **Duplicates.** The same paint or tag added on two Macs arrives twice. At
   launch and after each arrival, paints with the same identity and tags with
   the same name are merged into the oldest (then the lowest id), keeping its
