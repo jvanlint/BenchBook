@@ -83,6 +83,8 @@ public enum LibraryDeletion {
             }
             try? fileManager.removeItem(at: fresh)
             operation.finish("\(moved.count) items moved")
+            // The new library has nothing to replace iCloud's with.
+            ICloudReplace.setRestored(false, location)
             return .deleted
         } catch {
             operation.fail(error)

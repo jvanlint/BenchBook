@@ -1101,7 +1101,14 @@ library."
   Libraries? iCloud already holds a BenchBook library from another Mac. Its
   projects will be added to this Mac's, and this Mac's to it. Paints and tags
   on both are merged; projects with the same name are kept as two. You may
-  want to back up first." Combine / Cancel.
+  want to back up first." Combine / Cancel. If this Mac's library was
+  restored from a backup and iCloud already holds a library, instead:
+  "Replace the Library in iCloud? This Mac's library was restored from a
+  backup. To sync it, the library in iCloud is replaced with this one, and
+  your other Macs get this library too. Anything that's only in iCloud or on
+  your other Macs is lost." Replace (destructive) / Cancel. If iCloud's
+  library can't be deleted: "BenchBook couldn't replace the library in
+  iCloud, so sync is still off." with the reason (#113).
 - Turning it off: "Turn Off iCloud Sync? After BenchBook relaunches, this Mac
   keeps its library and copies every photo and PDF back from iCloud, then
   stops syncing. Your other Macs and iCloud keep their copy." Turn Off /

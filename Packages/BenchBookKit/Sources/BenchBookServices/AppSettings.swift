@@ -51,9 +51,11 @@ public nonisolated enum AppSettings {
 
     /// Whether the library syncs with iCloud (#109). Off unless turned on in
     /// Settings, and read once at launch: changing it takes a relaunch.
+    /// A debug run's test library (`-BenchBookStoreName`) has its own
+    /// setting, so turning it on there never starts the real library syncing.
     public static let syncsWithICloudKey = "syncWithICloud"
 
-    public static func syncsWithICloud(in defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: syncsWithICloudKey)
+    public static func syncsWithICloudKey(forStore storeName: String?) -> String {
+        storeName.map { "\(syncsWithICloudKey).\($0)" } ?? syncsWithICloudKey
     }
 }

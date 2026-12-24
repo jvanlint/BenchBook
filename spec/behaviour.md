@@ -1388,7 +1388,32 @@ project files.
 - **Unused files.** While syncing, the launch clean-up keeps file records
   nothing uses yet: what uses them may still be on its way from iCloud.
 - **Restore and Delete Library** wait until sync is off, since they would
-  change the library on every Mac.
+  change the library on every Mac (#113).
+- **After a restore**, the restored library is new to iCloud: what Core Data
+  kept about iCloud's records (its `ANSCK…` tables) is cleared from the
+  backup's database before it's swapped in, and BenchBook remembers that
+  this library was restored. Turning sync on afterwards, if iCloud already
+  holds a library, asks to **Replace** it instead of combining: iCloud's
+  library is deleted (its record zone), then, after the relaunch, this
+  library is uploaded in its place. Other Macs see iCloud's library deleted,
+  empty theirs and download this one, including a Mac that was offline at
+  the time. **Cancel** leaves sync off. If iCloud holds no library, sync
+  turns on as usual. Combining isn't offered: it would bring back everything
+  the restore undid, as a second copy.
+- **After Delete Library**, the new, empty library turns sync on as usual:
+  with nothing on this Mac to lose, iCloud's library is downloaded without
+  asking.
+- **Upgrade copies** ("BenchBook Before *x*.store") are still made, on this
+  Mac only. Putting one back by hand, with BenchBook quit and sync off, isn't
+  a restore: it keeps what it knew about iCloud, so turning sync on brings
+  iCloud's newer changes back into it, as for a Mac that was offline. To
+  make iCloud match an older library, back it up and restore the backup.
+- **Different versions.** Schema changes only ever add (`library-format.md`),
+  so a Mac on an older BenchBook keeps syncing with one on a newer: it
+  ignores fields it doesn't know.
+- **Test libraries.** A debug run with `-BenchBookStoreName` and
+  `-BenchBookAllowsSync YES` has its own sync setting, turned on in Settings ›
+  iCloud like the real library's; without the flag it can't sync.
 
 ## Updates
 

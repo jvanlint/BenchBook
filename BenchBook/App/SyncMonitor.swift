@@ -59,6 +59,10 @@ final class SyncMonitor {
             Task { await writeBackIfNeeded() }
             return
         }
+        // Syncing now, so a restore has nothing left to replace (#113).
+        if let location = PersistenceController.location {
+            ICloudReplace.setRestored(false, location)
+        }
         // Without this, changes from other Macs only arrive when BenchBook
         // next asks, not as they happen (Phase 0, #110).
         NSApplication.shared.registerForRemoteNotifications()
@@ -177,6 +181,10 @@ final class SyncMonitor {
         case ready
         /// This Mac has projects and iCloud already holds a library.
         case combine
+        /// This Mac's library was restored from a backup and iCloud already
+        /// holds a library: iCloud's must be replaced, or it would bring back
+        /// what the restore undid (#113).
+        case replace
         case notSignedIn
         case failed(String)
     }
@@ -188,13 +196,23 @@ final class SyncMonitor {
         do {
             guard try await cloud.accountStatus() == .available else { return .notSignedIn }
             let zones = try await cloud.privateCloudDatabase.allRecordZones()
-            let iCloudHasLibrary = zones.contains { $0.zoneID.zoneName == "com.apple.coredata.cloudkit.zone" }
+            let iCloudHasLibrary = zones.contains { $0.zoneID.zoneName == ICloudReplace.zoneName }
+            guard iCloudHasLibrary else { return .ready }
+            if let location = PersistenceController.location, ICloudReplace.wasRestored(location) {
+                return .replace
+            }
             let hasProjects = (try? container.mainContext.fetchCount(FetchDescriptor<Project>())) ?? 0 > 0
-            return iCloudHasLibrary && hasProjects ? .combine : .ready
+            return hasProjects ? .combine : .ready
         } catch {
             Logger.sync.error("Couldn't check iCloud: \((error as NSError).domain, privacy: .public) \((error as NSError).code, privacy: .public)")
             return .failed(error.localizedDescription)
         }
+    }
+
+    /// Deletes the library in iCloud, so this Mac's restored library takes
+    /// its place once sync is on.
+    func replaceICloudLibrary() async throws {
+        try await ICloudReplace.deleteICloudLibrary()
     }
 
     /// Before turning sync off: whether the disk has room for the files

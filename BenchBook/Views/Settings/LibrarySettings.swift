@@ -22,7 +22,7 @@ private struct LibrarySettingsForm: View {
     /// What will be deleted, while the warning is shown.
     @State private var deletionWarning: String?
     @State private var isConfirmingWithoutBackup = false
-    @AppStorage(AppSettings.syncsWithICloudKey) private var syncsWithICloud = false
+    @AppStorage(PersistenceController.syncSettingKey) private var syncsWithICloud = false
 
     /// Deleting would empty the library on every Mac, so it waits until
     /// sync is off (#112).

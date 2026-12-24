@@ -11251,6 +11251,47 @@
         }
       }
     },
+    "BenchBook couldn't replace the library in iCloud, so sync is still off. %@" : {
+      "comment" : "Error when deleting the iCloud library before syncing a restored one fails. The argument is the system's error description.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook konnte die Bibliothek in iCloud nicht ersetzen, daher ist die Synchronisierung weiterhin aus. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook no ha podido reemplazar la biblioteca de iCloud, así que la sincronización sigue desactivada. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook n’a pas pu remplacer la bibliothèque dans iCloud, la synchronisation reste donc désactivée. %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook non è riuscito a sostituire la libreria in iCloud, quindi la sincronizzazione è ancora disattivata. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBookはiCloud内のライブラリを置き換えられなかったため、同期はオフのままです。%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BenchBook 无法替换 iCloud 中的资料库，因此同步仍处于关闭状态。%@"
+          }
+        }
+      }
+    },
     "BenchBook Feedback" : {
       "comment" : "Subject of the feedback email.",
       "localizations" : {
@@ -34605,6 +34646,47 @@
         }
       }
     },
+    "Replace the Library in iCloud?" : {
+      "comment" : "Title of the alert shown when turning on iCloud sync after restoring a backup.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek in iCloud ersetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reemplazar la biblioteca de iCloud?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer la bibliothèque dans iCloud ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituire la libreria in iCloud?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud内のライブラリを置き換えますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换 iCloud 中的资料库？"
+          }
+        }
+      }
+    },
     "Replace This Image" : {
       "localizations" : {
         "de" : {
@@ -42586,6 +42668,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 Mac 未登录 iCloud。请在“系统设置”中登录，然后重试。"
+          }
+        }
+      }
+    },
+    "This Mac's library was restored from a backup. To sync it, the library in iCloud is replaced with this one, and your other Macs get this library too. Anything that's only in iCloud or on your other Macs is lost." : {
+      "comment" : "Message of the alert shown when turning on iCloud sync after restoring a backup.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Bibliothek dieses Mac wurde aus einem Backup wiederhergestellt. Um sie zu synchronisieren, wird die Bibliothek in iCloud durch diese ersetzt, und deine anderen Macs erhalten ebenfalls diese Bibliothek. Alles, was nur in iCloud oder auf deinen anderen Macs ist, geht verloren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biblioteca de este Mac se ha restaurado desde una copia de seguridad. Para sincronizarla, la biblioteca de iCloud se reemplaza por esta, y tus otros Mac también recibirán esta biblioteca. Se perderá todo lo que solo esté en iCloud o en tus otros Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bibliothèque de ce Mac a été restaurée à partir d’une sauvegarde. Pour la synchroniser, la bibliothèque dans iCloud est remplacée par celle-ci, et vos autres Mac reçoivent aussi cette bibliothèque. Tout ce qui se trouve uniquement dans iCloud ou sur vos autres Mac sera perdu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La libreria di questo Mac è stata ripristinata da un backup. Per sincronizzarla, la libreria in iCloud viene sostituita con questa e anche gli altri Mac riceveranno questa libreria. Tutto ciò che si trova solo in iCloud o sugli altri Mac andrà perso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacのライブラリはバックアップから復元されました。同期するには、iCloud内のライブラリをこのライブラリで置き換えます。ほかのMacにもこのライブラリが反映されます。iCloudまたはほかのMacにしかないものは失われます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 的资料库是从备份恢复的。要同步它，iCloud 中的资料库将被替换为此资料库，你的其他 Mac 也会获得此资料库。仅存在于 iCloud 或其他 Mac 上的内容将会丢失。"
           }
         }
       }

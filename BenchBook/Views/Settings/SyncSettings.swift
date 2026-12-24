@@ -16,9 +16,10 @@ struct SyncSettings: View {
 private struct SyncSettingsForm: View {
     let monitor: SyncMonitor
 
-    @AppStorage(AppSettings.syncsWithICloudKey) private var syncsWithICloud = false
+    @AppStorage(PersistenceController.syncSettingKey) private var syncsWithICloud = false
     @State private var isChecking = false
     @State private var isConfirmingCombine = false
+    @State private var isConfirmingReplace = false
     @State private var isConfirmingTurnOff = false
     @State private var errorMessage: String?
 
@@ -37,7 +38,7 @@ private struct SyncSettingsForm: View {
                     ))
                     .labelsHidden()
                     .toggleStyle(.switch)
-                    .disabled(isChecking || !PersistenceController.usesDefaultLibrary)
+                    .disabled(isChecking || !PersistenceController.canSync)
                 } label: {
                     Text("Sync library with iCloud")
                     Text("Keeps your projects, kits, paints, notes, photos and PDFs the same on every Mac signed in to your iCloud account. Photos and PDFs count against your iCloud storage. BenchBook for Windows doesn't sync; move projects to it with Export Project.")
@@ -59,9 +60,9 @@ private struct SyncSettingsForm: View {
                 Text("iCloud")
             } footer: {
                 if !PersistenceController.usesDefaultLibrary {
-                    if monitor.isSyncing {
+                    if PersistenceController.canSync {
                         // Only debug runs open another library, so this is never seen in a release.
-                        Text(verbatim: "This test library syncs because it was opened with -BenchBookAllowsSync.")
+                        Text(verbatim: "This is a test library, opened with -BenchBookAllowsSync. Its iCloud setting is its own, not the real library's.")
                             .foregroundStyle(.secondary)
                     } else {
                         Text("This library can't sync. Only BenchBook's own library syncs with iCloud.")
@@ -96,6 +97,12 @@ private struct SyncSettingsForm: View {
         } message: {
             Text("iCloud already holds a BenchBook library from another Mac. Its projects will be added to this Mac's, and this Mac's to it. Paints and tags on both are merged; projects with the same name are kept as two. You may want to back up first.")
         }
+        .alert("Replace the Library in iCloud?", isPresented: $isConfirmingReplace) {
+            Button("Replace", role: .destructive) { Task { await replace() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This Mac's library was restored from a backup. To sync it, the library in iCloud is replaced with this one, and your other Macs get this library too. Anything that's only in iCloud or on your other Macs is lost.")
+        }
         .alert("Turn Off iCloud Sync?", isPresented: $isConfirmingTurnOff) {
             Button("Turn Off") { syncsWithICloud = false }
             Button("Cancel", role: .cancel) {}
@@ -123,10 +130,24 @@ private struct SyncSettingsForm: View {
         switch await monitor.checkBeforeTurningOn() {
         case .ready: syncsWithICloud = true
         case .combine: isConfirmingCombine = true
+        case .replace: isConfirmingReplace = true
         case .notSignedIn:
             errorMessage = String(localized: "This Mac isn't signed in to iCloud. Sign in in System Settings, then try again.")
         case .failed(let reason):
             errorMessage = String(localized: "BenchBook couldn't reach iCloud. \(reason)")
+        }
+    }
+
+    /// Deletes iCloud's library, then turns sync on: after the relaunch the
+    /// restored library is uploaded in its place.
+    private func replace() async {
+        isChecking = true
+        defer { isChecking = false }
+        do {
+            try await monitor.replaceICloudLibrary()
+            syncsWithICloud = true
+        } catch {
+            errorMessage = String(localized: "BenchBook couldn't replace the library in iCloud, so sync is still off. \(error.localizedDescription)")
         }
     }
 

@@ -17,7 +17,7 @@ private struct BackupSettingsForm: View {
     let model: LibraryMaintenanceModel
 
     @State private var libraryToTrash: URL?
-    @AppStorage(AppSettings.syncsWithICloudKey) private var syncsWithICloud = false
+    @AppStorage(PersistenceController.syncSettingKey) private var syncsWithICloud = false
 
     /// A restore would replace the library on every Mac, so it waits until
     /// sync is off (#112).

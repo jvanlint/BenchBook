@@ -39,7 +39,12 @@ public enum LibraryRestore {
                 let manifest = try await BlockingWork.run {
                     try LibraryBackup.unpack(archive, into: staging)
                 }
-                try checkOpens(staging.appending(path: LibraryBackup.storeName), manifest: manifest)
+                let store = staging.appending(path: LibraryBackup.storeName)
+                try checkOpens(store, manifest: manifest)
+                // A backup made while syncing holds what Core Data knew about
+                // iCloud's copy. The restored library starts over with iCloud
+                // instead (#113).
+                try await BlockingWork.run { try ICloudReplace.forgetICloud(storeURL: store) }
                 return manifest
             } catch {
                 try? FileManager.default.removeItem(at: staging)
@@ -107,6 +112,7 @@ public enum LibraryRestore {
         let previous = previousLibraryURL(for: location, on: .now)
         do {
             try LibraryBackup.swap(location, withUnpacked: staging, keepingCurrentIn: previous)
+            ICloudReplace.setRestored(true, location)
             operation.finish()
             return .restored(backupDate: pending.backupDate, previous: previous)
         } catch {

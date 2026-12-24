@@ -24,7 +24,8 @@ public enum PersistenceController {
     /// Whether this run may sync at all: only the real library. Tests,
     /// in-memory stores and `-BenchBookStoreName` runs never do, except a
     /// debug run also given `-BenchBookAllowsSync YES`, for trying sync
-    /// without the real library: that one always syncs.
+    /// without the real library. That one follows its own setting
+    /// (`syncSettingKey`), turned on in Settings › iCloud like the real one.
     public static var canSync: Bool {
         if isRunningTests { return false }
         if storeOverride == nil { return true }
@@ -33,6 +34,12 @@ public enum PersistenceController {
         #else
         return false
         #endif
+    }
+
+    /// The `UserDefaults` key of the open library's sync setting: the real
+    /// library's, or a test library's own.
+    public static var syncSettingKey: String {
+        AppSettings.syncsWithICloudKey(forStore: storeOverride)
     }
 
     /// Whether the open library syncs with iCloud: decided once, when it
@@ -57,10 +64,7 @@ public enum PersistenceController {
                 throw error
             }
         }
-        // A debug store syncs when launched to, never from the setting,
-        // which is the real library's: turning it on there mustn't start
-        // the real library syncing.
-        let syncs = canSync && (storeOverride == nil ? AppSettings.syncsWithICloud() : true)
+        let syncs = canSync && UserDefaults.standard.bool(forKey: syncSettingKey)
         let opened = try LoggedOperation.run("Open library", .migration, details: { _ in
             "schema \(versionText)\(syncs ? ", syncing with iCloud" : "")"
         }) {
