@@ -10,14 +10,29 @@ extension LibraryRestore {
     /// Opens a new BenchBook, which waits for this one to quit and then
     /// finishes the restore, and quits this one.
     static func relaunch(onFailure: @escaping @MainActor (Error) -> Void) {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        // Debug runs keep their -BenchBookStoreName.
-        configuration.arguments = Array(ProcessInfo.processInfo.arguments.dropFirst())
         // The new BenchBook waits for this one to quit before it finishes
         // launching, so don't wait for it to report back before quitting.
         let relaunch = Relaunch(onFailure: onFailure)
         Logger.restore.notice("Relaunching to finish")
+        let arguments = Array(ProcessInfo.processInfo.arguments.dropFirst())
+        #if DEBUG
+        // Debug runs keep their -BenchBookStoreName. Launch Services drops
+        // the arguments of an opened app, so the executable is started directly.
+        if !arguments.isEmpty, let executable = Bundle.main.executableURL {
+            let process = Process()
+            process.executableURL = executable
+            process.arguments = arguments
+            do {
+                try process.run()
+                relaunch.finish(nil)
+            } catch {
+                relaunch.finish(error)
+            }
+            return
+        }
+        #endif
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
             Task { @MainActor in relaunch.finish(error) }
         }
