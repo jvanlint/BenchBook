@@ -21,13 +21,25 @@ public enum PersistenceController {
     /// The CloudKit container the library syncs with. Never rename it.
     public static let iCloudContainerID = "iCloud.com.jasonvanlint.BenchBook"
 
+    /// Whether this build offers iCloud sync at all: debug builds only, until
+    /// the CloudKit schema is deployed to production and sync ships (#114).
+    /// A release build then shows no iCloud tab and never syncs, even if a
+    /// debug build turned the real library's setting on.
+    public static let offersSync: Bool = {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }()
+
     /// Whether this run may sync at all: only the real library. Tests,
     /// in-memory stores and `-BenchBookStoreName` runs never do, except a
     /// debug run also given `-BenchBookAllowsSync YES`, for trying sync
     /// without the real library. That one follows its own setting
     /// (`syncSettingKey`), turned on in Settings › iCloud like the real one.
     public static var canSync: Bool {
-        if isRunningTests { return false }
+        if isRunningTests || !offersSync { return false }
         if storeOverride == nil { return true }
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "BenchBookAllowsSync")

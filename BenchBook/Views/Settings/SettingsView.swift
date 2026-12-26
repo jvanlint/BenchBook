@@ -1,3 +1,4 @@
+import BenchBookServices
 import SwiftUI
 
 /// BenchBook › Settings… (⌘,).
@@ -18,9 +19,11 @@ struct SettingsView: View {
                 BackupSettings()
                     .frame(height: 520)
             }
-            Tab("iCloud", systemImage: "icloud") {
-                SyncSettings()
-                    .frame(height: 420)
+            if PersistenceController.offersSync {
+                Tab("iCloud", systemImage: "icloud") {
+                    SyncSettings()
+                        .frame(height: 420)
+                }
             }
         }
         .frame(width: 520)

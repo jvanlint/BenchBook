@@ -21,7 +21,7 @@ private struct BackupSettingsForm: View {
 
     /// A restore would replace the library on every Mac, so it waits until
     /// sync is off (#112).
-    private var syncBlocksRestore: Bool { syncsWithICloud || PersistenceController.isSyncing }
+    private var syncBlocksRestore: Bool { (syncsWithICloud && PersistenceController.canSync) || PersistenceController.isSyncing }
 
     var body: some View {
         @Bindable var model = model

@@ -26,7 +26,7 @@ private struct LibrarySettingsForm: View {
 
     /// Deleting would empty the library on every Mac, so it waits until
     /// sync is off (#112).
-    private var syncBlocksDeletion: Bool { syncsWithICloud || PersistenceController.isSyncing }
+    private var syncBlocksDeletion: Bool { (syncsWithICloud && PersistenceController.canSync) || PersistenceController.isSyncing }
 
     var body: some View {
         @Bindable var model = model
