@@ -21,6 +21,8 @@ struct ContentView: View {
 
     /// Where this window is: sidebar selection, search, and what to reveal.
     @State private var window = MainWindowModel()
+    /// Bumped once after launch to build the workspace again (see its `.id`).
+    @State private var workspaceRebuild = 0
     @FocusState private var isSearchFocused: Bool
     @State private var deletionError: String?
     /// No projects, kits or paints yet. Counted after each save, not each redraw.
@@ -195,7 +197,16 @@ struct ContentView: View {
                 revealBuildPhotoID: $window.revealBuildPhotoID
             )
             // A fresh workspace per Project, so each one opens on References.
-            .id(project.id)
+            // Built once more just after the window opens: tiles in the
+            // workspace built while it's being restored never get drops, so
+            // they couldn't be dragged into order or have tags dropped on
+            // them until another project was chosen (#116).
+            .id("\(project.id)-\(workspaceRebuild)")
+            .task {
+                guard workspaceRebuild == 0 else { return }
+                try? await Task.sleep(for: .milliseconds(800))
+                workspaceRebuild = 1
+            }
         } else if projects.isEmpty, libraryIsEmpty {
             // A new library: start with a build, the stash or the paint rack.
             ContentUnavailableView {

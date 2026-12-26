@@ -2,7 +2,6 @@ import AppKit
 import BenchBookCore
 import BenchBookModel
 import BenchBookServices
-import OSLog
 import QuickLook
 import SwiftData
 import SwiftUI
@@ -300,7 +299,6 @@ struct ReferencesView: View {
     private func move(_ ids: [UUID], _ placement: ReferenceOrder.Placement) {
         let ours = Set(references.map(\.id))
         let moving = ids.filter(ours.contains)
-        Logger.capture.notice("SORTDEBUG move \(moving.count, privacy: .public) of \(ids.count, privacy: .public)")
         guard let order = ReferenceOrder.moving(moving, placement, in: ordered.map(\.id)) else { return }
         workspace.arrangeReferences(order)
     }

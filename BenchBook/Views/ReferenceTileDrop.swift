@@ -1,123 +1,90 @@
-import BenchBookCore
 import BenchBookModel
 import BenchBookServices
-import OSLog
 import SwiftUI
-import UniformTypeIdentifiers
+
+/// Either thing a reference tile accepts. One drop handler takes both, as a
+/// second `dropDestination` on the same view hides the first.
+enum ReferenceTileDropItem: Transferable {
+    case tag(TagDragItem)
+    case references(ReferencesDragItem)
+
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation(importing: { (item: ReferencesDragItem) in ReferenceTileDropItem.references(item) })
+        ProxyRepresentation(importing: { (item: TagDragItem) in ReferenceTileDropItem.tag(item) })
+    }
+}
 
 /// What a reference tile accepts. A tag from the sidebar tags it (the caller
 /// decides whether that's the whole selection). Tiles dragged from the grid
 /// land beside it (#116): before it over its left half, after it over its
-/// right half. One drop handler takes both, as two on one view don't mix.
+/// right half. Uses `dropDestination`, as the delegate-based `onDrop` never
+/// hears drags of the grid's own tiles.
 struct ReferenceTileDrop: ViewModifier {
     let referenceID: UUID
     @Binding var tagTargetID: UUID?
     @Binding var reorderTarget: ReferenceOrder.Placement?
     let onTags: ([TagDragItem]) -> Bool
     let onReferences: ([UUID], ReferenceOrder.Placement) -> Void
-
     @State private var width: CGFloat = 0
 
     func body(content: Content) -> some View {
-        content
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .onDrop(of: [.benchBookTag, .benchBookReferences], delegate: Delegate(
-                referenceID: referenceID, width: width, tagTargetID: $tagTargetID, reorderTarget: $reorderTarget,
-                onTags: onTags, onReferences: onReferences
-            ))
+        let measured = content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        if #available(macOS 26.0, *) {
+            // The line follows the pointer from side to side while hovering.
+            measured
+                .dropDestination(for: ReferenceTileDropItem.self) { items, session in
+                    clear()
+                    drop(items, at: session.location)
+                }
+                .onDropSessionUpdated { session in
+                    switch session.phase {
+                    case .entering, .active:
+                        show(placement(at: session.location), isTiles: session.localSession != nil)
+                    default:
+                        clear()
+                    }
+                }
+        } else {
+            // The side is only known on dropping: the line shows before the tile.
+            measured.dropDestination(for: ReferenceTileDropItem.self) { items, location in
+                clear()
+                drop(items, at: location)
+                return true
+            } isTargeted: { targeted in
+                if targeted { show(.before(referenceID), isTiles: true) } else { clear() }
+            }
+        }
     }
 
-    private struct Delegate: DropDelegate {
-        let referenceID: UUID
-        let width: CGFloat
-        @Binding var tagTargetID: UUID?
-        @Binding var reorderTarget: ReferenceOrder.Placement?
-        let onTags: ([TagDragItem]) -> Bool
-        let onReferences: ([UUID], ReferenceOrder.Placement) -> Void
-
-        func validateDrop(info: DropInfo) -> Bool {
-            Logger.capture.notice("SORTDEBUG validate refs=\(info.hasItemsConforming(to: [.benchBookReferences]), privacy: .public) tag=\(info.hasItemsConforming(to: [.benchBookTag]), privacy: .public)")
-            return info.hasItemsConforming(to: [.benchBookTag, .benchBookReferences])
-        }
-
-        func dropEntered(info: DropInfo) {
-            Logger.capture.notice("SORTDEBUG entered \(referenceID, privacy: .public) width=\(width, privacy: .public)")
-            show(info)
-        }
-
-        func dropUpdated(info: DropInfo) -> DropProposal? {
-            show(info)
-            // `.draggable` offers only copy: asking for move would refuse the drop.
-            return DropProposal(operation: .copy)
-        }
-
-        func dropExited(info: DropInfo) {
-            clear()
-        }
-
-        func performDrop(info: DropInfo) -> Bool {
-            let placement = placement(info)
-            Logger.capture.notice("SORTDEBUG perform \(String(describing: placement), privacy: .public) refs=\(isReferences(info), privacy: .public)")
-            clear()
-            if isReferences(info) {
-                guard let provider = info.itemProviders(for: [.benchBookReferences]).first else { return false }
-                let onReferences = onReferences
-                Task { @MainActor in
-                    guard let item: ReferencesDragItem = await Self.load(from: provider, type: .benchBookReferences)
-                    else { return }
-                    Logger.capture.notice("SORTDEBUG loaded \(item.referenceIDs.count, privacy: .public) ids")
-                    onReferences(item.referenceIDs, placement)
-                }
-            } else {
-                let providers = info.itemProviders(for: [.benchBookTag])
-                guard !providers.isEmpty else { return false }
-                let onTags = onTags
-                Task { @MainActor in
-                    var items: [TagDragItem] = []
-                    for provider in providers {
-                        if let item: TagDragItem = await Self.load(from: provider, type: .benchBookTag) { items.append(item) }
-                    }
-                    if !items.isEmpty { _ = onTags(items) }
-                }
-            }
-            return true
-        }
-
-        private func isReferences(_ info: DropInfo) -> Bool {
-            info.hasItemsConforming(to: [.benchBookReferences])
-        }
-
-        private func placement(_ info: DropInfo) -> ReferenceOrder.Placement {
-            info.location.x > width / 2 ? .after(referenceID) : .before(referenceID)
-        }
-
-        private func show(_ info: DropInfo) {
-            if isReferences(info) {
-                let placement = placement(info)
-                if reorderTarget != placement { reorderTarget = placement }
-            } else if tagTargetID != referenceID {
-                tagTargetID = referenceID
+    private func drop(_ items: [ReferenceTileDropItem], at location: CGPoint) {
+        var tags: [TagDragItem] = []
+        var ids: [UUID] = []
+        for item in items {
+            switch item {
+            case .tag(let tag): tags.append(tag)
+            case .references(let references): ids += references.referenceIDs
             }
         }
+        if !tags.isEmpty { _ = onTags(tags) }
+        if !ids.isEmpty { onReferences(ids, placement(at: location)) }
+    }
 
-        private func clear() {
-            if tagTargetID == referenceID { tagTargetID = nil }
-            if reorderTarget?.target == referenceID { reorderTarget = nil }
-        }
+    private func placement(at location: CGPoint) -> ReferenceOrder.Placement {
+        location.x > width / 2 ? .after(referenceID) : .before(referenceID)
+    }
 
-        /// The dragged item, loaded asynchronously: the grid supplies it lazily.
-        private static func load<Item: Decodable>(from provider: NSItemProvider, type: UTType) async -> Item? {
-            let data: Data? = await withCheckedContinuation { continuation in
-                _ = provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { data, _ in
-                    continuation.resume(returning: data)
-                }
-            }
-            guard let data, let item = try? JSONDecoder().decode(Item.self, from: data) else {
-                Logger.capture.error("Couldn't read what was dropped on a reference")
-                return nil
-            }
-            return item
+    /// The line beside the tile for dragged tiles; the tile's frame for a tag.
+    private func show(_ placement: ReferenceOrder.Placement, isTiles: Bool) {
+        if isTiles {
+            if reorderTarget != placement { reorderTarget = placement }
+        } else if tagTargetID != referenceID {
+            tagTargetID = referenceID
         }
+    }
+
+    private func clear() {
+        if reorderTarget?.target == referenceID { reorderTarget = nil }
+        if tagTargetID == referenceID { tagTargetID = nil }
     }
 }
 
