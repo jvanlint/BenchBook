@@ -797,6 +797,25 @@ The aftermarket editor's "Use Image from Product Page" uses the same preview
 image rules on the product URL, without falling back to icons, and stores the
 result as the item's image asset.
 
+## Scales
+
+A scale is stored as text, written "1:n" (#117). Typing the second half of
+the ratio is enough:
+
+- A whole number from 1 to 9999 without a leading zero becomes "1:n":
+  `72` → `1:72`, `350` → `1:350`.
+- "1/n" or "1:n", with any spaces around the separator, becomes "1:n":
+  `1/72`, `1 : 72` → `1:72`.
+- Anything else is kept as typed, trimmed: `HO`, `1:72 & 1:48`, `0`, `072`,
+  `2:72`.
+
+It's applied when the field is left or Return is pressed, so the field shows
+what will be saved, and again on saving: in the kit editor, and when kits are
+imported from a CSV file. An aftermarket item's "Scale or Fits" tidies only a
+scale before its first comma (`48, Tamiya F-16C` → `1:48, Tamiya F-16C`), or
+the whole field when it has no comma. Scales already in the library aren't
+changed until they're edited.
+
 ## Kits
 
 The Kits catalogue belongs to the library. Each entry is one physical kit, so
@@ -811,7 +830,8 @@ Two entries are the same kit when either:
   or query: `https://www.scalemates.com/kits/Italeri-1234--100/?x=1` →
   `scalemates.com/kits/italeri-1234--100`; or
 - brand, number and scale all match after folding: lowercase, with every
-  whitespace character removed. The number must not be empty: without one,
+  whitespace character removed, and the scale tidied as when it's typed
+  ([Scales](#scales)), so "72", "1/72" and "1:72" match. The number must not be empty: without one,
   brand and scale alone would make every unnumbered kit of that brand and
   scale the same. Two empty scales match.
 
@@ -1219,6 +1239,9 @@ All sizes are in page points.
 | Note text | 12 pt system font, black |
 | Highlight stroke | 14 wide, round caps and joins, colour at 45% opacity, multiply blend |
 | Arrow line | 3 wide, round caps; head 14 long, spread ±π/7, filled |
+| Cross lines | Both diagonals of its box, round caps, colour at 85% opacity; width 8% of the box's shorter side, from 3 to 24, inset by half the width so the ends stay inside the box |
+| Cross handles | 8 across, white with an outline in the accent colour, on each corner of a selected cross |
+| Smallest cross side | 12 |
 | Number badge | 18 across, filled with the markup's colour, 1.5 white outline, 10 pt bold digits (black on yellow and green, white otherwise) |
 | Shortest stroke | 8; anything shorter is treated as a click |
 
@@ -1231,13 +1254,22 @@ All sizes are in page points.
   its points, grown by half the stroke width.
 - An arrow stores two points, start and end. Its rectangle is their bounds,
   grown by half the head length.
+- A cross (#118) is a big X over a box, for a part of the page that doesn't
+  apply. It's drawn by dragging from one corner of the box to the other;
+  holding Shift makes it square, both sides the longer one, away from where
+  the drag began. A click without a drag draws nothing. The box is kept on
+  the page, and each side is at least 12. Selected, it shows its box and a
+  handle on each corner: dragging a handle resizes it from the opposite
+  corner (Shift for square), dragging the X moves it. A click hits only its
+  lines, so the page inside the box can still be clicked. It stores its box;
+  `points` is empty.
 - Moving a markup keeps it on the page, unless it's bigger than the page.
-- The badge sits at a note's top-left corner, or at a stroke's first point.
+- The badge sits at a note's or a cross's top-left corner, or at a stroke's first point.
   It's drawn moved inward just enough for the whole circle to be on the page
   (its centre at least 9 from every edge, or the page's centre on a page
   narrower than 18), in the viewer and in export. The stored points don't move.
 - New markups use the last colour chosen for their kind. Defaults: notes and
-  highlights yellow, arrows red.
+  highlights yellow, arrows and crosses red.
 
 Note heights depend on the font, so the same text can be a slightly different
 height on each platform. That's fine. An app recalculates a note's height only
@@ -1268,9 +1300,9 @@ Saves a new PDF and never changes the original:
 
 - Each page is drawn as it appears in the viewer (crop box and rotation), with
   its markups on top.
-- Notes show their text on the page. Highlights and arrows that have text keep
-  their number badge. Markups without text get no badge.
-- If any highlight or arrow has text, a final "Markup Notes" section lists them:
+- Notes show their text on the page. Highlights, arrows and crosses that have
+  text keep their number badge. Markups without text get no badge.
+- If any highlight, arrow or cross has text, a final "Markup Notes" section lists them:
   "3. Page 2 · Highlight", then the text. It's on pages the size of the last
   page, or US Letter if that's smaller, with 54-point margins, and runs over as
   many pages as it needs.

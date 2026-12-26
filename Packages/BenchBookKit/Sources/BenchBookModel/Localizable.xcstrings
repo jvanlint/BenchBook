@@ -1841,6 +1841,47 @@
         }
       }
     },
+    "Cross Out" : {
+      "comment" : "A kind of PDF markup: a big X drawn over part of a page that doesn't apply. Shown as a tool in the PDF viewer and as the markup's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchstreichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tachar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バツ印"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "划掉"
+          }
+        }
+      }
+    },
     "Custom" : {
       "comment" : "Paint colour standard: a colour of the user's own, not from a published standard.",
       "localizations" : {

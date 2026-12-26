@@ -111,7 +111,7 @@ public nonisolated enum KitIdentity {
     ) -> Bool {
         if let key = scalematesKey(link), key == scalematesKey(other.link) { return true }
         guard let number = fold(number), !number.isEmpty else { return false }
-        return fold(brand) == fold(other.brand) && number == fold(other.number) && (fold(scale) ?? "") == (fold(other.scale) ?? "")
+        return fold(brand) == fold(other.brand) && number == fold(other.number) && scaleKey(scale) == scaleKey(other.scale)
     }
 
     /// A Scalemates page address without "www.", query or trailing slash,
@@ -126,6 +126,11 @@ public nonisolated enum KitIdentity {
     }
 
     /// Lower case, without spaces.
+    /// A scale as compared: "72", "1/72" and "1:72" are the same scale (#117).
+    public static func scaleKey(_ scale: String?) -> String {
+        fold(scale.map(ScaleText.normalized)) ?? ""
+    }
+
     public static func fold(_ text: String?) -> String? {
         text.map { $0.lowercased().filter { !$0.isWhitespace } }
     }

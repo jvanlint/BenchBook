@@ -81,7 +81,7 @@ struct AftermarketEditorView: View {
                         Label(status.displayName, systemImage: status.systemImage).tag(status)
                     }
                 }
-                TextField("Scale or Fits", text: $draft.scaleCompatibility, prompt: Text("e.g. 1:48, Tamiya F-16C"))
+                ScaleTextField(title: "Scale or Fits", text: $draft.scaleCompatibility, prompt: Text("e.g. 48, Tamiya F-16C"), leading: true)
             }
 
             Section {

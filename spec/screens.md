@@ -413,7 +413,7 @@ Kits.
 `Views/Kits/KitEditorView.swift`
 
 "New Kit" or "Edit Kit": Brand ("e.g. Italeri"), Name ("e.g. Super Cobra"),
-Scale ("e.g. 1:72"), Number ("Optional"); Owned, Status (BNIB, Opened, WIP,
+Scale ("e.g. 72 or 1:72"; a bare number becomes "1:n" when the field is left, see behaviour.md › Scales), Number ("Optional"); Owned, Status (BNIB, Opened, WIP,
 Built; dimmed while Owned is off, with "Kits you don't own yet have no
 status."), Rating (five stars); Link ("Scalemates, a shop or the maker");
 Price Paid (an example in the device's currency), For Sale, Sale Price
@@ -610,7 +610,7 @@ Guns and barrels, Ordnance, Cockpit and interior, Seats, Engine, Exhaust,
 Undercarriage, Figures, Detail set, Conversion, Other), Material (a menu: None,
 then Resin, Photo-etch, 3D printed, Metal, Brass, Plastic, Rubber or vinyl,
 Other; new parts start with None), Status (a
-menu, each status with its icon), Scale or Fits ("e.g. 1:48, Tamiya F-16C",
+menu, each status with its icon), Scale or Fits ("e.g. 48, Tamiya F-16C"; a scale before the first comma is tidied the same way,
 starting with the project's scale), Product Page ("https://…"), and Notes
 ("Optional").
 
@@ -837,17 +837,20 @@ compare them too."
 Its own window. Subtitle: "F-16CJ · Page 3 of 12 · 2 of 7 found".
 
 - **Toolbar**: Previous and Next PDF, the tool (Select, Note, Highlight,
-  Arrow), Colour, Show/Hide Markups, zoom (with Zoom to Fit and Actual Size
+  Arrow, Cross Out), Colour, Show/Hide Markups, zoom (with Zoom to Fit and Actual Size
   in its menu), Find, Export Marked-Up Copy…, and Markups.
 - **Thumbnails** of the pages on the left.
 - **Pages** in a continuous scroll. Note: click to place, then type. Highlight:
   drag along the text; hold Shift for a straight line. Arrow: drag from the
-  tail to the tip. Esc goes back to Select. In Select, drag a markup to move it,
+  tail to the tip. Cross Out: drag a box for a big X across it; hold Shift for
+  a square. Esc goes back to Select. A selected cross has a handle on each
+  corner to resize it. In Select, drag a markup to move it,
   and right-click it for Edit Text, Colour ▸ and Delete Highlight….
 - **Markups panel** on the right, grouped by page ("Page 3"), each numbered
   with its kind, colour and a text field ("Write a note", "Describe this
-  highlight", "What does it point to?"). Empty: "No Markups. Choose Note,
-  Highlight or Arrow in the toolbar, then click or drag on a page."
+  highlight", "What does it point to?", "Why is it crossed out?"). Empty: "No
+  Markups. Choose Note, Highlight, Arrow or Cross Out in the toolbar, then
+  click or drag on a page."
 - **Find**: "2 of 7 found" or "Not found", with Previous and Next Match.
 - A password-protected PDF: "This PDF is protected with a password, so
   BenchBook can't show it. Use Open in Default App instead."

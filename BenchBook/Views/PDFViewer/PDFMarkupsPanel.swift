@@ -35,7 +35,7 @@ struct PDFMarkupsPanel: View {
                 ContentUnavailableView {
                     Label("No Markups", systemImage: "highlighter")
                 } description: {
-                    Text("Choose Note, Highlight or Arrow in the toolbar, then click or drag on a page.")
+                    Text("Choose Note, Highlight, Arrow or Cross Out in the toolbar, then click or drag on a page.")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -111,6 +111,7 @@ struct PDFMarkupsPanel: View {
         case .note: String(localized: "Write a note")
         case .highlight: String(localized: "Describe this highlight")
         case .arrow: String(localized: "What does it point to?")
+        case .cross: String(localized: "Why is it crossed out?")
         }
     }
 }

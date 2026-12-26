@@ -18,8 +18,9 @@ struct MarkupShapeTests {
         // Anything else, including kinds from a newer version, shows as a box.
         #expect(MarkupShape(kindRaw: "note") == .box)
         #expect(MarkupShape(kindRaw: "star") == .box)
-        // The PDF viewer's kinds don't change, so an oval never reaches its tools.
-        #expect(MarkupKind.allCases == [.note, .highlight, .arrow])
+        // An oval never reaches the PDF viewer's tools (a cross, #118, is its own kind).
+        #expect(MarkupKind.allCases == [.note, .highlight, .arrow, .cross])
+        #expect(!MarkupKind.allCases.map(\.rawValue).contains(MarkupShape.oval.kindRaw))
     }
 
     @Test func shiftKeepsADrawnShapeSquare() {

@@ -6,6 +6,7 @@ import SwiftUI
 enum MarkupRequest: Equatable {
     case note(page: Int, point: CGPoint, pageBounds: CGRect)
     case stroke(MarkupKind, page: Int, points: [CGPoint], pageBounds: CGRect)
+    case cross(page: Int, rect: CGRect, pageBounds: CGRect)
 }
 
 /// Owns the PDF view and the state the toolbar shows: page, zoom, Find
@@ -45,6 +46,8 @@ final class PDFViewerController: NSObject {
     // Set by the view; called when the user draws, moves or changes a markup.
     @ObservationIgnored var onRequest: (MarkupRequest) -> Void = { _ in }
     @ObservationIgnored var onMove: (UUID, CGSize, CGRect) -> Void = { _, _, _ in }
+    /// A cross given a new box: its id, the box and the page's bounds.
+    @ObservationIgnored var onResize: (UUID, CGRect, CGRect) -> Void = { _, _, _ in }
     @ObservationIgnored var onDelete: (UUID) -> Void = { _ in }
     @ObservationIgnored var onSetColor: (UUID, MarkupColor) -> Void = { _, _ in }
     @ObservationIgnored var onEdit: (UUID) -> Void = { _ in }
@@ -104,12 +107,21 @@ final class PDFViewerController: NSObject {
     /// The topmost shown markup at `point` on a page.
     func markup(at point: CGPoint, onPage index: Int) -> MarkupItem? {
         guard showsMarkups else { return nil }
-        let tolerance = 4 / max(pdfView.scaleFactor, 0.01)
+        let tolerance = clickTolerance
         return items.last { item in
             item.pageIndex == index
                 && MarkupGeometry.hits(point, kind: item.kind, rect: item.rect, points: item.points, tolerance: tolerance)
         }
     }
+
+    /// The selected markup, if it's shown.
+    var selectedItem: MarkupItem? {
+        guard showsMarkups, let selectedMarkupID else { return nil }
+        return items.first { $0.id == selectedMarkupID }
+    }
+
+    /// A page point's tolerance for clicks, so markups stay as easy to hit when zoomed out.
+    var clickTolerance: CGFloat { 4 / max(pdfView.scaleFactor, 0.01) }
 
     /// Shows a markup while it's drawn or dragged; nil removes it.
     func setPreview(_ item: MarkupItem?, hiding id: UUID? = nil) {
@@ -235,6 +247,10 @@ final class MarkupPDFView: PDFView {
     private enum Drag {
         case stroke(MarkupKind, page: PDFPage, points: [CGPoint])
         case move(MarkupItem, page: PDFPage, start: CGPoint, offset: CGSize)
+        /// A cross being drawn from `anchor`; nil until the mouse moves.
+        case cross(page: PDFPage, anchor: CGPoint, rect: CGRect?)
+        /// A selected cross whose `corner` is being dragged.
+        case resize(MarkupItem, page: PDFPage, corner: MarkupCorner, rect: CGRect?)
     }
 
     private var drag: Drag?
@@ -255,7 +271,17 @@ final class MarkupPDFView: PDFView {
                 host.onRequest(.note(page: index, point: start, pageBounds: bounds))
             case .highlight, .arrow:
                 drag = .stroke(tool, page: page, points: [start])
+            case .cross:
+                drag = .cross(page: page, anchor: start, rect: nil)
             }
+            return
+        }
+
+        // A selected cross's corner handle resizes it.
+        if let item = host.selectedItem, item.kind == .cross, item.pageIndex == index,
+           let corner = MarkupGeometry.corner(at: point, of: item.rect, tolerance: host.clickTolerance) {
+            window?.makeFirstResponder(self)
+            drag = .resize(item, page: page, corner: corner, rect: nil)
             return
         }
 
@@ -298,6 +324,20 @@ final class MarkupPDFView: PDFView {
                                                       moving: item.rect, within: page.bounds(for: displayBox))
             drag = .move(item, page: page, start: start, offset: offset)
             host.setPreview(item.offset(by: offset), hiding: item.id)
+        case .cross(let page, let anchor, _):
+            let point = convert(convert(event.locationInWindow, from: nil), to: page)
+            // Shift draws a square.
+            let rect = MarkupGeometry.crossRect(from: anchor, to: point, square: event.modifierFlags.contains(.shift),
+                                                within: page.bounds(for: displayBox))
+            drag = .cross(page: page, anchor: anchor, rect: rect)
+            host.setPreview(.crossPreview(page: document?.index(for: page) ?? 0, rect: rect, color: host.newMarkupColor(.cross)))
+        case .resize(let item, let page, let corner, _):
+            let point = convert(convert(event.locationInWindow, from: nil), to: page)
+            let rect = MarkupGeometry.crossRect(from: corner.opposite.point(of: item.rect), to: point,
+                                                square: event.modifierFlags.contains(.shift),
+                                                within: page.bounds(for: displayBox))
+            drag = .resize(item, page: page, corner: corner, rect: rect)
+            host.setPreview(item.resized(to: rect), hiding: item.id)
         }
     }
 
@@ -314,6 +354,14 @@ final class MarkupPDFView: PDFView {
                                    pageBounds: page.bounds(for: displayBox)))
         case .move(let item, let page, _, let offset):
             if offset != .zero { host.onMove(item.id, offset, page.bounds(for: displayBox)) }
+        case .cross(let page, _, let rect):
+            // A click without a drag draws nothing.
+            if let rect {
+                host.onRequest(.cross(page: document?.index(for: page) ?? 0, rect: rect,
+                                      pageBounds: page.bounds(for: displayBox)))
+            }
+        case .resize(let item, let page, _, let rect):
+            if let rect, rect != item.rect { host.onResize(item.id, rect, page.bounds(for: displayBox)) }
         }
     }
 

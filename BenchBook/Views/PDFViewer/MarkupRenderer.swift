@@ -40,6 +40,17 @@ nonisolated struct MarkupItem: Equatable, Identifiable, Sendable {
                           rect: MarkupGeometry.bounds(of: points, lineWidth: width), points: points)
     }
 
+    /// A cross being drawn or resized, before it's saved.
+    static func crossPreview(page: Int, rect: CGRect, color: MarkupColor) -> MarkupItem {
+        MarkupItem(pageIndex: page, kind: .cross, color: color, rect: rect)
+    }
+
+    /// This markup with a new box, as a cross is resized.
+    func resized(to newRect: CGRect) -> MarkupItem {
+        MarkupItem(id: id, pageIndex: pageIndex, kind: kind, color: color, rect: newRect, points: points,
+                   text: text, number: number)
+    }
+
     func offset(by delta: CGSize) -> MarkupItem {
         MarkupItem(id: id, pageIndex: pageIndex, kind: kind, color: color,
                    rect: rect.offsetBy(dx: delta.width, dy: delta.height),
@@ -50,7 +61,7 @@ nonisolated struct MarkupItem: Equatable, Identifiable, Sendable {
     /// Where the number badge belongs: a note's top-left corner, or a stroke's start.
     var badgeAnchor: CGPoint {
         switch kind {
-        case .note: CGPoint(x: rect.minX, y: rect.maxY)
+        case .note, .cross: CGPoint(x: rect.minX, y: rect.maxY)
         case .highlight, .arrow: points.first ?? CGPoint(x: rect.minX, y: rect.maxY)
         }
     }
@@ -65,7 +76,9 @@ nonisolated struct MarkupItem: Equatable, Identifiable, Sendable {
         let radius = MarkupGeometry.badgeDiameter / 2
         let center = badgeCenter(within: page)
         let badge = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-        return rect.union(badge).insetBy(dx: -6, dy: -6)
+        // Handles stick out from a selected cross's corners.
+        let margin = kind == .cross ? MarkupGeometry.handleSize : 6
+        return rect.union(badge).insetBy(dx: -margin, dy: -margin)
     }
 }
 
@@ -81,13 +94,29 @@ nonisolated enum MarkupRenderer {
         case .note: drawNote(item, in: context)
         case .highlight: drawHighlight(item, in: context)
         case .arrow: drawArrow(item, in: context)
+        case .cross: drawCross(item, in: context)
         }
         if selected {
             context.setStrokeColor(NSColor.controlAccentColor.cgColor)
             context.setLineWidth(1.5)
-            context.setLineDash(phase: 0, lengths: [4, 3])
-            context.stroke(item.rect.insetBy(dx: -4, dy: -4))
-            context.setLineDash(phase: 0, lengths: [])
+            if item.kind == .cross {
+                // Its box, with a handle on each corner to resize it by.
+                context.setLineDash(phase: 0, lengths: [4, 3])
+                context.stroke(item.rect)
+                context.setLineDash(phase: 0, lengths: [])
+                let size = MarkupGeometry.handleSize
+                for corner in MarkupCorner.allCases {
+                    let center = corner.point(of: item.rect)
+                    let handle = CGRect(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size)
+                    context.setFillColor(NSColor.white.cgColor)
+                    context.fill(handle)
+                    context.stroke(handle)
+                }
+            } else {
+                context.setLineDash(phase: 0, lengths: [4, 3])
+                context.stroke(item.rect.insetBy(dx: -4, dy: -4))
+                context.setLineDash(phase: 0, lengths: [])
+            }
         }
         if showsNumber, item.number > 0 {
             drawBadge(item.number, at: item.badgeCenter(within: page), color: selected ? .controlAccentColor : item.color.nsColor,
@@ -149,6 +178,18 @@ nonisolated enum MarkupRenderer {
         context.addLine(to: CGPoint(x: end.x - cos(angle + spread) * head, y: end.y - sin(angle + spread) * head))
         context.closePath()
         context.fillPath()
+    }
+
+    private static func drawCross(_ item: MarkupItem, in context: CGContext) {
+        context.setStrokeColor(item.color.nsColor.withAlphaComponent(0.85).cgColor)
+        context.setLineWidth(MarkupGeometry.crossLineWidth(for: item.rect))
+        context.setLineCap(.round)
+        for line in MarkupGeometry.crossLines(in: item.rect) {
+            guard let start = line.first, let end = line.last else { continue }
+            context.move(to: start)
+            context.addLine(to: end)
+        }
+        context.strokePath()
     }
 
     private static func drawBadge(_ number: Int, at center: CGPoint, color: NSColor, in context: CGContext) {

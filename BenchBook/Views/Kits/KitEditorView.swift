@@ -72,7 +72,7 @@ struct KitEditorView: View {
             Section {
                 TextField("Brand", text: $draft.brand, prompt: Text("e.g. Italeri"))
                 TextField("Name", text: $draft.name, prompt: Text("e.g. Super Cobra"))
-                TextField("Scale", text: $draft.scale, prompt: Text("e.g. 1:72"))
+                ScaleTextField(title: "Scale", text: $draft.scale, prompt: Text("e.g. 72 or 1:72"))
                 TextField("Number", text: $draft.number, prompt: Text("Optional"))
             } footer: {
                 copiesFooter

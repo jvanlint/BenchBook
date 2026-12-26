@@ -141,7 +141,7 @@ public struct KitCSVImporter {
                 continue
             }
             var row = Row(line: line, brand: brand, name: name,
-                          scale: value(.scale)?.trimmedOrNil, number: value(.number)?.trimmedOrNil)
+                          scale: value(.scale).map(ScaleText.normalized)?.trimmedOrNil, number: value(.number)?.trimmedOrNil)
             row.id = value(.id).flatMap(UUID.init(uuidString:))
 
             if let text = value(.link)?.trimmedOrNil {
@@ -340,7 +340,7 @@ public struct KitCSVImporter {
         return neitherIdentified
             && KitIdentity.fold(row.brand) == KitIdentity.fold(other.brand)
             && KitIdentity.fold(row.name) == KitIdentity.fold(other.name)
-            && (KitIdentity.fold(row.scale) ?? "") == (KitIdentity.fold(other.scale) ?? "")
+            && KitIdentity.scaleKey(row.scale) == KitIdentity.scaleKey(other.scale)
     }
 
     /// Nil for blank, and for 0 in a Scalemates file, which means not entered.

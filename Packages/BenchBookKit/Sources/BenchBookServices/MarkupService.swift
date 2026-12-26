@@ -49,6 +49,39 @@ public struct MarkupService {
                              lineWidth: MarkupGeometry.arrowHeadLength, color: color)
     }
 
+    /// Adds a cross over `rect`, kept on the page (#118). Returns nil for a
+    /// box too small to be deliberate.
+    @discardableResult
+    public func addCross(to reference: Reference, page: Int, rect: CGRect, pageBounds: CGRect,
+                         color: MarkupColor = MarkupKind.cross.defaultColor) throws -> Markup? {
+        let rect = rect.intersection(pageBounds)
+        guard !rect.isNull, hypot(rect.width, rect.height) >= MarkupGeometry.minimumStrokeLength else { return nil }
+        let markup = Markup(
+            reference: reference, pageIndex: page, kindRaw: MarkupKind.cross.rawValue, colorName: color.rawValue,
+            x: rect.minX, y: rect.minY, width: rect.width, height: rect.height
+        )
+        context.insert(markup)
+        try context.saveOrRollback()
+        return markup
+    }
+
+    /// Gives a cross a new box, kept on the page and no smaller than
+    /// `MarkupGeometry.minimumCrossSide`.
+    public func resize(_ markup: Markup, to rect: CGRect, within pageBounds: CGRect) throws {
+        guard markup.kind == .cross else { return }
+        var rect = rect.standardized.intersection(pageBounds)
+        guard !rect.isNull else { return }
+        rect.size.width = max(rect.width, MarkupGeometry.minimumCrossSide)
+        rect.size.height = max(rect.height, MarkupGeometry.minimumCrossSide)
+        guard rect != markup.rect else { return }
+        markup.x = rect.minX
+        markup.y = rect.minY
+        markup.width = rect.width
+        markup.height = rect.height
+        markup.updatedAt = .now
+        try context.saveOrRollback()
+    }
+
     private func addStroke(_ kind: MarkupKind, to reference: Reference, page: Int, points: [CGPoint],
                            lineWidth: CGFloat, color: MarkupColor) throws -> Markup {
         let rect = MarkupGeometry.bounds(of: points, lineWidth: lineWidth)

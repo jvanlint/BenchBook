@@ -12976,42 +12976,43 @@
         }
       }
     },
-    "Choose Note, Highlight or Arrow in the toolbar, then click or drag on a page." : {
+    "Choose Note, Highlight, Arrow or Cross Out in the toolbar, then click or drag on a page." : {
+      "comment" : "Shown in the PDF viewer's empty Markups panel. Note, Highlight, Arrow and Cross Out are the toolbar's markup tools.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle „Notiz“, „Hervorhebung“ oder „Pfeil“ in der Symbolleiste und klicke oder ziehe dann auf einer Seite."
+            "value" : "Wähle „Notiz“, „Hervorhebung“, „Pfeil“ oder „Durchstreichen“ in der Symbolleiste und klicke oder ziehe dann auf einer Seite."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige Nota, Resaltado o Flecha en la barra de herramientas y haz clic o arrastra sobre una página."
+            "value" : "Elige Nota, Resaltado, Flecha o Tachar en la barra de herramientas y haz clic o arrastra sobre una página."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez Note, Surlignage ou Flèche dans la barre d’outils, puis cliquez ou faites glisser sur une page."
+            "value" : "Choisissez Note, Surlignage, Flèche ou Barrer dans la barre d’outils, puis cliquez ou faites glisser sur une page."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli Nota, Evidenziazione o Freccia nella barra degli strumenti, poi fai clic o trascina su una pagina."
+            "value" : "Scegli Nota, Evidenziazione, Freccia o Barra nella barra degli strumenti, poi fai clic o trascina su una pagina."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ツールバーで“メモ”、“ハイライト”、または“矢印”を選択してから、ページ上をクリックまたはドラッグします。"
+            "value" : "ツールバーで“メモ”、“ハイライト”、“矢印”、または“バツ印”を選択してから、ページ上をクリックまたはドラッグします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在工具栏中选取“备注”、“高亮”或“箭头”，然后在页面上点按或拖移。"
+            "value" : "在工具栏中选取“备注”、“高亮”、“箭头”或“划掉”，然后在页面上点按或拖移。"
           }
         }
       }
@@ -18626,6 +18627,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将照片拖放到此处、选取“添加照片…”，或使用工具栏中的“用 iPhone 拍照”通过 iPhone 拍摄。将制作过程照片和完成品照片保存在这里，与参考资料分开。"
+          }
+        }
+      }
+    },
+    "e.g. 48, Tamiya F-16C" : {
+      "comment" : "Placeholder for an aftermarket item's scale or the kit it fits. Typing just 48 means 1:48.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. 48, Tamiya F-16C"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., 48, Tamiya F-16C"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 48, Tamiya F-16C"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ad es. 48, Tamiya F-16C"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 48、Tamiya F-16C"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 48、Tamiya F-16C"
+          }
+        }
+      }
+    },
+    "e.g. 72 or 1:72" : {
+      "comment" : "Placeholder for a kit's scale. Typing just 72 means 1:72.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. 72 oder 1:72"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., 72 o 1:72"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par ex. 72 ou 1:72"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ad es. 72 o 1:72"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 72 または 1:72"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 72 或 1:72"
           }
         }
       }
@@ -30511,6 +30594,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此箭头处打开 PDF"
+          }
+        }
+      }
+    },
+    "Open the PDF at this cross-out" : {
+      "comment" : "Help tag on a search result that is a cross (a big X) drawn on a PDF reference: clicking it opens the PDF at that cross.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF bei dieser Durchstreichung öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el PDF en esta tachadura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le PDF à cette croix"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il PDF su questa croce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバツ印の位置でPDFを開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此划叉处打开 PDF"
           }
         }
       }
@@ -44755,6 +44879,47 @@
         }
       }
     },
+    "Why is it crossed out?" : {
+      "comment" : "Placeholder for the text of a cross (a big X) drawn over part of a PDF.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum ist es durchgestrichen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué está tachado?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi est-ce barré ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché è barrato?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なぜバツ印を付けましたか?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么划掉？"
+          }
+        }
+      }
+    },
     "Why the model is finished as it is" : {
       "localizations" : {
         "de" : {
@@ -46078,86 +46243,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "缩放以适合（⌘9）或实际大小（⌘0）"
-          }
-        }
-      }
-    },
-    "e.g. 1:48, Tamiya F-16C" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. 1:48, Tamiya F-16C"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "p. ej., 1:48, Tamiya F-16C"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par ex. 1:48, Tamiya F-16C"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ad es. 1:48, Tamiya F-16C"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例: 1:48、Tamiya F-16C"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例如 1:48、Tamiya F-16C"
-          }
-        }
-      }
-    },
-    "e.g. 1:72" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. 1:72"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "p. ej., 1:72"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par ex. 1:72"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ad es. 1:72"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例: 1:72"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例如 1:72"
           }
         }
       }

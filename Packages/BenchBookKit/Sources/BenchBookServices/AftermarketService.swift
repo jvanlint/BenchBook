@@ -141,7 +141,7 @@ public struct AftermarketService {
         item.typeRaw = draft.type.rawValue
         item.materialRaw = draft.material?.rawValue
         item.statusRaw = draft.status.rawValue
-        item.scaleCompatibility = draft.scaleCompatibility.trimmedOrNil
+        item.scaleCompatibility = ScaleText.normalizedLeading(draft.scaleCompatibility).trimmedOrNil
         item.productURL = draft.parsedURL
         item.notes = draft.notes.trimmedOrNil
     }

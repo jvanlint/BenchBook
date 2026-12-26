@@ -247,7 +247,7 @@ tags" never deletes a tag that only build photos use.
 
 #### markups
 
-Notes, highlights and arrows on a PDF, and note boxes on an image or a build
+Notes, highlights, arrows and crosses on a PDF, and note boxes on an image or a build
 photo. The file itself is never changed.
 
 | Field | Type | Notes |
@@ -255,7 +255,7 @@ photo. The file itself is never changed.
 | referenceId | id? | A `pdf` or `image` reference. Exactly one of `referenceId` and `buildPhotoId` is set. |
 | buildPhotoId | id? | A build photo. Its markups are always `note`s on page 0, positioned like an image's. Schema 2. |
 | pageIndex | integer | Zero-based. Always 0 on images. |
-| kind | text | `note`, `highlight` or `arrow` on PDFs. On images and build photos, `note` (a box) or `ellipse` (an oval filling the box, #108). Read any other kind on an image as `note`. |
+| kind | text | `note`, `highlight`, `arrow` or `cross` (a big X over the box, #118) on PDFs; versions before crosses read `cross` as `note`. On images and build photos, `note` (a box) or `ellipse` (an oval filling the box, #108). Read any other kind on an image as `note`. |
 | color | text | `yellow`, `orange`, `red`, `pink`, `green` or `blue`. |
 | x, y, width, height | number | The area it covers. See coordinates below. |
 | points | number[] | Pairs: `[x1, y1, x2, y2, …]`. A highlight's path, or an arrow's start and end. Empty for notes. |

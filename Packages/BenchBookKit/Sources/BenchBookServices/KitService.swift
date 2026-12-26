@@ -198,7 +198,7 @@ public struct KitService {
     private func apply(_ draft: KitDraft, to kit: Kit) {
         kit.brand = draft.brand.trimmedOrNil ?? ""
         kit.name = draft.name.trimmedOrNil ?? ""
-        kit.scale = draft.scale.trimmedOrNil
+        kit.scale = ScaleText.normalized(draft.scale).trimmedOrNil
         kit.number = draft.number.trimmedOrNil
         kit.isOwned = draft.isOwned
         // Leaves an unknown stored status alone unless the user chose another.

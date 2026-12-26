@@ -6,15 +6,17 @@ import UIKit
 import CoreGraphics
 import Foundation
 
-/// What a markup is.
+/// What a markup is. A cross (#118) is a big X over a box on a PDF page,
+/// for a step that doesn't apply; versions before it read it as a note.
 public nonisolated enum MarkupKind: String, CaseIterable, Sendable {
-    case note, highlight, arrow
+    case note, highlight, arrow, cross
 
     public var displayName: String {
         switch self {
         case .note: String(localized: "Note", bundle: #bundle)
         case .highlight: String(localized: "Highlight", bundle: #bundle)
         case .arrow: String(localized: "Arrow", bundle: #bundle)
+        case .cross: String(localized: "Cross Out", bundle: #bundle)
         }
     }
 
@@ -23,6 +25,7 @@ public nonisolated enum MarkupKind: String, CaseIterable, Sendable {
         case .note: "note.text"
         case .highlight: "highlighter"
         case .arrow: "arrow.up.right"
+        case .cross: "xmark"
         }
     }
 
@@ -30,7 +33,7 @@ public nonisolated enum MarkupKind: String, CaseIterable, Sendable {
     public var defaultColor: MarkupColor {
         switch self {
         case .note, .highlight: .yellow
-        case .arrow: .red
+        case .arrow, .cross: .red
         }
     }
 }
@@ -165,6 +168,56 @@ public nonisolated enum MarkupGeometry {
             distance(from: point, to: points) <= highlightWidth / 2 + tolerance
         case .arrow:
             distance(from: point, to: points) <= arrowWidth / 2 + tolerance
+        case .cross:
+            // Only the X's lines, so the page under it can still be clicked.
+            crossLines(in: rect).contains { distance(from: point, to: $0) <= crossLineWidth(for: rect) / 2 + tolerance }
+        }
+    }
+
+    // MARK: Crosses (#118)
+
+    /// A cross's line gets thicker as it grows, from 3 to 24 points.
+    public static func crossLineWidth(for rect: CGRect) -> CGFloat {
+        min(max(min(rect.width, rect.height) * 0.08, 3), 24)
+    }
+
+    /// The two diagonals, inset so the rounded ends stay inside the box.
+    public static func crossLines(in rect: CGRect) -> [[CGPoint]] {
+        let inset = crossLineWidth(for: rect) / 2
+        let box = rect.width > inset * 2 && rect.height > inset * 2 ? rect.insetBy(dx: inset, dy: inset) : rect
+        return [[CGPoint(x: box.minX, y: box.minY), CGPoint(x: box.maxX, y: box.maxY)],
+                [CGPoint(x: box.minX, y: box.maxY), CGPoint(x: box.maxX, y: box.minY)]]
+    }
+
+    /// A cross's handles, drawn this big (in page points) on each corner of
+    /// the selected cross.
+    public static let handleSize: CGFloat = 8
+    /// The smallest a cross can be made, in page points.
+    public static let minimumCrossSide: CGFloat = 12
+
+    /// The box from a fixed corner to a dragged point. `square` (Shift)
+    /// makes both sides the longer one, away from the fixed corner. Each side
+    /// is at least `minimumCrossSide`, and the box stays on the page.
+    public static func crossRect(from anchor: CGPoint, to point: CGPoint, square: Bool, within page: CGRect) -> CGRect {
+        let point = clamp(point, to: page)
+        var dx = point.x - anchor.x, dy = point.y - anchor.y
+        if square {
+            let side = max(abs(dx), abs(dy))
+            dx = dx < 0 ? -side : side
+            dy = dy < 0 ? -side : side
+        }
+        if abs(dx) < minimumCrossSide { dx = dx < 0 ? -minimumCrossSide : minimumCrossSide }
+        if abs(dy) < minimumCrossSide { dy = dy < 0 ? -minimumCrossSide : minimumCrossSide }
+        let rect = CGRect(x: anchor.x, y: anchor.y, width: dx, height: dy).standardized
+        return rect.intersection(page).isNull ? rect : rect.intersection(page)
+    }
+
+    /// The handle of `rect` at `point`, if any.
+    public static func corner(at point: CGPoint, of rect: CGRect, tolerance: CGFloat) -> MarkupCorner? {
+        let reach = handleSize / 2 + tolerance
+        return MarkupCorner.allCases.first { corner in
+            let handle = corner.point(of: rect)
+            return abs(point.x - handle.x) <= reach && abs(point.y - handle.y) <= reach
         }
     }
 
@@ -200,6 +253,31 @@ public nonisolated enum MarkupGeometry {
 
     public static func points(from values: [Double]) -> [CGPoint] {
         stride(from: 0, to: values.count - 1, by: 2).map { CGPoint(x: values[$0], y: values[$0 + 1]) }
+    }
+}
+
+/// A corner of a markup's box, where a cross's resize handles are. Page
+/// coordinates run upwards, so the top is `maxY`.
+public nonisolated enum MarkupCorner: CaseIterable, Sendable {
+    case topLeft, topRight, bottomLeft, bottomRight
+
+    public func point(of rect: CGRect) -> CGPoint {
+        switch self {
+        case .topLeft: CGPoint(x: rect.minX, y: rect.maxY)
+        case .topRight: CGPoint(x: rect.maxX, y: rect.maxY)
+        case .bottomLeft: CGPoint(x: rect.minX, y: rect.minY)
+        case .bottomRight: CGPoint(x: rect.maxX, y: rect.minY)
+        }
+    }
+
+    /// The corner across from this one, which stays put while this one is dragged.
+    public var opposite: MarkupCorner {
+        switch self {
+        case .topLeft: .bottomRight
+        case .topRight: .bottomLeft
+        case .bottomLeft: .topRight
+        case .bottomRight: .topLeft
+        }
     }
 }
 

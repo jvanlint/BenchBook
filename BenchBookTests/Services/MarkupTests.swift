@@ -48,6 +48,37 @@ struct MarkupGeometryTests {
                 == CGPoint(x: 5, y: 5))
     }
 
+    @Test(.issue(118)) func crossesAreHitOnlyOnTheirLines() {
+        let box = CGRect(x: 0, y: 0, width: 100, height: 100)
+        #expect(MarkupGeometry.hits(CGPoint(x: 50, y: 50), kind: .cross, rect: box, points: [], tolerance: 2))
+        #expect(MarkupGeometry.hits(CGPoint(x: 20, y: 20), kind: .cross, rect: box, points: [], tolerance: 2))
+        #expect(MarkupGeometry.hits(CGPoint(x: 20, y: 80), kind: .cross, rect: box, points: [], tolerance: 2))
+        // Inside the box but away from the X: the page underneath gets the click.
+        #expect(!MarkupGeometry.hits(CGPoint(x: 50, y: 10), kind: .cross, rect: box, points: [], tolerance: 2))
+        #expect(MarkupGeometry.crossLineWidth(for: box) == 8)
+        #expect(MarkupGeometry.crossLineWidth(for: CGRect(x: 0, y: 0, width: 10, height: 500)) == 3)
+        #expect(MarkupGeometry.crossLineWidth(for: CGRect(x: 0, y: 0, width: 900, height: 900)) == 24)
+    }
+
+    @Test(.issue(118)) func crossBoxesFollowTheMouseFromTheFixedCorner() {
+        let page = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let anchor = CGPoint(x: 100, y: 100)
+        #expect(MarkupGeometry.crossRect(from: anchor, to: CGPoint(x: 160, y: 40), square: false, within: page)
+                == CGRect(x: 100, y: 40, width: 60, height: 60))
+        // Shift: both sides the longer one, away from the anchor.
+        #expect(MarkupGeometry.crossRect(from: anchor, to: CGPoint(x: 180, y: 130), square: true, within: page)
+                == CGRect(x: 100, y: 100, width: 80, height: 80))
+        // Never smaller than the minimum, never off the page.
+        #expect(MarkupGeometry.crossRect(from: anchor, to: CGPoint(x: 102, y: 300), square: false, within: page).width
+                == MarkupGeometry.minimumCrossSide)
+        #expect(MarkupGeometry.crossRect(from: anchor, to: CGPoint(x: 900, y: 300), square: false, within: page).maxX == 612)
+
+        let box = CGRect(x: 100, y: 100, width: 60, height: 40)
+        #expect(MarkupGeometry.corner(at: CGPoint(x: 161, y: 139), of: box, tolerance: 2) == .topRight)
+        #expect(MarkupGeometry.corner(at: CGPoint(x: 130, y: 120), of: box, tolerance: 2) == nil)
+        #expect(MarkupCorner.topRight.opposite.point(of: box) == CGPoint(x: 100, y: 100))
+    }
+
     @Test func pointsRoundTripThroughStorage() {
         let points = [CGPoint(x: 1.5, y: 2), CGPoint(x: 3, y: 4.25)]
         #expect(MarkupGeometry.flatten(points) == [1.5, 2, 3, 4.25])
@@ -153,6 +184,31 @@ struct MarkupServiceTests {
 
         try service.delete(note)
         #expect(sheet.sortedMarkups.map(\.id) == [highlight.id, arrow.id])
+    }
+
+    @Test(.issue(118)) func crossesAreBoxesThatMoveAndResizeOnThePage() throws {
+        let sheet = try makePDF()
+        #expect(try service.addCross(to: sheet, page: 0, rect: CGRect(x: 10, y: 10, width: 3, height: 3),
+                                     pageBounds: page) == nil)
+        let cross = try #require(try service.addCross(
+            to: sheet, page: 0, rect: CGRect(x: 500, y: 100, width: 200, height: 150), pageBounds: page
+        ))
+        #expect(cross.kind == .cross)
+        #expect(cross.color == .red)
+        #expect(cross.rect == CGRect(x: 500, y: 100, width: 112, height: 150))
+        #expect(cross.points.isEmpty)
+
+        try service.move(cross, by: CGSize(width: -100, height: 20), within: page)
+        #expect(cross.rect == CGRect(x: 400, y: 120, width: 112, height: 150))
+
+        try service.resize(cross, to: CGRect(x: 400, y: 120, width: 5, height: 300), within: page)
+        #expect(cross.rect == CGRect(x: 400, y: 120, width: MarkupGeometry.minimumCrossSide, height: 300))
+
+        // Only crosses resize.
+        let note = try service.addNote(to: sheet, page: 0, at: CGPoint(x: 100, y: 400), pageBounds: page)
+        let before = note.rect
+        try service.resize(note, to: CGRect(x: 0, y: 0, width: 300, height: 300), within: page)
+        #expect(note.rect == before)
     }
 
     @Test func deletingThePDFDeletesItsMarkups() throws {

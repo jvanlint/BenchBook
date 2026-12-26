@@ -24,6 +24,7 @@ struct PDFViewer: View {
     @AppStorage("pdfViewer.noteColor") private var noteColor = MarkupKind.note.defaultColor
     @AppStorage("pdfViewer.highlightColor") private var highlightColor = MarkupKind.highlight.defaultColor
     @AppStorage("pdfViewer.arrowColor") private var arrowColor = MarkupKind.arrow.defaultColor
+    @AppStorage("pdfViewer.crossColor") private var crossColor = MarkupKind.cross.defaultColor
     @State private var markupToFocus: UUID?
     @State private var markupPendingDeletion: Markup?
     @State private var errorMessage: String?
@@ -271,6 +272,7 @@ struct PDFViewer: View {
         case .note: noteColor
         case .highlight: highlightColor
         case .arrow: arrowColor
+        case .cross: crossColor
         }
     }
 
@@ -279,6 +281,7 @@ struct PDFViewer: View {
         case .note: noteColor = color
         case .highlight: highlightColor = color
         case .arrow: arrowColor = color
+        case .cross: crossColor = color
         }
     }
 
@@ -312,6 +315,7 @@ struct PDFViewer: View {
     private func connectController() {
         controller.onRequest = { request in handle(request) }
         controller.onMove = { id, offset, bounds in move(id, by: offset, within: bounds) }
+        controller.onResize = { id, rect, bounds in resize(id, to: rect, within: bounds) }
         controller.onDelete = { id in markupPendingDeletion = markups.first { $0.id == id } }
         controller.onSetColor = { id, color in
             if let markup = markups.first(where: { $0.id == id }) { setColor(color, on: markup) }
@@ -359,7 +363,10 @@ struct PDFViewer: View {
                 guard let start = points.first, let end = points.last else { return }
                 markup = try service.addArrow(to: reference, page: page, from: start, to: end, pageBounds: bounds,
                                               color: newColor(for: .arrow))
-            case .stroke(.note, _, _, _):
+            case .cross(let page, let rect, let bounds):
+                markup = try service.addCross(to: reference, page: page, rect: rect, pageBounds: bounds,
+                                              color: newColor(for: .cross))
+            case .stroke(.note, _, _, _), .stroke(.cross, _, _, _):
                 markup = nil
             }
             if let markup {
@@ -375,6 +382,15 @@ struct PDFViewer: View {
         guard let markup = markups.first(where: { $0.id == id }) else { return }
         do {
             try service.move(markup, by: offset, within: bounds)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func resize(_ id: UUID, to rect: CGRect, within bounds: CGRect) {
+        guard let markup = markups.first(where: { $0.id == id }) else { return }
+        do {
+            try service.resize(markup, to: rect, within: bounds)
         } catch {
             errorMessage = error.localizedDescription
         }

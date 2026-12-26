@@ -15,8 +15,6 @@ when the Mac app gains it. Until then the spec doesn't describe it.
 | Planned | Issue | Format change |
 |---|---|---|
 | Sort the References tab by name, date added or a custom order set by dragging | #116 | Yes: a reference's place in the custom order, and a project's chosen sort |
-| Type 72 for a scale of 1:72 (also "1/72") | #117 | No: scales stay text, always "1:n" |
-| Cross out part of a PDF with a big red X | #118 | Yes, no schema change: markup kind `cross` |
 | Aftermarket catalogue, like kits: items move out of projects into one catalogue, with kit fields (owned, status, price, sale, rating), Airframe and 3D decals types, and Scalemates import | #119 | Yes: a new aftermarket table replaces the per-project one |
 | Checklist: a project's to-do list in a panel on the right | #120 | Yes: a new checklist table |
 
@@ -26,6 +24,8 @@ when the Mac app gains it. Until then the spec doesn't describe it.
 
 | Change | Issue | Format change | Spec |
 |---|---|---|---|
+| Cross Out on PDFs: a big X (red by default) over a dragged box, Shift for a square, resized by its corner handles, clicked only on its lines, with text like other markups and in exports. | #118 | Yes, no schema change: markup kind `cross` on PDFs. Older versions show it as a note | behaviour.md › PDF markups, Export marked-up copy; screens.md › PDF viewer; library-format.md › markups |
+| Type 72 for a scale of 1:72: a bare number becomes "1:n", "1/72" becomes "1:72", in the kit editor, kit CSV import and an aftermarket item's "Scale or Fits"; kits match whichever way their scale was typed. | #117 | No: scales stay text, now written "1:n" | behaviour.md › Scales, Kits › Same kit; screens.md › Kits, Aftermarket |
 | iCloud sync after a restore: a restored library is new to iCloud, and turning sync on offers to replace iCloud's library with it (Replace / Cancel) instead of combining. Rules for Delete Library, upgrade copies and Macs on different versions. Not for Windows. | #113 | No (Mac store only) | behaviour.md › iCloud sync; screens.md › Settings |
 | iCloud sync between Macs, off at first: Settings › iCloud, files kept in the library while syncing with Originals as a cache, duplicates merged, changes from other Macs shown as they arrive, Restore and Delete Library unavailable while syncing. Not for Windows. | #112 | No (Mac store only) | behaviour.md › iCloud sync; screens.md › Settings |
 | Ovals on images and build photos: Box or Oval beside Draw in the image viewer and Compare (remembered), Shift for a square or a circle while drawing or resizing, clicks only inside an oval's outline, the badge on its edge, Change to Oval / Change to Box, and ovals on entry sheets. | #108 | Yes, no schema change: markup `kind` `ellipse` on images and build photos. Older versions show it as a box | library-format.md › markups; behaviour.md › Image notes; screens.md › Image viewer, Compare |

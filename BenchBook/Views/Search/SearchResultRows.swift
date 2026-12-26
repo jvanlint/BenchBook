@@ -192,6 +192,7 @@ extension SearchResultsView {
         case .note: "Open the PDF at this note"
         case .highlight: "Open the PDF at this highlight"
         case .arrow: "Open the PDF at this arrow"
+        case .cross: "Open the PDF at this cross-out"
         }
     }
 
