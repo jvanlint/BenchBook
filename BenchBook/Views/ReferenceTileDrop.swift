@@ -36,16 +36,19 @@ struct ReferenceTileDrop: ViewModifier {
         let onReferences: ([UUID], ReferenceOrder.Placement) -> Void
 
         func validateDrop(info: DropInfo) -> Bool {
-            info.hasItemsConforming(to: [.benchBookTag, .benchBookReferences])
+            Logger.capture.notice("SORTDEBUG validate refs=\(info.hasItemsConforming(to: [.benchBookReferences]), privacy: .public) tag=\(info.hasItemsConforming(to: [.benchBookTag]), privacy: .public)")
+            return info.hasItemsConforming(to: [.benchBookTag, .benchBookReferences])
         }
 
         func dropEntered(info: DropInfo) {
+            Logger.capture.notice("SORTDEBUG entered \(referenceID, privacy: .public) width=\(width, privacy: .public)")
             show(info)
         }
 
         func dropUpdated(info: DropInfo) -> DropProposal? {
             show(info)
-            return DropProposal(operation: isReferences(info) ? .move : .copy)
+            // `.draggable` offers only copy: asking for move would refuse the drop.
+            return DropProposal(operation: .copy)
         }
 
         func dropExited(info: DropInfo) {
@@ -54,6 +57,7 @@ struct ReferenceTileDrop: ViewModifier {
 
         func performDrop(info: DropInfo) -> Bool {
             let placement = placement(info)
+            Logger.capture.notice("SORTDEBUG perform \(String(describing: placement), privacy: .public) refs=\(isReferences(info), privacy: .public)")
             clear()
             if isReferences(info) {
                 guard let provider = info.itemProviders(for: [.benchBookReferences]).first else { return false }
@@ -61,6 +65,7 @@ struct ReferenceTileDrop: ViewModifier {
                 Task { @MainActor in
                     guard let item: ReferencesDragItem = await Self.load(from: provider, type: .benchBookReferences)
                     else { return }
+                    Logger.capture.notice("SORTDEBUG loaded \(item.referenceIDs.count, privacy: .public) ids")
                     onReferences(item.referenceIDs, placement)
                 }
             } else {
