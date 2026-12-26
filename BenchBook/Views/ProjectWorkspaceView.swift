@@ -207,7 +207,8 @@ struct ProjectWorkspaceView: View {
         case .kits:
             ProjectKitsView(project: project)
         case .references:
-            ReferencesView(project: project, filter: $workspace.referenceFilter, revealID: $revealReferenceID,
+            ReferencesView(project: project, workspace: workspace, filter: $workspace.referenceFilter,
+                           revealID: $revealReferenceID,
                            onAddFiles: addFiles, onNewNote: workspace.newNote)
         case .paint:
             ProjectPaintView(project: project)

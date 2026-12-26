@@ -618,6 +618,44 @@ In a project's gallery, the filter bar picks one kind and any number of tags.
 A reference shows when it has the kind (if one is chosen) and **every** chosen
 tag. Filters aren't saved.
 
+## Sorting references
+
+Each project keeps its own References sort (#116), saved with the project
+and carried in project files:
+
+- **Name**: the fallback title above (what's under each tile), compared as
+  Finder does: case is ignored and numbers by value, so "Decal 2" comes
+  before "Decal 10". Ascending is A to Z.
+- **Date Added**: by `capturedAt`. Ascending is oldest first. This is the
+  default, descending (newest first), as before sorting existed.
+- **Custom Order**: the order set by dragging. It has no direction.
+
+Choosing Name or Date Added starts it in its own direction (Name ascending,
+Date Added descending); choosing the sort already chosen changes nothing.
+Ties go by `capturedAt` oldest first, then id; descending reverses the whole
+list, ties included.
+
+The custom order:
+
+- References with a place (`sortIndex`) come first, by place; those without
+  one follow, oldest added first. So a new reference, or one moved in from
+  another project (which loses its place), joins the end.
+- Dragging tiles in the grid, one or a whole selection, moves them beside
+  the tile they're dropped on: before it over its left half, after it over
+  its right half, keeping their own order. A line in the gap shows where.
+  Dropping where they already are changes nothing.
+- While sorted by Name or Date Added, a drag switches to Custom Order,
+  starting from the order on screen.
+- While filtered, the moved tiles land next to the target; hidden references
+  keep their places around them.
+- Move to Start and Move to End (right-click) put the tiles before the first,
+  or after the last, of the tiles showing that aren't being moved.
+- Rearranging gives every reference in the project a place, 0, 1, 2…,
+  writing only those whose place changed.
+
+Sorting and rearranging change no `updatedAt`, on the project or its
+references: they arrange the project, they aren't work on the build.
+
 The Paints screen filters by brand, range, type and Owned Only, together.
 The Type menu lists All Types, each type that some paint has with its count,
 then Not Set with its count. The paint picker has the same Type menu, without

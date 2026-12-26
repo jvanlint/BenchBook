@@ -170,6 +170,8 @@ the tables below. A project's `updatedAt` follows the rule in `behaviour.md`
 | notes | text? | |
 | status | text? | `researching`, `inProgress`, `paused` or `completed`. Missing means `researching`. |
 | favorite | bool? | Schema 9. The project is in the sidebar's Favourites. Missing means false. Written in backups only: a project file leaves it out, and importing one ignores it. |
+| referenceSort | text? | Schema 11 (#116). How the References tab is sorted: `name`, `dateAdded` or `custom`. Missing, or any other value, means `dateAdded`. In project files and backups. |
+| referenceSortAscending | bool? | Schema 11. Missing means the sort's own direction: `name` ascending (A to Z), `dateAdded` descending (newest first). Ignored for `custom`. |
 | projectPhotoId | id? | A build photo or image reference of this project, shown in its header and sidebar row. Missing, or the id of anything else (a photo that no longer exists, a reference that isn't an image or has no asset), shows none. Schema 2; image references since Mac 1.7.5, which older versions show as none. |
 
 A project's kits are the `kits` records whose `projectId` is its id. Schema 4
@@ -186,7 +188,7 @@ removed `manufacturer`, `scale` and `kitNumber` (see Compatibility).
 | text | text? | The captured text (textSnippet) or the note's body (note). Up to 100,000 characters. |
 | sourcePageUrl | url? | Required for `webpage` and `videoLink`. |
 | originalResourceUrl | url? | The direct image or PDF address, when known. |
-| capturedAt | date | When it was saved. The gallery sorts by this, newest first. |
+| capturedAt | date | When it was saved. Date Added sorts by this; see behaviour.md › Sorting references. |
 | assetId | id? | Required for `image`, `pdf` and `markdown`; absent for the rest. |
 | videoChannel | text? | Video links only. |
 | videoChannelUrl | url? | |
@@ -197,6 +199,7 @@ removed `manufacturer`, `scale` and `kitNumber` (see Compatibility).
 | linkSiteName | text? | Webpages only. |
 | linkDescription | text? | Up to 2,000 characters. |
 | linkPreviewFetchedAt | date? | Missing means "not fetched yet". |
+| sortIndex | integer? | Schema 11 (#116). Its place in the project's custom order, from 0. Missing comes after every reference with one, oldest `capturedAt` first. Clear it when the reference moves to another project. |
 
 #### assets
 
@@ -684,6 +687,7 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 8.0.0 | Entry sheets (#56): `entrySheets`, `entrySheetItems`. Additive: a 7.0.0 library reads as 8.0.0 with no entry sheets. |
 | 9.0.0 | Favourites (#106): `projects.favorite`, in backups only, never in project files. Additive: an 8.0.0 library reads as 9.0.0 with no favourites. |
 | 10.0.0 | Ready for iCloud sync on the Mac (#111): no table, field or value in this document changes, so records, project files and format 2 backups are the same as 9.0.0, and an app that reads 9.0.0 reads 10.0.0 files the same way. Only the Mac's own store changed: every field has a default, lists of related records are optional, and a file's bytes can be kept in the store while the library syncs. See [Mac app](#mac-app). |
+| 11.0.0 | Sorting references (#116): `projects.referenceSort`, `projects.referenceSortAscending`, `references.sortIndex`, in project files and backups. Additive: a 10.0.0 library reads as 11.0.0 sorted by date added, newest first, with no custom order. |
 
 ## Mac app
 

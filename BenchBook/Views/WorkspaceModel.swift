@@ -1,5 +1,9 @@
+import BenchBookCore
 import BenchBookModel
+import BenchBookServices
 import Foundation
+import OSLog
+import SwiftData
 
 /// One project's workspace: the section showing, the References filter and
 /// a note being written. The menu bar reaches it as the focused workspace,
@@ -31,5 +35,32 @@ final class WorkspaceModel {
     func showAllReferences() {
         section = .references
         referenceFilter = ReferenceFilter()
+    }
+
+    // MARK: Sorting references (#116)
+
+    /// The References tab's sort, for its Sort menu and View › Sort By.
+    var referenceSort: ReferenceSort {
+        get { project.referenceSort }
+        set { arrange { try $0.setReferenceSort(newValue, for: project) } }
+    }
+
+    var referencesAscending: Bool {
+        get { project.referencesAscending }
+        set { arrange { try $0.setReferencesAscending(newValue, for: project) } }
+    }
+
+    /// Makes `order` the custom order, which also sorts by it.
+    func arrangeReferences(_ order: [UUID]) {
+        arrange { try $0.arrangeReferences(of: project, in: order) }
+    }
+
+    private func arrange(_ change: (ProjectService) throws -> Void) {
+        guard let context = project.modelContext else { return }
+        do {
+            try change(ProjectService(context: context))
+        } catch {
+            Logger.library.error("Couldn't sort the references: \(error.localizedDescription, privacy: .public)")
+        }
     }
 }

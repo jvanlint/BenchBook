@@ -53,6 +53,8 @@ public struct ReferenceTransfer {
                     source.projectPhotoID = nil
                 }
                 reference.project = project
+                // It joins the end of the new project's custom order (#116).
+                reference.sortIndex = nil
                 reference.updatedAt = .now
                 result.transferred.append(reference)
             case .copy:

@@ -85,6 +85,14 @@ struct BenchBookCommands: Commands {
                     .disabled(workspace == nil)
             }
             Divider()
+            // The References tab's sort (#116), as in its Sort menu.
+            Menu("Sort By") {
+                if let workspace {
+                    ReferenceSortPicker(workspace: workspace)
+                }
+            }
+            .disabled(workspace?.section != .references)
+            Divider()
         }
     }
 }

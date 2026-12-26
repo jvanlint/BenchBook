@@ -137,7 +137,8 @@ private final class ExportRun {
             id: project.id, createdAt: project.createdAt, updatedAt: project.updatedAt,
             name: project.name, subject: project.subject, markingsScheme: nonEmpty(project.markingsScheme),
             notes: nonEmpty(project.notes), status: nonEmpty(project.statusRaw),
-            projectPhotoId: project.projectPhoto?.id
+            projectPhotoId: project.projectPhoto?.id,
+            referenceSort: project.referenceSortRaw, referenceSortAscending: project.referenceSortAscending
             // `favorite` is left out: it's personal, and a project file is
             // for sharing.
         )]
@@ -158,7 +159,7 @@ private final class ExportRun {
                 videoDurationSeconds: reference.videoDurationSeconds, videoPublishedAt: reference.videoPublishedAt,
                 videoDescription: nonEmpty(reference.videoDescription), videoInfoFetchedAt: reference.videoInfoFetchedAt,
                 linkSiteName: nonEmpty(reference.linkSiteName), linkDescription: nonEmpty(reference.linkDescription),
-                linkPreviewFetchedAt: reference.linkPreviewFetchedAt
+                linkPreviewFetchedAt: reference.linkPreviewFetchedAt, sortIndex: reference.sortIndex
             ))
             for link in reference.tagLinks.sorted(by: { ProjectExporter.inOrder($0, $1) }) {
                 guard let tag = link.tag else { continue }

@@ -7,9 +7,12 @@ import SwiftData
 import SwiftUI
 import TipKit
 
-/// The References section: a filter bar and a grid of tiles, newest first.
+/// The References section: a filter bar and a grid of tiles, in the
+/// project's sort (#116).
 struct ReferencesView: View {
     let project: Project
+    /// For the sort, which the menu bar's View › Sort By also changes.
+    let workspace: WorkspaceModel
     @Binding var filter: ReferenceFilter
     @Binding var revealID: UUID?
     let onAddFiles: () -> Void
@@ -36,6 +39,8 @@ struct ReferencesView: View {
     @State private var gallery = GallerySelection()
     /// The tile a dragged tag is over.
     @State private var tagDropTargetID: UUID?
+    /// Where dragged tiles would land, shown as a line beside a tile.
+    @State private var reorderTarget: ReferenceOrder.Placement?
     @State private var tagEditing: TagEditingTarget?
     @State private var quickLookURL: URL?
     @State private var detailsReference: Reference?
@@ -59,9 +64,10 @@ struct ReferencesView: View {
         }
     }
 
-    init(project: Project, filter: Binding<ReferenceFilter>, revealID: Binding<UUID?>,
+    init(project: Project, workspace: WorkspaceModel, filter: Binding<ReferenceFilter>, revealID: Binding<UUID?>,
          onAddFiles: @escaping () -> Void, onNewNote: @escaping () -> Void) {
         self.project = project
+        self.workspace = workspace
         _filter = filter
         _revealID = revealID
         self.onAddFiles = onAddFiles
@@ -75,7 +81,7 @@ struct ReferencesView: View {
 
     var body: some View {
         // Worked out once per update and passed down, not re-filtered per use.
-        let listing = ReferenceListing(references, filter: filter)
+        let listing = ReferenceListing(ordered, filter: filter)
         let selected = listing.selected(gallery.selected)
         Group {
             if references.isEmpty {
@@ -91,6 +97,7 @@ struct ReferencesView: View {
                 VStack(spacing: 0) {
                     ReferenceFilterBar(
                         filter: $filter,
+                        workspace: workspace,
                         kinds: listing.kindCounts,
                         tags: listing.tagUsage,
                         totalCount: references.count
@@ -222,6 +229,17 @@ struct ReferencesView: View {
                         .strokeBorder(Color.accentColor, lineWidth: 3)
                 }
             }
+            .overlay(alignment: reorderTarget == .after(reference.id) ? .trailing : .leading) {
+                // Where dragged tiles will land: a line in the gap beside this tile.
+                if reorderTarget?.target == reference.id {
+                    Capsule()
+                        .fill(Color.accentColor)
+                        .frame(width: 4)
+                        .padding(.vertical, 2)
+                        .offset(x: reorderTarget == .after(reference.id) ? 10 : -10)
+                        .allowsHitTesting(false)
+                }
+            }
             .galleryTile(reference.id, selection: gallery, focusedID: $focusedID) { open(reference) }
             .onKeyPress(.return) {
                 open(reference)
@@ -237,19 +255,18 @@ struct ReferencesView: View {
                 dragPreview(for: reference, count: targets.count)
             }
             // Drop a tag from the sidebar here to tag this tile, or the
-            // whole selection when this tile is part of it.
-            .dropDestination(for: TagDragItem.self) { items, _ in
-                applyDroppedTags(items, to: targets)
-            } isTargeted: { targeted in
-                if targeted {
-                    tagDropTargetID = reference.id
-                } else if tagDropTargetID == reference.id {
-                    tagDropTargetID = nil
-                }
-            }
+            // whole selection when this tile is part of it. Drop tiles
+            // beside it to move them there.
+            .modifier(ReferenceTileDrop(
+                referenceID: reference.id, tagTargetID: $tagDropTargetID, reorderTarget: $reorderTarget,
+                onTags: { applyDroppedTags($0, to: targets) },
+                onReferences: { move($0, $1) }
+            ))
             .accessibilityAction(named: "Open") { open(reference) }
             .accessibilityAction(named: "Edit Tags") { tagEditing = TagEditingTarget(references: targets) }
             .accessibilityAction(named: "Edit Details") { detailsReference = reference }
+            .accessibilityAction(named: "Move to Start") { moveToEdge(targets, toEnd: false) }
+            .accessibilityAction(named: "Move to End") { moveToEdge(targets, toEnd: true) }
     }
 
     private func dragPreview(for reference: Reference, count: Int) -> some View {
@@ -267,7 +284,32 @@ struct ReferencesView: View {
     /// Selected References in grid order, for actions. Views use the
     /// listing worked out in `body`.
     private var selectedReferences: [Reference] {
-        ReferenceListing(references, filter: filter).selected(gallery.selected)
+        ReferenceListing(ordered, filter: filter).selected(gallery.selected)
+    }
+
+    /// Every reference, in the project's sort.
+    private var ordered: [Reference] {
+        ReferenceOrder.sorted(references, by: project.referenceSort, ascending: project.referencesAscending)
+    }
+
+    // MARK: Custom order (#116)
+
+    /// Moves the dragged references beside a tile, starting the custom
+    /// order from the one on screen when sorted by name or date.
+    private func move(_ ids: [UUID], _ placement: ReferenceOrder.Placement) {
+        let ours = Set(references.map(\.id))
+        let moving = ids.filter(ours.contains)
+        guard let order = ReferenceOrder.moving(moving, placement, in: ordered.map(\.id)) else { return }
+        workspace.arrangeReferences(order)
+    }
+
+    /// Move to Start or Move to End, among the tiles showing.
+    private func moveToEdge(_ targets: [Reference], toEnd: Bool) {
+        let all = ordered
+        let visible = ReferenceListing(all, filter: filter).visible.map(\.id)
+        guard let order = ReferenceOrder.moving(targets.map(\.id), toEnd: toEnd, visible: visible, in: all.map(\.id))
+        else { return }
+        workspace.arrangeReferences(order)
     }
 
     /// What an action on `reference` applies to: the whole selection when
@@ -324,6 +366,7 @@ struct ReferencesView: View {
             tagsMenu(for: targets)
             Button("Edit Tags…") { tagEditing = TagEditingTarget(references: targets) }
                 .keyboardShortcut("t", modifiers: [.command, .control])
+            arrangeButtons(for: targets)
             transferMenus(for: targets)
             entrySheetButton(for: targets)
             Divider()
@@ -383,6 +426,7 @@ struct ReferencesView: View {
         } else if ProjectPhoto.canBe(reference) {
             Button("Set as Project Photo") { setProjectPhoto(reference) }
         }
+        arrangeButtons(for: [reference])
         transferMenus(for: [reference])
         entrySheetButton(for: [reference])
         Divider()
@@ -424,6 +468,14 @@ struct ReferencesView: View {
 
     /// Move to Project and Copy to Project, listing the other projects.
     private var transfer: ReferenceTransfer { ReferenceTransfer(context: modelContext, library: assetLibrary) }
+
+    /// A way to reorder without dragging. Either one sorts by Custom.
+    @ViewBuilder
+    private func arrangeButtons(for targets: [Reference]) -> some View {
+        Divider()
+        Button("Move to Start") { moveToEdge(targets, toEnd: false) }
+        Button("Move to End") { moveToEdge(targets, toEnd: true) }
+    }
 
     @ViewBuilder
     private func transferMenus(for targets: [Reference]) -> some View {

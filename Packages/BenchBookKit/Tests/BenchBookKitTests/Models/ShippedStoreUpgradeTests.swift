@@ -152,8 +152,7 @@ struct ShippedStoreUpgradeTests {
 
     /// Schema 10, as 1.9.0 left it, with an oval (#108) on the build photo.
     @Test func opensALibraryFrom1_9() throws {
-        let context = try open("Schema10", shippedIn: BenchBookSchemaV10.self, projects: BenchBookSchemaV10.Project.self,
-                               upgrades: false)
+        let context = try open("Schema10", shippedIn: BenchBookSchemaV10.self, projects: BenchBookSchemaV10.Project.self)
         try checkKitsPhotosAndPaints(context)
         try checkEntrySheet(context)
         #expect(try fetch(Project.self, 1, in: context).isFavorite)
@@ -162,6 +161,10 @@ struct ShippedStoreUpgradeTests {
         #expect(oval.shape == .oval && oval.kindRaw == "ellipse" && oval.text == "Seam to fill")
         #expect(oval.buildPhoto?.id == Self.id(90))
         #expect((oval.x, oval.y, oval.width, oval.height) == (0.25, 0.3, 0.2, 0.2))
+        // Schema 11 (#116): sorted by date added, newest first, as before.
+        let project = try fetch(Project.self, 1, in: context)
+        #expect(project.referenceSort == .dateAdded && project.referenceSortAscending == nil)
+        #expect(project.references.allSatisfy { $0.sortIndex == nil })
     }
 
     /// The entry sheet 1.7.5 made, as it was.
@@ -240,7 +243,7 @@ struct ShippedStoreUpgradeTests {
 
     /// An empty library in each schema, including those that never shipped,
     /// opens with today's app.
-    @Test(arguments: 1...10)
+    @Test(arguments: 1...11)
     func opensAnEmptyLibraryFromSchema(_ version: Int) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         #expect(schemaType.versionIdentifier == Schema.Version(version, 0, 0))

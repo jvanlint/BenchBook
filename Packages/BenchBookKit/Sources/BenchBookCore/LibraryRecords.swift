@@ -120,8 +120,12 @@ public nonisolated struct ProjectRecord: Codable, Equatable, Sendable {
     /// Schema 9. In backups only: project files leave it out, as a favourite
     /// is personal. Missing means false.
     public var favorite: Bool?
+    /// Schema 11 (#116): `name`, `dateAdded` or `custom`. Missing means `dateAdded`.
+    public var referenceSort: String?
+    /// Schema 11. Missing means the sort's own direction.
+    public var referenceSortAscending: Bool?
 
-    public init(id: UUID, createdAt: Date, updatedAt: Date, name: String, subject: String, markingsScheme: String? = nil, notes: String? = nil, status: String? = nil, projectPhotoId: UUID? = nil, favorite: Bool? = nil) {
+    public init(id: UUID, createdAt: Date, updatedAt: Date, name: String, subject: String, markingsScheme: String? = nil, notes: String? = nil, status: String? = nil, projectPhotoId: UUID? = nil, favorite: Bool? = nil, referenceSort: String? = nil, referenceSortAscending: Bool? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.updatedAt = updatedAt
@@ -132,6 +136,8 @@ public nonisolated struct ProjectRecord: Codable, Equatable, Sendable {
         self.status = status
         self.projectPhotoId = projectPhotoId
         self.favorite = favorite
+        self.referenceSort = referenceSort
+        self.referenceSortAscending = referenceSortAscending
     }
 }
 
@@ -157,8 +163,10 @@ public nonisolated struct ReferenceRecord: Codable, Equatable, Sendable {
     public var linkSiteName: String?
     public var linkDescription: String?
     public var linkPreviewFetchedAt: Date?
+    /// Schema 11 (#116): its place in the project's custom order.
+    public var sortIndex: Int?
 
-    public init(id: UUID, createdAt: Date, updatedAt: Date, projectId: UUID, kind: String, title: String? = nil, note: String? = nil, text: String? = nil, sourcePageUrl: String? = nil, originalResourceUrl: String? = nil, capturedAt: Date, assetId: UUID? = nil, videoChannel: String? = nil, videoChannelUrl: String? = nil, videoDurationSeconds: Double? = nil, videoPublishedAt: Date? = nil, videoDescription: String? = nil, videoInfoFetchedAt: Date? = nil, linkSiteName: String? = nil, linkDescription: String? = nil, linkPreviewFetchedAt: Date? = nil) {
+    public init(id: UUID, createdAt: Date, updatedAt: Date, projectId: UUID, kind: String, title: String? = nil, note: String? = nil, text: String? = nil, sourcePageUrl: String? = nil, originalResourceUrl: String? = nil, capturedAt: Date, assetId: UUID? = nil, videoChannel: String? = nil, videoChannelUrl: String? = nil, videoDurationSeconds: Double? = nil, videoPublishedAt: Date? = nil, videoDescription: String? = nil, videoInfoFetchedAt: Date? = nil, linkSiteName: String? = nil, linkDescription: String? = nil, linkPreviewFetchedAt: Date? = nil, sortIndex: Int? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.updatedAt = updatedAt
@@ -180,6 +188,7 @@ public nonisolated struct ReferenceRecord: Codable, Equatable, Sendable {
         self.linkSiteName = linkSiteName
         self.linkDescription = linkDescription
         self.linkPreviewFetchedAt = linkPreviewFetchedAt
+        self.sortIndex = sortIndex
     }
 }
 

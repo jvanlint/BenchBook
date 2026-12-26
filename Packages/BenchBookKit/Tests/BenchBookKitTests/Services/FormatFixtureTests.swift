@@ -334,6 +334,11 @@ struct SampleLibrary {
         context.insert(Reference(project: project, kind: .note, title: "Plan", text: "Prime, pre-shade, then mottle."))
         context.insert(Reference(project: project, kind: .textSnippet, title: "Forum tip", text: "Gloss before decals.",
                                  sourcePageURL: try URL(test: "https://example.com/forum/42")))
+        // A custom order (#116): the video first, then the image; the rest
+        // have no place, so they follow.
+        project.referenceSort = .custom
+        video.sortIndex = 0
+        imageReference.sortIndex = 1
         try context.save()
 
         // A build photo with a tag and a markup.

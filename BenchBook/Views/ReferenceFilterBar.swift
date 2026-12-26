@@ -1,9 +1,11 @@
 import BenchBookModel
 import SwiftUI
 
-/// Type menu and tag toggles shown above the References grid.
+/// Type menu and tag toggles shown above the References grid, with the
+/// Sort menu at the end.
 struct ReferenceFilterBar: View {
     @Binding var filter: ReferenceFilter
+    let workspace: WorkspaceModel
     /// Kinds present in the Project, with counts, in display order.
     /// Tags are listed most-used first, without counts.
     let kinds: [(kind: ReferenceKind, count: Int)]
@@ -45,6 +47,15 @@ struct ReferenceFilterBar: View {
                 Button("Clear") { filter = ReferenceFilter() }
                     .help("Show all references")
             }
+
+            Menu {
+                ReferenceSortPicker(workspace: workspace)
+            } label: {
+                Label(workspace.referenceSort.displayName, systemImage: "arrow.up.arrow.down")
+                    .labelStyle(.titleAndIcon)
+            }
+            .fixedSize()
+            .help("Sort references by name, date added or your own order")
         }
         // One size for every control, so the menu and tag buttons line up.
         .controlSize(.small)

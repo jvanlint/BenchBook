@@ -92,6 +92,41 @@ public struct ProjectService {
         try context.saveOrRollback(touchingProjects: false)
     }
 
+    // MARK: Sorting references (#116)
+
+    /// Sorts the project's References tab, in that sort's own direction.
+    /// Like a favourite, it's arranging, not work on the build, so no
+    /// `updatedAt` changes.
+    public func setReferenceSort(_ sort: ReferenceSort, for project: Project) throws {
+        guard project.referenceSort != sort else { return }
+        project.referenceSort = sort
+        project.referenceSortAscending = nil
+        try context.saveOrRollback(touchingProjects: false)
+    }
+
+    /// Name A to Z or Z to A, Date Added oldest or newest first.
+    public func setReferencesAscending(_ ascending: Bool, for project: Project) throws {
+        guard project.referencesAscending != ascending else { return }
+        project.referenceSortAscending = ascending == project.referenceSort.defaultAscending ? nil : ascending
+        try context.saveOrRollback(touchingProjects: false)
+    }
+
+    /// Makes `order` the project's custom order and sorts by it. References
+    /// the order leaves out follow, in their current custom order. Only
+    /// references whose place changes are written.
+    public func arrangeReferences(of project: Project, in order: [UUID]) throws {
+        let byID = Dictionary(project.references.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var arranged = order.compactMap { byID[$0] }
+        let listed = Set(arranged.map(\.id))
+        arranged += ReferenceOrder.sorted(project.references.filter { !listed.contains($0.id) }, by: .custom, ascending: true)
+        for (index, reference) in arranged.enumerated() where reference.sortIndex != index {
+            reference.sortIndex = index
+        }
+        project.referenceSort = .custom
+        project.referenceSortAscending = nil
+        try context.saveOrRollback(touchingProjects: false)
+    }
+
     /// In Progress makes the project's BNIB and Opened kits WIP; Completed
     /// makes its kits Built (`Kit.follow`).
     private func kitsFollow(_ project: Project) {

@@ -14,16 +14,16 @@ when the Mac app gains it. Until then the spec doesn't describe it.
 
 | Planned | Issue | Format change |
 |---|---|---|
-| Sort the References tab by name, date added or a custom order set by dragging | #116 | Yes: a reference's place in the custom order, and a project's chosen sort |
 | Aftermarket catalogue, like kits: items move out of projects into one catalogue, with kit fields (owned, status, price, sale, rating), Airframe and 3D decals types, and Scalemates import | #119 | Yes: a new aftermarket table replaces the per-project one |
 | Checklist: a project's to-do list in a panel on the right | #120 | Yes: a new checklist table |
 
-#116, #119 and #120 come together in one new Mac schema (Schema 11).
+#119 and #120 also change the format. They join Schema 11, which #116 started, if it hasn't shipped by then.
 
 ## Done
 
 | Change | Issue | Format change | Spec |
 |---|---|---|---|
+| Sort References by Name, Date Added or Custom Order, per project, from a Sort menu at the end of the filter bar and View › Sort By. Drag tiles to rearrange them (switching to Custom Order); Move to Start and Move to End in the right-click menu. New references join the end of the custom order. | #116 | Yes, schema 11.0.0: `projects.referenceSort`, `projects.referenceSortAscending`, `references.sortIndex`. Additive | behaviour.md › Sorting references; screens.md › References tab; library-format.md › projects, references; windows-app.md |
 | Cross Out on PDFs: a big X (red by default) over a dragged box, Shift for a square, resized by its corner handles, clicked only on its lines, with text like other markups and in exports. | #118 | Yes, no schema change: markup kind `cross` on PDFs. Older versions show it as a note | behaviour.md › PDF markups, Export marked-up copy; screens.md › PDF viewer; library-format.md › markups |
 | Type 72 for a scale of 1:72: a bare number becomes "1:n", "1/72" becomes "1:72", in the kit editor, kit CSV import and an aftermarket item's "Scale or Fits"; kits match whichever way their scale was typed. | #117 | No: scales stay text, now written "1:n" | behaviour.md › Scales, Kits › Same kit; screens.md › Kits, Aftermarket |
 | iCloud sync after a restore: a restored library is new to iCloud, and turning sync on offers to replace iCloud's library with it (Replace / Cancel) instead of combining. Rules for Delete Library, upgrade copies and Macs on different versions. Not for Windows. | #113 | No (Mac store only) | behaviour.md › iCloud sync; screens.md › Settings |

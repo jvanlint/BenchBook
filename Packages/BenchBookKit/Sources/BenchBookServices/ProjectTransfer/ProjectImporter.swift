@@ -309,6 +309,8 @@ private final class ImportRun {
         // A favourite is personal: a file never makes one, and replacing a
         // project keeps whether it was.
         project.isFavorite = replacedWasFavorite
+        project.referenceSortRaw = source.referenceSort
+        project.referenceSortAscending = source.referenceSortAscending
         project.updatedAt = source.updatedAt
         context.insert(project)
         summary.projectID = project.id
@@ -328,6 +330,7 @@ private final class ImportRun {
             reference.kindRaw = record.kind
             reference.createdAt = record.createdAt
             reference.updatedAt = record.updatedAt
+            reference.sortIndex = record.sortIndex
             reference.asset = record.assetId.flatMap { assets[$0] }
             reference.videoChannel = record.videoChannel
             reference.videoChannelURL = record.videoChannelUrl.flatMap(URL.init(string:))

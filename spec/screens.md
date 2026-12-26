@@ -128,9 +128,16 @@ project is empty. …"
 **Filter bar**: a Type menu ("All Types (18)", "Images (12)", "PDFs (2)", …)
 and a chip for every tag used in the project. Clicking a chip filters by it,
 and clicking again stops. When filtered, Clear; how many match is in the
-status bar ("6 of 18").
+status bar ("6 of 18"). At the end, the **Sort menu** (#116), labelled with
+the sort and an up-and-down arrows icon ("Date Added"): Name, Date Added,
+Custom Order, then Ascending and Descending (greyed out for Custom Order),
+each chosen one ticked. View › Sort By has the same items, while the
+References tab is showing. See behaviour.md › Sorting references.
 
-**Tiles**, newest first:
+**Tiles**, in the project's sort (newest first until another is chosen).
+Drag tiles between others to rearrange them: a line in the gap shows where
+they'll land. A tile's right-click menu has Move to Start and Move to End,
+which VoiceOver also offers as actions.
 
 - A picture fills the top: the image's thumbnail, a PDF's first page, a video's
   poster, a webpage's preview (or its icon at its own size, centred), or the
