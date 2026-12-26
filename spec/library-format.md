@@ -691,7 +691,12 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
   iCloud sync between Macs (#109): every attribute has a default (the value
   the app already treats as empty or unknown), every to-many relationship is
   stored optional, and there are no unique constraints or deny rules. Once
-  sync ships, store changes may only add things.
+  sync ships (its CloudKit schema deployed to production, #114), store
+  changes may only add things: new models, and new fields that are optional
+  or have a default. Nothing in the store is ever renamed, removed, retyped
+  or made required, because Macs on older versions keep syncing the same
+  records. A schema change is deployed to CloudKit's production environment
+  before the release that uses it.
 - A Mac asset can hold its file's bytes in the store as well (`data`, not in
   any file in this document). That happens only while the library syncs
   with iCloud (see [iCloud sync](behaviour.md#icloud-sync)); then

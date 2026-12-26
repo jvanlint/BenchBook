@@ -5,6 +5,10 @@ import SwiftUI
 @main
 struct BenchBookApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #if DEBUG
+    /// Before the library opens: a debug run can set up the CloudKit schema and quit.
+    private let cloudKitSchemaSetup: Void = CloudKitSchemaSetup.runIfRequested()
+    #endif
     private let library = Result { try LibraryEnvironment() }
     /// Starts Sparkle at launch, so its scheduled checks run.
     private let updater = AppUpdater.shared

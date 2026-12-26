@@ -18,8 +18,14 @@ import SwiftData
 ///   stored lists (`storedKits`), except in a `#Predicate` or sort.
 /// - `ManagedAsset.data` is set only while sync is on; with sync off,
 ///   `Library/Originals` holds every file, as before.
-/// - Once sync ships to production, schema changes may only add things:
-///   no renaming, removing or changing a field's type.
+/// - Once the CloudKit schema is deployed to production (#114), schema
+///   changes may only add things: new models, and new attributes with a
+///   default or optional. Never rename (not even with `originalName`),
+///   remove, or change the type of a model, attribute or relationship, and
+///   never make an optional one required: Macs on older versions keep
+///   syncing the same records. Each new schema is pushed to the development
+///   environment (`-BenchBookInitializeCloudKitSchema YES`), then deployed to
+///   production in the CloudKit Console before the release that uses it.
 ///
 /// Schema 9: favourite projects (issue #106). A Project can be marked as a
 /// favourite, shown in a Favourites section at the top of the sidebar. The
