@@ -8,6 +8,7 @@ struct BenchBookCommands: Commands {
     @FocusedValue(MainWindowModel.self) private var window
     @FocusedValue(WorkspaceModel.self) private var workspace
     @FocusedValue(GallerySelection.self) private var gallery
+    @AppStorage(ChecklistPanel.isShownKey) private var showsChecklist = false
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
 
@@ -92,6 +93,9 @@ struct BenchBookCommands: Commands {
                 }
             }
             .disabled(workspace?.section != .references)
+            Button(showsChecklist ? "Hide Checklist" : "Show Checklist") { showsChecklist.toggle() }
+                .keyboardShortcut("k", modifiers: [.command, .shift])
+                .disabled(workspace == nil)
             Divider()
         }
     }

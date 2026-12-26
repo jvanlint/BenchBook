@@ -40,6 +40,7 @@ extension ModelContext {
         case let link as BuildPhotoTag: link.photo?.project
         case let sheet as EntrySheet: sheet.project
         case let item as EntrySheetItem: item.sheet?.project
+        case let item as ChecklistItem: item.project
         default: nil
         }
     }

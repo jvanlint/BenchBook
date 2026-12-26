@@ -45,6 +45,7 @@ public struct ProjectExporter {
         run.addAftermarketItems()
         run.addKits()
         run.addEntrySheet()
+        run.addChecklist()
         run.addTags()
         try run.addFiles()
         return Package(manifest: run.manifest(appVersion: appVersion), records: run.records, files: run.files)
@@ -269,6 +270,14 @@ private final class ExportRun {
     }
 
     /// The entrant's name only with personal details.
+    /// The checklist, in its order (#120).
+    func addChecklist() {
+        records.checklistItems = project.sortedChecklist.map { item in
+            ChecklistItemRecord(id: item.id, createdAt: item.createdAt, updatedAt: item.updatedAt, projectId: project.id,
+                                text: item.text, done: item.isDone, sortIndex: item.sortIndex)
+        }
+    }
+
     func addEntrySheet() {
         if let sheet = project.entrySheet {
             let photos = Set(records.buildPhotos.map(\.id))

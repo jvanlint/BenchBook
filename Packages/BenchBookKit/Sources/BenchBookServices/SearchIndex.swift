@@ -17,7 +17,7 @@ import SwiftData
 public final class SearchIndex {
     /// The kinds of record search finds, in the order results list them.
     public static let kinds: [any Searchable.Type] = [
-        Project.self, Kit.self, Paint.self, AftermarketItem.self, Reference.self, BuildPhoto.self,
+        Project.self, Kit.self, Paint.self, AftermarketItem.self, Reference.self, BuildPhoto.self, ChecklistItem.self,
     ]
 
     /// Changes whenever the library is saved, so open results refresh.

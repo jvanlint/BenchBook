@@ -15,14 +15,14 @@ when the Mac app gains it. Until then the spec doesn't describe it.
 | Planned | Issue | Format change |
 |---|---|---|
 | Aftermarket catalogue, like kits: items move out of projects into one catalogue, with kit fields (owned, status, price, sale, rating), Airframe and 3D decals types, and Scalemates import | #119 | Yes: a new aftermarket table replaces the per-project one |
-| Checklist: a project's to-do list in a panel on the right | #120 | Yes: a new checklist table |
 
-#119 and #120 also change the format. They join Schema 11, which #116 started, if it hasn't shipped by then.
+#119 also changes the format: a new schema after 12.0.0.
 
 ## Done
 
 | Change | Issue | Format change | Spec |
 |---|---|---|---|
+| Checklist: each project's list of things to check or do, in a panel on the right that stays open across the tabs. Add with Return, tick off (struck through), edit in place, drag to reorder, Hide Ticked. A toolbar button with the number still to do, and View › Show Checklist (⇧⌘K). Search finds items. | #120 | Yes, schema 12.0.0: `checklistItems`, in project files and backups. Additive | behaviour.md › Checklist, Search; screens.md › Main window, Search; library-format.md › checklistItems; windows-app.md |
 | Sort References by Name, Date Added or Custom Order, per project, from a Sort menu at the end of the filter bar and View › Sort By. Drag tiles to rearrange them (switching to Custom Order); Move to Start and Move to End in the right-click menu. New references join the end of the custom order. | #116 | Yes, schema 11.0.0: `projects.referenceSort`, `projects.referenceSortAscending`, `references.sortIndex`. Additive | behaviour.md › Sorting references; screens.md › References tab; library-format.md › projects, references; windows-app.md |
 | Cross Out on PDFs: a big X (red by default) over a dragged box, Shift for a square, resized by its corner handles, clicked only on its lines, with text like other markups and in exports. | #118 | Yes, no schema change: markup kind `cross` on PDFs. Older versions show it as a note | behaviour.md › PDF markups, Export marked-up copy; screens.md › PDF viewer; library-format.md › markups |
 | Type 72 for a scale of 1:72: a bare number becomes "1:n", "1/72" becomes "1:72", in the kit editor, kit CSV import and an aftermarket item's "Scale or Fits"; kits match whichever way their scale was typed. | #117 | No: scales stay text, now written "1:n" | behaviour.md › Scales, Kits › Same kit; screens.md › Kits, Aftermarket |

@@ -26,6 +26,8 @@ public nonisolated struct LibraryRecords: Codable, Equatable, Sendable {
     public var kits: [KitRecord] = []
     public var entrySheets: [EntrySheetRecord] = []
     public var entrySheetItems: [EntrySheetItemRecord] = []
+    /// Schema 11 (#120).
+    public var checklistItems: [ChecklistItemRecord] = []
 
     public init(schemaVersion: String) {
         self.schemaVersion = schemaVersion
@@ -52,6 +54,7 @@ public nonisolated struct LibraryRecords: Codable, Equatable, Sendable {
         kits = try table(.kits)
         entrySheets = try table(.entrySheets)
         entrySheetItems = try table(.entrySheetItems)
+        checklistItems = try table(.checklistItems)
     }
 
     public static func encoder() -> JSONEncoder {
@@ -570,5 +573,27 @@ public nonisolated struct EntrySheetItemRecord: Codable, Equatable, Sendable {
         self.referenceId = referenceId
         self.position = position
         self.caption = caption
+    }
+}
+
+/// Schema 11 (#120): one line of a project's checklist.
+public nonisolated struct ChecklistItemRecord: Codable, Equatable, Sendable {
+    public var id: UUID
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var projectId: UUID
+    public var text: String
+    public var done: Bool
+    /// Its place in the list, from 0.
+    public var sortIndex: Int
+
+    public init(id: UUID, createdAt: Date, updatedAt: Date, projectId: UUID, text: String, done: Bool, sortIndex: Int) {
+        self.id = id
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.projectId = projectId
+        self.text = text
+        self.done = done
+        self.sortIndex = sortIndex
     }
 }

@@ -51,6 +51,7 @@ struct ProjectWorkspaceView: View {
     @State private var pasteOwner = UUID()
     /// The section, filter and note editor; the menu bar reaches it too.
     @State private var workspace: WorkspaceModel
+    @AppStorage(ChecklistPanel.isShownKey) private var showsChecklist = false
     @Environment(MainWindowModel.self) private var window: MainWindowModel?
     @State private var isDropTargeted = false
     @State private var isAddingPhotos = false
@@ -148,6 +149,11 @@ struct ProjectWorkspaceView: View {
             .onDisappear { pasteRouter?.unregister(owner: pasteOwner) }
             .navigationTitle(project.name)
             .navigationSubtitle(project.summary)
+            // The checklist stays open across the tabs (#120).
+            .inspector(isPresented: $showsChecklist) {
+                ChecklistPanel(project: project)
+                    .inspectorColumnWidth(min: 240, ideal: 280, max: 440)
+            }
             .toolbar {
                 if let photo = project.projectPhoto {
                     // Without its glass background, which would make the
@@ -196,6 +202,7 @@ struct ProjectWorkspaceView: View {
                     }
                     Button("Edit Project", systemImage: "pencil") { window?.editorRequest = .edit(project) }
                         .help("Edit Project")
+                    ChecklistToolbarButton(project: project, isShown: $showsChecklist)
                 }
             }
     }

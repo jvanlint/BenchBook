@@ -339,6 +339,10 @@ struct SampleLibrary {
         project.referenceSort = .custom
         video.sortIndex = 0
         imageReference.sortIndex = 1
+        // A checklist (#120): one item ticked off.
+        context.insert(ChecklistItem(project: project, text: "Research the canopy frame colour", isDone: true,
+                                     sortIndex: 0))
+        context.insert(ChecklistItem(project: project, text: "Check aftermarket seats — “resin” or 3D?", sortIndex: 1))
         try context.save()
 
         // A build photo with a tag and a markup.

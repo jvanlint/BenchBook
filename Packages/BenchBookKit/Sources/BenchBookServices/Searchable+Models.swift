@@ -179,3 +179,22 @@ extension BuildPhoto: Searchable {
         return document
     }
 }
+
+extension ChecklistItem: Searchable {
+    public static var searchSectionTitle: String { String(localized: "Checklist", bundle: #bundle) }
+    public static func searchCount(_ count: Int) -> String {
+        String(localized: "\(count) checklist items", bundle: #bundle)
+    }
+
+    /// Listed under its project, in checklist order.
+    public static var isListedUnderProject: Bool { true }
+
+    public var searchSortKey: SearchSortKey { SearchSortKey(rank: sortIndex, dates: [createdAt]) }
+
+    public var searchDocument: SearchDocument {
+        var document = SearchDocument()
+        document.projectID = project?.persistentModelID
+        document.add(.title, text)
+        return document
+    }
+}

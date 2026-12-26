@@ -604,6 +604,7 @@ Fields searched:
 | Aftermarket item | product name, manufacturer, product number, type name, material name, scale, notes, product page host |
 | Reference | title (or the fallback title), kind name, tags, file name, source link, text, note, channel, site name, description, image note text, PDF markup text, video moment title and note |
 | Build photo | caption, "Build Photo", stage name, tags, file name, the whole notes, box note text |
+| Checklist item | its text. Listed under its project, in checklist order. |
 
 Each reference result lists the parts that matched, labelled ("Box 2",
 "Highlight 3", "1:23", "Description"), with a short excerpt and the matched
@@ -663,6 +664,31 @@ counts. Filters aren't saved.
 
 The sidebar can show projects of one status or all of them. That choice is
 remembered, as is the sort order (see Sorting).
+
+## Checklist
+
+Each project can have a checklist (#120): lines of text with a tick box, for
+things to check or do ("Research paint", "Check aftermarket for the chosen
+option"). It belongs to that project only.
+
+- **Adding**: type in the field at the foot and press Return. The item goes
+  at the end, and the field stays ready for the next. Text is one line,
+  trimmed, up to 500 characters; blank text adds nothing.
+- **Ticking** an item strikes its text through and dims it. Ticking again
+  unticks it.
+- **Editing**: click the text and type; the change is saved on Return or
+  when the field is left. Clearing the text deletes the item.
+- **Deleting**: the Delete key deletes the selected items, or right-click ›
+  Delete. No confirmation: an item is one line.
+- **Reordering**: drag items in the list. While ticked items are hidden, the
+  shown ones move among themselves and the hidden ones keep their places.
+  Every item is then renumbered 0, 1, 2….
+- **Hide Ticked** hides ticked items, for every project; remembered.
+- Whether the panel is showing is remembered, one setting for every project.
+- Adding, ticking, editing, reordering and deleting items count as work on
+  the project: they change its `updatedAt`.
+- Deleting a project deletes its checklist. Project files and backups carry
+  it.
 
 ## Link details
 

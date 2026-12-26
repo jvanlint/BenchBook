@@ -71,11 +71,24 @@ Show Tagged Items, Rename…, Colour, Manage Tags…, Delete Tag….
 **Project header**: the project photo, if one is set (a small thumbnail that
 opens it), then name and summary, then the Kits / References / Paint /
 Aftermarket / Build Photos switch (⌘1–⌘5), then Add Files, New Note, Entry
-Sheet (only once the project has one) and Edit Project buttons, then the
-search field ("Search All Projects"). In Build Photos, Add Files and New Note
+Sheet (only once the project has one), Edit Project and Checklist buttons,
+then the search field ("Search All Projects"). The Checklist button shows how
+many items are still to do as a small badge. In Build Photos, Add Files and New Note
 are replaced by Add Photos, Import from Photos and Take Photo with iPhone. A
 project opens on
 References.
+
+**Checklist panel** (#120, `Views/ChecklistPanel.swift`): an inspector on the
+right of the project window, 240 to 440 points wide (280 at first), that stays
+open across the tabs. Shown and hidden with the Checklist button and View ›
+Show Checklist / Hide Checklist (⇧⌘K). Each item is a tick box and its text,
+edited in place; ticked items are struck through and dimmed. Right-click:
+Tick (or Untick), Delete. At the foot, an "Add an Item" field, then a Hide
+Ticked checkbox and "3 of 7 done". Empty: "No Items. Things to check or do
+for this project, such as researching paint or aftermarket." With everything
+ticked and hidden: "All Done. Every item is ticked. Turn off Hide Ticked to
+see them." Windows: a pane on the right of the project page, with a toggle
+button on its command bar. See behaviour.md › Checklist.
 
 **Status bar** (#105, `Views/WorkspaceStatusBar.swift`): a 28-point bar along
 the bottom of every project tab, as in Finder, in small secondary text on the
@@ -789,6 +802,11 @@ Build photos come after a project's references, each with its thumbnail,
 caption or date, "Build Photo · WIP" and its tags, and a line per matching
 box ("Box 1: Seat belts") that opens the photo at that box. Right-click:
 Open, Show in Project, Edit Details…. The subtitle adds "2 build photos".
+
+Checklist items come last under their project, each with its tick box and
+text (struck through when ticked). Opening one, or right-click › Show in
+Checklist, shows the project with its Checklist panel open. The subtitle
+adds "2 checklist items".
 
 ## Image viewer
 

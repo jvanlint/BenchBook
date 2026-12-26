@@ -23,6 +23,7 @@ struct SearchResultsView: View {
     @State private var selection: SearchResultID?
     @State private var quickLookURL: URL?
     @State private var detailsReference: Reference?
+    @AppStorage(ChecklistPanel.isShownKey) private var showsChecklist = false
     @State private var kitEditor: KitEditorView.Request?
     @State private var paintEditor: PaintEditorRequest?
     @State private var aftermarketEditor: AftermarketEditorView.Request?
@@ -139,6 +140,10 @@ struct SearchResultsView: View {
                         .help("Open the photo at this box")
                 }
             }
+        case let item as ChecklistItem:
+            if let project = item.project {
+                checklistRow(item).tag(SearchResultID.checklistItem(project: project.id, item: item.id))
+            }
         default:
             EmptyView()
         }
@@ -194,6 +199,8 @@ struct SearchResultsView: View {
                 Divider()
                 Button("Edit Details…") { detailsPhoto = photo }
             }
+        case .checklistItem(let projectID, _):
+            Button("Show in Checklist") { showChecklist(of: projectID) }
         }
     }
 
@@ -224,7 +231,15 @@ struct SearchResultsView: View {
         case .buildPhotoNote(let photoID, let noteID):
             viewerRequests?.noteToShow[photoID] = noteID
             openWindow(id: ImageViewerWindow.id, value: photoID)
+        case .checklistItem(let projectID, _):
+            showChecklist(of: projectID)
         }
+    }
+
+    /// Shows the project with its Checklist panel open.
+    private func showChecklist(of projectID: UUID) {
+        showsChecklist = true
+        window?.show(.project(projectID))
     }
 
     private func photo(_ id: UUID, in results: SearchResults) -> BuildPhoto? {

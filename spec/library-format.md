@@ -141,7 +141,8 @@ breaking an older one.
   "buildPhotoTags": [ … ],
   "kits": [ … ],
   "entrySheets": [ … ],
-  "entrySheetItems": [ … ]
+  "entrySheetItems": [ … ],
+  "checklistItems": [ … ]
 }
 ```
 
@@ -424,6 +425,19 @@ A build photo or image reference chosen for an entry sheet. Schema 8.
 Deleting the photo or reference deletes its items. Deleting the project
 deletes its sheet and the sheet's items.
 
+#### checklistItems
+
+One line of a project's checklist (#120): something to check or do. Schema 12.
+
+| Field | Type | Notes |
+|---|---|---|
+| projectId | id | Required. |
+| text | text | Required, not empty: one line, up to 500 characters. Importing skips an item whose text is blank. |
+| done | bool | Ticked off. |
+| sortIndex | integer | Its place in the list, from 0. Ties go by `createdAt`, then `id`. |
+
+Deleting the project deletes its checklist.
+
 ## Writing a backup
 
 1. Copy `Originals` and `Posters` to a staging folder, skipping hidden and
@@ -605,6 +619,7 @@ and what it uses:
 | aftermarketItems | All of the project's. |
 | kits | The kits in the project. `pricePaid` and `salePrice` only with personal details; without them `forSale` is `false`. |
 | entrySheets, entrySheetItems | The project's entry sheet, if it has one, and its items. `entrantName` only with personal details. |
+| checklistItems | All of the project's checklist, in list order. Schema 12. |
 | assets | Every asset those records use: reference files, build photos, aftermarket pictures, kit box art. |
 
 Records are written oldest first (`createdAt`, then `id`), so the same project
@@ -688,6 +703,7 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 9.0.0 | Favourites (#106): `projects.favorite`, in backups only, never in project files. Additive: an 8.0.0 library reads as 9.0.0 with no favourites. |
 | 10.0.0 | Ready for iCloud sync on the Mac (#111): no table, field or value in this document changes, so records, project files and format 2 backups are the same as 9.0.0, and an app that reads 9.0.0 reads 10.0.0 files the same way. Only the Mac's own store changed: every field has a default, lists of related records are optional, and a file's bytes can be kept in the store while the library syncs. See [Mac app](#mac-app). |
 | 11.0.0 | Sorting references (#116): `projects.referenceSort`, `projects.referenceSortAscending`, `references.sortIndex`, in project files and backups. Additive: a 10.0.0 library reads as 11.0.0 sorted by date added, newest first, with no custom order. |
+| 12.0.0 | Checklists (#120): `checklistItems`, in project files and backups. Additive: an 11.0.0 library reads as 12.0.0 with empty checklists. |
 
 ## Mac app
 

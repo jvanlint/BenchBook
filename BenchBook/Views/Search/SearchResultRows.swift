@@ -86,6 +86,21 @@ extension SearchResultsView {
         .padding(.vertical, 2)
     }
 
+    /// A checklist item: its tick box, as a picture, and its text (#120).
+    func checklistRow(_ item: ChecklistItem) -> some View {
+        Label {
+            Text(SearchSnippet.highlighted(item.text, for: query))
+                .strikethrough(item.isDone)
+                .foregroundStyle(item.isDone ? .secondary : .primary)
+                .lineLimit(2)
+        } icon: {
+            Image(systemName: item.isDone ? "checkmark.square" : "square")
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
+        .help("Show this project's checklist")
+    }
+
     func referenceRow(_ reference: Reference, matches: [SearchMatch]) -> some View {
         let lines = matches.filter { match in
             switch match.kind {

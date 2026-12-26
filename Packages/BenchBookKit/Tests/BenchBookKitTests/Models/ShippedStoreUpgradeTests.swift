@@ -243,7 +243,7 @@ struct ShippedStoreUpgradeTests {
 
     /// An empty library in each schema, including those that never shipped,
     /// opens with today's app.
-    @Test(arguments: 1...11)
+    @Test(arguments: 1...12)
     func opensAnEmptyLibraryFromSchema(_ version: Int) throws {
         let schemaType = BenchBookMigrationPlan.schemas[version - 1]
         #expect(schemaType.versionIdentifier == Schema.Version(version, 0, 0))

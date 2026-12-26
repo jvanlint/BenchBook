@@ -15,4 +15,6 @@ enum SearchResultID: Hashable {
     case buildPhoto(UUID)
     /// A box drawn on a build photo.
     case buildPhotoNote(photo: UUID, note: UUID)
+    /// An item on a project's checklist (#120).
+    case checklistItem(project: UUID, item: UUID)
 }

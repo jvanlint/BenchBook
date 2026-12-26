@@ -166,6 +166,7 @@ private final class ImportRun {
         importAftermarketItems()
         try importKits()
         importEntrySheet()
+        importChecklist()
         // One save for the whole project. The project keeps the dates it
         // was exported with, so no "last updated" touch.
         try context.save()
@@ -483,6 +484,17 @@ private final class ImportRun {
                 added.updatedAt = item.updatedAt
                 context.insert(added)
             }
+        }
+    }
+
+    /// The checklist (#120). Blank items are skipped.
+    private func importChecklist() {
+        for record in records.checklistItems {
+            guard let text = ChecklistService.cleaned(record.text) else { continue }
+            let item = ChecklistItem(id: newID(record.id), project: project, text: text, isDone: record.done,
+                                     sortIndex: record.sortIndex, createdAt: record.createdAt)
+            item.updatedAt = record.updatedAt
+            context.insert(item)
         }
     }
 
