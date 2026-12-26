@@ -34,10 +34,11 @@ What BenchBook 1.8 does:
 - Getting started: a welcome sheet for a new library that introduces entry sheets and Send Feedback and offers paint lists and Scalemates import of kits and paints (Help › Welcome to BenchBook shows it again), New Project, Add Kits and Add Paints while the library is empty, and tips that appear once each as features become useful.
 - Help › Send Feedback… starts an email to support@deadfrogstudios.com with the BenchBook and macOS versions filled in.
 - In English, French, German, Italian, Japanese, Simplified Chinese and Spanish, following the language chosen in System Settings.
+- iCloud sync between Macs, off at first (Settings › iCloud): the whole library, photos and PDFs included, through the private database of your own iCloud account. Windows doesn't sync; projects move between Mac and Windows as project files.
 - Backup and restore of the whole library, Delete Library (with Back Up and Delete) in Settings › Library, and updates through Sparkle.
 - Local SwiftData persistence, with originals copied byte-for-byte into an app-managed file library.
 
-Planned: paints read from instruction sheets (#32), the Chromium extension (#8), and sync (#47).
+Planned: paints read from instruction sheets (#32) and the Chromium extension (#8).
 
 ## Requirements
 

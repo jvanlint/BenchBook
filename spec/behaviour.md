@@ -1583,8 +1583,8 @@ Mac only (#109, #112). Windows doesn't sync; projects move between them as
 project files.
 
 - **Off at first.** Turned on in Settings › iCloud, and only for BenchBook's
-  own library. Changing it takes a relaunch. Until sync ships (#114), only
-  debug builds offer it: a release build has no iCloud tab and never syncs.
+  own library. Changing it takes a relaunch. Release builds offer it from
+  the release after #114, once the CloudKit schema is in production.
 - **What syncs:** the whole library, every record, through the private
   database of the user's iCloud account, so only their Macs see it.
 - **Files.** With sync off, each file is only in `Originals`, as always. While
