@@ -6,6 +6,24 @@ brings one across, note it in the Windows project, not here.
 
 The spec sections are the reference. This list is only a checklist.
 
+## Planned
+
+Not built yet: what's coming, so the Windows app can plan for it, above all
+the format changes. Each moves to the table below, with its spec sections,
+when the Mac app gains it. Until then the spec doesn't describe it.
+
+| Planned | Issue | Format change |
+|---|---|---|
+| Sort the References tab by name, date added or a custom order set by dragging | #116 | Yes: a reference's place in the custom order, and a project's chosen sort |
+| Type 72 for a scale of 1:72 (also "1/72") | #117 | No: scales stay text, always "1:n" |
+| Cross out part of a PDF with a big red X | #118 | Yes, no schema change: markup kind `cross` |
+| Aftermarket catalogue, like kits: items move out of projects into one catalogue, with kit fields (owned, status, price, sale, rating), Airframe and 3D decals types, and Scalemates import | #119 | Yes: a new aftermarket table replaces the per-project one |
+| Checklist: a project's to-do list in a panel on the right | #120 | Yes: a new checklist table |
+
+#116, #119 and #120 come together in one new Mac schema (Schema 11).
+
+## Done
+
 | Change | Issue | Format change | Spec |
 |---|---|---|---|
 | iCloud sync after a restore: a restored library is new to iCloud, and turning sync on offers to replace iCloud's library with it (Replace / Cancel) instead of combining. Rules for Delete Library, upgrade copies and Macs on different versions. Not for Windows. | #113 | No (Mac store only) | behaviour.md › iCloud sync; screens.md › Settings |
