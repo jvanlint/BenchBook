@@ -59,7 +59,7 @@ extension EntrySheetItem {
 
 /// What an entry sheet starts with, kept apart from the views so it's testable.
 public enum EntrySheetRules {
-    /// One line per aftermarket part the project is using or has used, and
+    /// One line per aftermarket part fitted or being fitted (owned, WIP or Built), and
     /// one per kit when it builds from more than one, e.g.
     /// "• Eduard Cockpit set (FE1234) · Cockpit and interior, Photo-etch".
     /// Empty when there's nothing to list.
@@ -69,7 +69,7 @@ public enum EntrySheetRules {
         if kits.count > 1 {
             lines += kits.map { String(localized: "Parts from \($0.displayName)", bundle: #bundle) }
         }
-        for item in project.sortedAftermarketItems where item.status == .using || item.status == .used {
+        for item in project.sortedAftermarketItems where item.isInUse {
             var line = item.displayName
             if let number = item.productNumber?.trimmedOrNil { line += " (\(number))" }
             var details: [String] = []

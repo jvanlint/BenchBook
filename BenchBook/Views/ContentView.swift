@@ -185,6 +185,8 @@ struct ContentView: View {
             TagManagerView { tag in window.selection = .tag(tag.id) }
         } else if window.selection == .kits {
             KitCatalogueView(revealID: $window.revealKitID)
+        } else if window.selection == .aftermarket {
+            AftermarketCatalogueView(revealID: $window.revealAftermarketID)
         } else if window.selection == .paints {
             PaintCatalogueView(revealID: $window.revealPaintID)
         } else if window.selection == .shoppingList {
@@ -193,7 +195,6 @@ struct ContentView: View {
             ProjectWorkspaceView(
                 project: project,
                 revealReferenceID: $window.revealReferenceID,
-                revealAftermarketID: $window.revealAftermarketID,
                 revealBuildPhotoID: $window.revealBuildPhotoID
             )
             // A fresh workspace per Project, so each one opens on References.
@@ -259,9 +260,16 @@ struct ContentView: View {
 
     private func deletionMessage(for project: Project) -> String {
         let contents = project.deletionSummary
-        let kept = project.kits.isEmpty
-            ? String(localized: "Paints in your catalogue and your tags are kept. This can't be undone.")
-            : String(localized: "Its kits stay in your Kits catalogue, not in a project. Paints in your catalogue and your tags are kept. This can't be undone.")
+        let kept = switch (project.kits.isEmpty, project.aftermarketItems.isEmpty) {
+        case (true, true):
+            String(localized: "Paints in your catalogue and your tags are kept. This can't be undone.")
+        case (false, true):
+            String(localized: "Its kits stay in your Kits catalogue, not in a project. Paints in your catalogue and your tags are kept. This can't be undone.")
+        case (true, false):
+            String(localized: "Its aftermarket parts stay in your Aftermarket catalogue, not in a project. Paints in your catalogue and your tags are kept. This can't be undone.")
+        case (false, false):
+            String(localized: "Its kits and aftermarket parts stay in your catalogues, not in a project. Paints in your catalogue and your tags are kept. This can't be undone.")
+        }
         return contents.isEmpty
             ? String(localized: "The project is empty. \(kept)")
             : String(localized: "Its \(contents) will be deleted. \(kept)")

@@ -12,16 +12,13 @@ Not built yet: what's coming, so the Windows app can plan for it, above all
 the format changes. Each moves to the table below, with its spec sections,
 when the Mac app gains it. Until then the spec doesn't describe it.
 
-| Planned | Issue | Format change |
-|---|---|---|
-| Aftermarket catalogue, like kits: items move out of projects into one catalogue, with kit fields (owned, status, price, sale, rating), Airframe and 3D decals types, and Scalemates import | #119 | Yes: a new aftermarket table replaces the per-project one |
-
-#119 also changes the format: a new schema after 12.0.0.
+Nothing planned at the moment.
 
 ## Done
 
 | Change | Issue | Format change | Spec |
 |---|---|---|---|
+| Aftermarket catalogue, like Kits: parts live in one catalogue in the sidebar's Library, each one physical item in one project at most. Kit fields (Owned, Status, Rating, Price Paid, For Sale, Sale Price), Scale and Fits instead of "Scale or Fits", Airframe and 3D decals types, no material for decals. Import CSV on either screen sends kits to Kits and decals, masks and detail sets to Aftermarket, typing new parts from their title. Export CSV, Add from Aftermarket… and New Part… in a project, needed parts on the Shopping List, status follows the project. Deleting a project keeps its parts. The upgrade converts the old statuses (Not using leaves the project). | #119 | Yes, schema 13.0.0: `aftermarketItems.projectId` optional, new kit fields, `scale` and `fits`, kit status values, new types; older files converted on reading | behaviour.md › Aftermarket, Kits › Import, Deleting, Sorting, Search, Scales, Shopping list, Competition entry sheet, Exporting and importing a project; screens.md › Main window, Kits catalogue, Shopping list, Aftermarket catalogue, Aftermarket tab, Aftermarket editor; library-format.md › aftermarketItems, Project file, Compatibility; windows-app.md |
 | Checklist: each project's list of things to check or do, in a panel on the right that stays open across the tabs. Add with Return, tick off (struck through), edit in place, drag to reorder, Hide Ticked. A toolbar button with the number still to do, and View › Show Checklist (⇧⌘K). Search finds items. | #120 | Yes, schema 12.0.0: `checklistItems`, in project files and backups. Additive | behaviour.md › Checklist, Search; screens.md › Main window, Search; library-format.md › checklistItems; windows-app.md |
 | Sort References by Name, Date Added or Custom Order, per project, from a Sort menu at the end of the filter bar and View › Sort By. Drag tiles to rearrange them (switching to Custom Order); Move to Start and Move to End in the right-click menu. New references join the end of the custom order. | #116 | Yes, schema 11.0.0: `projects.referenceSort`, `projects.referenceSortAscending`, `references.sortIndex`. Additive | behaviour.md › Sorting references; screens.md › References tab; library-format.md › projects, references; windows-app.md |
 | Cross Out on PDFs: a big X (red by default) over a dragged box, Shift for a square, resized by its corner handles, clicked only on its lines, with text like other markups and in exports. | #118 | Yes, no schema change: markup kind `cross` on PDFs. Older versions show it as a note | behaviour.md › PDF markups, Export marked-up copy; screens.md › PDF viewer; library-format.md › markups |

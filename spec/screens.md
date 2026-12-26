@@ -48,8 +48,8 @@ image viewer's Info, the notes go under their label, not beside it.
   Date Created, Last Updated. If no project has that status: "No In Progress
   Projects", with "Show All Projects". Projects with it that are favourites
   are under Favourites.
-- **Library**: Kits (a box icon), Paints, Shopping List (with the number of
-  paints and kits to buy), Tags.
+- **Library**: Kits (a box icon), Aftermarket (a puzzle piece), Paints,
+  Shopping List (with the number of paints, kits and parts to buy), Tags.
 - **Tags**: the ten most used tags with their colour and count, then
   "Show More (6)" or "Show Less".
 - A + button above the list adds a project.
@@ -100,7 +100,7 @@ bar material with a hairline above. It's always there, an empty tab included
 | Kits | "2 kits · 1 not owned" |
 | References | "25 references", or "8 of 25" while filtered |
 | Paint | "4 paints · 2 to buy · 1 colour without paint" ("to buy" in orange) |
-| Aftermarket | "3 parts · 1 considering · 1 ordered" |
+| Aftermarket | "3 parts · 1 not owned" |
 | Build Photos | "14 build photos" |
 
 With anything selected, "· 3 selected" follows. Parts that would be zero are
@@ -128,9 +128,11 @@ top, and anything that needs an answer stays an alert.
   or merged."
 
 **Deleting a project** asks "Delete “F-16C”?", then "Its 12 references,
-3 image notes, 2 aftermarket parts and 5 build photos will be deleted. Paints in your catalogue
-and your tags are kept. This can't be undone." For an empty project: "The
-project is empty. …"
+3 image notes and 5 build photos will be deleted. Its kits and aftermarket
+parts stay in your catalogues, not in a project. Paints in your catalogue
+and your tags are kept. This can't be undone." The middle sentence names
+only kits or only parts when the project has just one kind, and is left out
+when it has neither. For an empty project: "The project is empty. …"
 
 ## References tab
 
@@ -413,10 +415,14 @@ Not Owned, For Sale, Not in a Project, Needed), Import CSV…, Export CSV…, Ad
   "This removes the kit and its picture from BenchBook. This can't be undone."
   For kits in a project, that starts with "It's used by the project “Cobra”."
   or "They're used by the projects “Cobra” and “Spitfire”."
-- Import shows "Added 3 Kits and Updated 1" (or "Added 3 Kits", "Updated 1
-  Kit", "No Kits Added"), then "Already in your catalogue: 110.", "Skipped 27
-  rows for things other than kits: Markings (Decals) 22, Detail and Conversion
-  sets 5.", and up to ten problems.
+- Import ("Import kits from a Scalemates stash export or a BenchBook kits
+  file. Aftermarket sets in the file go to Aftermarket.") shows "Added 3 Kits
+  and Updated 1" (or "Added 3 Kits", "Updated 1 Kit", "No Kits Added"), then
+  "Already in your catalogue: 110.", "Skipped 2 rows for things other than
+  kits and aftermarket parts: Books 2.", and up to ten problems. When the
+  file had parts too: "Imported Kits and Aftermarket Parts", with "Kits: 3
+  added, 1 updated, 110 already in your catalogue." and "Aftermarket parts:
+  2 added, 0 updated, 5 already in your catalogue."
 - Export asks first: "116 kits will be saved, one row per kit, with
   details, status, rating, prices and links, in a CSV file BenchBook can
   import. Pictures aren't included; a backup has them.", with "Include notes",
@@ -597,11 +603,49 @@ colour's "used for" text in brackets when it has one). These rows have no button
 the tooltip "Choose a paint for this colour on the project's Paint tab". The
 toolbar has Export Shopping List… ("Save the shopping list as a text file").
 
-Empty: "Nothing to Buy. Kits and paints you don't own that a project needs
-appear here, with colours that have no paint chosen yet. Completed projects
-aren't included."
+Kits are followed by **Aftermarket**: each needed part, laid out the same
+way, with Mark as Bought, Show in Aftermarket and Show Project.
+
+Empty: "Nothing to Buy. Kits, aftermarket parts and paints you don't own
+that a project needs appear here, with colours that have no paint chosen
+yet. Completed projects aren't included."
 
 ![Shopping List](screens/shopping-list.png)
+
+## Aftermarket catalogue
+
+`Views/Aftermarket/AftermarketCatalogueView.swift` (#119)
+
+Like the [Kits catalogue](#kits-catalogue), one row per physical part:
+Picture, Brand, Name, Scale, Number, Type, Material, Fits, Status, Rating,
+Project, Price Paid, For Sale, Sale Price and Link. The title bar counts
+entries: "42 parts · 3 not owned", or "8 of 42 parts · 3 not owned" while
+filtered.
+
+Toolbar: Brand ▸, Type ▸ ("All Types", "Decals (12)"), Scale ▸, Status ▸,
+Show (All Parts, Owned, Not Owned, For Sale, Not in a Project, Needed),
+Import CSV… ("Import parts from a Scalemates stash export or a BenchBook
+aftermarket file. Kits in the file go to Kits."), Export CSV…, Add Part.
+
+- Link opens the product page, with the site as its tooltip.
+- Double-click to edit. Right-click: Edit Part…, Add Another Copy, Show
+  Project (in a project), Status ▸, Mark as Owned or Not Owned, Mark as For
+  Sale or Not For Sale, Move to Project ▸, Remove from Project (in a
+  project), Delete Part…. With several selected, they apply to all of them
+  ("Delete 3 Parts…", "Remove 2 Parts from Projects").
+- Delete asks "Delete “Eduard F-16C seatbelts STEEL”?" or "Delete 3 Parts?":
+  "They're removed from the catalogue and any project using them, with their
+  pictures. This can't be undone."
+- Import shows the same summary as Kits. Export asks first: "42 parts will
+  be saved, one row per part, with details, type, status, rating, prices and
+  links, in a CSV file BenchBook can import. Pictures aren't included; a
+  backup has them.", with "Include notes", off.
+
+Empty: "No Aftermarket Parts. Add the decals, resin, photo-etch and other
+parts in your stash, and the ones you want, or import a Scalemates stash
+export. Each set is its own entry, with its own status.", with Add Part and
+Import CSV…. Nothing matching: "No Matching Parts. No parts match the chosen
+brand, type, scale, status and ownership.", with Show All Parts.
 
 ## Aftermarket tab
 
@@ -609,30 +653,48 @@ aren't included."
 
 ![A project's Aftermarket tab](screens/aftermarket.png)
 
-A table: Picture, Part (name, with manufacturer and number underneath), Type,
-Material (empty for none), Scale or Fits, Status (a menu in the row), and Link (opens the product page).
-Add Part… is on the right of the line above it. The status bar reads "3 parts
-· 1 considering", counting parts considering and ordered.
+The parts this build uses, like the [Project Kits tab](#project-kits-tab).
+On the right of the header, Add from Aftermarket… ("Choose parts for this
+build from your Aftermarket catalogue") and New Part… ("Add a part to your
+catalogue and to this build"). A table: Picture, Part (name, with brand and
+number underneath), Type, Material, Scale, Fits, Status (a menu for owned
+parts, "Not Owned" otherwise) and Link. The status bar reads "3 parts · 1 not
+owned".
 
-Right-click: Edit…, Open Product Page, Delete Part…. Deleting: "Their details
-and pictures are removed from this project."
+- Double-click to edit. Right-click: Edit Part…, Show in Aftermarket, Open
+  Product Page, Mark as Owned (parts not owned), Status ▸ (owned parts),
+  Remove from Project ("Remove 2 Parts from Project"). Delete removes from
+  the project without asking; the parts stay in the catalogue.
+- **Add from Aftermarket…** opens "Add Parts to F-16C": a search field
+  ("Search brand, name, type, scale or fits") and parts that aren't in a
+  project, the project's scale first, each with a tick box, picture, name,
+  details, and its status or "Not Owned". New Part… adds one and ticks it
+  ("Add a part to your catalogue. It's ticked here, ready to add."). "Add
+  Part" or "Add 3 Parts". With none: "No Parts to Add. Every part in your
+  catalogue is already in a project. Add a new one here, or import your
+  stash from Aftermarket in the sidebar." With no match: "No Matching Parts.
+  No part that isn't already in a project matches “…”."
 
-Empty: "No Aftermarket Parts. Keep track of decals, resin, photo-etch and other
-parts you're using or considering for this build."
+Empty: "No Aftermarket Parts. Choose the decals, resin, photo-etch and other
+parts for this build from your Aftermarket catalogue, or add a new one.",
+with Add from Aftermarket… and New Part….
 
 ## Aftermarket editor
 
 `Views/Aftermarket/AftermarketEditorView.swift`
 
-"New Part" or "Edit Part": Name ("e.g. 50th Anniversary 2015"), Manufacturer
-("e.g. Galaxy Models"), Product Number ("Optional"), Type (a menu: Decals, Masks, Wheels, Tracks,
-Guns and barrels, Ordnance, Cockpit and interior, Seats, Engine, Exhaust,
-Undercarriage, Figures, Detail set, Conversion, Other), Material (a menu: None,
-then Resin, Photo-etch, 3D printed, Metal, Brass, Plastic, Rubber or vinyl,
-Other; new parts start with None), Status (a
-menu, each status with its icon), Scale or Fits ("e.g. 48, Tamiya F-16C"; a scale before the first comma is tidied the same way,
-starting with the project's scale), Product Page ("https://…"), and Notes
-("Optional").
+"New Part" or "Edit Part", laid out like the kit editor: Brand ("e.g.
+Eduard"), Name ("e.g. F-16C seatbelts STEEL"), Scale ("e.g. 48 or 1:48",
+tidied as in behaviour.md › Scales), Number ("Optional"); Type (a menu:
+Decals, 3D decals, Masks, Wheels, Tracks, Guns and barrels, Ordnance, Cockpit
+and interior, Seats, Engine, Exhaust, Undercarriage, Airframe, Figures, Detail
+set, Conversion, Other), Material (None, then Resin, Photo-etch, 3D printed,
+Metal, Brass, Plastic, Rubber or vinyl, Other; dimmed for decals, with
+"Decals have no material."), Fits ("e.g. Tamiya F-16C"); Owned, Status
+(dimmed while Owned is off, with "Parts you don't own yet have no status."),
+Rating; Product Page ("https://…"); Price Paid, For Sale, Sale Price; the
+picture; and Notes. A new part in a project starts with its first kit's
+scale and, as Fits, that kit's brand and name.
 
 **Picture**: drop an image, Choose Image…, Take Photo with iPhone… (the
 nearby iPhones and iPads, as in File › Import from iPhone or iPad), "Use
@@ -641,7 +703,8 @@ Image from Product Page"
 Remove Image. While the editor is in front, File › Import from iPhone or iPad
 › Take Photo makes the photo the picture; like a dropped one, it's kept only
 on Save. A product page that isn't a web address: "Enter a web address,
-such as hannants.co.uk/product/…".
+such as hannants.co.uk/product/…". A bad price: "Enter prices as numbers,
+such as 18.50.".
 
 ![Edit Part](screens/aftermarket-editor.png)
 

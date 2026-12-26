@@ -55,8 +55,7 @@ struct ProjectDeletionTests {
         draft.productName = "Seat"
         draft.type = .interior
         draft.material = .resin
-        draft.status = .inStash
-        let item = try parts.create(in: project, from: draft)
+        let item = try parts.create(from: draft, in: project)
         try await parts.setImage(from: Fixtures.writeJPEG(to: folder.file("\(name)-seat.jpg")), on: item)
         return project
     }
@@ -71,9 +70,11 @@ struct ProjectDeletionTests {
         let doomed = try await makeFilledProject("F-16", paint: paint)
         let kept = try await makeFilledProject("Spitfire", paint: paint)
         // The list joining ("and", commas) follows the user's language.
-        for part in ["2 references", "1 image note,", "1 paint from its paint list", "1 aftermarket part"] {
+        for part in ["2 references", "1 image note", "1 paint from its paint list"] {
             #expect(doomed.deletionSummary.contains(part))
         }
+        // Aftermarket parts are in the catalogue, so they're kept (#119).
+        #expect(!doomed.deletionSummary.contains("aftermarket"))
         #expect(files(in: library.originalsURL).count == 4)
         #expect(files(in: library.postersURL).count == 2)
 
@@ -85,14 +86,16 @@ struct ProjectDeletionTests {
         #expect(try count(Markup.self) == 1)
         #expect(try count(ReferenceTag.self) == 1)
         #expect(try count(ProjectPaint.self) == 1)
-        #expect(try count(AftermarketItem.self) == 1)
-        #expect(try count(ManagedAsset.self) == 2)
-        let keptPaths = Set((kept.references.compactMap(\.asset) + kept.aftermarketItems.compactMap(\.imageAsset))
+        #expect(try count(AftermarketItem.self) == 2)
+        #expect(try context.fetch(FetchDescriptor<AftermarketItem>()).filter { $0.project == nil }.count == 1)
+        #expect(try count(ManagedAsset.self) == 3)
+        let parts = try context.fetch(FetchDescriptor<AftermarketItem>())
+        let keptPaths = Set((kept.references.compactMap(\.asset) + parts.compactMap(\.imageAsset))
             .map { URL(filePath: $0.originalRelativePath).lastPathComponent })
         #expect(Set(files(in: library.originalsURL)) == keptPaths)
         #expect(files(in: library.postersURL).count == 1)
 
-        // The catalogue, ownership and tags are unchanged.
+        // The catalogues, ownership and tags are unchanged.
         #expect(try count(Paint.self) == 1)
         #expect(paint.ownership != nil)
         #expect(paint.projectSelections.map(\.project?.name) == ["Spitfire"])

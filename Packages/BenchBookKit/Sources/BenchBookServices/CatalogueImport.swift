@@ -12,10 +12,12 @@ public struct CatalogueImport {
         self.context = context
     }
 
-    /// A Scalemates stash export or a BenchBook kit export.
+    /// A Scalemates stash export, or a BenchBook kit or aftermarket export:
+    /// kits go to Kits and parts to Aftermarket (#119).
     public func kits(from url: URL) throws -> KitCSVImporter.Summary {
         try LoggedOperation.run("Import kits CSV", .catalogueImport, details: { summary in
             "\(summary.added) added, \(summary.updated) updated, \(summary.unchanged) unchanged, " +
+                "parts \(summary.partsAdded) added, \(summary.partsUpdated) updated, \(summary.partsUnchanged) unchanged, " +
                 "\(summary.skipped.reduce(0) { $0 + $1.count }) skipped"
         }) {
             try KitCSVImporter(context: context).importCSV(try Self.readText(at: url, empty: KitCSVImporter.ImportError.empty))

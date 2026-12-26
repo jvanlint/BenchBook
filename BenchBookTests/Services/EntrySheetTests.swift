@@ -53,10 +53,13 @@ struct EntrySheetTests {
 
     @Test func suggestsPartsInUseAndKitsWhenThereAreSeveral() throws {
         let project = Fixtures.makeProject("Mosquito", in: context)
-        for (name, status) in [("Cockpit set", "using"), ("Wheels", "used"), ("Masks", "considering"), ("Seat", "notUsing")] {
+        // Owned and WIP or Built is in use (#119).
+        for (name, status, owned) in [("Cockpit set", "wip", true), ("Wheels", "built", true), ("Masks", "bnib", true),
+                                      ("Seat", "built", false)] {
             let item = AftermarketItem(project: project, productName: name, manufacturer: "Eduard",
                                        typeRaw: name == "Wheels" ? "wheels" : "other",
-                                       materialRaw: name == "Cockpit set" ? "photoEtch" : nil, statusRaw: status)
+                                       materialRaw: name == "Cockpit set" ? "photoEtch" : nil, statusRaw: status,
+                                       isOwned: owned)
             item.productNumber = name == "Cockpit set" ? "FE123" : nil
             context.insert(item)
         }
@@ -79,7 +82,7 @@ struct EntrySheetTests {
         let sheet = try service.sheet(for: project)
         #expect(sheet.workDoneText.isEmpty)
         context.insert(AftermarketItem(project: project, productName: "Decals", manufacturer: "Xtradecal",
-                                       typeRaw: "decals", materialRaw: nil, statusRaw: "used"))
+                                       typeRaw: "decals", materialRaw: nil, statusRaw: "built"))
         #expect(sheet.workDoneText == "• Xtradecal Decals · Decals")
 
         sheet.workDone = ""

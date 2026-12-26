@@ -135,7 +135,7 @@ struct ProjectTransferTests {
         try paints.addColour(.fs("36270"), usedFor: "Upper surfaces", to: project)
 
         let item = AftermarketItem(project: project, productName: "Ejection seat", manufacturer: "Quinta",
-                                   typeRaw: "seats", materialRaw: "resin", statusRaw: "inStash")
+                                   typeRaw: "seats", materialRaw: "resin", statusRaw: "opened")
         item.productURL = URL(string: "https://example.com/seat")
         context.insert(item)
 
@@ -435,6 +435,58 @@ struct ProjectTransferTests {
         _ = try ProjectImporter(context: otherContainer.mainContext, library: otherLibrary).importProject(file, mode: .add)
         let item = try #require(try otherContainer.mainContext.fetch(FetchDescriptor<AftermarketItem>()).first)
         #expect(item.typeRaw == "other" && item.materialRaw == "resin")
+    }
+
+    /// A file from before schema 13 has an old status and "Scale or kit"
+    /// (#119). Importing it converts them, as an upgrade does.
+    @Test(.issue(119)) func convertsPartsFromBeforeTheCatalogue() async throws {
+        let project = try await makeProject()
+        var package = try ProjectExporter(library: library)
+            .package(project, includePersonalDetails: true, appVersion: "1.9.0", schemaVersion: "10.0.0")
+        var old = package.records.aftermarketItems[0]
+        old.status = "notUsing"
+        old.scale = nil
+        old.fits = nil
+        old.owned = nil
+        old.forSale = nil
+        old.scaleCompatibility = "1:48, Tamiya F-16C"
+        var ordered = old
+        ordered.id = UUID()
+        ordered.productName = "Pitot tube"
+        ordered.status = "ordered"
+        ordered.scaleCompatibility = "48"
+        package.records.aftermarketItems = [old, ordered]
+        let url = folder.file("old.benchbookproject")
+        try ProjectExporter.write(package, to: url)
+        let file = try open(url)
+        defer { file.discard() }
+
+        let (otherContainer, otherLibrary) = try otherLibrary()
+        let summary = try ProjectImporter(context: otherContainer.mainContext, library: otherLibrary).importProject(file, mode: .add)
+        #expect(summary.partsAdded == 2)
+        let items = try otherContainer.mainContext.fetch(FetchDescriptor<AftermarketItem>())
+        let seat = try #require(items.first { $0.productName == "Ejection seat" })
+        #expect(seat.isOwned && seat.status == .bnib && seat.project == nil)
+        #expect(seat.scale == "1:48" && seat.fits == "Tamiya F-16C" && seat.notes == "Not used for F-16C Viper")
+        let pitot = try #require(items.first { $0.productName == "Pitot tube" })
+        #expect(!pitot.isOwned && pitot.status == .bnib && pitot.project?.name == "F-16C Viper")
+        #expect(pitot.scale == "1:48" && pitot.fits == nil && pitot.notes == "Ordered")
+    }
+
+    /// A part is one physical thing (#119): importing a project again
+    /// doesn't copy its parts, and one in another project stays there.
+    @Test(.issue(119)) func partsAreMatchedNotCopied() async throws {
+        let project = try await makeProject()
+        let url = try export(project)
+        let file = try open(url)
+        defer { file.discard() }
+        let summary = try ProjectImporter(context: context, library: library).importProject(file, mode: .add)
+        #expect(summary.partsAdded == 0 && summary.partsInOtherProjects == ["Quinta Ejection seat"])
+        #expect(try context.fetchCount(FetchDescriptor<AftermarketItem>()) == 1)
+
+        let replaced = try ProjectImporter(context: context, library: library).importProject(file, mode: .replace)
+        #expect(replaced.partsMatched == 1)
+        #expect(try context.fetch(FetchDescriptor<AftermarketItem>()).first?.project?.id == project.id)
     }
 
     @Test func writesTheFormatsValueTypes() async throws {

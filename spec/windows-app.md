@@ -88,12 +88,13 @@ the Mac since 1.0 are listed in [changes.md](changes.md).
 
 | Mac | Windows |
 |---|---|
-| Sidebar (`NavigationSplitView`) | `NavigationView` in left mode: Favourites (only when a project is one), projects with a status filter and a sort (Name, Date Created, Last Updated), Kits, Paints, Shopping List, Tags, and Settings at the foot. Each project item is a custom template: the project photo or monogram, the name and summary, and the status tag, as in screens.md › Sidebar. |
+| Sidebar (`NavigationSplitView`) | `NavigationView` in left mode: Favourites (only when a project is one), projects with a status filter and a sort (Name, Date Created, Last Updated), Kits, Aftermarket, Paints, Shopping List, Tags, and Settings at the foot. Each project item is a custom template: the project photo or monogram, the name and summary, and the status tag, as in screens.md › Sidebar. |
 | Project tabs | `SelectorBar` or `TabView` without close buttons: References, Paint, Aftermarket, Build Photos |
 | Reference grid, Build Photos grid | `ItemsView` or `GridView` with tiles, multiple selection, a selection rectangle and keyboard navigation. Build Photos groups tiles under headers (Completed, then one per day). |
 | References Sort menu, View › Sort By (#116) | A `DropDownButton` at the end of the filter bar with a `MenuFlyout` of `RadioMenuFlyoutItem`s: Name, Date Added, Custom Order, then Ascending and Descending. Reordering: the grid's `CanReorderItems` isn't enough with filters or a selection, so handle `DragItemsStarting` and `Drop` on each tile, landing before or after it by which half the pointer is over, and add Move to Start / Move to End to the tile's right-click menu. Store `referenceSort`, `referenceSortAscending` and `sortIndex` as columns (a numbered migration, all nullable). See behaviour.md › Sorting references. |
 | Checklist panel (#120) | A pane on the right of the project page (a `SplitView` with the pane on the right, or a `Grid` column), shown and hidden with a toggle button on the command bar showing the number still to do, and Ctrl+Shift+K. Items in a `ListView` with `CanReorderItems`, each a `CheckBox` and an editable `TextBox`; an "Add an Item" `TextBox` at the foot and a Hide Ticked `CheckBox`. Store `checklistItems` as a table (a numbered migration). See behaviour.md › Checklist. |
-| Kits and Paints tables (`Table`) | `ListView` with column headers: sortable columns, multiple selection, and columns the user can hide. A data grid package would be a new dependency, so discuss it first. |
+| Aftermarket catalogue (#119) | A Library item between Kits and Paints, built like the Kits catalogue, with the same CSV import. Store `aftermarketItems` with an optional `projectId` and the kit fields, and convert old rows in a numbered migration as in behaviour.md › Aftermarket › Upgrading from schema 12. |
+| Kits, Aftermarket and Paints tables (`Table`) | `ListView` with column headers: sortable columns, multiple selection, and columns the user can hide. A data grid package would be a new dependency, so discuss it first. |
 | Import from Photos | Add Photos only: Windows has no shared photo library to pick from. Explorer drops and the Photos app's Share work as they do for references. |
 | Sheets (editors) | `ContentDialog`, or a side pane for longer editors |
 | Image viewer, PDF viewer, Compare | Separate windows that remember their size and position |
@@ -228,7 +229,7 @@ works.
    copying; search; link details and posters.
 4. **Kits, paint, parts and build photos.** The Kits catalogue with Scalemates
    and BenchBook CSV import and export, kits in projects, the paint catalogue with CSV import and
-   export, project paints, the shopping list, aftermarket items, and build
+   export, project paints, the shopping list, the Aftermarket catalogue, and build
    photos with export that leaves out location data.
 5. **Viewers.** Image viewer with notes, Compare, Markdown, and the PDF viewer
    with markups and marked-up export.

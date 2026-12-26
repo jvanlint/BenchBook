@@ -10,7 +10,8 @@ enum Destination: Equatable {
     case project(UUID)
     case reference(UUID, project: UUID)
     case buildPhoto(UUID, project: UUID)
-    case aftermarketItem(UUID, project: UUID)
+    /// A part in the Aftermarket catalogue (#119).
+    case aftermarketItem(UUID)
     case kit(UUID)
     case paint(UUID)
     case tag(UUID)
@@ -18,8 +19,9 @@ enum Destination: Equatable {
     /// The sidebar item that shows it.
     var sidebarItem: SidebarItem {
         switch self {
-        case .project(let id), .reference(_, let id), .buildPhoto(_, let id), .aftermarketItem(_, let id): .project(id)
+        case .project(let id), .reference(_, let id), .buildPhoto(_, let id): .project(id)
         case .kit: .kits
+        case .aftermarketItem: .aftermarket
         case .paint: .paints
         case .tag(let id): .tag(id)
         }
@@ -34,9 +36,6 @@ enum Destination: Equatable {
         photo.project.map { .buildPhoto(photo.id, project: $0.id) }
     }
 
-    static func aftermarketItem(_ item: AftermarketItem) -> Destination? {
-        item.project.map { .aftermarketItem(item.id, project: $0.id) }
-    }
 }
 
 /// Where one main window is: what the sidebar has selected, the search,
@@ -149,8 +148,15 @@ final class MainWindowModel {
     }
 
     var revealAftermarketID: UUID? {
-        get { if case .aftermarketItem(let id, _) = pending { id } else { nil } }
-        set { if newValue == nil, revealAftermarketID != nil { pending = nil } }
+        get { if case .aftermarketItem(let id) = pending { id } else { nil } }
+        set {
+            if let newValue {
+                // The Aftermarket screen reveals a part it has just added.
+                pending = .aftermarketItem(newValue)
+            } else if revealAftermarketID != nil {
+                pending = nil
+            }
+        }
     }
 
     var revealKitID: UUID? {

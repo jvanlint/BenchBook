@@ -199,7 +199,8 @@ struct FormatFixtureTests {
         try ProjectExporter.write(package, to: output.appending(path: "project.benchbookproject"))
         try Self.writeExpectations(for: package.records, to: output.appending(path: "project.expected.json"))
 
-        // The backup: the project, plus a kit and a paint no project uses.
+        // The backup: the project, plus a kit, a paint and (from 13.0.0) an
+        // aftermarket part that no project uses.
         // A backup keeps the favourite that the project file leaves out.
         var records = package.records
         records.projects[0].favorite = sample.project.isFavorite ? true : nil
@@ -209,6 +210,12 @@ struct FormatFixtureTests {
             number: sample.unusedKit.number, owned: sample.unusedKit.isOwned, status: sample.unusedKit.statusRaw,
             rating: nil, link: nil, pricePaid: nil, forSale: false, salePrice: nil, notes: nil,
             pictureAssetId: nil, projectId: nil
+        ))
+        let part = sample.unusedPart
+        records.aftermarketItems.append(AftermarketItemRecord(
+            id: part.id, createdAt: part.createdAt, updatedAt: part.updatedAt, productName: part.productName,
+            manufacturer: part.manufacturer, type: part.typeRaw, material: part.materialRaw, status: part.statusRaw,
+            scale: part.scale, owned: part.isOwned, forSale: false
         ))
         let paint = sample.unusedPaint
         records.paints.append(PaintRecord(
@@ -282,6 +289,8 @@ struct SampleLibrary {
     let project: Project
     let unusedKit: Kit
     let unusedPaint: Paint
+    /// An aftermarket part no project uses, not owned yet (#119).
+    let unusedPart: AftermarketItem
 
     static func make(in context: ModelContext, library: AssetLibrary, folder: TemporaryFolder) async throws -> SampleLibrary {
         let project = Fixtures.makeProject("Sample Jet — “Kestrel” Ⅱ", in: context)
@@ -396,12 +405,15 @@ struct SampleLibrary {
         item.productNumber = "ER-480"
         item.type = .seats
         item.material = .resin
-        item.status = .inStash
-        item.scaleCompatibility = "1:48"
+        item.status = .opened
+        item.scale = "1:48"
+        item.fits = "Example Kits Kestrel II"
+        item.stars = 5
+        item.pricePaid = "18.50"
         item.productURL = "https://example.com/seat"
         item.notes = "Needs the headrest sanded."
         let aftermarket = AftermarketService(context: context, library: library)
-        let seat = try aftermarket.create(in: project, from: item)
+        let seat = try aftermarket.create(from: item, in: project)
         try await aftermarket.setImage(from: try Fixtures.writePNG(to: folder.file("seat.png"), width: 9, height: 7), on: seat)
 
         // The project's kit, with a picture and prices.
@@ -440,6 +452,10 @@ struct SampleLibrary {
         // For the backup only.
         let unusedKit = Kit(brand: "Example Kits", name: "Kestrel I", scale: "1:72", number: "72-001")
         context.insert(unusedKit)
+        let unusedPart = AftermarketItem(productName: "Pitot tube", manufacturer: "Example Brass",
+                                         typeRaw: AftermarketType.airframe.rawValue, materialRaw: "brass", isOwned: false)
+        unusedPart.scale = "1:72"
+        context.insert(unusedPart)
         draft = PaintDraft()
         draft.brand = "Example Paints"
         draft.range = "Lacquer"
@@ -449,6 +465,6 @@ struct SampleLibrary {
         draft.isOwned = true
         let unusedPaint = try paints.createPaint(from: draft)
         try context.save()
-        return SampleLibrary(project: project, unusedKit: unusedKit, unusedPaint: unusedPaint)
+        return SampleLibrary(project: project, unusedKit: unusedKit, unusedPaint: unusedPaint, unusedPart: unusedPart)
     }
 }

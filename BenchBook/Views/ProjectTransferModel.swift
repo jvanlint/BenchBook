@@ -281,6 +281,9 @@ final class ProjectTransferModel {
             total.kitsAdded += summary.kitsAdded
             total.kitsMatched += summary.kitsMatched
             total.kitsInOtherProjects += summary.kitsInOtherProjects
+            total.partsAdded += summary.partsAdded
+            total.partsMatched += summary.partsMatched
+            total.partsInOtherProjects += summary.partsInOtherProjects
         }
         lines += catalogueLines(for: total)
         return lines.joined(separator: "\n")
@@ -293,7 +296,7 @@ final class ProjectTransferModel {
         return lines.joined(separator: "\n")
     }
 
-    /// Paints, tags and kits the import added or found.
+    /// Paints, tags, kits and aftermarket parts the import added or found.
     private static func catalogueLines(for summary: ProjectImporter.Summary) -> [String] {
         var lines: [String] = []
         if summary.paintsAdded + summary.paintsMatched > 0 {
@@ -308,6 +311,13 @@ final class ProjectTransferModel {
         if !summary.kitsInOtherProjects.isEmpty {
             let names = summary.kitsInOtherProjects.formatted(.list(type: .and))
             lines.append(String(localized: "\(names) stayed in the project already building them."))
+        }
+        if summary.partsAdded + summary.partsMatched > 0 {
+            lines.append(String(localized: "Aftermarket parts: \(summary.partsAdded) added to your catalogue, \(summary.partsMatched) already there."))
+        }
+        if !summary.partsInOtherProjects.isEmpty {
+            let names = summary.partsInOtherProjects.formatted(.list(type: .and))
+            lines.append(String(localized: "\(names) stayed in the project already using them."))
         }
         return lines
     }

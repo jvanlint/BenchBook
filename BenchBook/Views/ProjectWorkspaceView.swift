@@ -40,8 +40,6 @@ struct ProjectWorkspaceView: View {
     let project: Project
     /// A Reference to scroll to and select, e.g. from search. Cleared once shown.
     @Binding var revealReferenceID: UUID?
-    /// An aftermarket part to select, e.g. from search. Cleared once shown.
-    @Binding var revealAftermarketID: UUID?
     /// A build photo to select, e.g. from search. Cleared once shown.
     @Binding var revealBuildPhotoID: UUID?
 
@@ -59,10 +57,9 @@ struct ProjectWorkspaceView: View {
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var photoReport: AlertMessage?
 
-    init(project: Project, revealReferenceID: Binding<UUID?>, revealAftermarketID: Binding<UUID?>, revealBuildPhotoID: Binding<UUID?>) {
+    init(project: Project, revealReferenceID: Binding<UUID?>, revealBuildPhotoID: Binding<UUID?>) {
         self.project = project
         _revealReferenceID = revealReferenceID
-        _revealAftermarketID = revealAftermarketID
         _revealBuildPhotoID = revealBuildPhotoID
         _workspace = State(initialValue: WorkspaceModel(project: project))
     }
@@ -77,9 +74,6 @@ struct ProjectWorkspaceView: View {
             .focusedSceneValue(workspace)
             .onChange(of: revealReferenceID, initial: true) { _, id in
                 if id != nil { workspace.section = .references }
-            }
-            .onChange(of: revealAftermarketID, initial: true) { _, id in
-                if id != nil { workspace.section = .aftermarket }
             }
             .onChange(of: revealBuildPhotoID, initial: true) { _, id in
                 if id != nil { workspace.section = .buildPhotos }
@@ -220,7 +214,7 @@ struct ProjectWorkspaceView: View {
         case .paint:
             ProjectPaintView(project: project)
         case .aftermarket:
-            ProjectAftermarketView(project: project, revealID: $revealAftermarketID)
+            ProjectAftermarketView(project: project)
         case .buildPhotos:
             BuildPhotosView(project: project, revealID: $revealBuildPhotoID,
                             onAddPhotos: { isAddingPhotos = true },

@@ -241,14 +241,20 @@ private final class ExportRun {
         }
     }
 
+    /// Prices only with personal details, as for kits.
     func addAftermarketItems() {
         for item in project.aftermarketItems.sorted(by: { ProjectExporter.inOrder($0, $1) }) {
             if let asset = item.imageAsset { assets[asset.id] = asset }
             records.aftermarketItems.append(AftermarketItemRecord(
                 id: item.id, createdAt: item.createdAt, updatedAt: item.updatedAt, projectId: project.id,
                 productName: item.productName, manufacturer: item.manufacturer, productNumber: nonEmpty(item.productNumber),
-                type: item.typeRaw, material: item.materialRaw, status: item.statusRaw, scaleCompatibility: nonEmpty(item.scaleCompatibility),
-                productUrl: item.productURL?.absoluteString, notes: nonEmpty(item.notes), imageAssetId: item.imageAsset?.id
+                type: item.typeRaw, material: item.materialRaw, status: item.statusRaw,
+                scale: nonEmpty(item.scale), fits: nonEmpty(item.fits), owned: item.isOwned, rating: item.rating,
+                productUrl: item.productURL?.absoluteString,
+                pricePaid: includePersonalDetails ? LibraryRecords.decimalText(item.pricePaid) : nil,
+                forSale: includePersonalDetails && item.isForSale,
+                salePrice: includePersonalDetails ? LibraryRecords.decimalText(item.salePrice) : nil,
+                notes: nonEmpty(item.notes), imageAssetId: item.imageAsset?.id
             ))
         }
     }

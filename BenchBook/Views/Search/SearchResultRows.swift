@@ -73,13 +73,14 @@ extension SearchResultsView {
                 .frame(width: 64)
             VStack(alignment: .leading, spacing: 2) {
                 Text(SearchSnippet.highlighted(item.displayName, for: query))
-                let details = [item.typeName, item.scaleCompatibility ?? "", item.project?.name ?? ""].filter { !$0.isEmpty }
+                let details = [item.typeName, item.scale ?? "", item.fits ?? "", item.project?.name ?? ""]
+                    .filter { !$0.isEmpty }
                 Text(SearchSnippet.highlighted(details.joined(separator: " · "), for: query))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Label(item.statusName, systemImage: item.status?.systemImage ?? "questionmark.circle")
+            Text(item.isOwned ? item.status.displayName : String(localized: "Not Owned"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

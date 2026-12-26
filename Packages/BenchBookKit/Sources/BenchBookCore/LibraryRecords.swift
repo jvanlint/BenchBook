@@ -419,23 +419,37 @@ public nonisolated struct ProjectPaintRecord: Codable, Equatable, Sendable {
     }
 }
 
+/// An aftermarket part. From schema 13 (#119) it's in the catalogue, like a
+/// kit: `projectId` is optional, and it has a kit's fields. Older records
+/// have an old status ("considering"…) and `scaleCompatibility` in place of
+/// `scale` and `fits`; readers convert them (`AftermarketUpgrade`).
 public nonisolated struct AftermarketItemRecord: Codable, Equatable, Sendable {
     public var id: UUID
     public var createdAt: Date
     public var updatedAt: Date
-    public var projectId: UUID
+    public var projectId: UUID?
     public var productName: String
     public var manufacturer: String
     public var productNumber: String?
     public var type: String
     public var material: String?
     public var status: String
-    public var scaleCompatibility: String?
+    public var scale: String?
+    public var fits: String?
+    /// Nil in records from before schema 13.
+    public var owned: Bool?
+    public var rating: Int?
     public var productUrl: String?
+    public var pricePaid: String?
+    /// Nil in records from before schema 13.
+    public var forSale: Bool?
+    public var salePrice: String?
     public var notes: String?
     public var imageAssetId: UUID?
+    /// Only in records from before schema 13: "Scale or kit".
+    public var scaleCompatibility: String?
 
-    public init(id: UUID, createdAt: Date, updatedAt: Date, projectId: UUID, productName: String, manufacturer: String, productNumber: String? = nil, type: String, material: String? = nil, status: String, scaleCompatibility: String? = nil, productUrl: String? = nil, notes: String? = nil, imageAssetId: UUID? = nil) {
+    public init(id: UUID, createdAt: Date, updatedAt: Date, projectId: UUID? = nil, productName: String, manufacturer: String, productNumber: String? = nil, type: String, material: String? = nil, status: String, scale: String? = nil, fits: String? = nil, owned: Bool? = nil, rating: Int? = nil, productUrl: String? = nil, pricePaid: String? = nil, forSale: Bool? = nil, salePrice: String? = nil, notes: String? = nil, imageAssetId: UUID? = nil, scaleCompatibility: String? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.updatedAt = updatedAt
@@ -446,10 +460,17 @@ public nonisolated struct AftermarketItemRecord: Codable, Equatable, Sendable {
         self.type = type
         self.material = material
         self.status = status
-        self.scaleCompatibility = scaleCompatibility
+        self.scale = scale
+        self.fits = fits
+        self.owned = owned
+        self.rating = rating
         self.productUrl = productUrl
+        self.pricePaid = pricePaid
+        self.forSale = forSale
+        self.salePrice = salePrice
         self.notes = notes
         self.imageAssetId = imageAssetId
+        self.scaleCompatibility = scaleCompatibility
     }
 }
 

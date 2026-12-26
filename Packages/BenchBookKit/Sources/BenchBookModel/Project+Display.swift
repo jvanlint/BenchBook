@@ -47,8 +47,9 @@ public nonisolated enum ProjectStatusFilter: Hashable, Sendable {
 
 extension Project {
     /// What deleting this project removes, for the confirmation, e.g.
-    /// "12 references, 3 image notes, 8 paints from its paint list,
-    /// 2 aftermarket parts and 5 build photos". Empty when the project holds nothing.
+    /// "12 references, 3 image notes, 8 paints from its paint list and
+    /// 5 build photos". Empty when the project holds nothing. Its kits and
+    /// aftermarket parts aren't deleted (#119).
     public var deletionSummary: String {
         let noteCount = references.reduce(0) { $0 + $1.sortedImageNotes.count }
         let markupCount = references.reduce(0) { $0 + ($1.kind == .image ? 0 : $1.markups.count) }
@@ -57,7 +58,6 @@ extension Project {
             noteCount == 0 ? nil : String(localized: "\(noteCount) image notes", bundle: #bundle),
             markupCount == 0 ? nil : String(localized: "\(markupCount) PDF markups", bundle: #bundle),
             paintRequirements.isEmpty ? nil : String(localized: "\(paintRequirements.count) paints from its paint list", bundle: #bundle),
-            aftermarketItems.isEmpty ? nil : String(localized: "\(aftermarketItems.count) aftermarket parts", bundle: #bundle),
             buildPhotos.isEmpty ? nil : String(localized: "\(buildPhotos.count) build photos", bundle: #bundle),
         ].compactMap { $0 }
         return parts.formatted(.list(type: .and))

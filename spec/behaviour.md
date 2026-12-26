@@ -405,8 +405,8 @@ folder separately, so the PDF doesn't include them.
   its box notes aren't drawn), "About the model" text, and "The kit's
   instructions are enclosed." unless that's turned off.
 - **Work done**: until the user edits it, the list is made from the project.
-  Each aftermarket part marked Using or Used gives one line, in the
-  Aftermarket tab's order: `• <manufacturer> <name> (<number>) · <type>,
+  Each aftermarket part that's owned and WIP or Built gives one line, by
+  name: `• <manufacturer> <name> (<number>) · <type>,
   <material>`, leaving out the number, a type of Other and a missing
   material. When the project has more than one kit, each kit comes first, as
   `• Parts from <kit>`. Once edited, the text is stored as typed, and an
@@ -470,12 +470,12 @@ platform. That's fine; the order and contents are what matter.
 
 | Deleting | Also deletes | Never deletes |
 |---|---|---|
-| Project | its references, project paints, aftermarket items, build photos and entry sheet | kits (they stay in the catalogue, in no project, with their status), paints, tags |
+| Project | its references, project paints, build photos and entry sheet | kits and aftermarket parts (they stay in their catalogues, in no project, with their status), paints, tags |
 | Reference | its tag links, video moments, markups, poster file and place on the entry sheet; clears the project photo if it was that | the asset, unless nothing else uses it |
 | Build photo | its tag links, box notes and place on the entry sheet; clears the project photo if it was that | the asset, unless nothing else uses it |
 | Tag | its links | references, build photos |
 | Paint | its ownership record, and a mix's recipe lines | — refused while any project paint or recipe uses it |
-| Aftermarket item | — | its image asset, unless nothing else uses it |
+| Aftermarket part | — | its picture asset, unless nothing else uses it; projects (it leaves its project) |
 | Kit | — | its picture asset, unless another copy or anything else uses it; projects (it leaves its project) |
 
 - An asset is unused when no reference, aftermarket item, build photo or kit
@@ -488,8 +488,9 @@ platform. That's fine; the order and contents are what matter.
   "It's used by the project “Cobra”." Removing a kit from a project never
   deletes it, so it doesn't ask.
 - Deleting a project first shows what goes with it, e.g. "12 references,
-  3 image notes, 2 PDF markups, 8 paints from its paint list, 2 aftermarket
-  parts and 5 build photos".
+  3 image notes, 2 PDF markups, 8 paints from its paint list and 5 build
+  photos". The message adds that its kits and aftermarket parts stay in
+  their catalogues.
 
 **Delete Library** (in Settings › Library) removes the whole library:
 every project, reference, kit, paint, tag and saved file. It first warns
@@ -512,11 +513,12 @@ a Windows PC, or the same library later. The file format and the merge rules
 are in [Project file](library-format.md#project-file); in short:
 
 - **Export Project…** saves one project as a `.benchbookproject` file. Kit
-  prices, paint ownership and the entrant's name on the entry sheet are left
-  out unless the user ticks "Include kit prices, paint ownership and your name".
+  and part prices, paint ownership and the entrant's name on the entry sheet
+  are left out unless the user ticks "Include kit prices, paint ownership and
+  your name".
 - **Import Project…** adds the file's project to the library. Paints already
   in the catalogue and tags already in the library are used, not duplicated or
-  changed. A kit another project is building stays there.
+  changed. A kit or aftermarket part another project is using stays there.
 - If the library already has that project (same id), the user chooses
   **Replace** or **Keep Both**. Keep Both adds a copy named "… Copy", sharing
   the same files.
@@ -549,7 +551,9 @@ equivalent comparer).
 - Paints: by brand, then code.
 - Project paints: colours with no paint chosen first (by shown standard), then paints
   by brand and code.
-- Aftermarket items: by status in the order listed in the format, then by name.
+- Aftermarket parts: in the catalogue, by brand, name and number, then the
+  order they were added; status, rating and price sort as for kits. In a
+  project's Aftermarket tab, by name, then the order they were added.
 - Build photos: completed first, then work in progress; each newest taken
   first. Work in progress is grouped by day.
 
@@ -601,7 +605,7 @@ Fields searched:
 | Project | name, subject, its kits' brand, name, scale and number, markings, notes |
 | Kit | brand, name, number, notes. Each copy is listed. |
 | Paint | brand, range, code, name, standard, notes |
-| Aftermarket item | product name, manufacturer, product number, type name, material name, scale, notes, product page host |
+| Aftermarket part | product name, manufacturer, product number, type name, material name, scale, fits, notes, product page host. Listed under its project, or on its own when it's in none. |
 | Reference | title (or the fallback title), kind name, tags, file name, source link, text, note, channel, site name, description, image note text, PDF markup text, video moment title and note |
 | Build photo | caption, "Build Photo", stage name, tags, file name, the whole notes, box note text |
 | Checklist item | its text. Listed under its project, in checklist order. |
@@ -874,11 +878,9 @@ the ratio is enough:
   `2:72`.
 
 It's applied when the field is left or Return is pressed, so the field shows
-what will be saved, and again on saving: in the kit editor, and when kits are
-imported from a CSV file. An aftermarket item's "Scale or Fits" tidies only a
-scale before its first comma (`48, Tamiya F-16C` → `1:48, Tamiya F-16C`), or
-the whole field when it has no comma. Scales already in the library aren't
-changed until they're edited.
+what will be saved, and again on saving: in the kit and aftermarket
+editors, and when kits and parts are imported from a CSV file. Scales already
+in the library aren't changed until they're edited.
 
 ## Kits
 
@@ -944,9 +946,18 @@ order and case; other columns are ignored. Parsing is as for paint CSV.
 | Price Paid | price, price paid |
 | Link | link, url |
 | Owned, Status, Rating, For Sale, Sale Price, Notes | owned; status; rating; for sale; sale price; notes. Read from BenchBook files only. |
+| Part Type, Material, Fits | part type; material; fits. For aftermarket parts. |
 
-- **Only kits.** A row with a Type other than `Static model kits` (any case)
-  is skipped and counted by its type. Rows with no Type are kits.
+- **Kits and parts.** The Type column sorts each row, in any case:
+  - `Static model kits`, or no Type: a kit.
+  - Containing "decal" or "marking": an aftermarket part, Decals.
+  - Containing "mask": a part, Masks.
+  - Containing "detail", "conversion", "aftermarket", "update set" or
+    "accessor": a part, typed as in [Aftermarket › Import](#import-1).
+  - Anything else (books, tools, paints) is skipped and counted by its type.
+
+  Kits and parts are imported the same way, each into its own catalogue,
+  and are counted separately.
 - A row without a brand or name is reported and skipped. A bad link or price
   is reported and left out; the rest of the row is imported.
 - **Scalemates files.** Each row is one owned kit. Rows for the same kit are
@@ -975,12 +986,16 @@ order and case; other columns are ignored. Parsing is as for paint CSV.
   and that field is left as it was.
 - The whole file saves at once: it all imports, or nothing does.
 - The summary: "Added 3 Kits and Updated 1", then "Already in your catalogue:
-  110.", "Skipped 27 rows for things other than kits: Markings (Decals) 22,
-  Detail and Conversion sets 5.", and up to ten problems.
+  110.", "Skipped 2 rows for things other than kits and aftermarket parts:
+  Books 2.", and up to ten problems. With parts too, the title is "Imported
+  Kits and Aftermarket Parts" (or "Added 3 Parts", "No Parts Added" for a
+  file of parts), and the message has a line each: "Kits: 3 added, 1 updated,
+  110 already in your catalogue." and "Aftermarket parts: 2 added, 0 updated,
+  5 already in your catalogue."
 
 Test file: [fixtures/kits-scalemates.csv](fixtures/kits-scalemates.csv), a
-made-up stash with two copies of one kit, two single kits and three rows that
-aren't kits.
+made-up stash with two copies of one kit, two single kits and three
+aftermarket rows.
 
 ### Export
 
@@ -1042,6 +1057,122 @@ Paint standards used to be free text, such as "FS 36270". The upgrade to
 code, following Reading standard text. Rows that already have a system are
 left alone, so running it again changes nothing. Match and type start as Not
 Set. The library is copied first.
+
+## Aftermarket
+
+The Aftermarket catalogue belongs to the library, like Kits (#119). Each
+entry is one physical item: a decal sheet, a resin seat set, a pitot tube.
+Two of the same set are two entries. A part is in one project at most, and
+deleting the project leaves it in the catalogue.
+
+### Fields (stored)
+
+- **Brand**, **Name** (required), **Number** and **Scale**, as for kits.
+- **Type** is what the part is: Decals, 3D decals, Masks, Wheels, Tracks,
+  Guns and barrels, Ordnance, Cockpit and interior, Seats, Engine, Exhaust,
+  Undercarriage, Airframe (pitot tubes, antennas, probes), Figures, Detail
+  set, Conversion or Other.
+- **Material**: Resin, Photo-etch, 3D printed, Metal, Brass, Plastic, Rubber
+  or Other, or none. Decals and 3D decals have none: choosing one of those
+  types clears it, and the editor's Material is dimmed.
+- **Fits**: the kit or subject, as text, e.g. "Tamiya F-16C".
+- **Owned**, **Status**, **Rating**, **Price Paid**, **For Sale** and **Sale
+  Price** work as for kits ([Status and rating](#status-and-rating-stored),
+  [Prices](#prices-stored)). A part that isn't owned shows "Not Owned".
+- Product page, picture and notes, as before.
+
+A new part in a project starts with the project's first kit's scale and, as
+Fits, that kit's brand and name.
+
+### Same part (stored)
+
+As for [kits](#same-kit-stored): a matching Scalemates address, or brand,
+number and scale. **Add Another Copy** makes a new owned, BNIB entry with the
+same details and picture.
+
+### Import
+
+The Aftermarket screen's Import CSV… reads the same files as Kits
+([Kits › Import](#import)): kits in the file go to Kits, parts to
+Aftermarket, whichever screen it was opened from.
+
+- **Scalemates files.** Rows for the same part are grouped and paired with
+  entries as for kits: owned entries first, then entries that aren't owned
+  become owned, then new entries, owned and BNIB. A new part's type comes
+  from the row's Type (Decals or Masks), otherwise from words in its title,
+  first match wins:
+
+  | Title contains | Type |
+  |---|---|
+  | 3d decal | 3D decals |
+  | decal, marking, stencil | Decals |
+  | mask | Masks |
+  | seat | Seats |
+  | undercarriage, landing gear, gear bay, wheel well | Undercarriage |
+  | wheel, tyre, tire | Wheels |
+  | exhaust, nozzle | Exhaust |
+  | pitot, antenna, probe, fin cap, aerial | Airframe |
+  | engine | Engine |
+  | gun, barrel, cannon | Guns and barrels |
+  | bomb, missile, rocket, ordnance, pylon | Ordnance |
+  | track | Tracks |
+  | figure, pilot, crew | Figures |
+  | cockpit, interior, instrument panel | Cockpit and interior |
+  | conversion | Conversion |
+  | anything else | Detail set |
+
+  Its material, unless it's decals, comes from the title too: "resin" →
+  Resin; "photo-etch", "photoetch" or the word "PE" → Photo-etch; "3D print"
+  or the word "3D" → 3D printed; "brass" → Brass; "metal" → Metal; otherwise
+  none. Matching entries keep their type and material.
+- **BenchBook files.** Matched by ID, as for kits. Part Type must be one of
+  the types above (by its English name, or as stored, e.g. `detailSet`);
+  anything else is reported and the part is Other. Material likewise, and an
+  unknown one is reported and left out. An empty Part Type in a file of
+  parts means Detail set for a new part and leaves an existing one alone.
+- A part without a brand or name is reported and skipped.
+
+### Export
+
+- Columns: `BenchBook ID,Brand,Title,Scale,Number,Type,Part Type,Material,Fits,Price,Link,Owned,Status,Rating,For Sale,Sale Price`,
+  plus `Notes` only if the user asks.
+- Type is always `Aftermarket`, so the file can't be mistaken for kits. Part
+  Type and Material are their English names. The rest as for kits.
+- File name: `BenchBook Aftermarket YYYY-MM-DD.csv`.
+
+### Parts in projects (stored)
+
+As for [kits](#kits-in-projects-stored): Add from Aftermarket… lists only
+parts that aren't in a project, with the project's scale first; New Part…
+adds one to the catalogue and the project; removing one leaves it in the
+catalogue; Move to Project moves it in one step. **Status follows the
+project** in the same way, and a part is **needed** when it isn't owned and
+its project isn't Completed. Needed parts are on the Shopping List.
+
+The Aftermarket screen's filters are Brand, Type, Scale, Status and Show:
+All Parts, Owned, Not Owned, For Sale, Not in a Project and Needed.
+
+### Upgrading from schema 12 (stored)
+
+Parts used to belong to their project, with one status and "Scale or Fits"
+text. The upgrade to 13.0.0 keeps every part in its project, except Not
+using, and converts its status:
+
+| Old status | Owned | Status | Also |
+|---|---|---|---|
+| Considering | No | BNIB | |
+| Ordered | No | BNIB | "Ordered" is added to the notes |
+| In stash | Yes | BNIB | |
+| Using | Yes | WIP | |
+| Used | Yes | Built | |
+| Not using | Yes | BNIB | it leaves the project, and "Not used for <project>" is added to the notes |
+
+Notes lines go at the end, on a line of their own. The
+old "Scale or Fits" text is split at its first comma: a scale before it
+(read as in [Scales](#scales)) becomes Scale and the rest Fits, e.g.
+`48, Tamiya F-16C` → 1:48 and Tamiya F-16C. Text with no scale is all Fits.
+Dates don't change. Reading an older project file or backup converts its
+parts the same way. The library is copied first.
 
 ## Paint CSV
 
@@ -1258,6 +1389,7 @@ is added.
 - **Kits**: needed kits (see Kits in projects), first, by project, then
   brand and name. Each shows its project. Ticking one as bought makes it
   owned and BNIB, and it leaves the list.
+- **Aftermarket**: needed parts, after kits, the same way.
 - **To buy**: paints that aren't owned and are needed by at least one project
   that isn't Completed: chosen for a colour, or in the recipe of a mix that's
   chosen. A mix itself is never listed. Grouped by brand (brands with the same folded name
@@ -1268,9 +1400,10 @@ is added.
 - **No paint chosen**: project colours with a standard but no paint, in
   projects that aren't Completed, by shown standard, then project.
 - Ticking a paint as bought marks it owned, and it leaves the list.
-- The sidebar badge counts paints to buy and needed kits.
+- The sidebar badge counts paints to buy, needed kits and needed parts.
 - Saved as a plain-text checklist, `Paint Shopping List YYYY-MM-DD.txt`. With
-  needed kits, the first line is "Shopping List" and the kits come first:
+  needed kits or parts, the first line is "Shopping List" and they come
+  first, kits then an "Aftermarket" section:
 
 ```text
 Shopping List

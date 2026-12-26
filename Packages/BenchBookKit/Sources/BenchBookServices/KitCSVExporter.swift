@@ -94,7 +94,7 @@ public nonisolated enum KitCSVExporter {
 
     /// BNIB, Opened, WIP or Built. An unknown stored status is written as
     /// it is, and reported if the file is imported.
-    private static func status(_ raw: String) -> String {
+    static func status(_ raw: String) -> String {
         switch raw {
         case "bnib": "BNIB"
         case "opened": "Opened"
@@ -105,7 +105,7 @@ public nonisolated enum KitCSVExporter {
     }
 
     /// Quotes fields with commas, quotes, line breaks or edge spaces.
-    private static func escape(_ field: String) -> String {
+    static func escape(_ field: String) -> String {
         let needsQuotes = field.contains { $0 == "," || $0 == "\"" || $0.isNewline }
             || field.first?.isWhitespace == true || field.last?.isWhitespace == true
         guard needsQuotes else { return field }

@@ -74,7 +74,7 @@ extension AftermarketItem: Searchable {
     public var searchDocument: SearchDocument {
         var document = SearchDocument()
         for text in [productName, manufacturer, productNumber] { document.add(.title, text) }
-        for text in [typeName, materialName, scaleCompatibility] { document.add(.type, text) }
+        for text in [typeName, materialName, scale, fits] { document.add(.type, text) }
         document.add(.note, notes)
         document.add(.link, productURL?.host())
         return document

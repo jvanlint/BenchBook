@@ -45,14 +45,15 @@ struct MainWindowModelTests {
     }
 
     @Test func revealingClearsTheRecordButNotTheScreen() {
-        window.show(.aftermarketItem(record, project: project))
+        window.show(.aftermarketItem(record))
+        #expect(window.selection == .aftermarket)
         // Another screen clearing its own binding changes nothing.
         window.revealReferenceID = nil
         #expect(window.revealAftermarketID == record)
 
         window.revealAftermarketID = nil
         #expect(window.revealAftermarketID == nil)
-        #expect(window.selection == .project(project))
+        #expect(window.selection == .aftermarket)
     }
 
     @Test func theKitsScreenCanRevealAKitItAdded() {

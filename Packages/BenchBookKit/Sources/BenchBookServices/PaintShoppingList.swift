@@ -191,14 +191,18 @@ public nonisolated struct PaintShoppingList: Equatable, Sendable {
     ///     Tamiya
     ///     ☐ XF-54 Dark Sea Grey · Acrylic XF · BS 640
     ///         F-16C (upper surfaces), Spitfire
-    public func text(on date: Date = .now, kits: [KitLine] = []) -> String {
+    public func text(on date: Date = .now, kits: [KitLine] = [], parts: [KitLine] = []) -> String {
         var summaries: [String] = []
         if !kits.isEmpty {
             summaries.append(String(localized: "\(kits.count) kits", bundle: #bundle))
         }
+        if !parts.isEmpty {
+            summaries.append(String(localized: "\(parts.count) aftermarket parts", bundle: #bundle))
+        }
         if !isEmpty { summaries.append(summary) }
         var lines = [
-            kits.isEmpty ? String(localized: "Paint Shopping List", bundle: #bundle) : String(localized: "Shopping List", bundle: #bundle),
+            kits.isEmpty && parts.isEmpty
+                ? String(localized: "Paint Shopping List", bundle: #bundle) : String(localized: "Shopping List", bundle: #bundle),
             "\(date.formatted(date: .long, time: .omitted)) · \(summaries.joined(separator: " · "))",
         ]
         if !kits.isEmpty {
@@ -207,6 +211,14 @@ public nonisolated struct PaintShoppingList: Equatable, Sendable {
             for kit in kits {
                 lines.append("☐ \(kit.title)")
                 lines.append("    \(kit.project)")
+            }
+        }
+        if !parts.isEmpty {
+            lines.append("")
+            lines.append(String(localized: "Aftermarket", bundle: #bundle))
+            for part in parts {
+                lines.append("☐ \(part.title)")
+                lines.append("    \(part.project)")
             }
         }
         for group in groups {

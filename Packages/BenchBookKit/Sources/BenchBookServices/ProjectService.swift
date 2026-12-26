@@ -127,18 +127,18 @@ public struct ProjectService {
         try context.saveOrRollback(touchingProjects: false)
     }
 
-    /// In Progress makes the project's BNIB and Opened kits WIP; Completed
-    /// makes its kits Built (`Kit.follow`).
+    /// In Progress makes the project's BNIB and Opened kits and aftermarket
+    /// parts WIP; Completed makes them Built (`Kit.follow`).
     private func kitsFollow(_ project: Project) {
         for kit in project.kits { kit.follow(project.status) }
+        for item in project.aftermarketItems { item.follow(project.status) }
     }
 
-    /// Deletes the project with its references, image notes, paint list and
-    /// aftermarket parts, then any stored files nothing else uses. Catalogue
-    /// paints, ownership and tags are kept.
+    /// Deletes the project with its references, image notes and paint list,
+    /// then any stored files nothing else uses. Catalogue paints, ownership,
+    /// tags, kits and aftermarket parts are kept.
     public func delete(_ project: Project, library: AssetLibrary) throws {
-        let assets = project.references.compactMap(\.asset) + project.aftermarketItems.compactMap(\.imageAsset)
-            + project.buildPhotos.compactMap(\.asset)
+        let assets = project.references.compactMap(\.asset) + project.buildPhotos.compactMap(\.asset)
         let posters = project.references.map { library.posterURL(referenceID: $0.id) }
         context.delete(project)
         try context.saveOrRollback()

@@ -21,6 +21,32 @@ public nonisolated enum ScaleText {
         return scale + trimmed[comma...]
     }
 
+    /// Splits an old "Scale or kit" (#119) into a scale and the rest:
+    /// "1:48, Tamiya F-16C" or "1/48 Tamiya F-16C" give "1:48" and "Tamiya
+    /// F-16C"; "48" gives "1:48" alone. Text that doesn't start with a scale
+    /// is all rest. A bare number only counts before a comma or alone, so
+    /// "2 sets" stays as it is.
+    public static func split(_ text: String) -> (scale: String?, rest: String?) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return (nil, nil) }
+        if let whole = ratio(trimmed) { return (whole, nil) }
+        func rest(_ text: Substring) -> String? {
+            let kept = text.trimmingCharacters(in: CharacterSet(charactersIn: ",;-–— ").union(.whitespaces))
+            return kept.isEmpty ? nil : kept
+        }
+        if let comma = trimmed.firstIndex(of: ","),
+           let scale = ratio(trimmed[..<comma].trimmingCharacters(in: .whitespaces)) {
+            return (scale, rest(trimmed[trimmed.index(after: comma)...]))
+        }
+        if let space = trimmed.firstIndex(where: \.isWhitespace) {
+            let first = trimmed[..<space]
+            if first.contains(where: { $0 == ":" || $0 == "/" }), let scale = ratio(String(first)) {
+                return (scale, rest(trimmed[space...]))
+            }
+        }
+        return (nil, trimmed)
+    }
+
     /// "1:n" for a bare whole number n, or "1/n", "1:n" with any spaces; nil
     /// for anything else. Zero and leading zeros aren't scales.
     private static func ratio(_ text: String) -> String? {

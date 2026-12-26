@@ -30,6 +30,10 @@ public struct ProjectImporter {
         public var kitsMatched = 0
         /// Kits already in the library in another project, left there.
         public var kitsInOtherProjects: [String] = []
+        /// Aftermarket parts, counted as kits are (#119).
+        public var partsAdded = 0
+        public var partsMatched = 0
+        public var partsInOtherProjects: [String] = []
 
         public init(projectID: UUID, projectName: String, paintsAdded: Int = 0, paintsMatched: Int = 0, tagsAdded: Int = 0, kitsAdded: Int = 0, kitsMatched: Int = 0, kitsInOtherProjects: [String] = []) {
             self.projectID = projectID
@@ -61,7 +65,8 @@ public struct ProjectImporter {
         try LoggedOperation.run("Import project", .transfer, details: { summary in
             "\(mode), \(summary.paintsAdded) paints added, \(summary.paintsMatched) matched, " +
                 "\(summary.tagsAdded) tags added, \(summary.kitsAdded) kits added, \(summary.kitsMatched) matched, " +
-                "\(summary.kitsInOtherProjects.count) in other projects"
+                "\(summary.kitsInOtherProjects.count) in other projects, \(summary.partsAdded) parts added, " +
+                "\(summary.partsMatched) matched, \(summary.partsInOtherProjects.count) in other projects"
         }) {
             let run = try ImportRun(importer: self, file: file, mode: mode)
             do {
@@ -100,7 +105,6 @@ public struct ProjectImporter {
             ids.formUnion(photo.markups.map(\.id))
         }
         ids.formUnion(project.paintRequirements.map(\.id))
-        ids.formUnion(project.aftermarketItems.map(\.id))
         if let sheet = project.entrySheet {
             ids.insert(sheet.id)
             ids.formUnion(sheet.items.map(\.id))
@@ -136,6 +140,8 @@ private final class ImportRun {
     private var replacedWasFavorite = false
     /// The replaced project's kits, which go to the new project.
     private var kitsToRelink: [UUID: Kit] = [:]
+    /// The replaced project's aftermarket parts, which go to the new project.
+    private var partsToRelink: [UUID: AftermarketItem] = [:]
     /// The replaced project's files, removed afterwards if nothing uses them.
     private var oldAssets: [ManagedAsset] = []
     private var oldReferenceIDs: [UUID] = []
@@ -163,7 +169,7 @@ private final class ImportRun {
         importBuildPhotos()
         importMarkups()
         importPaintList()
-        importAftermarketItems()
+        try importAftermarketItems()
         try importKits()
         importEntrySheet()
         importChecklist()
@@ -205,6 +211,7 @@ private final class ImportRun {
             + replaced.buildPhotos.compactMap(\.asset) + replaced.kits.compactMap(\.picture)
         oldReferenceIDs = replaced.references.map(\.id)
         for kit in replaced.kits { kitsToRelink[kit.id] = kit }
+        for item in replaced.aftermarketItems { partsToRelink[item.id] = item }
         replacedWasFavorite = replaced.isFavorite
         context.delete(replaced)
     }
@@ -405,21 +412,43 @@ private final class ImportRun {
         }
     }
 
-    private func importAftermarketItems() {
+    /// A part is one physical thing, like a kit (#119): one already in the
+    /// library isn't copied, and one in another project stays there.
+    private func importAftermarketItems() throws {
         for record in records.aftermarketItems {
+            let partID = record.id
+            if let existing = try partsToRelink[partID]
+                ?? context.fetch(FetchDescriptor<AftermarketItem>(predicate: #Predicate { $0.id == partID })).first {
+                if let other = existing.project, other !== replaced {
+                    summary.partsInOtherProjects.append(existing.displayName)
+                } else {
+                    existing.project = project
+                    summary.partsMatched += 1
+                }
+                continue
+            }
             // Files from before schema 7 can name a material as the type.
             let kind = AftermarketType.normalised(type: record.type, material: record.material)
             let item = AftermarketItem(id: newID(record.id), project: project, productName: record.productName,
                                        manufacturer: record.manufacturer, typeRaw: kind.type,
                                        materialRaw: kind.material, statusRaw: record.status,
-                                       createdAt: record.createdAt)
+                                       isOwned: record.owned ?? true, createdAt: record.createdAt)
             item.productNumber = record.productNumber
-            item.scaleCompatibility = record.scaleCompatibility
+            item.scale = record.scale
+            item.fits = record.fits ?? record.scaleCompatibility
+            item.rating = record.rating.flatMap { (1...5).contains($0) ? $0 : nil }
             item.productURL = record.productUrl.flatMap(URL.init(string:))
+            item.pricePaid = LibraryRecords.decimal(record.pricePaid)
+            item.isForSale = record.forSale ?? false
+            item.salePrice = LibraryRecords.decimal(record.salePrice)
             item.notes = record.notes
             item.imageAsset = record.imageAssetId.flatMap { assets[$0] }
             item.updatedAt = record.updatedAt
             context.insert(item)
+            // A file from before the catalogue: its old status and "Scale
+            // or kit" are converted, as in an upgraded library.
+            AftermarketUpgrade.convert(item)
+            summary.partsAdded += 1
         }
     }
 

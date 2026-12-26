@@ -112,7 +112,7 @@ struct WelcomeView: View {
     private var scalemates: some View {
         VStack(alignment: .leading, spacing: 24) {
             heading("Already on Scalemates?",
-                    "If you keep your stash on Scalemates, export it there as a CSV file and import it here. Kits go into your Kits catalogue. Paints are marked as owned, and added if they're new.")
+                    "If you keep your stash on Scalemates, export it there as a CSV file and import it here. Kits go into your Kits catalogue and aftermarket sets into Aftermarket. Paints are marked as owned, and added if they're new.")
             importRow("shippingbox", "Kits", result: kitsResult, button: "Import Kits…") { chooseFile(for: .kits) }
             Divider()
             importRow("paintpalette", "Paints", result: paintsResult, button: "Import Paints…") { chooseFile(for: .paints) }
@@ -250,7 +250,8 @@ struct WelcomeView: View {
         }
     }
 
-    /// "1,021 paints, 14 owned" and "37 kits", leaving out what's zero.
+    /// "1,021 paints, 14 owned", "37 kits" and "12 aftermarket parts",
+    /// leaving out what's zero.
     private var libraryCounts: [String] {
         let paints = ((try? modelContext.fetch(FetchDescriptor<Paint>())) ?? []).filter { !$0.isMix }
         let owned = paints.filter(\.isOwned).count
@@ -263,6 +264,10 @@ struct WelcomeView: View {
         }
         if kits > 0 {
             counts.append(String(localized: "\(kits) kits"))
+        }
+        let parts = (try? modelContext.fetchCount(FetchDescriptor<AftermarketItem>())) ?? 0
+        if parts > 0 {
+            counts.append(String(localized: "\(parts) aftermarket parts"))
         }
         return counts
     }

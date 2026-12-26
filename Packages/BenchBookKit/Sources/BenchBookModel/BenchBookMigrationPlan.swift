@@ -27,12 +27,15 @@ import SwiftData
 /// a file's `data`. No values change, so it's lightweight. Schema 11 adds a
 /// project's reference sort and each reference's place in a custom order,
 /// and Schema 12 adds checklists; both only add, so they're lightweight.
+/// Schema 13 turns aftermarket items into a catalogue (#119): it adds kit
+/// fields and renames one, so it's lightweight, and `AftermarketUpgrade`
+/// converts the old statuses once the library is open.
 public enum BenchBookMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
         [BenchBookSchemaV1.self, BenchBookSchemaV2.self, BenchBookSchemaV3.self, BenchBookSchemaV4.self,
          BenchBookSchemaV5.self, BenchBookSchemaV6.self, BenchBookSchemaV7.self,
          BenchBookSchemaV8.self, BenchBookSchemaV9.self, BenchBookSchemaV10.self, BenchBookSchemaV11.self,
-         BenchBookSchemaV12.self]
+         BenchBookSchemaV12.self, BenchBookSchemaV13.self]
     }
 
     public static var stages: [MigrationStage] {
@@ -63,6 +66,7 @@ public enum BenchBookMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: BenchBookSchemaV9.self, toVersion: BenchBookSchemaV10.self),
             .lightweight(fromVersion: BenchBookSchemaV10.self, toVersion: BenchBookSchemaV11.self),
             .lightweight(fromVersion: BenchBookSchemaV11.self, toVersion: BenchBookSchemaV12.self),
+            .lightweight(fromVersion: BenchBookSchemaV12.self, toVersion: BenchBookSchemaV13.self),
         ]
     }
 
@@ -173,7 +177,7 @@ public nonisolated enum KitDetailsNote {
 }
 
 /// The current version of each model. Update these when a new schema ships.
-public typealias CurrentSchema = BenchBookSchemaV12
+public typealias CurrentSchema = BenchBookSchemaV13
 public typealias Project = CurrentSchema.Project
 public typealias Reference = CurrentSchema.Reference
 public typealias ManagedAsset = CurrentSchema.ManagedAsset

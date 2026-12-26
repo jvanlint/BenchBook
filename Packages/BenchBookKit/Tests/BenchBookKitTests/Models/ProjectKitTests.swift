@@ -76,7 +76,7 @@ struct ProjectKitMigrationTests {
         let models = CurrentSchema.models
         let version = CurrentSchema.versionIdentifier
         let copyURL = LibraryUpgradeCopy.copyURL(for: storeURL, version: version)
-        #expect(copyURL.lastPathComponent == "Library Before 12.0.0.store")
+        #expect(copyURL.lastPathComponent == "Library Before 13.0.0.store")
 
         #expect(try LibraryUpgradeCopy.needsUpgrade(storeURL: storeURL, models: models))
         // SwiftData's support folder goes with the copy (#111).

@@ -19,8 +19,12 @@ public enum AftermarketError: LocalizedError, Equatable {
     }
 }
 
-/// Owns a Project's aftermarket items: saving, status changes, deleting and
-/// their pictures, including cleanup of stored files.
+/// Owns the Aftermarket catalogue (#119): adding and editing parts, status,
+/// ownership and sale changes, putting parts in projects, pictures and
+/// deleting, including cleanup of stored files. Parts work like kits.
+///
+/// Changing a part doesn't change its project's last updated date; adding
+/// a part to a project, or removing it, does.
 public struct AftermarketService {
     public let context: ModelContext
     public let library: AssetLibrary
@@ -30,20 +34,17 @@ public struct AftermarketService {
         self.library = library
     }
 
+    // MARK: Adding and editing
+
+    /// A new part in the catalogue, and in `project` if one is given.
     @discardableResult
-    public func create(in project: Project, from draft: AftermarketDraft) throws -> AftermarketItem {
+    public func create(from draft: AftermarketDraft, in project: Project? = nil) throws -> AftermarketItem {
         try validate(draft)
-        let item = AftermarketItem(
-            project: project,
-            productName: "",
-            typeRaw: draft.type.rawValue,
-            materialRaw: draft.material?.rawValue,
-            statusRaw: draft.status.rawValue
-        )
+        let item = AftermarketItem(productName: "", typeRaw: draft.type.rawValue)
         context.insert(item)
         apply(draft, to: item)
-        project.updatedAt = .now
-        try context.saveOrRollback()
+        if let project { assign(item, to: project) }
+        try save()
         return item
     }
 
@@ -52,23 +53,98 @@ public struct AftermarketService {
         guard draft != AftermarketDraft(item: item) else { return }
         apply(draft, to: item)
         item.updatedAt = .now
-        try context.saveOrRollback()
+        try save()
     }
 
-    public func setStatus(_ status: AftermarketStatus, for items: [AftermarketItem]) throws {
+    /// Another of the same part: the same name, maker, number, type,
+    /// material, scale, fits, page and picture, owned and BNIB, with no
+    /// price, rating, sale details or notes.
+    @discardableResult
+    public func addCopy(of item: AftermarketItem) throws -> AftermarketItem {
+        let copy = AftermarketItem(productName: item.productName, manufacturer: item.manufacturer,
+                                   typeRaw: item.typeRaw, materialRaw: item.materialRaw)
+        context.insert(copy)
+        copy.productNumber = item.productNumber
+        copy.scale = item.scale
+        copy.fits = item.fits
+        copy.productURL = item.productURL
+        copy.imageAsset = item.imageAsset
+        try save()
+        return copy
+    }
+
+    public func setStatus(_ status: KitStatus, for items: [AftermarketItem]) throws {
         for item in items where item.statusRaw != status.rawValue {
-            item.statusRaw = status.rawValue
+            item.status = status
             item.updatedAt = .now
         }
-        try context.saveOrRollback()
+        try save()
     }
 
-    /// Deletes the items, then their pictures if nothing else uses them.
+    public func setOwned(_ owned: Bool, for items: [AftermarketItem]) throws {
+        for item in items where item.isOwned != owned {
+            item.isOwned = owned
+            item.updatedAt = .now
+        }
+        try save()
+    }
+
+    /// A needed part has been bought: it's owned, and BNIB.
+    public func markBought(_ items: [AftermarketItem]) throws {
+        for item in items where !item.isOwned {
+            item.isOwned = true
+            item.status = .bnib
+            item.updatedAt = .now
+        }
+        try save()
+    }
+
+    /// Turning For Sale off keeps the sale price.
+    public func setForSale(_ forSale: Bool, for items: [AftermarketItem]) throws {
+        for item in items where item.isForSale != forSale {
+            item.isForSale = forSale
+            item.updatedAt = .now
+        }
+        try save()
+    }
+
+    // MARK: Projects
+
+    /// Adds the parts to `project`. A part in another project moves to this one.
+    public func add(_ items: [AftermarketItem], to project: Project) throws {
+        for item in items { assign(item, to: project) }
+        try save()
+    }
+
+    /// Takes the parts out of `project`. They stay in the catalogue, unallocated.
+    public func remove(_ items: [AftermarketItem], from project: Project) throws {
+        for item in items where item.project?.persistentModelID == project.persistentModelID {
+            item.project = nil
+            touch(project)
+        }
+        try save()
+    }
+
+    private func assign(_ item: AftermarketItem, to project: Project) {
+        guard item.project?.persistentModelID != project.persistentModelID else { return }
+        if let previous = item.project { touch(previous) }
+        item.project = project
+        item.follow(project.status)
+        touch(project)
+    }
+
+    /// A project that's just been created keeps its last updated date.
+    private func touch(_ project: Project) {
+        guard !context.insertedModelsArray.contains(where: { $0.persistentModelID == project.persistentModelID }) else { return }
+        project.updatedAt = .now
+    }
+
+    /// Deletes the parts, then their pictures if nothing else uses them.
     public func delete(_ items: [AftermarketItem]) throws {
-        let assets = items.compactMap(\.imageAsset)
+        let assets = Dictionary(items.compactMap(\.imageAsset).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for item in items { context.delete(item) }
-        try context.saveOrRollback()
-        try cleanup.removeIfUnused(assets)
+        try save()
+        try cleanup.removeIfUnused(assets.values)
     }
 
     // MARK: Pictures
@@ -132,6 +208,7 @@ public struct AftermarketService {
     private func validate(_ draft: AftermarketDraft) throws {
         guard draft.hasValidName else { throw AftermarketError.blankName }
         guard draft.hasValidURL else { throw AftermarketError.invalidURL }
+        guard draft.hasValidPricePaid, draft.hasValidSalePrice else { throw KitError.invalidPrice }
     }
 
     private func apply(_ draft: AftermarketDraft, to item: AftermarketItem) {
@@ -139,11 +216,24 @@ public struct AftermarketService {
         item.manufacturer = draft.manufacturer.trimmedOrNil ?? ""
         item.productNumber = draft.productNumber.trimmedOrNil
         item.typeRaw = draft.type.rawValue
-        item.materialRaw = draft.material?.rawValue
-        item.statusRaw = draft.status.rawValue
-        item.scaleCompatibility = ScaleText.normalizedLeading(draft.scaleCompatibility).trimmedOrNil
+        // Decals of either kind have no material.
+        item.materialRaw = draft.type.isDecals ? nil : draft.material?.rawValue
+        item.scale = ScaleText.normalized(draft.scale).trimmedOrNil
+        item.fits = draft.fits.trimmedOrNil
+        item.isOwned = draft.isOwned
+        // Leaves an unknown stored status alone unless the user chose another.
+        if draft.status != item.status { item.status = draft.status }
+        item.stars = draft.stars
         item.productURL = draft.parsedURL
+        item.pricePaid = KitPrice.parse(draft.pricePaid)
+        item.isForSale = draft.isForSale
+        item.salePrice = KitPrice.parse(draft.salePrice)
         item.notes = draft.notes.trimmedOrNil
     }
 
+    /// Editing a part doesn't change its project's last updated date;
+    /// `assign` and `remove` touch the projects a part moves between.
+    private func save() throws {
+        try context.saveOrRollback(touchingProjects: false)
+    }
 }

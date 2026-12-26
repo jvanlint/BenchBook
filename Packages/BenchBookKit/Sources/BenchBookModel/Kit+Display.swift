@@ -54,21 +54,27 @@ extension Kit {
     /// kit back, and leaves an unknown stored status alone. True if it changed.
     @discardableResult
     public func follow(_ projectStatus: ProjectStatus, now: Date = .now) -> Bool {
-        guard isOwned else { return false }
-        let target: KitStatus
-        switch projectStatus {
-        case .inProgress:
-            guard statusRaw == KitStatus.bnib.rawValue || statusRaw == KitStatus.opened.rawValue else { return false }
-            target = .wip
-        case .completed:
-            guard statusRaw != KitStatus.built.rawValue else { return false }
-            target = .built
-        case .researching, .paused:
-            return false
-        }
+        guard isOwned, let target = KitStatus.following(statusRaw, projectStatus) else { return false }
         status = target
         updatedAt = now
         return true
+    }
+}
+
+extension KitStatus {
+    /// The status an owned kit or part moves to when its project's status
+    /// changes, or nil to stay: In Progress makes BNIB or Opened WIP, and
+    /// Completed makes anything Built. Never back, and an unknown stored
+    /// status stays.
+    public nonisolated static func following(_ statusRaw: String, _ projectStatus: ProjectStatus) -> KitStatus? {
+        switch projectStatus {
+        case .inProgress:
+            statusRaw == KitStatus.bnib.rawValue || statusRaw == KitStatus.opened.rawValue ? .wip : nil
+        case .completed:
+            statusRaw != KitStatus.built.rawValue ? .built : nil
+        case .researching, .paused:
+            nil
+        }
     }
 }
 

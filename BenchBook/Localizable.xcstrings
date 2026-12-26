@@ -218,6 +218,47 @@
         }
       }
     },
+    "%@ stayed in the project already using them." : {
+      "comment" : "After importing a project file: aftermarket parts that are already in another project, which keeps them. The names come first.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ blieben im Projekt, das sie schon verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se han quedado en el proyecto que ya las usa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sont restées dans le projet qui les utilise déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sono rimaste nel progetto che le usa già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は、すでに使用しているプロジェクトに残しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@留在已在使用它们的项目中。"
+          }
+        }
+      }
+    },
     "%@ This can't be undone." : {
       "localizations" : {
         "de" : {
@@ -1267,6 +1308,124 @@
         }
       }
     },
+    "%lld aftermarket parts" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zubehörteil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zubehörteile"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aftermarket part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aftermarket parts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accesorio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accesorios"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accessoire"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accessoires"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte aftermarket"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parti aftermarket"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "アフターパーツ%lld個"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个改件"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld already in this project" : {
       "comment" : "After the number of videos in a playlist",
       "localizations" : {
@@ -1345,6 +1504,905 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成 %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld parts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %#@kits@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Teil"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Teilen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@kits@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg part"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %#@kits@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pieza"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg piezas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %#@kits@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pièce"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pièces"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld di %#@kits@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parte"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parti"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@中%1$lld個"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "パーツ%arg個"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %#@kits@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个改件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld parts · %lld not owned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Teil"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Teilen"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nicht vorhanden"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nicht vorhanden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@kits@ · %3$lld not owned"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg part"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pieza"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg piezas"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sin adquirir"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sin adquirir"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pièce"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pièces"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non possédée"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non possédées"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld di %#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parte"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parti"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non posseduta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non possedute"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@中%1$lld個 · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "パーツ%arg個"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "未所有%arg個"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个改件"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个未拥有"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld parts will be saved, one row per part, with details, type, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them." : {
+      "comment" : "Footer of the Export Aftermarket sheet.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld part will be saved, one row per part, with details, type, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parts will be saved, one row per part, with details, type, status, rating, prices and links, in a CSV file BenchBook can import. Pictures aren't included; a backup has them."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Teil wird in einer CSV-Datei gesichert, die BenchBook importieren kann – eine Zeile pro Teil mit Details, Typ, Status, Bewertung, Preisen und Links. Bilder sind nicht enthalten; sie sind in einem Backup."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Teile werden in einer CSV-Datei gesichert, die BenchBook importieren kann – eine Zeile pro Teil mit Details, Typ, Status, Bewertung, Preisen und Links. Bilder sind nicht enthalten; sie sind in einem Backup."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se guardará %lld pieza, una fila por pieza, con detalles, tipo, estado, valoración, precios y enlaces, en un archivo CSV que BenchBook puede importar. No incluye imágenes; una copia de seguridad sí."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se guardarán %lld piezas, una fila por pieza, con detalles, tipo, estado, valoración, precios y enlaces, en un archivo CSV que BenchBook puede importar. No incluye imágenes; una copia de seguridad sí."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pièce sera enregistrée, une ligne par pièce, avec détails, type, état, note, prix et liens, dans un fichier CSV que BenchBook peut importer. Les images ne sont pas incluses ; une sauvegarde les contient."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pièces seront enregistrées, une ligne par pièce, avec détails, type, état, note, prix et liens, dans un fichier CSV que BenchBook peut importer. Les images ne sont pas incluses ; une sauvegarde les contient."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte verrà salvata, una riga per parte, con dettagli, tipo, stato, valutazione, prezzi e link, in un file CSV che BenchBook può importare. Le immagini non sono incluse; un backup le contiene."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parti verranno salvate, una riga per parte, con dettagli, tipo, stato, valutazione, prezzi e link, in un file CSV che BenchBook può importare. Le immagini non sono incluse; un backup le contiene."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld個のパーツを、1パーツ1行で、詳細・種類・状態・評価・価格・リンクとともに、BenchBookで読み込めるCSVファイルに保存します。画像は含まれません（バックアップには含まれます）。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "将把 %lld 个改件保存到 BenchBook 可导入的 CSV 文件中，每个改件一行，包括详细信息、类型、状态、评分、价格和链接。不包括图片；备份中包含图片。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld parts · %lld not owned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Teil"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Teile"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nicht vorhanden"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nicht vorhanden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %2$lld not owned"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg part"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pieza"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg piezas"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sin adquirir"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sin adquirir"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pièce"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pièces"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non possédée"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non possédées"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parte"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg parti"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non posseduta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg non possedute"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "パーツ%arg個"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "未所有%arg個"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@kits@ · %#@notowned@"
+          },
+          "substitutions" : {
+            "kits" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个改件"
+                    }
+                  }
+                }
+              }
+            },
+            "notowned" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个未拥有"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1807,107 +2865,6 @@
         }
       }
     },
-    "%lld considering" : {
-      "comment" : "Aftermarket parts being considered for this build.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld in Erwägung"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld in Erwägung"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld en consideración"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld en consideración"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld envisagé"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld envisagés"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld in valutazione"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld in valutazione"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "検討中%lld件"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 个考虑中"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld dpi" : {
       "comment" : "An image's resolution in dots per inch.",
       "localizations" : {
@@ -1945,47 +2902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld dpi"
-          }
-        }
-      }
-    },
-    "%lld in stash" : {
-      "comment" : "Aftermarket parts in the user's stash for this build.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld im Bestand"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en stock"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en stock"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld in scorta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ストックあり%lld件"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "库存中 %lld 个"
           }
         }
       }
@@ -2733,107 +3649,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld 个未拥有"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld not using" : {
-      "comment" : "Aftermarket parts the user decided not to use in this build.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld nicht verwendet"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld nicht verwendet"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld descartado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld descartados"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld non utilisé"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld non utilisés"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld non usata"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld non usate"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "不使用%lld件"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 个不使用"
                 }
               }
             }
@@ -3825,107 +4640,6 @@
                       "value" : "%arg 种涂料"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld ordered" : {
-      "comment" : "Aftermarket parts ordered for this build.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld bestellt"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld bestellt"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pedido"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pedidos"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld commandé"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld commandés"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ordinata"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ordinate"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "発注済み%lld件"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 个已订购"
                 }
               }
             }
@@ -6535,148 +7249,6 @@
         }
       }
     },
-    "%lld used" : {
-      "comment" : "Aftermarket parts already used in this build.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld verbaut"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld verbaut"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usados"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld utilisé"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld utilisés"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usata"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usate"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "使用済み%lld件"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 个已使用"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld using" : {
-      "comment" : "Aftermarket parts being used in this build.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld in Verwendung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en uso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en cours d’utilisation"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld in uso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用中%lld件"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 个使用中"
-          }
-        }
-      }
-    },
     "%lld videos" : {
       "comment" : "Number of videos in a YouTube playlist",
       "localizations" : {
@@ -7321,6 +7893,46 @@
         }
       }
     },
+    "Add %lld Parts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Teile hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %lld piezas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %lld pièces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi %lld parti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld個のパーツを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 %lld 个改件"
+          }
+        }
+      }
+    },
     "Add %lld Photos to Entry Sheet" : {
       "localizations" : {
         "de" : {
@@ -7475,6 +8087,129 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Add a part to your catalogue and to this build" : {
+      "comment" : "Help tag on New Part… in a project's Aftermarket tab.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil zum Katalog und zu diesem Projekt hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una pieza a tu catálogo y a este montaje"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une pièce à votre catalogue et à ce montage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una parte al catalogo e a questo modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログとこの作品にパーツを追加します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将改件添加到你的目录和此作品"
+          }
+        }
+      }
+    },
+    "Add a part to your catalogue. It's ticked here, ready to add." : {
+      "comment" : "Help tag on New Part… in the sheet that chooses parts for a project.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil zum Katalog hinzufügen. Es ist hier gleich angehakt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una pieza a tu catálogo. Aparecerá marcada aquí, lista para añadir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une pièce à votre catalogue. Elle est cochée ici, prête à être ajoutée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una parte al catalogo. Qui sarà già spuntata, pronta da aggiungere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログにパーツを追加します。ここでチェックされ、すぐに追加できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将改件添加到你的目录。它会在此处被勾选，随时可添加。"
+          }
+        }
+      }
+    },
+    "Add an aftermarket part to the catalogue" : {
+      "comment" : "Help tag on Add Part in the Aftermarket catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Zubehörteil zum Katalog hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade un accesorio al catálogo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un accessoire au catalogue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una parte aftermarket al catalogo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログにアフターパーツを追加します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将改件添加到目录"
           }
         }
       }
@@ -7876,6 +8611,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加文件…"
+          }
+        }
+      }
+    },
+    "Add from Aftermarket…" : {
+      "comment" : "Button in a project's Aftermarket tab: choose parts from the Aftermarket catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Zubehör hinzufügen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir desde Accesorios…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter depuis les accessoires…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi da Aftermarket…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アフターパーツから追加…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从改件添加…"
           }
         }
       }
@@ -8440,42 +9216,84 @@
         }
       }
     },
-    "Add Part…" : {
+    "Add Part" : {
+      "comment" : "Button: adds an aftermarket part to the catalogue, or adds one chosen part to a project.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teil hinzufügen …"
+            "value" : "Teil hinzufügen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadir pieza…"
+            "value" : "Añadir pieza"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter une pièce…"
+            "value" : "Ajouter une pièce"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi parte…"
+            "value" : "Aggiungi parte"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パーツを追加…"
+            "value" : "パーツを追加"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加改件…"
+            "value" : "添加改件"
+          }
+        }
+      }
+    },
+    "Add Parts to %@" : {
+      "comment" : "Title of the sheet that chooses catalogue parts for a project; the project's name follows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile zu %@ hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir piezas a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des pièces à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi parti a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@にパーツを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将改件添加到%@"
           }
         }
       }
@@ -9280,46 +10098,6 @@
         }
       }
     },
-    "Add decals, resin or other parts for this build" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decals, Resin- oder andere Teile für diesen Bau hinzufügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir calcas, resina u otras piezas para este montaje"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter des décalcomanies, de la résine ou d’autres pièces pour ce montage"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi decal, resina o altre parti per questo montaggio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この製作用のデカール、レジン、その他のパーツを追加"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为此作品添加水贴、树脂件或其他改件"
-          }
-        }
-      }
-    },
     "Add from Kits…" : {
       "localizations" : {
         "de" : {
@@ -9516,6 +10294,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加涂装指南中的颜色（例如 FS 36270），然后为每种颜色选取涂料。也可以直接从你的目录添加涂料。"
+          }
+        }
+      }
+    },
+    "Add the decals, resin, photo-etch and other parts in your stash, and the ones you want, or import a Scalemates stash export. Each set is its own entry, with its own status." : {
+      "comment" : "Empty Aftermarket catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge die Decals, Resin-, Ätz- und anderen Teile aus deinem Vorrat hinzu, und die, die du willst, oder importiere einen Scalemates-Export. Jedes Set ist ein eigener Eintrag mit eigenem Status."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade las calcas, resinas, fotograbados y otras piezas de tu stock, y las que quieres, o importa una exportación de Scalemates. Cada set es una entrada propia, con su propio estado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez les décalcomanies, résines, photodécoupes et autres pièces de votre stock, et celles que vous voulez, ou importez un export Scalemates. Chaque set est une entrée, avec son propre état."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi decal, resine, fotoincisioni e altre parti della tua scorta, e quelle che desideri, oppure importa un’esportazione di Scalemates. Ogni set è una voce a sé, con il proprio stato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手持ちのデカール、レジン、エッチングなどのパーツや欲しいものを追加するか、Scalematesの書き出しを読み込みます。セットごとに1件、それぞれ状態を持ちます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加你库存中的水贴、树脂、蚀刻片等改件以及想要的改件，或导入 Scalemates 库存导出。每套都是独立条目，有自己的状态。"
           }
         }
       }
@@ -10279,6 +11098,280 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "改件"
+          }
+        }
+      }
+    },
+    "Aftermarket parts: %lld added to your catalogue, %lld already there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zubehörteile: %#@added@, %#@there@."
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg zu deinem Katalog hinzugefügt"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg zu deinem Katalog hinzugefügt"
+                    }
+                  }
+                }
+              }
+            },
+            "there" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg bereits vorhanden"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg bereits vorhanden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aftermarket parts: %1$lld added to your catalogue, %2$lld already there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesorios: %#@added@ a tu catálogo, %#@there@."
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg añadido"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg añadidos"
+                    }
+                  }
+                }
+              }
+            },
+            "there" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ya estaba"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ya estaban"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessoires : %#@added@ à votre catalogue, %#@there@."
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ajouté"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ajoutés"
+                    }
+                  }
+                }
+              }
+            },
+            "there" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg déjà présent"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg déjà présents"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti aftermarket: %#@added@ al catalogo, %#@there@."
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg aggiunta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg aggiunte"
+                    }
+                  }
+                }
+              }
+            },
+            "there" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg già presente"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg già presenti"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アフターパーツ: %#@added@をカタログに追加しました。%#@there@はすでにあります。"
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg個"
+                    }
+                  }
+                }
+              }
+            },
+            "there" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg個"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改件：%#@added@已添加到你的目录，%#@there@已在目录中。"
+          },
+          "substitutions" : {
+            "added" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个"
+                    }
+                  }
+                }
+              }
+            },
+            "there" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 个"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -13743,6 +14836,47 @@
         }
       }
     },
+    "Choose parts for this build from your Aftermarket catalogue" : {
+      "comment" : "Help tag on Add from Aftermarket… in a project's Aftermarket tab.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile für dieses Projekt aus deinem Zubehörkatalog wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige piezas para este montaje de tu catálogo de accesorios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir des pièces pour ce montage dans votre catalogue d’accessoires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli le parti per questo modello dal catalogo Aftermarket"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アフターパーツのカタログからこの作品用のパーツを選びます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从改件目录中为此作品选择改件"
+          }
+        }
+      }
+    },
     "Choose photos of this build from your Photos library" : {
       "localizations" : {
         "de" : {
@@ -13779,6 +14913,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从你的照片图库中选取此作品的照片"
+          }
+        }
+      }
+    },
+    "Choose the decals, resin, photo-etch and other parts for this build from your Aftermarket catalogue, or add a new one." : {
+      "comment" : "Empty Aftermarket tab of a project.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Decals, Resin-, Ätz- und andere Teile für dieses Projekt aus deinem Zubehörkatalog oder füge ein neues hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige las calcas, resinas, fotograbados y otras piezas para este montaje de tu catálogo de accesorios, o añade una nueva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les décalcomanies, résines, photodécoupes et autres pièces de ce montage dans votre catalogue d’accessoires, ou ajoutez-en une."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli decal, resine, fotoincisioni e altre parti per questo modello dal catalogo Aftermarket, oppure aggiungine una nuova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この作品用のデカール、レジン、エッチングなどのパーツをアフターパーツのカタログから選ぶか、新しく追加します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从改件目录中为此作品选择水贴、树脂、蚀刻片等改件，或添加新的改件。"
           }
         }
       }
@@ -15116,6 +16291,47 @@
         }
       }
     },
+    "Couldn't Add Parts" : {
+      "comment" : "Alert title when adding chosen parts to a project fails.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile konnten nicht hinzugefügt werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido añadir las piezas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter les pièces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aggiungere le parti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パーツを追加できませんでした"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法添加改件"
+          }
+        }
+      }
+    },
     "Couldn't Change Tags" : {
       "localizations" : {
         "de" : {
@@ -15232,6 +16448,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法删除项目"
+          }
+        }
+      }
+    },
+    "Couldn't Export Aftermarket" : {
+      "comment" : "Alert title when saving the aftermarket CSV fails.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zubehör konnte nicht exportiert werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido exportar los accesorios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’exporter les accessoires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile esportare l’aftermarket"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アフターパーツを書き出せませんでした"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导出改件"
           }
         }
       }
@@ -16153,6 +17410,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "为每件作品创建一个项目，将其参考资料、涂料和改件集中在一起。"
+          }
+        }
+      }
+    },
+    "Decals have no material." : {
+      "comment" : "Footer in the part editor when the type is decals or 3D decals.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decals haben kein Material."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calcas no tienen material."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les décalcomanies n’ont pas de matériau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le decal non hanno un materiale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デカールには素材がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水贴没有材料。"
           }
         }
       }
@@ -18918,43 +20216,43 @@
         }
       }
     },
-    "e.g. 48, Tamiya F-16C" : {
-      "comment" : "Placeholder for an aftermarket item's scale or the kit it fits. Typing just 48 means 1:48.",
+    "e.g. 48 or 1:48" : {
+      "comment" : "Placeholder of the Scale field in the part editor.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "z. B. 48, Tamiya F-16C"
+            "value" : "z. B. 48 oder 1:48"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "p. ej., 48, Tamiya F-16C"
+            "value" : "p. ej., 48 o 1:48"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "par ex. 48, Tamiya F-16C"
+            "value" : "p. ex. 48 ou 1:48"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ad es. 48, Tamiya F-16C"
+            "value" : "es. 48 o 1:48"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例: 48、Tamiya F-16C"
+            "value" : "例: 48 または 1:48"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例如 48、Tamiya F-16C"
+            "value" : "例如 48 或 1:48"
           }
         }
       }
@@ -18996,6 +20294,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "例如 72 或 1:72"
+          }
+        }
+      }
+    },
+    "e.g. Eduard" : {
+      "comment" : "Placeholder of the Brand field in the part editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Eduard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., Eduard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ex. Eduard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Eduard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: Eduard"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 Eduard"
+          }
+        }
+      }
+    },
+    "e.g. F-16C seatbelts STEEL" : {
+      "comment" : "Placeholder of the Name field in the part editor; a product name, kept as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. F-16C seatbelts STEEL"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., F-16C seatbelts STEEL"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ex. F-16C seatbelts STEEL"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. F-16C seatbelts STEEL"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: F-16C seatbelts STEEL"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 F-16C seatbelts STEEL"
+          }
+        }
+      }
+    },
+    "e.g. Tamiya F-16C" : {
+      "comment" : "Placeholder of the Fits field in the part editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Tamiya F-16C"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., Tamiya F-16C"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ex. Tamiya F-16C"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Tamiya F-16C"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: Tamiya F-16C"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如 Tamiya F-16C"
           }
         }
       }
@@ -19880,46 +21301,6 @@
         }
       }
     },
-    "Edit…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bearbeiten …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifica…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "編集…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑…"
-          }
-        }
-      }
-    },
     "Enter a brand and a code to save the paint." : {
       "localizations" : {
         "de" : {
@@ -20562,6 +21943,47 @@
         }
       }
     },
+    "Every part in your catalogue is already in a project. Add a new one here, or import your stash from Aftermarket in the sidebar." : {
+      "comment" : "Choosing parts for a project when none are free.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Teil in deinem Katalog ist schon in einem Projekt. Füge hier ein neues hinzu oder importiere deinen Vorrat unter „Zubehör“ in der Seitenleiste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las piezas de tu catálogo ya están en un proyecto. Añade una nueva aquí o importa tu stock desde Accesorios en la barra lateral."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les pièces de votre catalogue sont déjà dans un projet. Ajoutez-en une ici, ou importez votre stock depuis Accessoires dans la barre latérale."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le parti del catalogo sono già in un progetto. Aggiungine una nuova qui, oppure importa la tua scorta da Aftermarket nella barra laterale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログのパーツはすべてプロジェクトで使用中です。ここで新しく追加するか、サイドバーの“アフターパーツ”から手持ちを読み込みます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目录中的每个改件都已在项目中。在此添加新改件，或从边栏的“改件”导入你的库存。"
+          }
+        }
+      }
+    },
     "Every tag is in use" : {
       "localizations" : {
         "de" : {
@@ -20678,6 +22100,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出 %lld 张照片…"
+          }
+        }
+      }
+    },
+    "Export Aftermarket" : {
+      "comment" : "Title of the sheet that saves the Aftermarket catalogue as CSV.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zubehör exportieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar accesorios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter les accessoires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta aftermarket"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アフターパーツを書き出す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出改件"
           }
         }
       }
@@ -21841,6 +23304,47 @@
         }
       }
     },
+    "Fits" : {
+      "comment" : "An aftermarket part's field: the kit or subject it fits, e.g. Tamiya F-16C. Also a column title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passend für"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatto a"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適合"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用"
+          }
+        }
+      }
+    },
     "For Sale" : {
       "localizations" : {
         "de" : {
@@ -22810,42 +24314,43 @@
         }
       }
     },
-    "If you keep your stash on Scalemates, export it there as a CSV file and import it here. Kits go into your Kits catalogue. Paints are marked as owned, and added if they're new." : {
+    "If you keep your stash on Scalemates, export it there as a CSV file and import it here. Kits go into your Kits catalogue and aftermarket sets into Aftermarket. Paints are marked as owned, and added if they're new." : {
+      "comment" : "Welcome window, Scalemates page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du deinen Bestand bei Scalemates führst, exportiere ihn dort als CSV-Datei und importiere ihn hier. Bausätze kommen in deinen Bausatzkatalog. Farben werden als vorhanden markiert und hinzugefügt, falls sie neu sind."
+            "value" : "Wenn du deinen Vorrat auf Scalemates führst, exportiere ihn dort als CSV-Datei und importiere ihn hier. Bausätze kommen in deinen Bausatzkatalog und Zubehörsets in „Zubehör“. Farben werden als vorhanden markiert und hinzugefügt, wenn sie neu sind."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si tienes tu stock en Scalemates, expórtalo allí como archivo CSV e impórtalo aquí. Las maquetas van a tu catálogo de maquetas. Las pinturas se marcan como adquiridas y se añaden si son nuevas."
+            "value" : "Si llevas tu stock en Scalemates, expórtalo allí como archivo CSV e impórtalo aquí. Las maquetas van a tu catálogo de maquetas y los sets de accesorios a Accesorios. Las pinturas se marcan como adquiridas y se añaden si son nuevas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous tenez votre stock sur Scalemates, exportez-le en fichier CSV et importez-le ici. Les maquettes vont dans votre catalogue de maquettes. Les peintures sont marquées comme possédées et ajoutées si elles sont nouvelles."
+            "value" : "Si vous tenez votre stock sur Scalemates, exportez-le en CSV et importez-le ici. Les maquettes vont dans votre catalogue de maquettes et les sets d’accessoires dans Accessoires. Les peintures sont marquées comme possédées, et ajoutées si elles sont nouvelles."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se tieni la tua scorta su Scalemates, esportala da lì come file CSV e importala qui. I kit finiscono nel catalogo dei kit. Le vernici vengono segnate come possedute e aggiunte se sono nuove."
+            "value" : "Se tieni la tua scorta su Scalemates, esportala lì come file CSV e importala qui. I kit vanno nel catalogo dei kit e i set aftermarket in Aftermarket. I colori vengono segnati come posseduti e aggiunti se sono nuovi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scalematesでストックを管理している場合は、ScalematesでCSVファイルとして書き出し、ここで読み込みます。キットはキットのカタログに追加されます。塗料は所有済みとしてマークされ、新しい塗料は追加されます。"
+            "value" : "Scalematesで手持ちを管理しているなら、そこでCSVファイルとして書き出し、ここで読み込みます。キットはキットのカタログへ、アフターパーツのセットは“アフターパーツ”へ入ります。塗料は所有済みになり、新しいものは追加されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果你在 Scalemates 上管理库存，请在那里将其导出为 CSV 文件，然后在此导入。套件会进入你的套件目录。涂料会标记为已拥有，如果是新涂料则会添加。"
+            "value" : "如果你在 Scalemates 上管理库存，请在那里导出为 CSV 文件并在此导入。套件进入你的套件目录，改件套装进入“改件”。涂料会标记为已拥有，新涂料会被添加。"
           }
         }
       }
@@ -23288,6 +24793,47 @@
         }
       }
     },
+    "Import kits from a Scalemates stash export or a BenchBook kits file. Aftermarket sets in the file go to Aftermarket." : {
+      "comment" : "Help tag on Import CSV… in the Kits catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bausätze aus einem Scalemates-Export oder einer BenchBook-Bausatzdatei importieren. Zubehörsets in der Datei kommen in „Zubehör“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa maquetas de una exportación de Scalemates o de un archivo de maquetas de BenchBook. Los sets de accesorios del archivo van a Accesorios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer des maquettes depuis un export Scalemates ou un fichier de maquettes BenchBook. Les sets d’accessoires du fichier vont dans Accessoires."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa kit da un’esportazione di Scalemates o da un file di kit di BenchBook. I set aftermarket nel file vanno in Aftermarket."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scalematesの書き出しやBenchBookのキットファイルからキットを読み込みます。ファイル内のアフターパーツのセットは“アフターパーツ”に入ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Scalemates 库存导出或 BenchBook 套件文件导入套件。文件中的改件套装进入“改件”。"
+          }
+        }
+      }
+    },
     "Import Kits…" : {
       "localizations" : {
         "de" : {
@@ -23364,6 +24910,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入涂料…"
+          }
+        }
+      }
+    },
+    "Import parts from a Scalemates stash export or a BenchBook aftermarket file. Kits in the file go to Kits." : {
+      "comment" : "Help tag on Import CSV… in the Aftermarket catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile aus einem Scalemates-Export oder einer BenchBook-Zubehördatei importieren. Bausätze in der Datei kommen in „Bausätze“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa piezas de una exportación de Scalemates o de un archivo de accesorios de BenchBook. Las maquetas del archivo van a Maquetas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer des pièces depuis un export Scalemates ou un fichier d’accessoires BenchBook. Les maquettes du fichier vont dans Maquettes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa parti da un’esportazione di Scalemates o da un file aftermarket di BenchBook. I kit nel file vanno in Kit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scalematesの書き出しやBenchBookのアフターパーツファイルからパーツを読み込みます。ファイル内のキットは“キット”に入ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Scalemates 库存导出或 BenchBook 改件文件导入改件。文件中的套件进入“套件”。"
           }
         }
       }
@@ -23570,46 +25157,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从 Scalemates 导入…"
-          }
-        }
-      }
-    },
-    "Import kits from a Scalemates stash export or a BenchBook kits file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bausätze aus einem Scalemates-Bestandsexport oder einer BenchBook-Bausatzdatei importieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar maquetas desde una exportación del stock de Scalemates o un archivo de maquetas de BenchBook"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer des maquettes depuis un export de stock Scalemates ou un fichier de maquettes BenchBook"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importa kit da un’esportazione della scorta di Scalemates o da un file di kit di BenchBook"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scalematesのストック書き出しファイルまたはBenchBookのキットファイルからキットを読み込む"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 Scalemates 库存导出文件或 BenchBook 套件文件导入套件"
           }
         }
       }
@@ -24107,6 +25654,88 @@
         }
       }
     },
+    "Its aftermarket parts stay in your Aftermarket catalogue, not in a project. Paints in your catalogue and your tags are kept. This can't be undone." : {
+      "comment" : "Deleting a project that uses aftermarket parts but no kits.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Zubehörteile bleiben in deinem Zubehörkatalog, ohne Projekt. Farben in deinem Katalog und deine Tags bleiben erhalten. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus accesorios se quedan en tu catálogo de accesorios, sin proyecto. Se conservan las pinturas de tu catálogo y tus etiquetas. No se puede deshacer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses accessoires restent dans votre catalogue d’accessoires, hors projet. Les peintures de votre catalogue et vos tags sont conservés. Cette action est irréversible."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sue parti aftermarket restano nel catalogo Aftermarket, senza progetto. I colori del catalogo e i tag vengono mantenuti. L’operazione non può essere annullata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アフターパーツは“アフターパーツ”のカタログに残り、プロジェクトからは外れます。カタログの塗料とタグは残ります。この操作は取り消せません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其改件保留在你的改件目录中，不属于任何项目。目录中的涂料和标签会保留。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "Its kits and aftermarket parts stay in your catalogues, not in a project. Paints in your catalogue and your tags are kept. This can't be undone." : {
+      "comment" : "Deleting a project that uses kits and aftermarket parts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Bausätze und Zubehörteile bleiben in deinen Katalogen, ohne Projekt. Farben in deinem Katalog und deine Tags bleiben erhalten. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus maquetas y accesorios se quedan en tus catálogos, sin proyecto. Se conservan las pinturas de tu catálogo y tus etiquetas. No se puede deshacer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses maquettes et accessoires restent dans vos catalogues, hors projet. Les peintures de votre catalogue et vos tags sont conservés. Cette action est irréversible."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I suoi kit e le parti aftermarket restano nei cataloghi, senza progetto. I colori del catalogo e i tag vengono mantenuti. L’operazione non può essere annullata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キットとアフターパーツはカタログに残り、プロジェクトからは外れます。カタログの塗料とタグは残ります。この操作は取り消せません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其套件和改件保留在你的目录中，不属于任何项目。目录中的涂料和标签会保留。此操作无法撤销。"
+          }
+        }
+      }
+    },
     "Its kits stay in your Kits catalogue, not in a project. Paints in your catalogue and your tags are kept. This can't be undone." : {
       "localizations" : {
         "de" : {
@@ -24263,46 +25892,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从最初的资料搜集到完成品，将一件作品的参考资料、涂料、改件和制作照片集中在一起。"
-          }
-        }
-      }
-    },
-    "Keep track of decals, resin, photo-etch and other parts you're using or considering for this build." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Behalte den Überblick über Decals, Resin, Ätzteile und andere Teile, die du für diesen Bau verwendest oder in Erwägung ziehst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controla las calcas, la resina, el fotograbado y las demás piezas que usas o estás considerando para este montaje."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivez les décalcomanies, la résine, les photodécoupes et les autres pièces que vous utilisez ou envisagez pour ce montage."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tieni traccia di decal, resina, fotoincisioni e altre parti che usi o che stai valutando per questo montaggio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この製作で使用中または検討中のデカール、レジン、エッチングパーツなどのパーツを管理します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录你在此作品中正在使用或考虑使用的水贴、树脂件、蚀刻片和其他改件。"
           }
         }
       }
@@ -24548,46 +26137,6 @@
         }
       }
     },
-    "Kits and paints you don't own that a project needs appear here, with colours that have no paint chosen yet. Completed projects aren't included." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bausätze und Farben, die ein Projekt benötigt und die du nicht besitzt, werden hier angezeigt – zusammen mit Farbtönen, für die noch keine Farbe ausgewählt wurde. Fertiggestellte Projekte sind nicht enthalten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí aparecen las maquetas y pinturas que necesita un proyecto y que no tienes, junto con los colores que aún no tienen pintura elegida. No se incluyen los proyectos terminados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les maquettes et les peintures dont un projet a besoin et que vous ne possédez pas apparaissent ici, avec les couleurs pour lesquelles aucune peinture n’a encore été choisie. Les projets terminés ne sont pas inclus."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui compaiono i kit e le vernici necessari a un progetto che non possiedi, insieme ai colori per cui non è ancora stata scelta una vernice. I progetti completati non sono inclusi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクトに必要で所有していないキットと塗料が、まだ塗料を選択していない色とともにここに表示されます。完成したプロジェクトは含まれません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "项目需要但你未拥有的套件和涂料会显示在这里，尚未选取涂料的颜色也会显示。不包括已完成的项目。"
-          }
-        }
-      }
-    },
     "Kits you don't own yet have no status." : {
       "localizations" : {
         "de" : {
@@ -24624,6 +26173,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你尚未拥有的套件没有状态。"
+          }
+        }
+      }
+    },
+    "Kits, aftermarket parts and paints you don't own that a project needs appear here, with colours that have no paint chosen yet. Completed projects aren't included." : {
+      "comment" : "Empty shopping list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bausätze, Zubehörteile und Farben, die du nicht besitzt und die ein Projekt braucht, erscheinen hier, mit Farbtönen, für die noch keine Farbe gewählt ist. Abgeschlossene Projekte zählen nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí aparecen las maquetas, accesorios y pinturas que no tienes y que necesita un proyecto, con los colores que aún no tienen pintura elegida. No se incluyen los proyectos terminados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les maquettes, accessoires et peintures que vous ne possédez pas et dont un projet a besoin apparaissent ici, avec les teintes sans peinture choisie. Les projets terminés ne sont pas inclus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui compaiono kit, parti aftermarket e colori che non possiedi e che servono a un progetto, con le tinte per cui non hai ancora scelto un colore. I progetti completati non sono inclusi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトに必要で所有していないキット、アフターパーツ、塗料と、まだ塗料を選んでいない色がここに表示されます。完了したプロジェクトは含まれません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目需要但你尚未拥有的套件、改件和涂料，以及尚未选择涂料的颜色会显示在这里。不包括已完成的项目。"
           }
         }
       }
@@ -28047,6 +29637,47 @@
         }
       }
     },
+    "New Part…" : {
+      "comment" : "Button: a new aftermarket part, added to the catalogue (and to the project, in a project's tab).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Teil …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva pieza…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle pièce…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova parte…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規パーツ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建改件…"
+          }
+        }
+      }
+    },
     "New Project" : {
       "localizations" : {
         "de" : {
@@ -28969,6 +30600,47 @@
         }
       }
     },
+    "No Matching Parts" : {
+      "comment" : "Aftermarket catalogue or part chooser: nothing matches the filters or search.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Teile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay piezas que coincidan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune pièce correspondante"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna parte corrispondente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致するパーツがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的改件"
+          }
+        }
+      }
+    },
     "No Matching References" : {
       "localizations" : {
         "de" : {
@@ -29245,6 +30917,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可添加的涂料"
+          }
+        }
+      }
+    },
+    "No part that isn't already in a project matches “%@”." : {
+      "comment" : "Part chooser: the search finds nothing; the search text follows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Teil, das noch in keinem Projekt ist, passt zu „%@“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna pieza que no esté ya en un proyecto coincide con «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune pièce hors projet ne correspond à « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna parte non ancora in un progetto corrisponde a “%@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだプロジェクトにないパーツで“%@”に一致するものはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有尚未在项目中的改件与“%@”匹配。"
+          }
+        }
+      }
+    },
+    "No parts match the chosen brand, type, scale, status and ownership." : {
+      "comment" : "Aftermarket catalogue: the filters hide every part.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Teile passen zu Marke, Typ, Maßstab, Status und Besitz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna pieza coincide con la marca, el tipo, la escala, el estado y la propiedad elegidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune pièce ne correspond à la marque, au type, à l’échelle, à l’état et à la possession choisis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna parte corrisponde a marca, tipo, scala, stato e possesso scelti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだブランド、種類、スケール、状態、所有に一致するパーツはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有改件符合所选的品牌、类型、比例、状态和拥有情况。"
+          }
+        }
+      }
+    },
+    "No Parts to Add" : {
+      "comment" : "Part chooser: every part is already in a project.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Teile zum Hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay piezas que añadir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune pièce à ajouter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna parte da aggiungere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加できるパーツがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可添加的改件"
           }
         }
       }
@@ -30892,6 +32687,47 @@
         }
       }
     },
+    "Open Product Page: %@" : {
+      "comment" : "VoiceOver label of the link button in the Aftermarket catalogue; the part's name follows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktseite öffnen: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir página del producto: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la page produit : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri pagina del prodotto: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "商品ページを開く: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开产品页面：%@"
+          }
+        }
+      }
+    },
     "Open Safari Extension Settings…" : {
       "localizations" : {
         "de" : {
@@ -31816,6 +33652,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拥有：%@"
+          }
+        }
+      }
+    },
+    "Parts you don't own yet have no status." : {
+      "comment" : "Footer in the part editor when Owned is off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile, die du noch nicht besitzt, haben keinen Status."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las piezas sin adquirir no tienen estado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pièces que vous ne possédez pas encore n’ont pas d’état."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le parti che non possiedi ancora non hanno uno stato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ所有していないパーツには状態がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你尚未拥有的改件没有状态。"
           }
         }
       }
@@ -33224,46 +35101,6 @@
         }
       }
     },
-    "Product Number" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Artikelnummer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Número de producto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Référence produit"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codice prodotto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "品番"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "产品编号"
-          }
-        }
-      }
-    },
     "Product Page" : {
       "localizations" : {
         "de" : {
@@ -34585,6 +36422,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从各项目中移除 %lld 个套件"
+          }
+        }
+      }
+    },
+    "Remove %lld Parts from Project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Teile aus Projekt entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %lld piezas del proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %lld pièces du projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi %lld parti dal progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld個のパーツをプロジェクトから取り除く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从项目中移除 %lld 个改件"
+          }
+        }
+      }
+    },
+    "Remove %lld Parts from Projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Teile aus Projekten entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %lld piezas de los proyectos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %lld pièces des projets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi %lld parti dai progetti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld個のパーツを各プロジェクトから取り除く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从各项目中移除 %lld 个改件"
           }
         }
       }
@@ -36910,46 +38827,6 @@
         }
       }
     },
-    "Scale or Fits" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maßstab oder passend für"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escala o compatibilidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échelle ou compatibilité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scala o compatibilità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スケールまたは対応キット"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "比例或适配"
-          }
-        }
-      }
-    },
     "Scalemates, a shop or the maker" : {
       "localizations" : {
         "de" : {
@@ -37146,6 +39023,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索品牌、名称、比例或编号"
+          }
+        }
+      }
+    },
+    "Search brand, name, type, scale or fits" : {
+      "comment" : "Search field prompt in the sheet that chooses parts for a project.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marke, Name, Typ, Maßstab oder Passend für suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca marca, nombre, tipo, escala o para qué es"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher marque, nom, type, échelle ou modèle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca marca, nome, tipo, scala o modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド、名前、種類、スケール、適合を検索"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索品牌、名称、类型、比例或适用对象"
           }
         }
       }
@@ -37794,6 +39712,88 @@
         }
       }
     },
+    "Show All Parts" : {
+      "comment" : "Button that clears the Aftermarket catalogue's filters.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Teile anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todas las piezas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher toutes les pièces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra tutte le parti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのパーツを表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示所有改件"
+          }
+        }
+      }
+    },
+    "Show all parts, owned parts, parts you don't own yet, parts for sale, parts not in a project, or parts needed for a build" : {
+      "comment" : "Help tag on the Aftermarket catalogue's Show menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Teile, vorhandene, noch nicht vorhandene, zum Verkauf stehende, nicht zugeordnete oder für ein Projekt benötigte Teile anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra todas las piezas, las adquiridas, las que aún no tienes, las que están a la venta, las que no están en un proyecto o las que necesita un montaje"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher toutes les pièces, celles possédées, pas encore possédées, à vendre, hors projet, ou nécessaires à un montage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra tutte le parti, quelle possedute, quelle non ancora possedute, in vendita, non in un progetto o necessarie per un modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのパーツ、所有、未所有、販売中、プロジェクト外、作品に必要なパーツを表示します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示所有改件、已拥有、尚未拥有、待售、不在项目中或作品需要的改件"
+          }
+        }
+      }
+    },
     "Show All Projects" : {
       "localizations" : {
         "de" : {
@@ -37992,6 +39992,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示之前的资料库"
+          }
+        }
+      }
+    },
+    "Show in Aftermarket" : {
+      "comment" : "Menu item: shows the part in the Aftermarket catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „Zubehör“ anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en Accesorios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans Accessoires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra in Aftermarket"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“アフターパーツ”で表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“改件”中显示"
           }
         }
       }
@@ -38277,6 +40318,47 @@
         }
       }
     },
+    "Show one brand's parts" : {
+      "comment" : "Help tag on the Aftermarket catalogue's Brand menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile einer Marke anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las piezas de una marca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pièces d’une marque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le parti di una marca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つのブランドのパーツを表示します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示一个品牌的改件"
+          }
+        }
+      }
+    },
     "Show Only %@" : {
       "comment" : "Shows only one kind of reference. The argument is the kind, plural, such as Images.",
       "localizations" : {
@@ -38314,6 +40396,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅显示%@"
+          }
+        }
+      }
+    },
+    "Show owned parts with one status" : {
+      "comment" : "Help tag on the Aftermarket catalogue's Status menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandene Teile mit einem Status anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las piezas adquiridas con un estado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pièces possédées d’un état"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le parti possedute con uno stato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つの状態の所有パーツを表示します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示某一状态的已拥有改件"
+          }
+        }
+      }
+    },
+    "Show parts in one scale" : {
+      "comment" : "Help tag on the Aftermarket catalogue's Scale menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile in einem Maßstab anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las piezas de una escala"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pièces d’une échelle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le parti di una scala"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つのスケールのパーツを表示します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示某一比例的改件"
+          }
+        }
+      }
+    },
+    "Show parts of one type" : {
+      "comment" : "Help tag on the Aftermarket catalogue's Type menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile eines Typs anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las piezas de un tipo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les pièces d’un type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le parti di un tipo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つの種類のパーツを表示します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示某一类型的改件"
           }
         }
       }
@@ -42860,46 +45065,6 @@
         }
       }
     },
-    "Their details and pictures are removed from this project." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ihre Details und Bilder werden aus diesem Projekt entfernt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sus detalles e imágenes se quitan de este proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leurs détails et leurs images sont retirés de ce projet."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I loro dettagli e le loro immagini vengono rimossi da questo progetto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これらの詳細と画像はこのプロジェクトから削除されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "它们的详细信息和图片将从此项目中移除。"
-          }
-        }
-      }
-    },
     "There isn't enough free space on this Mac to copy your photos and PDFs back from iCloud. Turning sync off needs %@. Free some space, then try again." : {
       "localizations" : {
         "de" : {
@@ -43568,6 +45733,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "They're removed from the catalogue and any project using them, with their pictures. This can't be undone." : {
+      "comment" : "Confirming deleting aftermarket parts from the catalogue.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie werden mit ihren Bildern aus dem Katalog und jedem Projekt entfernt, das sie verwendet. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminan del catálogo y de cualquier proyecto que las use, con sus imágenes. No se puede deshacer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles sont supprimées du catalogue et de tout projet qui les utilise, avec leurs images. Cette action est irréversible."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vengono rimosse dal catalogo e da ogni progetto che le usa, con le loro immagini. L’operazione non può essere annullata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カタログと、それを使っているプロジェクトから画像とともに削除されます。この操作は取り消せません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将从目录和使用它们的任何项目中删除，连同图片。此操作无法撤销。"
           }
         }
       }
@@ -47272,46 +49478,6 @@
         }
       }
     },
-    "e.g. 50th Anniversary 2015" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. 50. Jubiläum 2015"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "p. ej., 50.º aniversario 2015"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par ex. 50e anniversaire 2015"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ad es. 50° anniversario 2015"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例: 50周年記念 2015"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例如 2015 年 50 周年纪念版"
-          }
-        }
-      }
-    },
     "e.g. Acrylic XF" : {
       "localizations" : {
         "de" : {
@@ -47468,46 +49634,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "例如 F-16CJ Block 50"
-          }
-        }
-      }
-    },
-    "e.g. Galaxy Models" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "z. B. Galaxy Models"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "p. ej., Galaxy Models"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par ex. Galaxy Models"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ad es. Galaxy Models"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例: Galaxy Models"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例如 Galaxy Models"
           }
         }
       }

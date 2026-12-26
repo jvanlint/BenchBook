@@ -5,21 +5,27 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Adds or edits an aftermarket part. Nothing is saved until Save.
+/// Adds or edits an aftermarket part in the catalogue (#119): a kit's
+/// fields, plus type, material and what it fits. Nothing is saved until Save.
 struct AftermarketEditorView: View {
     enum Request: Identifiable {
-        case new(Project)
+        case new
         case edit(AftermarketItem)
 
         var id: String {
             switch self {
-            case .new(let project): "new-\(project.id.uuidString)"
+            case .new: "new"
             case .edit(let item): item.id.uuidString
             }
         }
     }
 
     let request: Request
+    /// A new part is added to this project as well as the catalogue, and
+    /// starts out fitting its first kit.
+    var project: Project?
+    /// Called with the part once it's saved, e.g. to select it.
+    var onSave: (AftermarketItem) -> Void = { _ in }
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.assetLibrary) private var assetLibrary
@@ -39,11 +45,13 @@ struct AftermarketEditorView: View {
     @State private var workFolder = FileManager.default.temporaryDirectory
         .appending(path: "BenchBook-Aftermarket-\(UUID().uuidString)", directoryHint: .isDirectory)
 
-    init(request: Request) {
+    init(request: Request, project: Project? = nil, onSave: @escaping (AftermarketItem) -> Void = { _ in }) {
         self.request = request
+        self.project = project
+        self.onSave = onSave
         switch request {
-        case .new(let project):
-            _draft = State(initialValue: AftermarketDraft(project: project))
+        case .new:
+            _draft = State(initialValue: project.map(AftermarketDraft.init(project:)) ?? AftermarketDraft())
         case .edit(let item):
             _draft = State(initialValue: AftermarketDraft(item: item))
             _savedItem = State(initialValue: item)
@@ -61,9 +69,13 @@ struct AftermarketEditorView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $draft.productName, prompt: Text("e.g. 50th Anniversary 2015"))
-                TextField("Manufacturer", text: $draft.manufacturer, prompt: Text("e.g. Galaxy Models"))
-                TextField("Product Number", text: $draft.productNumber, prompt: Text("Optional"))
+                TextField("Brand", text: $draft.manufacturer, prompt: Text("e.g. Eduard"))
+                TextField("Name", text: $draft.productName, prompt: Text("e.g. F-16C seatbelts STEEL"))
+                ScaleTextField(title: "Scale", text: $draft.scale, prompt: Text("e.g. 48 or 1:48"))
+                TextField("Number", text: $draft.productNumber, prompt: Text("Optional"))
+            }
+
+            Section {
                 Picker("Type", selection: $draft.type) {
                     ForEach(AftermarketType.allCases) { type in
                         Text(type.displayName).tag(type)
@@ -76,12 +88,32 @@ struct AftermarketEditorView: View {
                         Text(material.displayName).tag(Optional(material))
                     }
                 }
+                .disabled(draft.type.isDecals)
+                TextField("Fits", text: $draft.fits, prompt: Text("e.g. Tamiya F-16C"))
+            } footer: {
+                if draft.type.isDecals {
+                    Text("Decals have no material.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section {
+                Toggle("Owned", isOn: $draft.isOwned)
                 Picker("Status", selection: $draft.status) {
-                    ForEach(AftermarketStatus.allCases) { status in
-                        Label(status.displayName, systemImage: status.systemImage).tag(status)
+                    ForEach(KitStatus.allCases) { status in
+                        Text(status.displayName).tag(status)
+                            .help(status.longName)
                     }
                 }
-                ScaleTextField(title: "Scale or Fits", text: $draft.scaleCompatibility, prompt: Text("e.g. 48, Tamiya F-16C"), leading: true)
+                .disabled(!draft.isOwned)
+                LabeledContent("Rating") {
+                    StarRatingControl(stars: $draft.stars)
+                }
+            } footer: {
+                if !draft.isOwned {
+                    Text("Parts you don't own yet have no status.")
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Section {
@@ -90,6 +122,18 @@ struct AftermarketEditorView: View {
             } footer: {
                 if !draft.hasValidURL {
                     Text("Enter a web address, such as hannants.co.uk/product/…")
+                        .foregroundStyle(.red)
+                }
+            }
+
+            Section {
+                TextField("Price Paid", text: $draft.pricePaid, prompt: Text(KitPrice.display(Decimal(string: "18.50")!)))
+                Toggle("For Sale", isOn: $draft.isForSale)
+                TextField("Sale Price", text: $draft.salePrice, prompt: Text("Optional"))
+                    .disabled(!draft.isForSale)
+            } footer: {
+                if !draft.hasValidPricePaid || !draft.hasValidSalePrice {
+                    Text("Enter prices as numbers, such as 18.50.")
                         .foregroundStyle(.red)
                 }
             }
@@ -113,7 +157,7 @@ struct AftermarketEditorView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save", action: save)
-                    .disabled(!draft.hasValidName || !draft.hasValidURL || isSaving || isFetchingImage)
+                    .disabled(!draft.isValid || isSaving || isFetchingImage)
             }
         }
         .task {
@@ -159,11 +203,9 @@ struct AftermarketEditorView: View {
                 if let savedItem {
                     try service.update(savedItem, from: draft)
                     item = savedItem
-                } else if case .new(let project) = request {
-                    item = try service.create(in: project, from: draft)
-                    savedItem = item
                 } else {
-                    return
+                    item = try service.create(from: draft, in: project)
+                    savedItem = item
                 }
                 switch imageChange {
                 case .unchanged: break
@@ -171,6 +213,7 @@ struct AftermarketEditorView: View {
                 case .file(let url): try await service.setImage(from: url, on: item)
                 }
                 imageChange = .unchanged
+                onSave(item)
                 dismiss()
             } catch {
                 errorMessage = error.localizedDescription

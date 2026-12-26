@@ -10,6 +10,8 @@ import UniformTypeIdentifiers
 enum SidebarItem: Hashable {
     /// The library-wide Kits catalogue.
     case kits
+    /// The library-wide Aftermarket catalogue (#119).
+    case aftermarket
     case paints
     /// Paints to buy for projects that aren't Completed.
     case shoppingList
@@ -36,6 +38,7 @@ struct ProjectSidebar: View {
     @Query private var tags: [Tag]
     @Query private var paintSelections: [ProjectPaint]
     @Query(filter: #Predicate<Kit> { !$0.isOwned && $0.project != nil }) private var kitsNotOwned: [Kit]
+    @Query(filter: #Predicate<AftermarketItem> { !$0.isOwned && $0.project != nil }) private var partsNotOwned: [AftermarketItem]
     @AppStorage("sidebar.showsAllTags") private var showsAllTags = false
     @AppStorage("sidebar.projectStatusFilter") private var statusFilterValue = ProjectStatusFilter.all.storageValue
     @AppStorage("sidebar.projectSort") private var projectSort = ProjectSort.name
@@ -56,10 +59,10 @@ struct ProjectSidebar: View {
         nonmutating set { statusFilterValue = newValue.storageValue }
     }
 
-    /// How many paints and kits are on the shopping list.
+    /// How many paints, kits and aftermarket parts are on the shopping list.
     private var itemsToBuy: Int {
         Set(paintSelections.compactMap(\.selectedPaint).flatMap(\.shoppingPaints).filter(\.isToBuy).map(\.id)).count
-            + kitsNotOwned.filter(\.isNeeded).count
+            + kitsNotOwned.filter(\.isNeeded).count + partsNotOwned.filter(\.isNeeded).count
     }
 
     /// Projects marked as favourites, listed in their own section above
@@ -108,6 +111,8 @@ struct ProjectSidebar: View {
             Section("Library") {
                 Label("Kits", systemImage: "shippingbox")
                     .tag(SidebarItem.kits)
+                Label("Aftermarket", systemImage: "puzzlepiece")
+                    .tag(SidebarItem.aftermarket)
                 Label("Paints", systemImage: "paintpalette")
                     .tag(SidebarItem.paints)
                 HStack {

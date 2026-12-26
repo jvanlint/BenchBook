@@ -86,7 +86,7 @@ struct KitCatalogueView: View {
                     }
 
                     Button("Import CSV…", systemImage: "square.and.arrow.down") { isImporting = true }
-                        .help("Import kits from a Scalemates stash export or a BenchBook kits file")
+                        .help("Import kits from a Scalemates stash export or a BenchBook kits file. Aftermarket sets in the file go to Aftermarket.")
 
                     Button("Export CSV…", systemImage: "square.and.arrow.up") { isChoosingExport = true }
                         .disabled(kits.isEmpty)

@@ -171,7 +171,7 @@ struct SearchResultsView: View {
         case .aftermarket(let itemID):
             if let item = results.records(AftermarketItem.self).first(where: { $0.id == itemID }) {
                 Button("Edit Part…") { aftermarketEditor = .edit(item) }
-                Button("Show in Project") { window?.show(.aftermarketItem(item)) }
+                Button("Show in Aftermarket") { window?.show(.aftermarketItem(item.id)) }
             }
         case .reference(let referenceID), .imageNote(let referenceID, _), .markup(let referenceID, _),
              .moment(let referenceID, _):
@@ -213,7 +213,7 @@ struct SearchResultsView: View {
         case .paint(let paintID):
             if let paint = results.records(Paint.self).first(where: { $0.id == paintID }) { paintEditor = .edit(paint) }
         case .aftermarket(let itemID):
-            if let item = results.records(AftermarketItem.self).first(where: { $0.id == itemID }) { window?.show(.aftermarketItem(item)) }
+            if let item = results.records(AftermarketItem.self).first(where: { $0.id == itemID }) { aftermarketEditor = .edit(item) }
         case .reference(let referenceID):
             if let reference = reference(referenceID, in: results) { open(reference) }
         case .imageNote(let referenceID, let noteID):

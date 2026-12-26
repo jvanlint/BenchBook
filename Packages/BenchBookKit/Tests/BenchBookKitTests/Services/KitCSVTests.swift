@@ -50,12 +50,13 @@ struct KitCSVTests {
 
     // MARK: Scalemates
 
-    @Test func importsOneEntryPerRowAndSkipsRowsThatArentKits() throws {
+    @Test func importsOneEntryPerRowAndSendsPartsToAftermarket() throws {
         let summary = try importer.importCSV(Self.scalemates)
 
         #expect(summary.added == 4)
-        #expect(summary.skipped.map(\.type) == ["Markings (Decals)", "Detail and Conversion sets"])
-        #expect(summary.skipped.map(\.count) == [2, 1])
+        // Decals and detail sets are aftermarket parts (#119).
+        #expect(summary.partsAdded == 3)
+        #expect(summary.skipped.isEmpty)
         #expect(summary.problems.isEmpty)
 
         let cobras = try kits("Italeri")
@@ -263,15 +264,15 @@ struct KitImportSummaryTests {
         summary.added = 3
         summary.updated = 1
         summary.unchanged = 110
-        summary.skipped = [("Markings (Decals)", 22), ("Detail and Conversion sets", 5)]
+        summary.skipped = [("Books", 22), ("Tools", 5)]
         #expect(summary.title == "Added 3 Kits and Updated 1")
         #expect(summary.message == """
         Already in your catalogue: 110.
-        Skipped 27 rows for things other than kits: Markings (Decals) 22, Detail and Conversion sets 5.
+        Skipped 27 rows for things other than kits and aftermarket parts: Books 22, Tools 5.
         """)
         var one = KitCSVImporter.Summary()
         one.skipped = [("Paints", 1)]
-        #expect(one.message == "Skipped 1 row for things other than kits: Paints 1.")
+        #expect(one.message == "Skipped 1 row for things other than kits and aftermarket parts: Paints 1.")
 
         #expect(KitCSVImporter.Summary().title == "No Kits Added")
         summary.added = 0

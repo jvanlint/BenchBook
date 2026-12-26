@@ -331,19 +331,30 @@ A colour a project needs and the paint chosen for it. Either can be missing.
 
 #### aftermarketItems
 
+Decals, resin, photo-etch and other parts, in the library's Aftermarket
+catalogue. Each record is one physical item, in one project at most, like a
+kit. Schema 13 moved them out of projects.
+
 | Field | Type | Notes |
 |---|---|---|
-| projectId | id | |
+| projectId | id? | The project using it. Missing means it's in no project. Deleting the project leaves the part, with this missing. Optional from 13.0.0. |
 | productName | text | Required, not empty. |
 | manufacturer | text | Required; empty allowed. |
 | productNumber | text? | |
-| type | text | What the part is: `decals`, `masks`, `wheels`, `tracks`, `guns`, `ordnance`, `interior`, `seats`, `engine`, `exhaust`, `undercarriage`, `figures`, `detailSet`, `conversion` or `other`. Before 7.0.0 it could also be `resin`, `photoEtch`, `printed3D` or `metal`; reading one of those with no `material` gives type `other` with that material. A value this version doesn't know shows as Other and is kept. |
+| type | text | What the part is: `decals`, `decals3D`, `masks`, `wheels`, `tracks`, `guns`, `ordnance`, `interior`, `seats`, `engine`, `exhaust`, `undercarriage`, `airframe`, `figures`, `detailSet`, `conversion` or `other`. `decals3D` and `airframe` from 13.0.0. Before 7.0.0 it could also be `resin`, `photoEtch`, `printed3D` or `metal`; reading one of those with no `material` gives type `other` with that material. A value this version doesn't know shows as Other and is kept. |
 | material | text? | What it's made of: `resin`, `photoEtch`, `printed3D`, `metal`, `brass`, `plastic`, `rubber` or `other`. Left out for none, as for decals and masks. Schema 7. A value this version doesn't know shows as Other and is kept. |
-| status | text | `considering`, `ordered`, `inStash`, `using`, `used` or `notUsing`. |
-| scaleCompatibility | text? | e.g. "1:48, Tamiya F-16C". |
+| status | text | As for kits: `bnib`, `opened`, `wip` or `built`. Unknown values show as `bnib` and are kept. Before 13.0.0: `considering`, `ordered`, `inStash`, `using`, `used` or `notUsing`, converted on reading as in [Upgrading from schema 12](behaviour.md#upgrading-from-schema-12-stored). |
+| scale | text? | e.g. "1:48". 13.0.0. |
+| fits | text? | The kit or subject, e.g. "Tamiya F-16C". 13.0.0. |
+| owned | boolean | `false` for a part the user wants but hasn't got. 13.0.0; missing reads as `true`. |
+| rating | integer? | 1 to 5 stars. 13.0.0. |
+| pricePaid | decimal? | 13.0.0. |
+| forSale | boolean | 13.0.0; missing reads as `false`. |
+| salePrice | decimal? | 13.0.0. |
 | productUrl | url? | http or https only. |
 | notes | text? | |
 | imageAssetId | id? | A picture of the part. It's an asset, not a reference. |
+| scaleCompatibility | text? | Before 13.0.0 only: "Scale or Fits" text, e.g. "1:48, Tamiya F-16C". Read from older files and split into `scale` and `fits`; never written. |
 
 #### buildPhotos
 
@@ -616,7 +627,7 @@ and what it uses:
 | paints | The paints chosen in its paint list, and for a chosen mix the paints in its recipe. |
 | paintMixParts | The recipes of those mixes. |
 | ownedPaints | Only with personal details: whether the user owns those paints. |
-| aftermarketItems | All of the project's. |
+| aftermarketItems | All of the project's. `pricePaid` and `salePrice` only with personal details; without them `forSale` is `false`. |
 | kits | The kits in the project. `pricePaid` and `salePrice` only with personal details; without them `forSale` is `false`. |
 | entrySheets, entrySheetItems | The project's entry sheet, if it has one, and its items. `entrantName` only with personal details. |
 | checklistItems | All of the project's checklist, in list order. Schema 12. |
@@ -667,13 +678,16 @@ name on the entry sheet) are left out unless the user asks. Everything else is a
      in the library joins the imported project if it's in no project (or in
      the project being replaced); if another project is building it, it stays
      there and the summary says so. Other kits are added.
+   - **Aftermarket parts** are matched the same way (from 13.0.0). A part
+     from an older file is converted as it's added, so a Not using part is
+     added to the catalogue but not to the project.
    - The project and its records keep the dates in the file. Importing doesn't
      count as editing the project, so "last updated" isn't changed.
 4. **Posters** are copied after the save, named by the imported reference's
    id. They're previews, so a missing one isn't an error.
 5. **Summary**: the project's counts, paints added and already there, new
-   tags, kits added and already there, and kits that stayed in another
-   project.
+   tags, kits and aftermarket parts added and already there, and those that
+   stayed in another project.
 
 The suggested file name is the project's name with `/ \ : * ? " < > |` and
 line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
@@ -704,6 +718,7 @@ line breaks replaced by `-`, e.g. `F-16C Viper.benchbookproject`.
 | 10.0.0 | Ready for iCloud sync on the Mac (#111): no table, field or value in this document changes, so records, project files and format 2 backups are the same as 9.0.0, and an app that reads 9.0.0 reads 10.0.0 files the same way. Only the Mac's own store changed: every field has a default, lists of related records are optional, and a file's bytes can be kept in the store while the library syncs. See [Mac app](#mac-app). |
 | 11.0.0 | Sorting references (#116): `projects.referenceSort`, `projects.referenceSortAscending`, `references.sortIndex`, in project files and backups. Additive: a 10.0.0 library reads as 11.0.0 sorted by date added, newest first, with no custom order. |
 | 12.0.0 | Checklists (#120): `checklistItems`, in project files and backups. Additive: an 11.0.0 library reads as 12.0.0 with empty checklists. |
+| 13.0.0 | Aftermarket catalogue (#119): `aftermarketItems.projectId` becomes optional; `scale`, `fits`, `owned`, `rating`, `pricePaid`, `forSale` and `salePrice` are added; `status` takes kit values; `type` adds `decals3D` and `airframe`; `scaleCompatibility` is no longer written. Upgrading a 12.0.0 library (or reading an older project file or backup) converts each part as in [Upgrading from schema 12](behaviour.md#upgrading-from-schema-12-stored). |
 
 ## Mac app
 

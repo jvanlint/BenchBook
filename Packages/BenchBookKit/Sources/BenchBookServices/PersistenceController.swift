@@ -86,12 +86,20 @@ public enum PersistenceController {
         return opened
     }
 
+    /// Opens a library, then converts any aftermarket parts from before the
+    /// catalogue (#119), however they got there: an upgrade, a restored
+    /// backup or a synced change from an older app.
     public static func makeContainer(configuration: ModelConfiguration) throws -> ModelContainer {
-        try ModelContainer(
+        let container = try ModelContainer(
             for: schema,
             migrationPlan: BenchBookMigrationPlan.self,
             configurations: [configuration]
         )
+        let converted = try AftermarketUpgrade.run(in: ModelContext(container))
+        if converted > 0 {
+            Logger.migration.notice("Moved \(converted, privacy: .public) aftermarket parts into the catalogue")
+        }
+        return container
     }
 
     /// The on-disk store and file library, for backup and restore. Nil while

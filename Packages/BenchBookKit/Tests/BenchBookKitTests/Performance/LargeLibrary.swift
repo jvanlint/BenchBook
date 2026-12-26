@@ -232,7 +232,7 @@ private struct Builder {
                 try insert(AftermarketItem(
                     project: project, productName: title(), manufacturer: LargeLibrary.kitBrands.randomElement(using: &random)!,
                     typeRaw: types.randomElement(using: &random)!.rawValue,
-                    statusRaw: AftermarketStatus.allCases.randomElement(using: &random)!.rawValue
+                    statusRaw: KitStatus.allCases.randomElement(using: &random)!.rawValue
                 ))
             }
         }
