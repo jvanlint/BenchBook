@@ -213,7 +213,7 @@ asset is deleted, with its file, only when none of them use it.
 |---|---|---|
 | originalRelativePath | text | e.g. `Originals/<id>.jpg`. Relative to the library root. |
 | originalFilename | text? | The name the user would recognise, e.g. `wheel-well.jpg`. |
-| mimeType | text | `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `application/pdf` or `text/markdown`. |
+| mimeType | text | `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/avif`, `application/pdf` or `text/markdown`. |
 | byteCount | integer | |
 | sha256 | text | Lowercase hex of the original's bytes. Used to spot duplicates. |
 | pixelWidth | integer? | Images only. |
@@ -364,7 +364,7 @@ They're kept apart from references, which hold research. Schema 2.
 | Field | Type | Notes |
 |---|---|---|
 | projectId | id | Required. |
-| assetId | id | Required. Always an image: `image/jpeg`, `image/png`, `image/webp` or `image/heic`. |
+| assetId | id | Required. Always an image: `image/jpeg`, `image/png`, `image/webp`, `image/heic` or `image/avif`. |
 | notes | text? | The first line is shown under the photo as its caption. |
 | takenAt | date | From the photo's EXIF `DateTimeOriginal` (or `DateTimeDigitized`) when it's added, read as local time; otherwise when it was added. The user can change it. |
 | stage | text | `wip` or `completed`. Unknown values show as `wip` and are kept. |
@@ -547,7 +547,7 @@ Library/Posters/<reference id>.jpg
 ### The ZIP container
 
 - **Writers store entries without compression** (method 0). The files are
-  photos, PDFs and HEIC, which are compressed already, and stored entries make
+  photos, PDFs, HEIC and AVIF, which are compressed already, and stored entries make
   writing simple and fast. On Windows, `ZipArchive` with
   `CompressionLevel.NoCompression` writes them.
 - **Readers accept stored and Deflate** (method 8) entries, in case a file was

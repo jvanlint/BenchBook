@@ -25,7 +25,7 @@ public nonisolated struct ItemProviderReader {
 
     /// File types worth copying, best first. The app re-checks contents on import.
     public static let fileTypes: [UTType] = [
-        .pdf, .jpeg, .png, .webP, .heic,
+        .pdf, .jpeg, .png, .webP, .heic, UTType("public.avif") ?? .heic,
         UTType("net.daringfireball.markdown") ?? .plainText,
     ]
 

@@ -9525,82 +9525,82 @@
         }
       }
     },
-    "“%@” isn't a photo. Build photos can be JPEG, PNG, WebP or HEIC images." : {
+    "“%@” isn't a photo. Build photos can be JPEG, PNG, WebP, HEIC or AVIF images." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ ist kein Foto. Baufotos können JPEG-, PNG-, WebP- oder HEIC-Bilder sein."
+            "value" : "„%@“ ist kein Foto. Baufotos können JPEG-, PNG-, WebP-, HEIC- oder AVIF-Bilder sein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” no es una foto. Las fotos de montaje pueden ser imágenes JPEG, PNG, WebP o HEIC."
+            "value" : "“%@” no es una foto. Las fotos de montaje pueden ser imágenes JPEG, PNG, WebP, HEIC o AVIF."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » n’est pas une photo. Les photos de montage peuvent être des images JPEG, PNG, WebP ou HEIC."
+            "value" : "« %@ » n’est pas une photo. Les photos de montage peuvent être des images JPEG, PNG, WebP, HEIC ou AVIF."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” non è una foto. Le foto di montaggio possono essere immagini JPEG, PNG, WebP o HEIC."
+            "value" : "“%@” non è una foto. Le foto di montaggio possono essere immagini JPEG, PNG, WebP, HEIC o AVIF."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”は写真ではありません。製作写真にはJPEG、PNG、WebP、HEICの画像を使用できます。"
+            "value" : "“%@”は写真ではありません。製作写真にはJPEG、PNG、WebP、HEIC、AVIFの画像を使用できます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”不是照片。制作照片可以是 JPEG、PNG、WebP 或 HEIC 图像。"
+            "value" : "“%@”不是照片。制作照片可以是 JPEG、PNG、WebP、HEIC 或 AVIF 图像。"
           }
         }
       }
     },
-    "“%@” isn't a supported file. BenchBook accepts JPEG, PNG, WebP and HEIC images, PDFs and Markdown files." : {
+    "“%@” isn't a supported file. BenchBook accepts JPEG, PNG, WebP, HEIC and AVIF images, PDFs and Markdown files." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ ist keine unterstützte Datei. BenchBook akzeptiert JPEG-, PNG-, WebP- und HEIC-Bilder, PDFs und Markdown-Dateien."
+            "value" : "„%@“ ist keine unterstützte Datei. BenchBook akzeptiert JPEG-, PNG-, WebP-, HEIC- und AVIF-Bilder, PDFs und Markdown-Dateien."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” no es un archivo compatible. BenchBook acepta imágenes JPEG, PNG, WebP y HEIC, PDF y archivos Markdown."
+            "value" : "“%@” no es un archivo compatible. BenchBook acepta imágenes JPEG, PNG, WebP, HEIC y AVIF, PDF y archivos Markdown."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » n’est pas un fichier pris en charge. BenchBook accepte les images JPEG, PNG, WebP et HEIC, les PDF et les fichiers Markdown."
+            "value" : "« %@ » n’est pas un fichier pris en charge. BenchBook accepte les images JPEG, PNG, WebP, HEIC et AVIF, les PDF et les fichiers Markdown."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” non è un file supportato. BenchBook accetta immagini JPEG, PNG, WebP e HEIC, PDF e file Markdown."
+            "value" : "“%@” non è un file supportato. BenchBook accetta immagini JPEG, PNG, WebP, HEIC e AVIF, PDF e file Markdown."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”はサポートされていないファイルです。BenchBookで使用できるのは、JPEG、PNG、WebP、HEICの画像、PDF、Markdownファイルです。"
+            "value" : "“%@”はサポートされていないファイルです。BenchBookで使用できるのは、JPEG、PNG、WebP、HEIC、AVIFの画像、PDF、Markdownファイルです。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”不是支持的文件。BenchBook 接受 JPEG、PNG、WebP 和 HEIC 图像、PDF 以及 Markdown 文件。"
+            "value" : "“%@”不是支持的文件。BenchBook 接受 JPEG、PNG、WebP、HEIC 和 AVIF 图像、PDF 以及 Markdown 文件。"
           }
         }
       }

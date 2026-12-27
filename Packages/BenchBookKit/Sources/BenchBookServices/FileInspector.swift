@@ -104,10 +104,13 @@ public nonisolated enum FileInspector {
 
 /// Image formats accepted as References, identified by their file signature.
 public nonisolated enum ImageFormat: CaseIterable {
-    case jpeg, png, webp, heic
+    case jpeg, png, webp, heic, avif
+
+    private static let avifBrands: Set<String> = ["avif", "avis"]
+    private static let heifBrands: Set<String> = ["heic", "heix", "heim", "heis", "mif1", "msf1"]
 
     public init?(header: Data) {
-        let bytes = [UInt8](header.prefix(16))
+        let bytes = [UInt8](header.prefix(256))
         func ascii(_ range: Range<Int>) -> String? {
             guard bytes.count >= range.upperBound else { return nil }
             return String(bytes: bytes[range], encoding: .ascii)
@@ -118,9 +121,21 @@ public nonisolated enum ImageFormat: CaseIterable {
             self = .png
         } else if ascii(0..<4) == "RIFF", ascii(8..<12) == "WEBP" {
             self = .webp
-        } else if ascii(4..<8) == "ftyp", let brand = ascii(8..<12),
-                  ["heic", "heix", "heim", "heis", "mif1", "msf1"].contains(brand) {
-            self = .heic
+        } else if ascii(4..<8) == "ftyp", let brand = ascii(8..<12) {
+            // HEIC and AVIF share the HEIF container. The major brand names
+            // the format, except the generic mif1 and msf1, where the
+            // compatible brands that follow say whether it's AVIF.
+            if Self.avifBrands.contains(brand) {
+                self = .avif
+            } else if Self.heifBrands.contains(brand) {
+                let boxSize = bytes.prefix(4).reduce(0) { $0 << 8 | Int($1) }
+                let end = min(boxSize, bytes.count)
+                let compatible = stride(from: 16, to: end - 3, by: 4).compactMap { ascii($0..<$0 + 4) }
+                let isAVIF = ["mif1", "msf1"].contains(brand) && compatible.contains { Self.avifBrands.contains($0) }
+                self = isAVIF ? .avif : .heic
+            } else {
+                return nil
+            }
         } else {
             return nil
         }
@@ -132,6 +147,7 @@ public nonisolated enum ImageFormat: CaseIterable {
         case .png: "image/png"
         case .webp: "image/webp"
         case .heic: "image/heic"
+        case .avif: "image/avif"
         }
     }
 
@@ -141,6 +157,7 @@ public nonisolated enum ImageFormat: CaseIterable {
         case .png: "png"
         case .webp: "webp"
         case .heic: "heic"
+        case .avif: "avif"
         }
     }
 }
@@ -159,7 +176,7 @@ public nonisolated enum CaptureError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .unsupportedFile(let name):
-            String(localized: "“\(name)” isn't a supported file. BenchBook accepts JPEG, PNG, WebP and HEIC images, PDFs and Markdown files.", bundle: #bundle)
+            String(localized: "“\(name)” isn't a supported file. BenchBook accepts JPEG, PNG, WebP, HEIC and AVIF images, PDFs and Markdown files.", bundle: #bundle)
         case .unreadableFile(let name):
             String(localized: "“\(name)” couldn't be read. It may be damaged or empty.", bundle: #bundle)
         case .fileTooLarge(let name):

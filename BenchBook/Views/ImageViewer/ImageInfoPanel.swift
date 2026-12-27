@@ -126,6 +126,7 @@ struct ImageInfoPanel: View {
         case "image/png": "PNG"
         case "image/webp": "WebP"
         case "image/heic": "HEIC"
+        case "image/avif": "AVIF"
         default: mimeType
         }
     }

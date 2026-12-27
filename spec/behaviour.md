@@ -192,7 +192,8 @@ no signature.
 | JPEG | starts `FF D8 FF` | `image/jpeg`, `.jpg` |
 | PNG | starts `89 50 4E 47 0D 0A 1A 0A` | `image/png`, `.png` |
 | WebP | bytes 0–3 `RIFF` and 8–11 `WEBP` | `image/webp`, `.webp` |
-| HEIC | bytes 4–7 `ftyp`, and bytes 8–11 one of `heic heix heim heis mif1 msf1` | `image/heic`, `.heic` |
+| AVIF | bytes 4–7 `ftyp`, and bytes 8–11 `avif` or `avis`; or `mif1` or `msf1` with `avif` or `avis` among the compatible brands that follow (from byte 16 to the end of the `ftyp` box) | `image/avif`, `.avif` |
+| HEIC | bytes 4–7 `ftyp`, and bytes 8–11 one of `heic heix heim heis mif1 msf1`, when it isn't AVIF | `image/heic`, `.heic` |
 | PDF | `%PDF-` within the first 1,024 bytes, and at least one page opens | `application/pdf`, `.pdf` |
 | Markdown | extension `md`, `markdown`, `mdown` or `mkd`, and valid UTF-8 | `text/markdown`, `.md` |
 
@@ -204,7 +205,7 @@ Limits:
 
 Error messages (keep the meaning; the wording can follow the platform):
 
-- "“name” isn't a supported file. BenchBook accepts JPEG, PNG, WebP and HEIC images, PDFs and Markdown files."
+- "“name” isn't a supported file. BenchBook accepts JPEG, PNG, WebP, HEIC and AVIF images, PDFs and Markdown files."
 - "“name” couldn't be read. It may be damaged or empty."
 - "“name” is too large. Files can be up to 200 MB, and Markdown files up to 5 MB."
 - "“name” has too many pixels. Images can be up to 300 megapixels."

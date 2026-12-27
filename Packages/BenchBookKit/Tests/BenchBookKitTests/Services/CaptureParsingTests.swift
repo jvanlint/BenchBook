@@ -76,12 +76,37 @@ struct FileInspectorTests {
         let jpeg = try FileInspector.inspect(Fixtures.writeJPEG(to: folder.file("image")))
         #expect(jpeg.mimeType == "image/jpeg")
 
+        let heic = try FileInspector.inspect(Fixtures.writeHEIC(to: folder.file("photo")))
+        #expect(heic.mimeType == "image/heic")
+        #expect(heic.fileExtension == "heic")
+
+        let avif = try FileInspector.inspect(Fixtures.writeAVIF(to: folder.file("photo.png")))
+        #expect(avif.kind == .image)
+        #expect(avif.mimeType == "image/avif")
+        #expect(avif.fileExtension == "avif")
+        #expect(avif.pixelWidth == 12 && avif.pixelHeight == 9)
+
         let pdf = try FileInspector.inspect(Fixtures.writePDF(to: folder.file("manual.pdf")))
         #expect(pdf.kind == .pdf)
 
         let markdown = try FileInspector.inspect(Fixtures.writeText("# Notes\nWheel wells", to: folder.file("notes.md")))
         #expect(markdown.kind == .markdown)
         #expect(markdown.mimeType == "text/markdown")
+    }
+
+    @Test func tellsAVIFFromHEICByBrand() {
+        func ftyp(_ major: String, _ compatible: [String]) -> Data {
+            let brands = [major, "\0\0\0\0"] + compatible
+            var data = Data([0, 0, 0, UInt8(8 + 4 * brands.count)]) + Data("ftyp".utf8)
+            for brand in brands { data += Data(brand.utf8) }
+            return data + Data("meta".utf8)
+        }
+        #expect(ImageFormat(header: ftyp("avif", ["mif1", "miaf"])) == .avif)
+        #expect(ImageFormat(header: ftyp("avis", ["msf1"])) == .avif)
+        #expect(ImageFormat(header: ftyp("mif1", ["miaf", "avif"])) == .avif)
+        #expect(ImageFormat(header: ftyp("mif1", ["heic", "miaf"])) == .heic)
+        #expect(ImageFormat(header: ftyp("heic", ["mif1", "heic"])) == .heic)
+        #expect(ImageFormat(header: ftyp("isom", ["avif"])) == nil)
     }
 
     @Test func rejectsUnsupportedOrDamagedFiles() throws {

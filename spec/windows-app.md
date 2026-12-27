@@ -170,6 +170,15 @@ it can't decode one, the tile shows a file icon with "HEIC preview needs the
 HEIF Image Extensions from the Microsoft Store", and "Open in Default App" still
 works.
 
+### AVIF
+
+AVIF is accepted like HEIC (behaviour.md › Files references accept). Windows
+decodes it with Microsoft's free AV1 Video Extension, which Windows 11
+usually has. The app must still accept, store and back up AVIF files. When
+it can't decode one, the tile shows a file icon with "AVIF preview needs the
+AV1 Video Extension from the Microsoft Store", and "Open in Default App" still
+works.
+
 ## Distribution and updates
 
 - Today: an unsigned zip on GitHub Releases, one for x64 and one for Arm64,

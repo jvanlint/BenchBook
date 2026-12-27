@@ -79,6 +79,16 @@ enum Fixtures {
     }
 
     @discardableResult
+    static func writeHEIC(to url: URL) throws -> URL {
+        try write(image(width: 12, height: 9, red: 0.5), as: .heic, to: url)
+    }
+
+    @discardableResult
+    static func writeAVIF(to url: URL) throws -> URL {
+        try write(image(width: 12, height: 9, red: 0.5), as: try #require(UTType("public.avif")), to: url)
+    }
+
+    @discardableResult
     static func writePDF(to url: URL) throws -> URL {
         var box = CGRect(x: 0, y: 0, width: 200, height: 200)
         let context = try #require(CGContext(url as CFURL, mediaBox: &box, nil))
