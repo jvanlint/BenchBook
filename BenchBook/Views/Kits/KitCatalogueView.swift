@@ -257,7 +257,7 @@ struct KitCatalogueView: View {
         .customizationID("project")
     }
 
-    /// Price paid, sale details and the link.
+    /// Price paid, sale details, notes and the link.
     @TableColumnBuilder<Kit, KeyPathComparator<Kit>>
     private var priceColumns: some TableColumnContent<Kit, KeyPathComparator<Kit>> {
         TableColumn("Price Paid", value: \.pricePaidSortKey) { kit in
@@ -285,6 +285,11 @@ struct KitCatalogueView: View {
         .width(min: 60, ideal: 80)
         .alignment(.trailing)
         .customizationID("salePrice")
+        TableColumn("Notes") { kit in
+            NotesCell(notes: kit.notes)
+        }
+        .width(min: 80, ideal: 180)
+        .customizationID("notes")
         // Opens the kit's page, e.g. on Scalemates, as in the project's Kits tab.
         TableColumn("Link") { kit in
             if let url = kit.link {

@@ -393,10 +393,10 @@ every match is already in this project."
 One row per physical kit: Picture (box art, or a box icon), Brand, Name,
 Scale, Number, Status, Rating (stars), Project (the project using it, with
 "Needed for Cobra" as its tooltip when it's needed), Price Paid, For Sale (a
-tick box), Sale Price and Link (a button that opens the kit's link in the
+tick box), Sale Price, Notes (the first line, with "…" when there's more, and the whole note as its tooltip) and Link (a button that opens the kit's link in the
 browser, as in the project's Kits tab, with the site as its tooltip: "Open
 www.scalemates.com"). Kits that aren't owned show "Not Owned" in Status. Prices are in
-the device's currency format. Every column except Link sorts; right-click a heading to
+the device's currency format. Every column except Notes and Link sorts; right-click a heading to
 hide columns, except Brand and Name. The title bar counts entries: "116 kits ·
 4 not owned", or "12 of 116 kits · 4 not owned" while filtered.
 
@@ -489,8 +489,9 @@ add a new one.", with Add from Kits… and New Kit….
 `Views/Paint/PaintCatalogueView.swift`
 
 A table: Swatch, Brand, Range, Code, Name, Standard ("FS 36270"), Match, Type
-(with the type's hint as help), Owned, Projects. The text columns sort, in
-natural order; Match sorts Exact, Closest, No Match, then Not Set; Type sorts in
+(with the type's hint as help), Owned, Projects, Notes (as in the Kits
+catalogue). Right-click a heading to hide columns, except Brand and Name. The
+text columns sort, in natural order; Match sorts Exact, Closest, No Match, then Not Set; Type sorts in
 menu order with Not Set last. A mix's Name has "Mix" after it, with its recipe
 as help, and its Owned box can't be ticked. Above it: Brand ▸, Range ▸ and Type ▸ menus
 ("Tamiya (286)", "Lacquer (40)", "Not Set (900)"; the label reads "Type Not
@@ -618,7 +619,7 @@ yet. Completed projects aren't included."
 
 Like the [Kits catalogue](#kits-catalogue), one row per physical part:
 Picture, Brand, Name, Scale, Number, Type, Material, Fits, Status, Rating,
-Project, Price Paid, For Sale, Sale Price and Link. The title bar counts
+Project, Price Paid, For Sale, Sale Price, Notes and Link. The title bar counts
 entries: "42 parts · 3 not owned", or "8 of 42 parts · 3 not owned" while
 filtered.
 

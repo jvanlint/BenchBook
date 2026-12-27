@@ -15,6 +15,7 @@ struct PaintCatalogueView: View {
     @Query private var paints: [Paint]
     @Environment(\.modelContext) private var modelContext
 
+    @SceneStorage("paints.columns") private var columnCustomization: TableColumnCustomization<Paint>
     @State private var selection = Set<UUID>()
     @State private var sortOrder = [
         KeyPathComparator(\Paint.brand, comparator: .localizedStandard),
@@ -216,57 +217,87 @@ struct PaintCatalogueView: View {
         }
     }
 
-    private func table(_ visible: [Paint]) -> some View {
-        ScrollViewReader { proxy in
-        Table(visible, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn("Swatch") { paint in
-                PaintSwatch(hex: paint.swatchHex, isClear: paint.isClear)
-            }
-            .width(48)
-            TableColumn("Brand", value: \.brand, comparator: .localizedStandard)
-            TableColumn("Range", value: \.range, comparator: .localizedStandard)
-            TableColumn("Code", value: \.code, comparator: .localizedStandard)
-                .width(min: 60, ideal: 80)
-            TableColumn("Name", value: \.name, comparator: .localizedStandard) { paint in
-                HStack(spacing: 6) {
-                    Text(paint.name)
-                    if paint.isMix {
-                        Text("Mix")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .help(MixAmount.recipeLine(paint.recipeSummary))
-                    }
+    /// Swatch, brand, range, code and name. A table builder takes ten
+    /// columns at most, so they're in two groups.
+    @TableColumnBuilder<Paint, KeyPathComparator<Paint>>
+    private var identityColumns: some TableColumnContent<Paint, KeyPathComparator<Paint>> {
+        TableColumn("Swatch") { paint in
+            PaintSwatch(hex: paint.swatchHex, isClear: paint.isClear)
+        }
+        .width(48)
+        .customizationID("swatch")
+        TableColumn("Brand", value: \.brand, comparator: .localizedStandard)
+            .customizationID("brand")
+            .disabledCustomizationBehavior(.visibility)
+        TableColumn("Range", value: \.range, comparator: .localizedStandard)
+            .customizationID("range")
+        TableColumn("Code", value: \.code, comparator: .localizedStandard)
+            .width(min: 60, ideal: 80)
+            .customizationID("code")
+        TableColumn("Name", value: \.name, comparator: .localizedStandard) { paint in
+            HStack(spacing: 6) {
+                Text(paint.name)
+                if paint.isMix {
+                    Text("Mix")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .help(MixAmount.recipeLine(paint.recipeSummary))
                 }
             }
-            .width(min: 120, ideal: 200)
-            TableColumn("Standard", value: \.standardText, comparator: .localizedStandard)
-                .width(min: 70, ideal: 100)
-            TableColumn("Match", value: \.matchSortKey) { paint in
-                Text(paint.match?.displayName ?? "")
-            }
+        }
+        .width(min: 120, ideal: 200)
+        .customizationID("name")
+        .disabledCustomizationBehavior(.visibility)
+    }
+
+    /// Standard, match, type, ownership, projects and notes.
+    @TableColumnBuilder<Paint, KeyPathComparator<Paint>>
+    private var detailColumns: some TableColumnContent<Paint, KeyPathComparator<Paint>> {
+        TableColumn("Standard", value: \.standardText, comparator: .localizedStandard)
             .width(min: 70, ideal: 100)
-            TableColumn("Type", value: \.typeSortKey) { paint in
-                Text(paint.type?.displayName ?? "")
-                    .help(paint.type?.hint ?? "")
-            }
-            .width(min: 80, ideal: 150)
-            TableColumn("Owned") { paint in
-                Toggle("Owned", isOn: Binding(
-                    get: { paint.isOwned },
-                    set: { owned in perform { try service.setOwned(owned, for: paint) } }
-                ))
-                .toggleStyle(.checkbox)
-                .labelsHidden()
-                // A mix is owned when you own its recipe's paints.
-                .disabled(paint.isMix)
-                .help(paint.isMix ? MixOwnership.help(for: paint) : "")
-                .accessibilityLabel("Owned: \(paint.displayName)")
-            }
-            .width(50)
-            TableColumn("Projects") { paint in
-                Text(paint.projectNames.joined(separator: ", "))
-                    .foregroundStyle(.secondary)
-            }
+            .customizationID("standard")
+        TableColumn("Match", value: \.matchSortKey) { paint in
+            Text(paint.match?.displayName ?? "")
+        }
+        .width(min: 70, ideal: 100)
+        .customizationID("match")
+        TableColumn("Type", value: \.typeSortKey) { paint in
+            Text(paint.type?.displayName ?? "")
+                .help(paint.type?.hint ?? "")
+        }
+        .width(min: 80, ideal: 150)
+        .customizationID("type")
+        TableColumn("Owned") { paint in
+            Toggle("Owned", isOn: Binding(
+                get: { paint.isOwned },
+                set: { owned in perform { try service.setOwned(owned, for: paint) } }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            // A mix is owned when you own its recipe's paints.
+            .disabled(paint.isMix)
+            .help(paint.isMix ? MixOwnership.help(for: paint) : "")
+            .accessibilityLabel("Owned: \(paint.displayName)")
+        }
+        .width(50)
+        .customizationID("owned")
+        TableColumn("Projects") { paint in
+            Text(paint.projectNames.joined(separator: ", "))
+                .foregroundStyle(.secondary)
+        }
+        .customizationID("projects")
+        TableColumn("Notes") { paint in
+            NotesCell(notes: paint.notes)
+        }
+        .width(min: 80, ideal: 180)
+        .customizationID("notes")
+    }
+
+    private func table(_ visible: [Paint]) -> some View {
+        ScrollViewReader { proxy in
+        Table(visible, selection: $selection, sortOrder: $sortOrder, columnCustomization: $columnCustomization) {
+            identityColumns
+            detailColumns
         }
         .contextMenu(forSelectionType: UUID.self) { ids in
             let chosen = paints.filter { ids.contains($0.id) }

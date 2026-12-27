@@ -273,7 +273,7 @@ struct AftermarketCatalogueView: View {
         .customizationID("project")
     }
 
-    /// Price paid, sale details and the product page.
+    /// Price paid, sale details, notes and the product page.
     @TableColumnBuilder<AftermarketItem, KeyPathComparator<AftermarketItem>>
     private var priceColumns: some TableColumnContent<AftermarketItem, KeyPathComparator<AftermarketItem>> {
         TableColumn("Price Paid", value: \.pricePaidSortKey) { item in
@@ -301,6 +301,11 @@ struct AftermarketCatalogueView: View {
         .width(min: 60, ideal: 80)
         .alignment(.trailing)
         .customizationID("salePrice")
+        TableColumn("Notes") { item in
+            NotesCell(notes: item.notes)
+        }
+        .width(min: 80, ideal: 180)
+        .customizationID("notes")
         TableColumn("Link") { item in
             if let url = item.productURL {
                 Button {
