@@ -38,6 +38,19 @@ extension Project {
     }
 }
 
+extension Reference {
+    /// The project's references of the same kind as this one, in the
+    /// References tab's sort order: what the viewers' Previous and Next
+    /// step through. Just this one when it has no project.
+    @MainActor public var projectSiblings: [Reference] {
+        guard let project else { return [self] }
+        return ReferenceOrder.sorted(
+            project.references.filter { $0.kindRaw == kindRaw },
+            by: project.referenceSort, ascending: project.referencesAscending
+        )
+    }
+}
+
 /// Puts references in a project's order. Pure, so the grid, tests and
 /// anything else that lists references agree.
 public enum ReferenceOrder {

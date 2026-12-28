@@ -65,14 +65,7 @@ public enum ViewerImage: Identifiable {
     public var siblingIDs: [UUID] {
         switch self {
         case .reference(let reference):
-            if let project = reference.project {
-                ReferenceOrder.sorted(
-                    project.references.filter { $0.kind == .image },
-                    by: project.referenceSort, ascending: project.referencesAscending
-                ).map(\.id)
-            } else {
-                [reference.id]
-            }
+            reference.projectSiblings.map(\.id)
         case .buildPhoto(let photo):
             (photo.project?.sortedBuildPhotos ?? []).map(\.id)
         }

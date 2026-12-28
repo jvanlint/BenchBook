@@ -926,7 +926,8 @@ compare them too."
 
 Its own window. Subtitle: "F-16CJ · Page 3 of 12 · 2 of 7 found".
 
-- **Toolbar**: Previous and Next PDF, the tool (Select, Note, Highlight,
+- **Toolbar**: Previous and Next PDF (in this project, in the References tab's
+  sort order), the tool (Select, Note, Highlight,
   Arrow, Cross Out), Colour, Show/Hide Markups, zoom (with Zoom to Fit and Actual Size
   in its menu), Find, Export Marked-Up Copy…, and Markups.
 - **Thumbnails** of the pages on the left.

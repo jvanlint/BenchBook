@@ -78,6 +78,22 @@ struct ReferenceSortTests {
         #expect(steps() == ["Bomb bay", "Cockpit", "Ailerons"])
     }
 
+    @Test func pdfsStepThroughOnlyPDFsInTheProjectsOrder() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let pdfs = ["Instructions", "Decal sheet"].enumerated().map { index, title in
+            let pdf = Reference(project: project, kind: .pdf, title: title,
+                                capturedAt: start.addingTimeInterval(Double(index) * 86_400))
+            context.insert(pdf)
+            return pdf
+        }
+        try context.save()
+        #expect(pdfs[0].projectSiblings.map(\.displayTitle) == ["Decal sheet", "Instructions"])
+        try ProjectService(context: context).setReferenceSort(.name, for: project)
+        #expect(pdfs[0].projectSiblings.map(\.displayTitle) == ["Decal sheet", "Instructions"])
+        try ProjectService(context: context).setReferencesAscending(false, for: project)
+        #expect(pdfs[1].projectSiblings.map(\.displayTitle) == ["Instructions", "Decal sheet"])
+    }
+
     @Test func choosingASortStartsInItsOwnDirection() throws {
         let service = ProjectService(context: context)
         let updated = project.updatedAt

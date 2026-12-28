@@ -33,12 +33,8 @@ struct PDFViewer: View {
 
     private var markups: [Markup] { reference.sortedMarkups }
 
-    /// PDFs in the same Project, newest first, as in the gallery.
-    private var siblings: [Reference] {
-        (reference.project?.references ?? [])
-            .filter { $0.kind == .pdf }
-            .sorted { $0.capturedAt > $1.capturedAt }
-    }
+    /// PDFs in the same Project, in the References tab's sort order.
+    private var siblings: [Reference] { reference.projectSiblings }
 
     private func sibling(offset: Int) -> Reference? {
         guard let index = siblings.firstIndex(where: { $0.id == reference.id }) else { return nil }
