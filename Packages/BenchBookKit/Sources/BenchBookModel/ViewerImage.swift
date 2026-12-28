@@ -60,15 +60,19 @@ public enum ViewerImage: Identifiable {
     }
 
     /// The images to step through with previous and next, in the order the
-    /// project shows them: its reference images newest first, or its build
-    /// photos in gallery order.
+    /// project shows them: its reference images in the References tab's
+    /// sort order, or its build photos in gallery order.
     public var siblingIDs: [UUID] {
         switch self {
         case .reference(let reference):
-            (reference.project?.references ?? [])
-                .filter { $0.kind == .image }
-                .sorted { $0.capturedAt > $1.capturedAt }
-                .map(\.id)
+            if let project = reference.project {
+                ReferenceOrder.sorted(
+                    project.references.filter { $0.kind == .image },
+                    by: project.referenceSort, ascending: project.referencesAscending
+                ).map(\.id)
+            } else {
+                [reference.id]
+            }
         case .buildPhoto(let photo):
             (photo.project?.sortedBuildPhotos ?? []).map(\.id)
         }

@@ -881,7 +881,8 @@ adds "2 checklist items".
 Its own window. The title is the reference's title, with a subtitle like
 "F-16CJ · 4,032 × 3,024".
 
-- **Toolbar**: Previous and Next Image (in this project), Show/Hide Boxes,
+- **Toolbar**: Previous and Next Image (in this project, in the References tab's
+  sort order, or gallery order for build photos), Show/Hide Boxes,
   Draw Box (Draw Oval when Oval is chosen), Box or Oval, zoom out, the zoom percentage, zoom in, Zoom to Fit, Actual Size,
   and Notes and Info.
 - **Canvas**: the original image. Scroll or pinch to zoom, drag to pan. Boxes

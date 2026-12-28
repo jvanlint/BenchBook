@@ -50,6 +50,34 @@ struct ReferenceSortTests {
         #expect(titles(.custom, ascending: false) == ["Wheels", "decal 2", "Decal 10", "Canopy"])
     }
 
+    @Test func theImageViewerStepsThroughImagesInTheProjectsOrder() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let images = ["Cockpit", "Ailerons", "Bomb bay"].enumerated().map { index, title in
+            let image = Reference(project: project, kind: .image, title: title,
+                                  capturedAt: start.addingTimeInterval(Double(index) * 86_400))
+            context.insert(image)
+            return image
+        }
+        try context.save()
+        func steps() -> [String] {
+            let ids = ViewerImage.reference(images[0]).siblingIDs
+            return ids.compactMap { id in images.first { $0.id == id }?.displayTitle }
+        }
+        // Only images, newest first by default, and the notes are skipped.
+        #expect(ViewerImage.reference(images[0]).siblingIDs.count == 3)
+        #expect(steps() == ["Bomb bay", "Ailerons", "Cockpit"])
+
+        let service = ProjectService(context: context)
+        try service.setReferenceSort(.name, for: project)
+        #expect(steps() == ["Ailerons", "Bomb bay", "Cockpit"])
+
+        try service.setReferenceSort(.custom, for: project)
+        images[2].sortIndex = 0
+        images[0].sortIndex = 1
+        images[1].sortIndex = 2
+        #expect(steps() == ["Bomb bay", "Cockpit", "Ailerons"])
+    }
+
     @Test func choosingASortStartsInItsOwnDirection() throws {
         let service = ProjectService(context: context)
         let updated = project.updatedAt
