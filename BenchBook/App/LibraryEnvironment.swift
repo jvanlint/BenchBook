@@ -85,19 +85,10 @@ final class LibraryEnvironment {
     }
 }
 
+/// The Mac's own environment entries. Those both apps use are in
+/// BenchBookUI.
 extension EnvironmentValues {
-    @Entry var assetLibrary = AssetLibrary(rootURL: FileManager.default.temporaryDirectory)
-    @Entry var thumbnailStore: ThumbnailStore?
-    @Entry var captureCoordinator: CaptureCoordinator?
-    @Entry var linkInfoService: LinkInfoService?
-    @Entry var imageSuggestionService: ImageSuggestionService?
-    @Entry var searchIndex: SearchIndex?
-    @Entry var projectDirectory: ProjectDirectory?
-    @Entry var libraryLocation: LibraryLocation?
-    @Entry var restoreNotice: RestoreNotice?
-    @Entry var libraryChanges: LibraryChanges?
     @Entry var viewerRequests: ViewerRequests?
     @Entry var pasteRouter: PasteRouter?
     @Entry var libraryMaintenance: LibraryMaintenanceModel?
-    @Entry var syncMonitor: SyncMonitor?
 }

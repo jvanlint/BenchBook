@@ -2,6 +2,7 @@ import AppKit
 import BenchBookCore
 import BenchBookModel
 import BenchBookServices
+import BenchBookUI
 import SwiftUI
 
 /// One build photo in the grid: the photo, its caption or date, stage and tags.

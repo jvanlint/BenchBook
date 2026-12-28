@@ -36,6 +36,17 @@ public enum PersistenceController {
         #endif
     }
 
+    /// The iPhone and iPad app is a companion to the Mac's library in
+    /// iCloud, so it always syncs; there's no setting. The Mac syncs only
+    /// once it's turned on in Settings › iCloud.
+    public static var alwaysSyncs: Bool {
+        #if os(iOS)
+        true
+        #else
+        false
+        #endif
+    }
+
     /// The `UserDefaults` key of the open library's sync setting: the real
     /// library's, or a test library's own.
     public static var syncSettingKey: String {
@@ -64,7 +75,7 @@ public enum PersistenceController {
                 throw error
             }
         }
-        let syncs = canSync && UserDefaults.standard.bool(forKey: syncSettingKey)
+        let syncs = canSync && (alwaysSyncs || UserDefaults.standard.bool(forKey: syncSettingKey))
         let opened = try LoggedOperation.run("Open library", .migration, details: { _ in
             "schema \(versionText)\(syncs ? ", syncing with iCloud" : "")"
         }) {

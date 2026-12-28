@@ -1,4 +1,5 @@
 import BenchBookServices
+import BenchBookUI
 import SwiftData
 import SwiftUI
 

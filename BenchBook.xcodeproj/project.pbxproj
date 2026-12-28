@@ -15,6 +15,11 @@
 		000000000000000152000000 /* BenchBookSafari.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000123 /* BenchBookSafari.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		000000000000000334000000 /* BenchBookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000333000000 /* BenchBookCore */; };
 		000000000000000434000000 /* BenchBookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000433000000 /* BenchBookCore */; };
+		000000000000000534000000 /* BenchBookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000533000000 /* BenchBookCore */; };
+		000000000000000536000000 /* BenchBookModel in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000535000000 /* BenchBookModel */; };
+		000000000000000538000000 /* BenchBookServices in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000537000000 /* BenchBookServices */; };
+		000000000000000540000000 /* BenchBookUI in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000539000000 /* BenchBookUI */; };
+		000000000000000542000000 /* BenchBookUI in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000541000000 /* BenchBookUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +64,7 @@
 		000000000000000000000121 /* BenchBookTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BenchBookTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000122 /* BenchBookShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BenchBookShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000123 /* BenchBookSafari.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BenchBookSafari.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		56AA839A30E32AA9004E9087 /* BenchBookiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BenchBookiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -82,6 +88,13 @@
 				Info.plist,
 			);
 			target = 000000000000000400000000 /* BenchBookSafari */;
+		};
+		56AA83A730E32AE6004E9087 /* Exceptions for "BenchBookiOS" folder in "BenchBookiOS" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 56AA839930E32AA9004E9087 /* BenchBookiOS */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -123,12 +136,21 @@
 			path = WebExtension;
 			sourceTree = "<group>";
 		};
+		56AA839B30E32AA9004E9087 /* BenchBookiOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				56AA83A730E32AE6004E9087 /* Exceptions for "BenchBookiOS" folder in "BenchBookiOS" target */,
+			);
+			path = BenchBookiOS;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				000000000000000540000000 /* BenchBookUI in Frameworks */,
 				000000000000000131000000 /* Sparkle in Frameworks */,
 				000000000000000134000000 /* BenchBookCore in Frameworks */,
 				000000000000000136000000 /* BenchBookModel in Frameworks */,
@@ -152,6 +174,15 @@
 				000000000000000434000000 /* BenchBookCore in Frameworks */,
 			);
 		};
+		56AA839730E32AA9004E9087 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				000000000000000542000000 /* BenchBookUI in Frameworks */,
+				000000000000000534000000 /* BenchBookCore in Frameworks */,
+				000000000000000536000000 /* BenchBookModel in Frameworks */,
+				000000000000000538000000 /* BenchBookServices in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -163,6 +194,7 @@
 				000000000000000000000013 /* BenchBookShare */,
 				000000000000000000000017 /* BenchBookSafari */,
 				000000000000000000000018 /* WebExtension */,
+				56AA839B30E32AA9004E9087 /* BenchBookiOS */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -174,6 +206,7 @@
 				000000000000000000000121 /* BenchBookTests.xctest */,
 				000000000000000000000122 /* BenchBookShare.appex */,
 				000000000000000000000123 /* BenchBookSafari.appex */,
+				56AA839A30E32AA9004E9087 /* BenchBookiOS.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -201,6 +234,7 @@
 			);
 			name = BenchBook;
 			packageProductDependencies = (
+				000000000000000539000000 /* BenchBookUI */,
 				000000000000000132000000 /* Sparkle */,
 				000000000000000133000000 /* BenchBookCore */,
 				000000000000000135000000 /* BenchBookModel */,
@@ -274,6 +308,30 @@
 			productReference = 000000000000000000000123 /* BenchBookSafari.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		56AA839930E32AA9004E9087 /* BenchBookiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56AA83A430E32AAB004E9087 /* Build configuration list for PBXNativeTarget "BenchBookiOS" */;
+			buildPhases = (
+				56AA839630E32AA9004E9087 /* Sources */,
+				56AA839730E32AA9004E9087 /* Frameworks */,
+				56AA839830E32AA9004E9087 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				56AA839B30E32AA9004E9087 /* BenchBookiOS */,
+			);
+			name = BenchBookiOS;
+			packageProductDependencies = (
+				000000000000000541000000 /* BenchBookUI */,
+				000000000000000533000000 /* BenchBookCore */,
+				000000000000000535000000 /* BenchBookModel */,
+				000000000000000537000000 /* BenchBookServices */,
+			);
+			productName = BenchBookiOS;
+			productReference = 56AA839A30E32AA9004E9087 /* BenchBookiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -281,7 +339,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2630;
+				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					000000000000000100000000 = {
@@ -295,6 +353,9 @@
 						CreatedOnToolsVersion = 27.0;
 					};
 					000000000000000400000000 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					56AA839930E32AA9004E9087 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -327,6 +388,7 @@
 				000000000000000200000000 /* BenchBookTests */,
 				000000000000000300000000 /* BenchBookShare */,
 				000000000000000400000000 /* BenchBookSafari */,
+				56AA839930E32AA9004E9087 /* BenchBookiOS */,
 			);
 		};
 /* End PBXProject section */
@@ -352,6 +414,11 @@
 			files = (
 			);
 		};
+		56AA839830E32AA9004E9087 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -371,6 +438,11 @@
 			);
 		};
 		000000000000000420000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		56AA839630E32AA9004E9087 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
@@ -742,6 +814,106 @@
 			};
 			name = Release;
 		};
+		56AA83A230E32AAB004E9087 /* Debug configuration for PBXNativeTarget "BenchBookiOS" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BenchBookiOS/BenchBookiOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 952LYY5FW2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BenchBookiOS/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BenchBook;
+				INFOPLIST_KEY_NSCameraUsageDescription = "BenchBook uses the camera to take build photos for your projects.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jasonvanlint.BenchBook;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		56AA83A330E32AAB004E9087 /* Release configuration for PBXNativeTarget "BenchBookiOS" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BenchBookiOS/BenchBookiOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 952LYY5FW2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BenchBookiOS/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BenchBook;
+				INFOPLIST_KEY_NSCameraUsageDescription = "BenchBook uses the camera to take build photos for your projects.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jasonvanlint.BenchBook;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -782,6 +954,14 @@
 			buildConfigurations = (
 				000000000000000411000000 /* Debug configuration for PBXNativeTarget "BenchBookSafari" */,
 				000000000000000412000000 /* Release configuration for PBXNativeTarget "BenchBookSafari" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		56AA83A430E32AAB004E9087 /* Build configuration list for PBXNativeTarget "BenchBookiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56AA83A230E32AAB004E9087 /* Debug configuration for PBXNativeTarget "BenchBookiOS" */,
+				56AA83A330E32AAB004E9087 /* Release configuration for PBXNativeTarget "BenchBookiOS" */,
 			);
 			defaultConfigurationName = Release;
 		};
@@ -835,6 +1015,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
 			productName = BenchBookCore;
+		};
+		000000000000000533000000 /* BenchBookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookCore;
+		};
+		000000000000000535000000 /* BenchBookModel */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookModel;
+		};
+		000000000000000537000000 /* BenchBookServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookServices;
+		};
+		000000000000000539000000 /* BenchBookUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookUI;
+		};
+		000000000000000541000000 /* BenchBookUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000021000000 /* XCLocalSwiftPackageReference "Packages/BenchBookKit" */;
+			productName = BenchBookUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

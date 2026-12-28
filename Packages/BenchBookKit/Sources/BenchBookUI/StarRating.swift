@@ -5,10 +5,14 @@ import SwiftUI
 /// Five stars to set a rating from 1 to 5. Clicking a star sets the rating;
 /// clicking the current one clears it. The arrow keys and 0–5 work while it
 /// has keyboard focus, and VoiceOver adjusts it like a slider.
-struct StarRatingControl: View {
+public struct StarRatingControl: View {
     @Binding var stars: Int?
 
-    var body: some View {
+    public init(stars: Binding<Int?>) {
+        _stars = stars
+    }
+
+    public var body: some View {
         HStack(spacing: 3) {
             ForEach(Kit.ratingRange, id: \.self) { value in
                 Button {
@@ -17,7 +21,8 @@ struct StarRatingControl: View {
                     StarImage(isFilled: value <= (stars ?? 0))
                 }
                 .buttonStyle(.plain)
-                .help(stars == value ? "Clear the rating" : "Rate \(value) out of 5")
+                .help(stars == value ? String(localized: "Clear the rating", bundle: #bundle)
+                                      : String(localized: "Rate \(value) out of 5", bundle: #bundle))
             }
         }
         .focusable()
@@ -31,7 +36,7 @@ struct StarRatingControl: View {
             return .handled
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Rating")
+        .accessibilityLabel(Text("Rating", bundle: #bundle))
         .accessibilityValue(StarRatingLabel.spokenText(stars))
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -50,10 +55,14 @@ struct StarRatingControl: View {
 }
 
 /// A rating shown as stars, or nothing when there's none.
-struct StarRatingLabel: View {
+public struct StarRatingLabel: View {
     let stars: Int?
 
-    var body: some View {
+    public init(stars: Int?) {
+        self.stars = stars
+    }
+
+    public var body: some View {
         if let stars {
             HStack(spacing: 1) {
                 ForEach(Kit.ratingRange, id: \.self) { value in
@@ -67,9 +76,9 @@ struct StarRatingLabel: View {
     }
 
     /// e.g. "3 stars", or "No rating".
-    static func spokenText(_ stars: Int?) -> String {
-        guard let stars else { return String(localized: "No rating") }
-        return String(localized: "\(stars) stars")
+    public static func spokenText(_ stars: Int?) -> String {
+        guard let stars else { return String(localized: "No rating", bundle: #bundle) }
+        return String(localized: "\(stars) stars", bundle: #bundle)
     }
 }
 

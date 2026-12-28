@@ -23,6 +23,7 @@ let package = Package(
         .library(name: "BenchBookCore", targets: ["BenchBookCore"]),
         .library(name: "BenchBookModel", targets: ["BenchBookModel"]),
         .library(name: "BenchBookServices", targets: ["BenchBookServices"]),
+        .library(name: "BenchBookUI", targets: ["BenchBookUI"]),
     ],
     targets: [
         /// File formats, the capture hand-off between the extensions and the
@@ -46,6 +47,15 @@ let package = Package(
         .target(
             name: "BenchBookServices",
             dependencies: ["BenchBookCore", "BenchBookModel"],
+            resources: [.process("Localizable.xcstrings"), .copy("PrivacyInfo.xcprivacy")],
+            swiftSettings: settings
+        ),
+        /// SwiftUI views both apps draw the same way, such as paint swatches
+        /// and star ratings. No AppKit or UIKit: platform-only views stay in
+        /// their app.
+        .target(
+            name: "BenchBookUI",
+            dependencies: ["BenchBookCore", "BenchBookModel", "BenchBookServices"],
             resources: [.process("Localizable.xcstrings"), .copy("PrivacyInfo.xcprivacy")],
             swiftSettings: settings
         ),

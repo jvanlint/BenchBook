@@ -26,6 +26,7 @@ catalogs=(
   "Packages/BenchBookKit/Sources/BenchBookCore/Localizable.xcstrings" "BenchBookKit.build/*/BenchBookCore*.build"
   "Packages/BenchBookKit/Sources/BenchBookModel/Localizable.xcstrings" "BenchBookKit.build/*/BenchBookModel*.build"
   "Packages/BenchBookKit/Sources/BenchBookServices/Localizable.xcstrings" "BenchBookKit.build/*/BenchBookServices*.build"
+  "Packages/BenchBookKit/Sources/BenchBookUI/Localizable.xcstrings" "BenchBookKit.build/*/BenchBookUI*.build"
 )
 
 before=$(mktemp -d)

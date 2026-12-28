@@ -4,12 +4,18 @@ import SwiftUI
 /// A small round swatch, or an empty outline when no colour is set. Clears
 /// are drawn as glass: their colour, see-through over a faint checkerboard,
 /// with a highlight across the top. A clear without a colour is clear glass.
-struct PaintSwatch: View {
+public struct PaintSwatch: View {
     let hex: String?
     var isClear = false
     var size: CGFloat = 16
 
-    var body: some View {
+    public init(hex: String?, isClear: Bool = false, size: CGFloat = 16) {
+        self.hex = hex
+        self.isClear = isClear
+        self.size = size
+    }
+
+    public var body: some View {
         Group {
             if isClear {
                 glass(tint: SwatchColor.color(hex) ?? .white)

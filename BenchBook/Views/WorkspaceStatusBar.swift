@@ -1,5 +1,6 @@
 import BenchBookModel
 import BenchBookServices
+import BenchBookUI
 import SwiftUI
 
 /// The slim bar along the bottom of a project's workspace (#105), as in

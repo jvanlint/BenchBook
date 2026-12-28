@@ -1,5 +1,6 @@
 import AppKit
 import BenchBookServices
+import BenchBookUI
 import SwiftUI
 
 /// Settings › iCloud: syncing the library between Macs (#112).

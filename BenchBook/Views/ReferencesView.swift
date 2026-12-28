@@ -2,6 +2,7 @@ import AppKit
 import BenchBookCore
 import BenchBookModel
 import BenchBookServices
+import BenchBookUI
 import QuickLook
 import SwiftData
 import SwiftUI

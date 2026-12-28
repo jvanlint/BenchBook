@@ -1,6 +1,7 @@
 import BenchBookCore
 import BenchBookModel
 import BenchBookServices
+import BenchBookUI
 import OSLog
 import SwiftData
 import SwiftUI

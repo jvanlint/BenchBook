@@ -1,6 +1,7 @@
 import BenchBookCore
 import BenchBookModel
 import BenchBookServices
+import BenchBookUI
 import SwiftUI
 
 /// Lists a YouTube playlist's videos so the user can choose which to add to

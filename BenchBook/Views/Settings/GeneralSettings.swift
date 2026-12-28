@@ -1,6 +1,7 @@
 import AppKit
 import BenchBookModel
 import BenchBookServices
+import BenchBookUI
 import SwiftUI
 
 /// Settings › General.
