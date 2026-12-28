@@ -1,25 +1,45 @@
-import AppKit
 import BenchBookCore
 import BenchBookModel
-import BenchBookServices
 import Foundation
+import ImageIO
 import QuickLookThumbnailing
+import UniformTypeIdentifiers
+#if canImport(AppKit)
+import AppKit
+/// The platform's image type: `NSImage` on the Mac, `UIImage` on iPhone and iPad.
+public typealias PlatformImage = NSImage
+#elseif canImport(UIKit)
+import UIKit
+/// The platform's image type: `NSImage` on the Mac, `UIImage` on iPhone and iPad.
+public typealias PlatformImage = UIImage
+#endif
+
+extension PlatformImage {
+    /// An image the size of `cgImage`, in points equal to its pixels.
+    convenience init(platformCGImage cgImage: CGImage) {
+        #if canImport(AppKit)
+        self.init(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+        #else
+        self.init(cgImage: cgImage)
+        #endif
+    }
+}
 
 /// Loads gallery thumbnails, generating them from originals when missing.
 /// Thumbnails are derived data: if generation fails, the tile shows a type
 /// icon and the original is untouched.
-final class ThumbnailStore {
-    static let pixelSize = CGSize(width: 480, height: 480)
+public final class ThumbnailStore {
+    public static let pixelSize = CGSize(width: 480, height: 480)
 
     private let library: AssetLibrary
-    private let cache = NSCache<NSUUID, NSImage>()
-    private let posterCache = NSCache<NSString, NSImage>()
+    private let cache = NSCache<NSUUID, PlatformImage>()
+    private let posterCache = NSCache<NSString, PlatformImage>()
 
-    init(library: AssetLibrary) {
+    public init(library: AssetLibrary) {
         self.library = library
     }
 
-    func thumbnail(for asset: ManagedAsset) async -> NSImage? {
+    public func thumbnail(for asset: ManagedAsset) async -> PlatformImage? {
         let assetID = asset.id
         if let cached = cache.object(forKey: assetID as NSUUID) {
             return cached
@@ -28,7 +48,7 @@ final class ThumbnailStore {
         let thumbnailURL = library.thumbnailURL(assetID: assetID)
 
         if let data = await BlockingWork.run({ try? Data(contentsOf: thumbnailURL) }),
-           let image = NSImage(data: data) {
+           let image = PlatformImage(data: data) {
             cache.setObject(image, forKey: assetID as NSUUID)
             return image
         }
@@ -44,21 +64,24 @@ final class ThumbnailStore {
             return nil
         }
         let cgImage = representation.cgImage
-        let image = NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+        let image = PlatformImage(platformCGImage: cgImage)
         cache.setObject(image, forKey: assetID as NSUUID)
 
+        nonisolated(unsafe) let unsafeImage = cgImage
         await BlockingWork.run {
-            let rep = NSBitmapImageRep(cgImage: cgImage)
-            guard let png = rep.representation(using: .png, properties: [:]) else { return }
             try? FileManager.default.createDirectory(at: library.thumbnailsURL, withIntermediateDirectories: true)
-            try? png.write(to: thumbnailURL, options: .atomic)
+            guard let destination = CGImageDestinationCreateWithURL(
+                thumbnailURL as CFURL, UTType.png.identifier as CFString, 1, nil
+            ) else { return }
+            CGImageDestinationAddImage(destination, unsafeImage, nil)
+            CGImageDestinationFinalize(destination)
         }
         return image
     }
 
     /// Deletes every stored thumbnail. Each is made again from its original
     /// the next time it's shown.
-    func clearThumbnails() {
+    public func clearThumbnails() {
         cache.removeAllObjects()
         try? FileManager.default.removeItem(at: library.thumbnailsURL)
     }
@@ -66,14 +89,14 @@ final class ThumbnailStore {
     /// A video's poster or a webpage's preview, or nil if none has been
     /// fetched. `version` changes when it's refetched, so the cache doesn't
     /// go stale.
-    func poster(referenceID: UUID, version: Date?) async -> NSImage? {
+    public func poster(referenceID: UUID, version: Date?) async -> PlatformImage? {
         let key = "\(referenceID.uuidString)-\(version?.timeIntervalSinceReferenceDate ?? 0)" as NSString
         if let cached = posterCache.object(forKey: key) {
             return cached
         }
         let url = library.posterURL(referenceID: referenceID)
         guard let data = await BlockingWork.run({ try? Data(contentsOf: url) }),
-              let image = NSImage(data: data)
+              let image = PlatformImage(data: data)
         else { return nil }
         posterCache.setObject(image, forKey: key)
         return image

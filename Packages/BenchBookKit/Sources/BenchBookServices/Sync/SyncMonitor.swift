@@ -1,11 +1,15 @@
-import AppKit
 import BenchBookCore
 import BenchBookModel
-import BenchBookServices
 import CloudKit
 import CoreData
+import Observation
 import OSLog
 import SwiftData
+#if canImport(AppKit)
+import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 
 /// iCloud sync for the open library (#112): the work at launch, what
 /// CloudKit reports, and turning sync on and off in Settings.
@@ -15,9 +19,10 @@ import SwiftData
 /// in the store yet into it; when changes from another Mac have been saved,
 /// it tells the library's observers and merges duplicates again. With sync
 /// off, it writes back any bytes left in the store from when it synced.
+/// Shared by the Mac app and the iPhone and iPad app, which always syncs.
 @Observable
-final class SyncMonitor {
-    enum Status: Equatable {
+public final class SyncMonitor {
+    public enum Status: Equatable {
         case off
         case starting
         case syncing
@@ -28,13 +33,13 @@ final class SyncMonitor {
     }
 
     /// Whether the open library syncs. Fixed until the next launch.
-    let isSyncing: Bool
-    private(set) var status: Status
+    public let isSyncing: Bool
+    public private(set) var status: Status
     /// "Preparing photos and PDFs for iCloud: 120 of 840", or writing them
     /// back after sync was turned off.
-    private(set) var fileProgress: (done: Int, total: Int)?
+    public private(set) var fileProgress: (done: Int, total: Int)?
     /// The step `fileProgress` counts.
-    private(set) var isWritingBack = false
+    public private(set) var isWritingBack = false
 
     @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let library: AssetLibrary
@@ -42,7 +47,7 @@ final class SyncMonitor {
     @ObservationIgnored private nonisolated(unsafe) var tokens: [NSObjectProtocol] = []
     @ObservationIgnored private var arrival: Task<Void, Never>?
 
-    init(container: ModelContainer, library: AssetLibrary, isSyncing: Bool) {
+    public init(container: ModelContainer, library: AssetLibrary, isSyncing: Bool) {
         self.container = container
         self.library = library
         self.isSyncing = isSyncing
@@ -54,7 +59,7 @@ final class SyncMonitor {
     }
 
     /// Call once the library is open.
-    func start() {
+    public func start() {
         guard isSyncing else {
             Task { await writeBackIfNeeded() }
             return
@@ -63,9 +68,13 @@ final class SyncMonitor {
         if let location = PersistenceController.location {
             ICloudReplace.setRestored(false, location)
         }
-        // Without this, changes from other Macs only arrive when BenchBook
-        // next asks, not as they happen (Phase 0, #110).
+        // Without this, changes from other devices only arrive when
+        // BenchBook next asks, not as they happen (Phase 0, #110).
+        #if canImport(AppKit)
         NSApplication.shared.registerForRemoteNotifications()
+        #elseif canImport(UIKit)
+        UIApplication.shared.registerForRemoteNotifications()
+        #endif
         let center = NotificationCenter.default
         tokens.append(center.addObserver(forName: NSPersistentCloudKitContainer.eventChangedNotification,
                                          object: nil, queue: .main) { [weak self] note in
@@ -177,7 +186,7 @@ final class SyncMonitor {
 
     // MARK: Turning sync on and off
 
-    enum TurnOnCheck: Equatable {
+    public enum TurnOnCheck: Equatable {
         case ready
         /// This Mac has projects and iCloud already holds a library.
         case combine
@@ -191,7 +200,7 @@ final class SyncMonitor {
 
     /// Before turning sync on: is there an iCloud account, and does it
     /// already hold a library this Mac's would be combined with?
-    func checkBeforeTurningOn() async -> TurnOnCheck {
+    public func checkBeforeTurningOn() async -> TurnOnCheck {
         let cloud = CKContainer(identifier: PersistenceController.iCloudContainerID)
         do {
             guard try await cloud.accountStatus() == .available else { return .notSignedIn }
@@ -211,19 +220,19 @@ final class SyncMonitor {
 
     /// Deletes the library in iCloud, so this Mac's restored library takes
     /// its place once sync is on.
-    func replaceICloudLibrary() async throws {
+    public func replaceICloudLibrary() async throws {
         try await ICloudReplace.deleteICloudLibrary()
     }
 
     /// Before turning sync off: whether the disk has room for the files
     /// that are only in the store.
-    func hasRoomToTurnOff() -> Bool {
+    public func hasRoomToTurnOff() -> Bool {
         (try? AssetBytes(container: container, library: library).hasRoomToWriteBack()) ?? true
     }
 
     /// The disk space turning sync off needs, for the message when there's
     /// no room.
-    func bytesToTurnOff() -> Int64 {
+    public func bytesToTurnOff() -> Int64 {
         (try? AssetBytes(container: container, library: library).bytesToWriteBack()) ?? 0
     }
 }

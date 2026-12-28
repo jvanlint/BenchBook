@@ -1,8 +1,8 @@
 import BenchBookModel
+import BenchBookServices
 import Foundation
 import SwiftData
 import Testing
-@testable import BenchBook
 
 /// Viewer windows redraw after saves, so they learn about deletions without
 /// being told.
