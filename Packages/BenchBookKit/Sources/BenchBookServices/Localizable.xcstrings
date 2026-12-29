@@ -9864,6 +9864,166 @@
           }
         }
       }
+    },
+    "This reference has no saved PDF." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Referenz hat kein gesichertes PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta referencia no tiene ningún PDF guardado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette référence n’a pas de PDF enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo riferimento non ha un PDF salvato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この資料には保存されたPDFがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此参考资料没有已存储的 PDF。"
+          }
+        }
+      }
+    },
+    "The saved copy of this PDF is missing from the library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesicherte Kopie dieses PDFs fehlt in der Bibliothek."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta en la biblioteca la copia guardada de este PDF."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copie enregistrée de ce PDF est absente de la bibliothèque."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia salvata di questo PDF non è presente nella libreria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このPDFの保存済みコピーがライブラリにありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资料库中缺少此 PDF 的已存储拷贝。"
+          }
+        }
+      }
+    },
+    "The saved copy of this PDF can't be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesicherte Kopie dieses PDFs kann nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer la copia guardada de este PDF."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copie enregistrée de ce PDF est illisible."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere la copia salvata di questo PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このPDFの保存済みコピーを読み込めません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取此 PDF 的已存储拷贝。"
+          }
+        }
+      }
+    },
+    "This PDF is protected with a password, so BenchBook can't show it. Use Open in Default App instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses PDF ist durch ein Passwort geschützt, daher kann BenchBook es nicht anzeigen. Verwende stattdessen „Mit Standard-App öffnen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF está protegido con contraseña, así que BenchBook no puede mostrarlo. Usa “Abrir con la app por omisión”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce PDF est protégé par un mot de passe ; BenchBook ne peut donc pas l’afficher. Utilisez plutôt Ouvrir dans l’app par défaut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo PDF è protetto da password, quindi BenchBook non può mostrarlo. Usa invece “Apri nell’app predefinita”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このPDFはパスワードで保護されているため、BenchBookでは表示できません。代わりに“デフォルトのアプリで開く”を使用してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 PDF 受密码保护，因此 BenchBook 无法显示。请改用“在默认 App 中打开”。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

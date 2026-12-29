@@ -22,28 +22,8 @@ struct ShoppingListView: View {
 
     private var list: PaintShoppingList { PaintShoppingList(selections: selections) }
 
-    /// By project, then brand and name.
-    private var neededKits: [Kit] {
-        kitsNotOwned.filter(\.isNeeded).sorted { lhs, rhs in
-            for (a, b) in [(lhs.project?.name ?? "", rhs.project?.name ?? ""), (lhs.brand, rhs.brand), (lhs.name, rhs.name)] {
-                let result = a.localizedStandardCompare(b)
-                if result != .orderedSame { return result == .orderedAscending }
-            }
-            return lhs.createdAt < rhs.createdAt
-        }
-    }
-
-    /// By project, then brand and name (#119).
-    private var neededParts: [AftermarketItem] {
-        partsNotOwned.filter(\.isNeeded).sorted { lhs, rhs in
-            for (a, b) in [(lhs.project?.name ?? "", rhs.project?.name ?? ""), (lhs.manufacturer, rhs.manufacturer),
-                           (lhs.productName, rhs.productName)] {
-                let result = a.localizedStandardCompare(b)
-                if result != .orderedSame { return result == .orderedAscending }
-            }
-            return lhs.createdAt < rhs.createdAt
-        }
-    }
+    private var neededKits: [Kit] { ShoppingNeeds.kits(kitsNotOwned) }
+    private var neededParts: [AftermarketItem] { ShoppingNeeds.parts(partsNotOwned) }
 
     var body: some View {
         let list = list
@@ -184,30 +164,12 @@ struct ShoppingListView: View {
         }
     }
 
-    /// e.g. "2 kits · 3 aftermarket parts · 9 paints for 3 projects".
     static func summary(kits: Int, parts: Int = 0, paints: PaintShoppingList) -> String {
-        var summaries: [String] = []
-        if kits > 0 { summaries.append(String(localized: "\(kits) kits")) }
-        if parts > 0 { summaries.append(String(localized: "\(parts) aftermarket parts")) }
-        if !paints.isEmpty { summaries.append(paints.summary) }
-        return summaries.joined(separator: " · ")
+        ShoppingNeeds.summary(kits: kits, parts: parts, paints: paints)
     }
 
-    /// The list as text, needed kits and parts first (`PaintShoppingList.text`).
     static func text(kits: [Kit], parts: [AftermarketItem] = [], paints: PaintShoppingList, on date: Date = .now) -> String {
-        paints.text(on: date, kits: kits.map { kit in
-            PaintShoppingList.KitLine(
-                title: ["\(kit.brand) \(kit.name)", kit.scale ?? "", kit.number ?? ""]
-                    .filter { !$0.isEmpty }.joined(separator: " · "),
-                project: kit.project?.name ?? ""
-            )
-        }, parts: parts.map { part in
-            PaintShoppingList.KitLine(
-                title: [part.displayName, part.scale ?? "", part.productNumber ?? ""]
-                    .filter { !$0.isEmpty }.joined(separator: " · "),
-                project: part.project?.name ?? ""
-            )
-        })
+        ShoppingNeeds.text(kits: kits, parts: parts, paints: paints, on: date)
     }
 
     private func row(for item: PaintShoppingList.Item) -> some View {
