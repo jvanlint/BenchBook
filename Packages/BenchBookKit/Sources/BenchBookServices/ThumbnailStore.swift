@@ -67,13 +67,13 @@ public final class ThumbnailStore {
         let image = PlatformImage(platformCGImage: cgImage)
         cache.setObject(image, forKey: assetID as NSUUID)
 
-        nonisolated(unsafe) let unsafeImage = cgImage
+        let unsafeImage = UncheckedSendable(cgImage)
         await BlockingWork.run {
             try? FileManager.default.createDirectory(at: library.thumbnailsURL, withIntermediateDirectories: true)
             guard let destination = CGImageDestinationCreateWithURL(
                 thumbnailURL as CFURL, UTType.png.identifier as CFString, 1, nil
             ) else { return }
-            CGImageDestinationAddImage(destination, unsafeImage, nil)
+            CGImageDestinationAddImage(destination, unsafeImage.value, nil)
             CGImageDestinationFinalize(destination)
         }
         return image

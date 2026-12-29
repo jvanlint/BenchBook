@@ -138,7 +138,7 @@ private struct ChecklistRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Toggle(isOn: Binding(get: { item.isDone }, set: onDone)) {
+            Toggle(isOn: Binding(get: { item.isDone }, set: { onDone($0) })) {
                 Text(item.text)
             }
             .toggleStyle(.checkbox)

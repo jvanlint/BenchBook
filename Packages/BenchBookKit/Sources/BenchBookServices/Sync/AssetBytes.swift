@@ -62,7 +62,7 @@ public struct AssetBytes {
                 guard let asset = context.model(for: id) as? ManagedAsset, asset.data == nil else { continue }
                 let url = library.url(forRelativePath: asset.originalRelativePath)
                 let expected = asset.sha256
-                let read = try await BlockingWork.run { () -> (Data, Bool)? in
+                let read = await BlockingWork.run { () -> (Data, Bool)? in
                     guard let bytes = try? Data(contentsOf: url) else { return nil }
                     let hash = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
                     return (bytes, expected.isEmpty || hash == expected)

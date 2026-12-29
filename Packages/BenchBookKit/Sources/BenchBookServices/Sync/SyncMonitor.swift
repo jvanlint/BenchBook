@@ -80,11 +80,11 @@ public final class SyncMonitor {
                                          object: nil, queue: .main) { [weak self] note in
             let event = note.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
                 as? NSPersistentCloudKitContainer.Event
-            nonisolated(unsafe) let sendable = event
-            MainActor.assumeIsolated { if let sendable { self?.handle(sendable) } }
+            let sendable = UncheckedSendable(event)
+            MainActor.assumeIsolated { if let event = sendable.value { self?.handle(event) } }
         })
         tokens.append(center.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { Task { await self?.checkAccount() } }
+            MainActor.assumeIsolated { _ = Task { await self?.checkAccount() } }
         })
         Task {
             await checkAccount()
