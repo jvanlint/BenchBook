@@ -23,19 +23,24 @@ struct ReferenceViewer: View {
     }
 }
 
-/// A PDF, to read and zoom, with its markups listed.
+/// A PDF, to read and zoom, with its markups drawn on the pages as the Mac
+/// shows them, and listed.
 struct PDFReferenceView: View {
     let reference: Reference
 
     @Environment(\.assetLibrary) private var library
+    @Environment(\.libraryChanges) private var changes
     @State private var document: PDFDocument?
     @State private var errorMessage: String?
     @State private var isShowingMarkups = false
+    @State private var showsMarkups = true
 
     var body: some View {
-        Group {
+        _ = changes?.generation
+        let markups = reference.sortedMarkups
+        return Group {
             if let document {
-                PDFKitView(document: document)
+                PDFKitView(document: document, markups: showsMarkups ? MarkupItem.items(for: markups) : [])
                     .ignoresSafeArea(edges: .bottom)
             } else if let errorMessage {
                 ContentUnavailableView("Can't Show This PDF", systemImage: "doc.richtext", description: Text(errorMessage))
@@ -46,24 +51,36 @@ struct PDFReferenceView: View {
         .navigationTitle(reference.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !reference.markups.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
+            if !markups.isEmpty {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button(showsMarkups ? "Hide Markups" : "Show Markups",
+                           systemImage: showsMarkups ? "eye" : "eye.slash") {
+                        showsMarkups.toggle()
+                    }
                     Button("Markups", systemImage: "pencil.tip.crop.circle") { isShowingMarkups = true }
                 }
             }
         }
         .sheet(isPresented: $isShowingMarkups) {
             NavigationStack {
-                List(reference.sortedMarkups) { markup in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label(markup.kind.displayName, systemImage: markup.kind.systemImage)
-                            .font(.subheadline.weight(.medium))
-                        Text("Page \(markup.pageIndex + 1)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        if !markup.text.isEmpty {
-                            Text(markup.text)
+                List(Array(markups.enumerated()), id: \.element.id) { number, markup in
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(markup.kind.displayName)
+                                .font(.subheadline.weight(.medium))
+                            Text("Page \(markup.pageIndex + 1)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if !markup.text.isEmpty {
+                                Text(markup.text)
+                            }
                         }
+                    } icon: {
+                        Text("\(number + 1)")
+                            .font(.caption.bold().monospacedDigit())
+                            .foregroundStyle(markup.color == .yellow || markup.color == .green ? .black : .white)
+                            .frame(width: 22, height: 22)
+                            .background(Color(markup.color.platformColor), in: .circle)
                     }
                 }
                 .navigationTitle("Markups")
@@ -81,19 +98,48 @@ struct PDFReferenceView: View {
     }
 }
 
+/// The PDF, with its markups as annotations that exist only in memory and are
+/// never saved into the file.
 private struct PDFKitView: UIViewRepresentable {
     let document: PDFDocument
+    var markups: [MarkupItem] = []
 
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
         view.autoScales = true
         view.displayMode = .singlePageContinuous
         view.document = document
+        context.coordinator.show(markups, in: view)
         return view
     }
 
     func updateUIView(_ view: PDFView, context: Context) {
-        if view.document !== document { view.document = document }
+        if view.document !== document {
+            view.document = document
+            context.coordinator.shown = nil
+        }
+        context.coordinator.show(markups, in: view)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var shown: [MarkupItem]?
+
+        func show(_ markups: [MarkupItem], in view: PDFView) {
+            guard markups != shown, let document = view.document else { return }
+            shown = markups
+            for index in 0..<document.pageCount {
+                guard let page = document.page(at: index) else { continue }
+                for annotation in page.annotations where annotation is MarkupAnnotation {
+                    page.removeAnnotation(annotation)
+                }
+            }
+            for item in markups {
+                guard let page = document.page(at: item.pageIndex) else { continue }
+                page.addAnnotation(MarkupAnnotation(item, selected: false, pageBounds: page.bounds(for: view.displayBox)))
+            }
+        }
     }
 }
 

@@ -63,21 +63,6 @@ extension ImageLoader {
     }
 }
 
-extension NoteBox {
-    /// The numbered boxes and ovals for an image's notes, in image pixels.
-    @MainActor
-    static func boxes(for notes: [Markup], in imageSize: CGSize) -> [NoteBox] {
-        notes.enumerated().map { index, note in
-            NoteBox(
-                id: note.id,
-                rect: NoteGeometry.pixelRect(x: note.x, y: note.y, width: note.width, height: note.height, in: imageSize),
-                number: index + 1,
-                shape: note.shape
-            )
-        }
-    }
-}
-
 /// The viewer's side panel tabs.
 enum ImageInspectorTab: String, CaseIterable {
     case notes, info

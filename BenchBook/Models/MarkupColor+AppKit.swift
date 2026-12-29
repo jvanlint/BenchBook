@@ -1,18 +1,10 @@
 import AppKit
 import BenchBookModel
+import BenchBookServices
 
 /// Markup colours as AppKit draws them.
 extension MarkupColor {
-    nonisolated var nsColor: NSColor {
-        switch self {
-        case .yellow: .systemYellow
-        case .orange: .systemOrange
-        case .red: .systemRed
-        case .pink: .systemPink
-        case .green: .systemGreen
-        case .blue: .systemBlue
-        }
-    }
+    nonisolated var nsColor: NSColor { platformColor }
 
     /// A filled circle for menus, drawn in colour rather than as a template.
     @MainActor
