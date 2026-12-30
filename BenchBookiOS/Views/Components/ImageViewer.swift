@@ -27,6 +27,7 @@ struct ImageRouteView: View {
     @State private var currentID: UUID?
     @State private var isShowingNotes = false
     @State private var selectedNoteID: UUID?
+    @State private var focus: NoteFocus?
     @State private var showsBoxes = AppSettings.showsNoteBoxes()
 
     var body: some View {
@@ -45,7 +46,7 @@ struct ImageRouteView: View {
         let siblings = image.siblingIDs
         let index = siblings.firstIndex(of: image.id)
         let notes = image.sortedImageNotes
-        return OriginalImageView(asset: image.asset, notes: showsBoxes ? notes : []) { id in
+        return OriginalImageView(asset: image.asset, notes: showsBoxes ? notes : [], focus: focus) { id in
             selectedNoteID = id
             isShowingNotes = true
         }
@@ -64,7 +65,10 @@ struct ImageRouteView: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 Button("Previous Image", systemImage: "chevron.left") {
-                    if let index, index > 0 { currentID = siblings[index - 1] }
+                    if let index, index > 0 {
+                        focus = nil
+                        currentID = siblings[index - 1]
+                    }
                 }
                 .disabled((index ?? 0) == 0)
                 Spacer()
@@ -76,7 +80,10 @@ struct ImageRouteView: View {
                 }
                 Spacer()
                 Button("Next Image", systemImage: "chevron.right") {
-                    if let index, index + 1 < siblings.count { currentID = siblings[index + 1] }
+                    if let index, index + 1 < siblings.count {
+                        focus = nil
+                        currentID = siblings[index + 1]
+                    }
                 }
                 .disabled(index.map { $0 + 1 >= siblings.count } ?? true)
             }
@@ -85,14 +92,21 @@ struct ImageRouteView: View {
             NavigationStack {
                 ScrollViewReader { proxy in
                     List(Array(notes.enumerated()), id: \.element.id) { number, note in
-                        Label {
-                            Text(note.text.isEmpty ? String(localized: "No text") : note.text)
-                        } icon: {
-                            Text("\(number + 1)")
-                                .font(.caption.bold())
-                                .foregroundStyle(.black)
-                                .frame(width: 22, height: 22)
-                                .background(.yellow, in: .circle)
+                        // Tapping a note closes the sheet and zooms to its box.
+                        Button {
+                            focus = NoteFocus(note: NoteFrame(note), request: (focus?.request ?? 0) + 1)
+                            isShowingNotes = false
+                        } label: {
+                            Label {
+                                Text(note.text.isEmpty ? String(localized: "No text") : note.text)
+                                    .foregroundStyle(.primary)
+                            } icon: {
+                                Text("\(number + 1)")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(.black)
+                                    .frame(width: 22, height: 22)
+                                    .background(.yellow, in: .circle)
+                            }
                         }
                         .listRowBackground(note.id == selectedNoteID ? Color.yellow.opacity(0.2) : nil)
                     }
@@ -113,6 +127,7 @@ struct ImageRouteView: View {
 struct OriginalImageView: View {
     let asset: ManagedAsset?
     var notes: [Markup] = []
+    var focus: NoteFocus?
     var onSelectNote: (UUID) -> Void = { _ in }
 
     @Environment(\.assetLibrary) private var library
@@ -122,7 +137,7 @@ struct OriginalImageView: View {
         ZStack {
             Color(.systemBackground)
             if let image {
-                ZoomableImage(image: image, notes: notes.map(NoteFrame.init), onSelectNote: onSelectNote)
+                ZoomableImage(image: image, notes: notes.map(NoteFrame.init), focus: focus, onSelectNote: onSelectNote)
             } else {
                 AssetThumbnailImage(asset: asset, contentMode: .fit) {
                     ProgressView()
@@ -140,9 +155,16 @@ struct OriginalImageView: View {
     }
 }
 
+/// A request to zoom to a note's box. `request` goes up on every tap, so
+/// tapping the same note again zooms to it again.
+struct NoteFocus: Equatable {
+    let note: NoteFrame
+    let request: Int
+}
+
 /// Where a note sits on its image, as fractions of the image, read once so
 /// the UIKit views don't hold the model.
-private struct NoteFrame: Equatable {
+struct NoteFrame: Equatable {
     let id: UUID
     let x, y, width, height: Double
     let shape: MarkupShape
@@ -163,10 +185,11 @@ private struct NoteFrame: Equatable {
 private struct ZoomableImage: UIViewRepresentable {
     let image: UIImage
     var notes: [NoteFrame] = []
+    var focus: NoteFocus?
     var onSelectNote: (UUID) -> Void = { _ in }
 
     func makeUIView(context: Context) -> UIView {
-        let container = UIView()
+        let container = LayoutReportingView()
         let scrollView = UIScrollView()
         scrollView.delegate = context.coordinator
         scrollView.maximumZoomScale = 6
@@ -190,6 +213,13 @@ private struct ZoomableImage: UIViewRepresentable {
         context.coordinator.scrollView = scrollView
         context.coordinator.imageView = imageView
         context.coordinator.overlay = overlay
+        // SwiftUI first updates the view before it has a size, so the image
+        // is fitted again whenever the view is laid out. Without this it
+        // stayed at full size with nothing to scroll until a pinch.
+        container.onLayout = { [weak coordinator = context.coordinator] in
+            guard let coordinator, let scrollView = coordinator.scrollView else { return }
+            coordinator.layout(in: scrollView)
+        }
 
         let doubleTap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.doubleTapped(_:)))
         doubleTap.numberOfTapsRequired = 2
@@ -210,6 +240,10 @@ private struct ZoomableImage: UIViewRepresentable {
             scrollView.zoomScale = 1
         }
         coordinator.layout(in: scrollView)
+        if focus != coordinator.focus {
+            coordinator.focus = focus
+            if let focus { coordinator.zoom(to: focus.note) }
+        }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -220,6 +254,7 @@ private struct ZoomableImage: UIViewRepresentable {
         var overlay: NoteOverlayView?
         var notes: [NoteFrame] = [] { didSet { if notes != oldValue { updateOverlay() } } }
         var onSelectNote: (UUID) -> Void = { _ in }
+        var focus: NoteFocus?
 
         func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
 
@@ -287,6 +322,15 @@ private struct ZoomableImage: UIViewRepresentable {
             }
         }
 
+        /// Zooms so the note's box, with a margin round it, fills the view.
+        func zoom(to note: NoteFrame) {
+            guard let scrollView, let imageView, imageView.bounds.width > 0 else { return }
+            let rect = NoteGeometry.pixelRect(x: note.x, y: note.y, width: note.width, height: note.height,
+                                              in: imageView.bounds.size)
+            let margin = max(rect.width, rect.height) * 0.3 + 12
+            scrollView.zoom(to: rect.insetBy(dx: -margin, dy: -margin), animated: true)
+        }
+
         @objc func doubleTapped(_ gesture: UITapGestureRecognizer) {
             guard let scrollView = gesture.view as? UIScrollView else { return }
             if scrollView.zoomScale > 1 {
@@ -296,6 +340,17 @@ private struct ZoomableImage: UIViewRepresentable {
                 scrollView.zoom(to: CGRect(x: point.x - 60, y: point.y - 60, width: 120, height: 120), animated: true)
             }
         }
+    }
+}
+
+/// Tells its owner each time it lays out, so the image can be fitted to
+/// its real size.
+private final class LayoutReportingView: UIView {
+    var onLayout: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onLayout?()
     }
 }
 
