@@ -49,7 +49,10 @@ struct KitEditorView: View {
         self.onSave = onSave
         switch request {
         case .new:
-            _draft = State(initialValue: KitDraft())
+            // A new kit is often one you want but haven't bought yet (#128).
+            var draft = KitDraft()
+            draft.isOwned = false
+            _draft = State(initialValue: draft)
         case .edit(let kit):
             _draft = State(initialValue: KitDraft(kit: kit))
             _savedKit = State(initialValue: kit)

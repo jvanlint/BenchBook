@@ -18,6 +18,7 @@ Nothing planned at the moment.
 
 | Change | Issue | Format change | Spec |
 |---|---|---|---|
+| New kits start not owned: the kit editor opens a new kit (from the Kits screen, a project's Kits tab or the new-project sheet) with Owned off and Status dimmed. Editing a kit and imports are unchanged. | #128 | No | screens.md › Kit editor |
 | Fix: Previous and Next in the image viewer, Compare and the PDF viewer step through a project's reference images, or its PDFs, in the References tab's sort order (Name, Date Added or Custom Order, either way), not always newest first. | — | No | screens.md › Image viewer, PDF viewer |
 | Notes in the Kits, Aftermarket and Paints catalogues: a Notes column showing the first line, with "…" when there's more and the whole note as its tooltip. It can be hidden like the other columns; the Paints catalogue's columns can now be hidden too, except Brand and Name. | — | No | screens.md › Kits catalogue, Paints catalogue, Aftermarket catalogue |
 | AVIF images: references and build photos accept AVIF, recognised by its `ftyp` brand (also a generic `mif1`/`msf1` file listing `avif`), stored as `image/avif`, `.avif`. Drag, paste, the Share menu and the browser extension take them, and the image info panel says AVIF. The two "accepts…" messages list AVIF. | — | Yes, no schema change: assets and build photos may be `image/avif`. Older Mac versions show them; Windows must accept them too | behaviour.md › Files references accept; library-format.md › assets, buildPhotos, The ZIP container; windows-app.md › AVIF |

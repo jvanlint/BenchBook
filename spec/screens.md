@@ -446,6 +446,10 @@ Price Paid (an example in the device's currency), For Sale, Sale Price
 (dimmed while For Sale is off); the picture, as in the aftermarket editor,
 with "Use Image from Product Page" using Link; and Notes.
 
+A new kit starts with Owned off, so its Status is dimmed until Owned is
+turned on: a kit is often added before it's bought. Editing a kit shows what
+it has.
+
 - **Rating**: click a star to set it, click the same star to clear it. With
   keyboard focus, the arrow keys step it and 0–5 set it. VoiceOver reads it
   as an adjustable "Rating", e.g. "3 stars" or "No rating".
