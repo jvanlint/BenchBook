@@ -158,6 +158,12 @@ running, the envelope waits until it starts.
   the file. Mind the coordinate flip in
   [library-format.md](library-format.md#markups).
 - **Markdown**: rendered read-only, with links opening in the browser.
+- **Notes**: notes show inline Markdown only (behaviour.md › Markdown in
+  notes). WinUI has nothing built in for it: parse with a CommonMark library
+  (Markdig) and draw only emphasis, strong, strikethrough, code spans and
+  links as runs in a `RichTextBlock`, putting every other block back as the
+  text typed. The Notes editor is a `TextBox` and a `RichTextBlock` side by
+  side.
 - **Compare**: two to four images, row or grid, each zoomable. Build photos
   open in the image viewer and Compare as references do.
 - **Thumbnails**: images scaled down with Windows Imaging Component; PDFs from

@@ -85,7 +85,10 @@ public enum EntrySheetRules {
     /// reference's note.
     public static func caption(for photo: BuildPhoto) -> String? { photo.caption }
 
-    public static func caption(for reference: Reference) -> String? { reference.note?.trimmedOrNil }
+    /// The reference's note without its Markdown marks (#129).
+    public static func caption(for reference: Reference) -> String? {
+        reference.note.flatMap { MarkdownNotes.plainText($0).trimmedOrNil }
+    }
 
     /// Only images can be printed on the sheet.
     public static func canShow(_ reference: Reference) -> Bool { reference.kind == .image && reference.asset != nil }

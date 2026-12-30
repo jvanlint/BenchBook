@@ -146,7 +146,7 @@ struct ReferencePreview: View {
                     }
                 }
         } else if reference.kind == .textSnippet || reference.kind == .note, let text = reference.text {
-            Text(text)
+            Text(reference.kind == .note ? MarkdownNotes.attributed(text) : AttributedString(text))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .lineLimit(7)

@@ -31,7 +31,7 @@ extension SearchResultsView {
                 .frame(width: 64)
             VStack(alignment: .leading, spacing: 2) {
                 Text(SearchSnippet.highlighted("\(kit.brand) \(kit.name)", for: query))
-                let details = [kit.scale ?? "", kit.number ?? "", kit.notes ?? ""].filter { !$0.isEmpty }
+                let details = [kit.scale ?? "", kit.number ?? "", MarkdownNotes.plainText(kit.notes ?? "")].filter { !$0.isEmpty }
                 if !details.isEmpty {
                     Text(SearchSnippet.highlighted(details.joined(separator: " · "), for: query))
                         .font(.caption)

@@ -59,14 +59,15 @@ struct ReferenceDetailsView: View {
             }
 
             Section("Note") {
-                TextField("Note", text: $note, prompt: Text("Optional"), axis: .vertical)
-                    .labelsHidden()
-                    .lineLimit(3...8)
+                MarkdownNotesField(notes: $note,
+                                   title: title.trimmedOrNil ?? reference.displayTitle,
+                                   subtitle: "Reference Note")
             }
 
             if let text = reference.text {
                 Section("Text") {
-                    Text(text)
+                    // A note you wrote is Markdown; captured text shows as it came.
+                    Text(reference.kind == .note ? MarkdownNotes.attributed(text) : AttributedString(text))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

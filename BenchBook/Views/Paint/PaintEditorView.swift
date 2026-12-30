@@ -1,3 +1,4 @@
+import BenchBookCore
 import BenchBookModel
 import BenchBookServices
 import BenchBookUI
@@ -176,9 +177,10 @@ struct PaintEditorView: View {
             }
 
             Section("Notes") {
-                TextField("Notes", text: $draft.notes, prompt: Text("Optional, e.g. thin 1:1 with X-20A"), axis: .vertical)
-                    .labelsHidden()
-                    .lineLimit(2...6)
+                MarkdownNotesField(notes: $draft.notes,
+                                   title: [draft.code, draft.name].compactMap(\.trimmedOrNil).joined(separator: " ").trimmedOrNil
+                                       ?? String(localized: "New Paint"),
+                                   subtitle: "Paint Notes")
             }
         }
         .formStyle(.grouped)

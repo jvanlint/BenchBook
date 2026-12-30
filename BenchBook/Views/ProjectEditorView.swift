@@ -1,3 +1,4 @@
+import BenchBookCore
 import BenchBookModel
 import BenchBookServices
 import SwiftData
@@ -85,9 +86,9 @@ struct ProjectEditorView: View {
             }
 
             Section("Notes") {
-                TextField("Notes", text: $draft.notes, prompt: Text("Optional"), axis: .vertical)
-                    .labelsHidden()
-                    .lineLimit(4...10)
+                MarkdownNotesField(notes: $draft.notes,
+                                   title: draft.name.trimmedOrNil ?? String(localized: "New Project"),
+                                   subtitle: "Project Notes")
             }
         }
         .formStyle(.grouped)

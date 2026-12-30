@@ -25,7 +25,7 @@ struct ImageInfoPanel: View {
                         // note reads from the leading edge.
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Notes")
-                            Text(notes)
+                            Text(MarkdownNotes.attributed(notes))
                                 .foregroundStyle(.secondary)
                                 .textSelection(.enabled)
                         }

@@ -29,6 +29,8 @@ struct NoteEditorView: View {
     @State private var text: String
     @State private var tagsText: String
     @State private var errorMessage: String?
+    @State private var selection: TextSelection?
+    @AppStorage(MarkdownEditorMode.storageKey) private var mode = MarkdownEditorMode.split
     @FocusState private var focusedField: Field?
 
     private enum Field { case title, text }
@@ -61,23 +63,11 @@ struct NoteEditorView: View {
             TextField("Title", text: $title, prompt: Text("Title (optional)"))
                 .textFieldStyle(.roundedBorder)
                 .focused($focusedField, equals: .title)
-            TextEditor(text: $text)
-                .font(.body)
+            MarkdownFormatBar(text: $text, selection: $selection, mode: $mode)
+            MarkdownPanes(text: $text, selection: $selection, mode: mode, prompt: "Write your note…")
                 .focused($focusedField, equals: .text)
-                .scrollContentBackground(.hidden)
-                .padding(6)
-                .background(.background, in: RoundedRectangle(cornerRadius: 6))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
-                .overlay(alignment: .topLeading) {
-                    if text.isEmpty {
-                        Text("Write your note…")
-                            .foregroundStyle(.tertiary)
-                            .padding(.horizontal, 11)
-                            .padding(.vertical, 6)
-                            .allowsHitTesting(false)
-                    }
-                }
-                .accessibilityLabel("Note")
             TextField("Tags", text: $tagsText, prompt: Text("Tags, separated with commas"))
                 .textFieldStyle(.roundedBorder)
             HStack {
@@ -90,7 +80,7 @@ struct NoteEditorView: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 460, idealWidth: 520, minHeight: 360, idealHeight: 440)
+        .frame(minWidth: 720, idealWidth: 900, minHeight: 440, idealHeight: 600)
         .onAppear { focusedField = isNew ? .text : nil }
         .errorAlert("Couldn't Save Note", message: $errorMessage)
     }

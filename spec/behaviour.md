@@ -323,6 +323,50 @@ A note is a reference of kind `note` that the user writes in BenchBook. It
 needs a title or some text ("Write a title or some text for the note."). Its
 body keeps line breaks and indentation, trimmed only at the ends.
 
+## Markdown in notes
+
+Notes are stored as plain text, as before, and shown with a little Markdown
+formatted: only the inline kinds, the ones SwiftUI's `Text` draws.
+
+| Typed | Shows |
+|---|---|
+| `**bold**` or `__bold__` | **bold** |
+| `*italic*` or `_italic_` | *italic* |
+| `~~struck~~` | ~~struck~~ |
+| `` `code` `` | `code`, in a monospaced font |
+| `[text](https://example.com)` | text as a link that opens in the browser |
+| `<https://example.com>` | the address as a link |
+
+- It follows CommonMark (GitHub's `~~` too), inline rules only: an
+  underscore inside a word, as in `snake_case`, stays as typed, and a
+  backslash escapes a mark (`\*` shows `*`).
+- Everything else shows as typed, with its line breaks and spaces kept:
+  `# Heading`, `- list item`, `> quote`, tables and images.
+- Text that can't be read as Markdown shows as it is, never as an error.
+- **Which notes:** the Notes of projects, kits, aftermarket parts and paints;
+  a reference's Note; a written note's text (references of kind `note`); and a
+  build photo's Notes. Captured text snippets show exactly as captured.
+- **Plain text:** where a note is shown as plain text, its marks are taken out
+  and the text kept: a catalogue Notes column's tooltip, a build photo's
+  caption (the first line of its notes), entry sheet captions made from a
+  build photo's caption or a reference's Note, and a kit's notes in search
+  results.
+- **Search** reads the notes as stored. Its punctuation-free fallback (see
+  Search) already finds "wings are" in `**Wings** are`.
+- The Markdown toolbar (screens.md › Notes editor) wraps the selection:
+
+  | Button | Shortcut | Puts round the selection | Nothing selected |
+  |---|---|---|---|
+  | Bold | ⌘B | `**` … `**` | inserts `**bold text**`, selecting "bold text" |
+  | Italic | ⌘I | `*` … `*` | `*italic text*` |
+  | Strikethrough | ⇧⌘X | `~~` … `~~` | `~~struck text~~` |
+  | Code | ⌘E | `` ` `` … `` ` `` | `` `code` `` |
+  | Link | ⌘K | `[` … `](https://)` | `[link text](https://)` |
+
+  Afterwards the wrapped text is selected, so typing replaces it; for Link,
+  `https://` is selected, ready to paste an address over. The placeholder
+  words are translated.
+
 ## Build photos
 
 A project's Build Photos section holds the user's own photos of the build,

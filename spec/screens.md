@@ -18,7 +18,14 @@ Counts: use the singular for one ("1 reference", "1 note", "1 part").
 Notes fields: a field for notes of several lines sits in its own section,
 headed Notes (or Note), and spans the full width with its text starting at
 the leading edge, never in a label's value column. Shown read-only, as in the
-image viewer's Info, the notes go under their label, not beside it.
+image viewer's Info, the notes go under their label, not beside it. Notes
+show their Markdown formatted (behaviour.md › Markdown in notes).
+
+Notes in an editor (projects, kits, parts, paints and a reference's Note) are
+a **notes field**: the notes formatted, at most 12 lines and selectable, or
+"No notes" in tertiary text; then a button, Add Notes… when there are none or
+Edit Notes… when there are, that opens the Notes editor as a sheet over the
+editor.
 
 ## Main window
 
@@ -223,8 +230,8 @@ A dialog for any reference except notes, in sections, top to bottom:
 
 - **Reference Details**: Title (its placeholder is the fallback title) and Tags
   ("Separate tags with commas").
-- **Note**: "Optional", 3 to 8 lines.
-- **Text** (snippets): the captured text, selectable.
+- **Note**: a notes field (see above), Reference Note in the Notes editor.
+- **Text** (snippets): the captured text, selectable, as it was captured.
 - **Video** (video links), with a Refresh button in the header ("Fetch the
   video's details and poster again"), or a spinner while fetching: the poster,
   Channel (a link when there's a channel URL), Length, Published (date only),
@@ -275,13 +282,50 @@ undone. The Windows app leaves all of this out.
 
 `Views/NoteEditorView.swift`
 
-"New Note" or "Edit Note": "Title (optional)", a large text area ("Write your
-note…", focused when the note is new) and "Tags, separated with commas". The
+"New Note" or "Edit Note": "Title (optional)", the Markdown toolbar and panes
+of the Notes editor below, in a box with a hairline border ("Write your
+note…", focused when the note is new), and "Tags, separated with commas". The
+sheet is 720 × 440 at least, 900 × 600 to start with. The
 buttons are Cancel and Add Note (Save when editing), and Add Note stays disabled
 until there's a title or some text. If the save still fails for that reason,
 "Couldn't Save Note" says "Write a title or some text for the note."
 
 ![New Note](screens/note-editor.png)
+
+## Notes editor
+
+`Views/Components/MarkdownNotesEditor.swift`
+
+![Notes editor](screens/notes-editor.png)
+
+A sheet for writing notes in Markdown (behaviour.md › Markdown in notes),
+opened by a notes field's Add Notes… or Edit Notes…. At least 720 × 440,
+1000 × 640 to start with.
+
+- **Header**: what the notes belong to (the project's name, the kit's name,
+  the part's name, the paint's code and name, or the reference's title;
+  "New Project", "New Kit", "New Part" or "New Paint" before it has one) in
+  bold, and below it, in secondary text, Project Notes, Kit Notes, Part Notes,
+  Paint Notes or Reference Note. Then the toolbar: Bold, Italic,
+  Strikethrough, Inline Code and Link as one group of icon buttons, each with
+  its name as a tooltip and its shortcut (behaviour.md › Markdown in notes);
+  the group is dimmed in Preview. On the right, a segmented Edit, Split,
+  Preview.
+- **Panes**: Split shows the Markdown on the left and the formatted note on
+  the right, each half the width with a divider between; Edit shows only the
+  Markdown, Preview only the formatted note. Each pane has a small caption,
+  Markdown or Preview. The Markdown pane is a monospaced text area on the
+  text background ("Write your notes…" when empty). The Preview pane, on the
+  control background, scrolls, its text is selectable and its links open in
+  the browser; when the notes are empty it says "Nothing to preview" in
+  tertiary text. It follows the typing.
+- The choice of Edit, Split or Preview is remembered, for this sheet and the
+  Note editor alike (Split at first).
+- **Footer**: the Markdown codes as a reminder, `**bold**   *italic*
+  ~~strikethrough~~   `code`   [link](url)`, monospaced, small and secondary,
+  not translated; then Cancel (Esc) and Save (⌘S, the prominent button).
+  Return starts a new line. Save puts the text into the editor underneath,
+  which still needs its own Save; Cancel leaves the notes as they were.
 
 ## Project editor
 
@@ -289,7 +333,7 @@ until there's a title or some text. If the save still fails for that reason,
 
 "New Project" or "Edit Project": Name ("Required"), Subject ("e.g. F-16CJ
 Block 50"), Markings Scheme ("Optional"), Status (a menu of the status
-names, without icons), and Notes ("Optional", several lines). The default status for new
+names, without icons), and Notes (a notes field, see above). The default status for new
 projects is set in Settings.
 
 A new project also has **Kits**: the chosen kits (picture, name, then brand,
@@ -393,7 +437,7 @@ every match is already in this project."
 One row per physical kit: Picture (box art, or a box icon), Brand, Name,
 Scale, Number, Status, Rating (stars), Project (the project using it, with
 "Needed for Cobra" as its tooltip when it's needed), Price Paid, For Sale (a
-tick box), Sale Price, Notes (the first line, with "…" when there's more, and the whole note as its tooltip) and Link (a button that opens the kit's link in the
+tick box), Sale Price, Notes (the first line, formatted, with "…" when there's more, and the whole note without its Markdown marks as its tooltip) and Link (a button that opens the kit's link in the
 browser, as in the project's Kits tab, with the site as its tooltip: "Open
 www.scalemates.com"). Kits that aren't owned show "Not Owned" in Status. Prices are in
 the device's currency format. Every column except Notes and Link sorts; right-click a heading to
@@ -444,7 +488,8 @@ Built; dimmed while Owned is off, with "Kits you don't own yet have no
 status."), Rating (five stars); Link ("Scalemates, a shop or the maker");
 Price Paid (an example in the device's currency), For Sale, Sale Price
 (dimmed while For Sale is off); the picture, as in the aftermarket editor,
-with "Use Image from Product Page" using Link; and Notes.
+with "Use Image from Product Page" using Link; and Notes (a notes field, see
+the top of this file).
 
 A new kit starts with Owned off, so its Status is dimmed until Owned is
 turned on: a kit is often added before it's bought. Editing a kit shows what
@@ -557,7 +602,7 @@ FS 36375 / BS 637", and Match (Not Set, No Match, Closest Match, Exact Match;
 a standard colour, such as FS 36270."
 
 Then Show a Swatch with a "Swatch Colour"
-picker and a preview of the swatch (glass for clears), "I Own This Paint", and Notes ("Optional, e.g. thin 1:1 with X-20A").
+picker and a preview of the swatch (glass for clears), "I Own This Paint", and Notes (a notes field, see above).
 Under the swatch: "The swatch only helps you recognise the paint on screen; it
 isn't an accurate colour match."
 
@@ -698,7 +743,8 @@ Metal, Brass, Plastic, Rubber or vinyl, Other; dimmed for decals, with
 "Decals have no material."), Fits ("e.g. Tamiya F-16C"); Owned, Status
 (dimmed while Owned is off, with "Parts you don't own yet have no status."),
 Rating; Product Page ("https://…"); Price Paid, For Sale, Sale Price; the
-picture; and Notes. A new part in a project starts with its first kit's
+picture; and Notes (a notes field, see the top of this
+file). A new part in a project starts with its first kit's
 scale and, as Fits, that kit's brand and name.
 
 **Picture**: drop an image, Choose Image…, Take Photo with iPhone… (the

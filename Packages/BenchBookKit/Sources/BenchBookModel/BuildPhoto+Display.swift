@@ -37,9 +37,10 @@ extension BuildPhoto {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    /// The first line of the notes, if there are any.
+    /// The first line of the notes, if there are any, without its
+    /// Markdown marks (#129).
     public var caption: String? {
-        notes?.split(whereSeparator: \.isNewline).first.map { String($0).trimmingCharacters(in: .whitespaces) }
+        notes?.split(whereSeparator: \.isNewline).first.map { MarkdownNotes.plainText(String($0)).trimmed }
             .flatMap(\.trimmedOrNil)
     }
 

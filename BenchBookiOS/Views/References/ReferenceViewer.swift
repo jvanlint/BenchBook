@@ -191,7 +191,7 @@ struct LinkReferenceView: View {
                 }
             }
             if let note = reference.note?.trimmedOrNil {
-                Section("Note") { Text(note) }
+                Section("Note") { Text(MarkdownNotes.attributed(note)) }
             }
         }
         .navigationTitle(reference.kind?.displayName ?? "")
@@ -208,10 +208,8 @@ struct TextReferenceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if reference.kind == .markdown || reference.kind == .note,
-                   let markdown = try? AttributedString(markdown: reference.text ?? "",
-                                                        options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
-                    Text(markdown)
+                if reference.kind == .markdown || reference.kind == .note {
+                    Text(MarkdownNotes.attributed(reference.text ?? ""))
                 } else {
                     Text(reference.text ?? "")
                 }

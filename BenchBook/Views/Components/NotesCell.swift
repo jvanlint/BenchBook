@@ -1,17 +1,19 @@
+import BenchBookCore
 import SwiftUI
 
-/// A table cell showing the first line of some notes, ending in "…" when
-/// there's more. Hovering shows the whole note.
+/// A table cell showing the first line of some notes, formatted, ending in
+/// "…" when there's more. Hovering shows the whole note without its
+/// Markdown marks.
 struct NotesCell: View {
     let notes: String?
 
     var body: some View {
         if let summary = Self.summary(of: notes) {
-            Text(summary)
+            Text(MarkdownNotes.attributed(summary))
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .foregroundStyle(.secondary)
-                .help(notes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+                .help(MarkdownNotes.plainText(notes ?? "").trimmed)
         }
     }
 

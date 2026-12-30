@@ -1,3 +1,4 @@
+import BenchBookCore
 import BenchBookModel
 import BenchBookServices
 import BenchBookUI
@@ -105,7 +106,10 @@ struct ReferenceTile: View {
                     if reference.asset != nil && (reference.kind == .image || reference.kind == .pdf) {
                         AssetThumbnailImage(asset: reference.asset)
                     } else if reference.kind == .note || reference.kind == .textSnippet || reference.kind == .markdown {
-                        Text(reference.text ?? "")
+                        // Notes and Markdown files show formatted; snippets as captured.
+                        Text(reference.kind == .textSnippet
+                             ? AttributedString(reference.text ?? "")
+                             : MarkdownNotes.attributed(reference.text ?? ""))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -120,7 +120,7 @@ extension ProjectPaintsView {
                         .foregroundStyle(.secondary)
                 }
                 if let notes = row.notes?.trimmedOrNil {
-                    Text(notes)
+                    Text(MarkdownNotes.attributed(notes))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)

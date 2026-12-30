@@ -144,9 +144,9 @@ struct AftermarketEditorView: View {
             }
 
             Section("Notes") {
-                TextField("Notes", text: $draft.notes, prompt: Text("Optional"), axis: .vertical)
-                    .labelsHidden()
-                    .lineLimit(3...8)
+                MarkdownNotesField(notes: $draft.notes,
+                                   title: draft.productName.trimmedOrNil ?? String(localized: "New Part"),
+                                   subtitle: "Part Notes")
             }
         }
         .formStyle(.grouped)
