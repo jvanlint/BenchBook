@@ -83,7 +83,7 @@ private struct SearchHitRow: View {
         case let item as AftermarketItem:
             NavigationLink { PartDetailView(item: item) } label: { PartRow(item: item) }
         case let paint as Paint:
-            PaintRow(paint: paint)
+            NavigationLink { PaintDetailView(paint: paint) } label: { PaintRow(paint: paint) }
         case let reference as Reference:
             NavigationLink { ReferenceViewer(reference: reference) } label: {
                 row(reference.displayTitle, systemImage: reference.kind?.systemImage ?? "doc")

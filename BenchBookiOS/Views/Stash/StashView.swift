@@ -148,7 +148,11 @@ private struct PaintShelf: View {
         Section("\(shown.count) Paints") {
             // Thousands of paints: only the rows on screen are made.
             ForEach(shown) { paint in
-                PaintRow(paint: paint)
+                NavigationLink {
+                    PaintDetailView(paint: paint)
+                } label: {
+                    PaintRow(paint: paint)
+                }
                     .swipeActions(edge: .leading) {
                         if !paint.isMix {
                             Button(paint.isOwned ? "Not Owned" : "Owned",
