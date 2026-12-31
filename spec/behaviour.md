@@ -325,8 +325,12 @@ body keeps line breaks and indentation, trimmed only at the ends.
 
 ## Markdown in notes
 
-Notes are stored as plain text, as before, and shown with a little Markdown
-formatted: only the inline kinds, the ones SwiftUI's `Text` draws.
+Notes are stored as plain text, as before, and shown with their Markdown
+formatted (#129, #130). Apple's Markdown parser reads it; BenchBook draws the
+blocks itself (`MarkdownNotesView` in BenchBookUI), on the Mac and on iPhone
+and iPad alike.
+
+Inline, anywhere in a block:
 
 | Typed | Shows |
 |---|---|
@@ -336,21 +340,44 @@ formatted: only the inline kinds, the ones SwiftUI's `Text` draws.
 | `` `code` `` | `code`, in a monospaced font |
 | `[text](https://example.com)` | text as a link that opens in the browser |
 | `<https://example.com>` | the address as a link |
+| `![text](https://example.com/a.jpg)` | text as a link to the picture (notes don't show pictures) |
 
-- It follows CommonMark (GitHub's `~~` too), inline rules only: an
+Blocks:
+
+| Typed | Shows |
+|---|---|
+| `# Heading` to `###### Heading` | a heading: levels 1 and 2 large and bold, 3 as a headline, 4 to 6 small and bold, with a little space above |
+| `- item`, `* item` or `+ item` | a bulleted list; indent an item two spaces or more to nest it |
+| `1. item` | a numbered list, starting from the first item's number |
+| `- [ ] task` / `- [x] task` | a task list: an empty box, or a ticked box in the accent colour with the item struck through and secondary. The boxes only show; they aren't buttons |
+| `> text` | a quote: secondary text beside a thin bar |
+| ```` ``` ```` fences, or lines indented four spaces | a code block: monospaced, on a tinted rounded background, wrapping long lines |
+| a GitHub table (`\| A \| B \|`, then `\|---\|---\|`) | a table: the header row semibold, a line under each row, a rounded border; `:--`, `:-:` and `--:` align a column leading, centred or trailing; a short row gets empty cells |
+| `---`, `***` or `___` on a line of its own, after a blank line | a horizontal line |
+
+- It follows CommonMark with GitHub's tables, task lists and `~~`: an
   underscore inside a word, as in `snake_case`, stays as typed, and a
-  backslash escapes a mark (`\*` shows `*`).
-- Everything else shows as typed, with its line breaks and spaces kept:
-  `# Heading`, `- list item`, `> quote`, tables and images.
+  backslash escapes a mark (`\*` shows `*`). `---` straight under a line of
+  text makes that line a heading, as CommonMark says.
+- Lines typed one under another stay on their own lines; a blank line starts
+  a new paragraph. Several blank lines count as one.
+- Text in a block is selectable a block at a time.
 - Text that can't be read as Markdown shows as it is, never as an error.
 - **Which notes:** the Notes of projects, kits, aftermarket parts and paints;
   a reference's Note; a written note's text (references of kind `note`); and a
   build photo's Notes. Captured text snippets show exactly as captured.
-- **Plain text:** where a note is shown as plain text, its marks are taken out
-  and the text kept: a catalogue Notes column's tooltip, a build photo's
-  caption (the first line of its notes), entry sheet captions made from a
-  build photo's caption or a reference's Note, and a kit's notes in search
-  results.
+- **Short places** show the note as formatted lines rather than blocks: a
+  catalogue Notes column (its first line), a reference tile, an iPhone
+  reference tile and an iPhone project's kit and part rows. A heading is a
+  bold line, a list item starts with `•`, its number, `☐` or `☑` (nested
+  items indented four spaces), a code block is monospaced lines, a table is a
+  line per row with its cells joined by ` · ` (the header bold), a quote is
+  its text, and a rule is left out.
+- **Plain text:** where a note is shown as plain text, it reads as those
+  lines without their formatting: a catalogue Notes column's tooltip, a build
+  photo's caption (the first line of its notes), entry sheet captions made
+  from a build photo's caption or a reference's Note, and a kit's notes in
+  search results.
 - **Search** reads the notes as stored. Its punctuation-free fallback (see
   Search) already finds "wings are" in `**Wings** are`.
 - The Markdown toolbar (screens.md › Notes editor) wraps the selection:
@@ -366,6 +393,27 @@ formatted: only the inline kinds, the ones SwiftUI's `Text` draws.
   Afterwards the wrapped text is selected, so typing replaces it; for Link,
   `https://` is selected, ready to paste an address over. The placeholder
   words are translated.
+
+  The block buttons work on whole lines, every line the selection touches:
+
+  | Button | Does | On an empty line |
+  |---|---|---|
+  | Heading › Heading 1, 2, 3 (⌥⌘1–3) | puts `#`, `##` or `###` before each line, replacing another level's; the same level again takes it off | `## Heading`, selecting "Heading" |
+  | Bulleted List | `- ` before each line | `- List item` |
+  | Numbered List | `1. `, `2. `… before each line, skipping blank lines | `1. List item` |
+  | Task List | `- [ ] ` before each line | `- [ ] To do` |
+  | Quote | `> ` before each line | `> quoted text` |
+  | Code Block | puts ```` ``` ```` fences round the lines | a fenced `code`, selected |
+  | Table | inserts a two-column table after the caret's line: `\| Column \| Column \|`, `\| --- \| --- \|`, `\|  \|  \|`, selecting the first "Column" | the same |
+  | Horizontal Rule | inserts `---` after the caret's line | the same |
+
+  A line's indent is kept. Any other block mark the line had (a bullet, a
+  number, a box, a heading's `#`s or a quote's `>`) is replaced; when every
+  line already has this button's mark, the marks are taken off instead, so a
+  second click undoes the first. Code Block, Table and Horizontal Rule put a
+  blank line before and after what they insert, so it stands apart from the
+  text round it. Afterwards the changed lines are selected, or the
+  placeholder to type over.
 
 ## Build photos
 

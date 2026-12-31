@@ -64,7 +64,8 @@ struct ProjectDetailView: View {
             }
             if let notes = project.notes?.trimmedOrNil {
                 Section("Notes") {
-                    Text(MarkdownNotes.attributed(notes))
+                    MarkdownNotesView(notes)
+                        .padding(.vertical, 4)
                 }
             }
         }

@@ -50,7 +50,7 @@ struct KitDetailView: View {
                 }
             }
             if let notes = kit.notes?.trimmedOrNil {
-                Section("Notes") { Text(MarkdownNotes.attributed(notes)) }
+                Section("Notes") { MarkdownNotesView(notes).padding(.vertical, 4) }
             }
         }
         .navigationTitle(kit.name.isEmpty ? kit.brand : kit.name)
@@ -112,7 +112,7 @@ struct PartDetailView: View {
                 }
             }
             if let notes = item.notes?.trimmedOrNil {
-                Section("Notes") { Text(MarkdownNotes.attributed(notes)) }
+                Section("Notes") { MarkdownNotesView(notes).padding(.vertical, 4) }
             }
         }
         .navigationTitle(item.productName)
@@ -221,7 +221,7 @@ struct PaintDetailView: View {
                 }
             }
             if let notes = paint.notes?.trimmedOrNil {
-                Section("Notes") { Text(MarkdownNotes.attributed(notes)) }
+                Section("Notes") { MarkdownNotesView(notes).padding(.vertical, 4) }
             }
         }
         .navigationTitle(paint.shortName)

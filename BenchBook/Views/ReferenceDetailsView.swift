@@ -67,9 +67,15 @@ struct ReferenceDetailsView: View {
             if let text = reference.text {
                 Section("Text") {
                     // A note you wrote is Markdown; captured text shows as it came.
-                    Text(reference.kind == .note ? MarkdownNotes.attributed(text) : AttributedString(text))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        if reference.kind == .note {
+                            MarkdownNotesView(text)
+                        } else {
+                            Text(text)
+                        }
+                    }
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
 

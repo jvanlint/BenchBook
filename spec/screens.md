@@ -308,9 +308,11 @@ opened by a notes field's Add Notes… or Edit Notes…. At least 720 × 440,
   bold, and below it, in secondary text, Project Notes, Kit Notes, Part Notes,
   Paint Notes or Reference Note. Then the toolbar: Bold, Italic,
   Strikethrough, Inline Code and Link as one group of icon buttons, each with
-  its name as a tooltip and its shortcut (behaviour.md › Markdown in notes);
-  the group is dimmed in Preview. On the right, a segmented Edit, Split,
-  Preview.
+  its name as a tooltip and its shortcut; then a second group: Heading (a
+  menu: Heading 1, Heading 2, Heading 3), Bulleted List, Numbered List, Task
+  List, Quote, Code Block, Table and Horizontal Rule (behaviour.md › Markdown
+  in notes). Both groups are dimmed in Preview. On the right, a segmented
+  Edit, Split, Preview.
 - **Panes**: Split shows the Markdown on the left and the formatted note on
   the right, each half the width with a divider between; Edit shows only the
   Markdown, Preview only the formatted note. Each pane has a small caption,
@@ -321,9 +323,9 @@ opened by a notes field's Add Notes… or Edit Notes…. At least 720 × 440,
   tertiary text. It follows the typing.
 - The choice of Edit, Split or Preview is remembered, for this sheet and the
   Note editor alike (Split at first).
-- **Footer**: the Markdown codes as a reminder, `**bold**   *italic*
-  ~~strikethrough~~   `code`   [link](url)`, monospaced, small and secondary,
-  not translated; then Cancel (Esc) and Save (⌘S, the prominent button).
+- **Footer**: the Markdown codes as a reminder, `# heading   **bold**
+  *italic*   ~~strike~~   `code`   [link](url)   - list   1. list   - [ ] task
+  > quote`, monospaced, small and secondary, not translated; then Cancel (Esc) and Save (⌘S, the prominent button).
   Return starts a new line. Save puts the text into the editor underneath,
   which still needs its own Save; Cancel leaves the notes as they were.
 

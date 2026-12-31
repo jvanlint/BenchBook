@@ -1,5 +1,6 @@
 import BenchBookCore
 import BenchBookModel
+import BenchBookUI
 import SwiftUI
 
 /// The viewer's Info tab: facts about the original image and where it came from.
@@ -25,7 +26,7 @@ struct ImageInfoPanel: View {
                         // note reads from the leading edge.
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Notes")
-                            Text(MarkdownNotes.attributed(notes))
+                            MarkdownNotesView(notes)
                                 .foregroundStyle(.secondary)
                                 .textSelection(.enabled)
                         }

@@ -1,4 +1,5 @@
 import BenchBookCore
+import BenchBookUI
 import SwiftUI
 
 /// How the notes editor shows a note: the Markdown, the formatted note, or
@@ -20,7 +21,9 @@ enum MarkdownEditorMode: String, CaseIterable, Identifiable {
 }
 
 /// Bold, Italic, Strikethrough, Code and Link buttons that put Markdown
-/// round the selection, with the Edit, Split and Preview switch (#129).
+/// round the selection (#129); Heading, list, Quote, Code Block, Table and
+/// Rule buttons for the selected lines (#130); and the Edit, Split and
+/// Preview switch.
 struct MarkdownFormatBar: View {
     @Binding var text: String
     @Binding var selection: TextSelection?
@@ -34,6 +37,25 @@ struct MarkdownFormatBar: View {
                 button(.strikethrough, "Strikethrough", systemImage: "strikethrough", key: "x", modifiers: [.command, .shift])
                 button(.code, "Inline Code", systemImage: "chevron.left.forwardslash.chevron.right", key: "e")
                 button(.link, "Link", systemImage: "link", key: "k")
+            }
+            .fixedSize()
+            .disabled(mode == .preview)
+
+            ControlGroup {
+                Menu("Heading", systemImage: "textformat.size") {
+                    ForEach(1...3, id: \.self) { level in
+                        Button("Heading \(level)") { apply(.heading(level)) }
+                            .keyboardShortcut(KeyEquivalent(Character("\(level)")), modifiers: [.command, .option])
+                    }
+                }
+                .help("Heading")
+                blockButton(.bulletedList, "Bulleted List", systemImage: "list.bullet")
+                blockButton(.numberedList, "Numbered List", systemImage: "list.number")
+                blockButton(.taskList, "Task List", systemImage: "checklist")
+                blockButton(.quote, "Quote", systemImage: "text.quote")
+                blockButton(.codeBlock, "Code Block", systemImage: "curlybraces")
+                blockButton(.table, "Table", systemImage: "tablecells")
+                blockButton(.rule, "Horizontal Rule", systemImage: "minus")
             }
             .fixedSize()
             .disabled(mode == .preview)
@@ -61,9 +83,27 @@ struct MarkdownFormatBar: View {
             .help(title)
     }
 
+    private func blockButton(
+        _ format: MarkdownNotes.BlockFormat, _ title: LocalizedStringKey, systemImage: String
+    ) -> some View {
+        Button(title, systemImage: systemImage) { apply(format) }
+            .labelStyle(.iconOnly)
+            .help(title)
+    }
+
     private func apply(_ format: MarkdownNotes.Format) {
-        let range = selectedOffsets
-        let result = MarkdownNotes.apply(format, to: text, selection: range, placeholder: Self.placeholder(for: format))
+        let result = MarkdownNotes.apply(format, to: text, selection: selectedOffsets,
+                                         placeholder: Self.placeholder(for: format))
+        show(result)
+    }
+
+    private func apply(_ format: MarkdownNotes.BlockFormat) {
+        let result = MarkdownNotes.apply(format, to: text, selection: selectedOffsets,
+                                         placeholder: Self.placeholder(for: format))
+        show(result)
+    }
+
+    private func show(_ result: (text: String, selection: Range<Int>)) {
         text = result.text
         let start = text.index(text.startIndex, offsetBy: result.selection.lowerBound)
         let end = text.index(start, offsetBy: result.selection.count)
@@ -97,6 +137,18 @@ struct MarkdownFormatBar: View {
         case .strikethrough: String(localized: "struck text", comment: "Typed into notes by the Strikethrough button when nothing is selected.")
         case .code: String(localized: "code", comment: "Typed into notes by the Code button when nothing is selected.")
         case .link: String(localized: "link text", comment: "Typed into notes by the Link button when nothing is selected.")
+        }
+    }
+
+    private static func placeholder(for format: MarkdownNotes.BlockFormat) -> String {
+        switch format {
+        case .heading: String(localized: "Heading", comment: "Typed into notes by the Heading button on an empty line.")
+        case .bulletedList, .numberedList: String(localized: "List item", comment: "Typed into notes by a list button on an empty line.")
+        case .taskList: String(localized: "To do", comment: "Typed into notes by the Task List button on an empty line.")
+        case .quote: String(localized: "quoted text", comment: "Typed into notes by the Quote button on an empty line.")
+        case .codeBlock: String(localized: "code", comment: "Typed into notes by the Code button when nothing is selected.")
+        case .table: String(localized: "Column", comment: "A table column's heading, typed into notes by the Table button.")
+        case .rule: ""
         }
     }
 }
@@ -138,7 +190,7 @@ struct MarkdownPanes: View {
                                 Text("Nothing to preview")
                                     .foregroundStyle(.tertiary)
                             } else {
-                                Text(MarkdownNotes.attributed(text))
+                                MarkdownNotesView(text)
                                     .textSelection(.enabled)
                             }
                         }
@@ -208,7 +260,7 @@ struct MarkdownNotesEditor: View {
 
             HStack {
                 // Markdown itself, so not translated.
-                Text(verbatim: "**bold**   *italic*   ~~strikethrough~~   `code`   [link](url)")
+                Text(verbatim: "# heading   **bold**   *italic*   ~~strike~~   `code`   [link](url)   - list   1. list   - [ ] task   > quote")
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
@@ -245,10 +297,11 @@ struct MarkdownNotesField: View {
                 Text("No notes")
                     .foregroundStyle(.tertiary)
             } else {
-                Text(MarkdownNotes.attributed(notes))
-                    .lineLimit(12)
+                // Long notes are cut off here; Edit Notes… shows them all.
+                MarkdownNotesView(notes)
                     .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, maxHeight: 280, alignment: .topLeading)
+                    .clipped()
             }
             Button(notes.trimmedOrNil == nil ? "Add Notes…" : "Edit Notes…") { isEditing = true }
         }
