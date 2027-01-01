@@ -414,6 +414,25 @@ Blocks:
   blank line before and after what they insert, so it stands apart from the
   text round it. Afterwards the changed lines are selected, or the
   placeholder to type over.
+- **Printing (#131):** Print… (⌘P) in the Notes editor and the Note editor
+  prints the note as the Preview draws it, not its Markdown, with the print
+  panel's usual choices (Save as PDF among them). The first page is headed
+  by the editor's header in large bold type (the project's name, the kit's
+  name and so on, or a written note's title, "Note" when it has none), the
+  kind of notes below it in secondary text (Kit Notes, Reference Note; "Note"
+  under a written note's title), and a line. The note follows with the
+  Preview's spacing, in light colours whatever the app's appearance, on the
+  paper size and margins of the page setup. Pages break between blocks and
+  between list items; a block too tall for a page (a long table or code
+  block) is cut where the page ends, and starts on a new page unless at least
+  a quarter of the page is left. It prints what is typed, saved or not.
+  Print… is dimmed while there's nothing but spaces.
+- **Scrolling together:** in Split, scrolling the Markdown scrolls the
+  Preview the same way down: a quarter of the way down the Markdown shows a
+  quarter of the way down the Preview, the top with the top and the bottom
+  with the bottom. Scrolling the Preview leaves the Markdown where it is.
+- In a numbered list the numbers line up on the right, each as wide as the
+  list's widest number, so 9. sits under 10..
 
 ## Build photos
 

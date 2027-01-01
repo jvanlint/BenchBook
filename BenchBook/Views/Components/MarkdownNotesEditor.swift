@@ -160,6 +160,12 @@ struct MarkdownPanes: View {
     let mode: MarkdownEditorMode
     var prompt: LocalizedStringKey = "Write your notes…"
 
+    /// In Split, the Preview follows the Markdown as it scrolls: the same
+    /// way down, from top to bottom.
+    @State private var previewPosition = ScrollPosition()
+    @State private var previewScrollRange: CGFloat = 0
+    @State private var markdownScrolled: CGFloat = 0
+
     var body: some View {
         HStack(spacing: 0) {
             if mode != .preview {
@@ -176,6 +182,12 @@ struct MarkdownPanes: View {
                             }
                         }
                         .accessibilityLabel("Notes")
+                        .background {
+                            TextEditorScrollReader { fraction in
+                                markdownScrolled = fraction
+                                followMarkdown()
+                            }
+                        }
                 }
                 .background(Color(nsColor: .textBackgroundColor))
             }
@@ -196,10 +208,23 @@ struct MarkdownPanes: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
+                    .scrollPosition($previewPosition)
+                    .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                        max(geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+                            - geometry.containerSize.height, 0)
+                    } action: { _, range in
+                        previewScrollRange = range
+                        followMarkdown()
+                    }
                 }
                 .background(Color(nsColor: .controlBackgroundColor))
             }
         }
+    }
+
+    private func followMarkdown() {
+        guard mode == .split else { return }
+        previewPosition.scrollTo(y: markdownScrolled * previewScrollRange)
     }
 
     private func pane(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
@@ -222,7 +247,7 @@ struct MarkdownNotesEditor: View {
     /// What the notes belong to, e.g. the project's name.
     let title: String
     /// What kind of notes, e.g. "Project Notes".
-    let subtitle: LocalizedStringKey
+    let subtitle: LocalizedStringResource
     @Binding var notes: String
 
     @Environment(\.dismiss) private var dismiss
@@ -230,7 +255,7 @@ struct MarkdownNotesEditor: View {
     @State private var text: String
     @State private var selection: TextSelection?
 
-    init(title: String, subtitle: LocalizedStringKey, notes: Binding<String>) {
+    init(title: String, subtitle: LocalizedStringResource, notes: Binding<String>) {
         self.title = title
         self.subtitle = subtitle
         _notes = notes
@@ -250,6 +275,7 @@ struct MarkdownNotesEditor: View {
                 }
                 .frame(minWidth: 140, alignment: .leading)
                 MarkdownFormatBar(text: $text, selection: $selection, mode: $mode)
+                NotesPrintButton(notes: text, title: title, subtitle: String(localized: subtitle))
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
@@ -287,7 +313,7 @@ struct MarkdownNotesField: View {
     @Binding var notes: String
     /// What the notes belong to, shown in the editor's title.
     let title: String
-    let subtitle: LocalizedStringKey
+    let subtitle: LocalizedStringResource
 
     @State private var isEditing = false
 

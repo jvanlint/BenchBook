@@ -166,6 +166,19 @@ running, the envelope waits until it starts.
   (the Notes column, tiles) and plain text use the formatted lines the spec
   describes. The Notes editor is a `TextBox` and that view side by side, with
   the same two toolbar groups.
+- **Printing notes (#131)**: Print… (Ctrl+P) in the Notes editor and the Note
+  editor prints the formatted note, not its Markdown (behaviour.md ›
+  Markdown in notes › Printing). Lay the header and the blocks out on pages
+  yourself, breaking between blocks and list items, in light colours, and
+  print with `PrintManager` and `PrintDocument` (its preview pages are the
+  same pages); Microsoft Print to PDF gives Save as PDF.
+- **Scrolling together**: in Split, the Preview's `ScrollViewer` follows the
+  Markdown `TextBox`'s: take its `ScrollViewer` from the template (or
+  `VisualTreeHelper`), and on `ViewChanged` scroll the Preview with
+  `ChangeView` to the same fraction of its `ScrollableHeight`. One way only:
+  the Preview doesn't move the Markdown.
+- **Numbered lists**: the numbers right-aligned in a column as wide as the
+  list's widest number.
 - **Compare**: two to four images, row or grid, each zoomable. Build photos
   open in the image viewer and Compare as references do.
 - **Thumbnails**: images scaled down with Windows Imaging Component; PDFs from

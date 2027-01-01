@@ -283,7 +283,7 @@ undone. The Windows app leaves all of this out.
 `Views/NoteEditorView.swift`
 
 "New Note" or "Edit Note": "Title (optional)", the Markdown toolbar and panes
-of the Notes editor below, in a box with a hairline border ("Write your
+of the Notes editor below (with Print… after Edit, Split, Preview), in a box with a hairline border ("Write your
 note…", focused when the note is new), and "Tags, separated with commas". The
 sheet is 720 × 440 at least, 900 × 600 to start with. The
 buttons are Cancel and Add Note (Save when editing), and Add Note stays disabled
@@ -312,7 +312,9 @@ opened by a notes field's Add Notes… or Edit Notes…. At least 720 × 440,
   menu: Heading 1, Heading 2, Heading 3), Bulleted List, Numbered List, Task
   List, Quote, Code Block, Table and Horizontal Rule (behaviour.md › Markdown
   in notes). Both groups are dimmed in Preview. On the right, a segmented
-  Edit, Split, Preview.
+  Edit, Split, Preview, then Print… (a printer icon, ⌘P, the tooltip "Print
+  the note as the preview shows it"; dimmed when the notes are empty; see
+  behaviour.md › Markdown in notes › Printing).
 - **Panes**: Split shows the Markdown on the left and the formatted note on
   the right, each half the width with a divider between; Edit shows only the
   Markdown, Preview only the formatted note. Each pane has a small caption,
@@ -320,7 +322,8 @@ opened by a notes field's Add Notes… or Edit Notes…. At least 720 × 440,
   text background ("Write your notes…" when empty). The Preview pane, on the
   control background, scrolls, its text is selectable and its links open in
   the browser; when the notes are empty it says "Nothing to preview" in
-  tertiary text. It follows the typing.
+  tertiary text. It follows the typing, and in Split it scrolls with the
+  Markdown (behaviour.md › Markdown in notes › Scrolling together).
 - The choice of Edit, Split or Preview is remembered, for this sheet and the
   Note editor alike (Split at first).
 - **Footer**: the Markdown codes as a reminder, `# heading   **bold**

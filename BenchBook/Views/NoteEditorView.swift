@@ -63,7 +63,12 @@ struct NoteEditorView: View {
             TextField("Title", text: $title, prompt: Text("Title (optional)"))
                 .textFieldStyle(.roundedBorder)
                 .focused($focusedField, equals: .title)
-            MarkdownFormatBar(text: $text, selection: $selection, mode: $mode)
+            HStack(spacing: 16) {
+                MarkdownFormatBar(text: $text, selection: $selection, mode: $mode)
+                NotesPrintButton(notes: text,
+                                 title: title.trimmedOrNil ?? String(localized: "Note"),
+                                 subtitle: title.trimmedOrNil == nil ? nil : String(localized: "Note"))
+            }
             MarkdownPanes(text: $text, selection: $selection, mode: mode, prompt: "Write your note…")
                 .focused($focusedField, equals: .text)
                 .clipShape(RoundedRectangle(cornerRadius: 6))

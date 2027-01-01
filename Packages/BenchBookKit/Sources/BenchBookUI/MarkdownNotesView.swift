@@ -17,7 +17,8 @@ public struct MarkdownNotesView: View {
     }
 }
 
-private struct MarkdownBlocksView: View {
+/// Blocks one above the other; also drawn a block at a time for printing.
+struct MarkdownBlocksView: View {
     let blocks: [MarkdownBlock]
     var spacing: CGFloat
 
@@ -50,6 +51,7 @@ private struct MarkdownBlockView: View {
                     MarkdownListItemView(item: items[index])
                 }
             }
+            .markdownListWidestNumber(items.compactMap(\.number).max())
         case .quote(let children):
             HStack(alignment: .top, spacing: 10) {
                 RoundedRectangle(cornerRadius: 1.5)
@@ -85,8 +87,22 @@ private struct MarkdownBlockView: View {
     }
 }
 
-private struct MarkdownListItemView: View {
+extension View {
+    /// Lines up a numbered list's numbers on the right, as wide as its
+    /// widest number: 1. to 9. under 10. and on.
+    func markdownListWidestNumber(_ number: Int?) -> some View {
+        environment(\.markdownListWidestNumber, number)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var markdownListWidestNumber: Int?
+}
+
+/// A list item: its marker, then its blocks. Also drawn alone for printing.
+struct MarkdownListItemView: View {
     let item: MarkdownListItem
+    @Environment(\.markdownListWidestNumber) private var widestNumber
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -110,9 +126,15 @@ private struct MarkdownListItemView: View {
                 .accessibilityLabel(Text("Done", bundle: .module))
         case nil:
             if let number = item.number {
-                Text("\(number).")
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                ZStack(alignment: .trailing) {
+                    // Takes up the widest number's room.
+                    if let widestNumber, widestNumber > number {
+                        Text("\(widestNumber).").hidden()
+                    }
+                    Text("\(number).")
+                }
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
             } else {
                 Text(verbatim: "•")
                     .foregroundStyle(.secondary)
