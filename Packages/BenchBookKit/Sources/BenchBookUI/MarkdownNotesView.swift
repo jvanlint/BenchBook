@@ -129,9 +129,9 @@ struct MarkdownListItemView: View {
                 ZStack(alignment: .trailing) {
                     // Takes up the widest number's room.
                     if let widestNumber, widestNumber > number {
-                        Text("\(widestNumber).").hidden()
+                        Text(verbatim: "\(widestNumber).").hidden()
                     }
-                    Text("\(number).")
+                    Text(verbatim: "\(number).")
                 }
                 .monospacedDigit()
                 .foregroundStyle(.secondary)

@@ -34840,47 +34840,6 @@
         }
       }
     },
-    "Optional, e.g. thin 1:1 with X-20A" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional, z. B. 1:1 mit X-20A verdünnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional, p. ej., diluir 1:1 con X-20A"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif, par ex. diluer à 1:1 avec du X-20A"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facoltativo, ad es. diluisci 1:1 con X-20A"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オプション（例: X-20Aで1:1に薄める）"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选，例如用 X-20A 按 1:1 稀释"
-          }
-        }
-      }
-    },
     "Order" : {
       "comment" : "Hidden label of the sort direction choice (Ascending or Descending), read by VoiceOver.",
       "localizations" : {
