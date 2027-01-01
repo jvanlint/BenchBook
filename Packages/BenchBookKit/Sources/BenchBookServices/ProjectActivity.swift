@@ -54,6 +54,9 @@ public nonisolated enum ProjectSort: String, CaseIterable, Identifiable, Sendabl
     case dateCreated
     /// Most recently worked on first.
     case lastUpdated
+    /// Researching, In Progress, Paused, then Completed: the order a build
+    /// goes through.
+    case status
 
     public var id: String { rawValue }
 
@@ -62,7 +65,12 @@ public nonisolated enum ProjectSort: String, CaseIterable, Identifiable, Sendabl
         case .name: String(localized: "Name", bundle: #bundle)
         case .dateCreated: String(localized: "Date Created", bundle: #bundle)
         case .lastUpdated: String(localized: "Last Updated", bundle: #bundle)
+        case .status: String(localized: "Status", bundle: #bundle)
         }
+    }
+
+    private static func stageOrder(_ status: ProjectStatus) -> Int {
+        ProjectStatus.allCases.firstIndex(of: status) ?? 0
     }
 
     /// Ties, such as two projects with the same date, fall back to name.
@@ -73,6 +81,8 @@ public nonisolated enum ProjectSort: String, CaseIterable, Identifiable, Sendabl
                 return lhs.createdAt > rhs.createdAt
             case .lastUpdated where lhs.updatedAt != rhs.updatedAt:
                 return lhs.updatedAt > rhs.updatedAt
+            case .status where lhs.status != rhs.status:
+                return Self.stageOrder(lhs.status) < Self.stageOrder(rhs.status)
             default:
                 return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
             }

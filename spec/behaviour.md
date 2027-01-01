@@ -654,8 +654,11 @@ as numbers, so XF-2 comes before XF-10 (Windows: `StrCmpLogicalW` or an
 equivalent comparer).
 
 - Projects in the sidebar: the user chooses Name (A to Z), Date Created
-  (newest first) or Last Updated (most recent first). Projects with the same
-  date are in name order. The choice is remembered, and starts as Name.
+  (newest first), Last Updated (most recent first) or Status (Researching,
+  In Progress, Paused, then Completed; a project with no status stored is
+  Researching). Projects with the same date or status are in name order.
+  The choice is remembered, and starts as Name. It's stored as `name`,
+  `dateCreated`, `lastUpdated` or `status`.
 - References in a project: by capture date, newest first.
 - Kits: by brand, name and number, then the order they were added, so copies
   stay together. Status sorts BNIB, Opened, WIP, Built, then kits that aren't

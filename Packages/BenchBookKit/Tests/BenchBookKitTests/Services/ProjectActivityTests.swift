@@ -104,4 +104,19 @@ struct ProjectActivityTests {
         // a10 and B1 were updated at the same time, so they're in name order.
         #expect(ProjectSort.lastUpdated.sorted(projects).map(\.name) == ["A2", "a10", "B1"])
     }
+
+    @Test func sortsByStatusInBuildOrder() {
+        let names: [(String, ProjectStatus)] = [
+            ("Tiger", .completed), ("Zero", .researching), ("Mustang", .paused),
+            ("Bf 109", .inProgress), ("Avenger", .researching), ("Corsair", .completed),
+        ]
+        let projects = names.map { name, status in
+            let project = Project(name: name)
+            project.statusRaw = status.rawValue
+            return project
+        }
+        // Projects with the same status are in name order.
+        #expect(ProjectSort.status.sorted(projects).map(\.name)
+                == ["Avenger", "Zero", "Bf 109", "Mustang", "Corsair", "Tiger"])
+    }
 }

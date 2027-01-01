@@ -52,7 +52,7 @@ editor.
   Completed green; lighter in dark mode). In a selected row with the
   accent colour, the tag is white. A filter button in the header shows one status
   ("Projects · In Progress") or all of them, and below that, Sort By: Name,
-  Date Created, Last Updated. If no project has that status: "No In Progress
+  Date Created, Last Updated, Status. If no project has that status: "No In Progress
   Projects", with "Show All Projects". Projects with it that are favourites
   are under Favourites.
 - **Library**: Kits (a box icon), Aftermarket (a puzzle piece), Paints,
